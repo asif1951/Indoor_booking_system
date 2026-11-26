@@ -1,0 +1,611 @@
+<script setup>
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { Head, router, useForm, usePage } from '@inertiajs/vue3'
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+
+const props = defineProps({
+  today:       { type: String,  default: '' },
+  date:        { type: String,  default: '' },
+  closed:      { type: Boolean, default: false },
+  slots:       { type: Array,   default: () => [] },
+  sports:      { type: Array,   default: () => [] },
+  counts:      { type: Object,  default: () => ({ total: 0, available: 0, booked: 0, pending: 0 }) },
+  sportTotals: { type: Object,  default: () => ({ all: 0 }) },
+  filters:     { type: Object,  default: () => ({ status: 'all', sport: 'all' }) },
+})
+
+const page = usePage()
+const flashSuccess = computed(() => page.props.flash?.success || '')
+
+const form = useForm({
+  slot_ids: [],          // ✅ array
+  date: props.date,
+  name: '',
+  phone: '',
+  payment_method: 'cash',
+  transaction_id: '',
+  amount: '',
+})
+
+const paymentOptions = [
+  { value: 'cash',  label: 'Cash' },
+  { value: 'bkash', label: 'bKash' },
+  { value: 'nagad', label: 'Nagad' },
+  { value: 'other', label: 'Other' },
+]
+
+// ---------- backend filter (status + sport + date) ----------
+const statusFilter  = computed(() => props.filters?.status || 'all')
+const selectedSport = computed(() => String(props.filters?.sport || 'all'))
+const filtering     = ref(false)
+
+const LIST_PROPS = ['slots', 'closed', 'date', 'counts', 'sportTotals', 'filters']
+
+const applyFilter = (status, sport, date = form.date) => {
+  form.slot_ids = []
+  form.amount = ''
+  notice.value = ''
+
+  router.get(
+    route('admin.book-slot.create'),
+    {
+      date,
+      status: status !== 'all' ? status : undefined,
+      sport:  sport  !== 'all' ? sport  : undefined,
+    },
+    {
+      preserveState: true,
+      preserveScroll: true,
+      replace: true,
+      only: LIST_PROPS,
+      onStart:   () => { filtering.value = true },
+      onSuccess: () => { lastUpdated.value = new Date() },
+      onFinish:  () => { filtering.value = false },
+    }
+  )
+}
+
+const setStatus = (key) => applyFilter(statusFilter.value === key ? 'all' : key, selectedSport.value)
+const setSport  = (id)  => applyFilter(statusFilter.value, String(id))
+
+const changeDate = (e) => {
+  const d = e.target.value
+  if (!d) return
+  form.date = d
+  applyFilter(statusFilter.value, selectedSport.value, d)
+}
+
+const sportTotal = (id) => Number(props.sportTotals?.[id] ?? 0)
+
+const emptyText = computed(() => {
+  if (statusFilter.value === 'available') return 'No available slots for this date.'
+  if (statusFilter.value === 'booked')    return 'No booked slots for this date.'
+  return 'No active slots found.'
+})
+
+// ---------- live polling (5 sec) ----------
+const notice = ref('')
+const lastUpdated = ref(new Date())
+const checking = ref(false)
+let pollTimer = null
+
+const timeLabel = computed(() =>
+  lastUpdated.value.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+)
+
+const refreshSlots = (extra = {}) => {
+  router.reload({
+    only: ['slots', 'closed', 'counts', 'sportTotals'],
+    preserveScroll: true,
+    preserveState: true,
+    ...extra,
+    onSuccess: (p) => {
+      lastUpdated.value = new Date()
+      if (extra.onSuccess) extra.onSuccess(p)
+    },
+  })
+}
+
+onMounted(() => {
+  pollTimer = setInterval(() => {
+    if (document.hidden || form.processing || checking.value || filtering.value) return
+    refreshSlots()
+  }, 5000)
+})
+
+onBeforeUnmount(() => {
+  clearInterval(pollTimer)
+})
+
+// ---------- Multi-slot selection ----------
+const selectedSlotIds = computed(() => form.slot_ids || [])
+
+const selectedSlots = computed(() =>
+  props.slots.filter((s) => selectedSlotIds.value.includes(s.id))
+)
+
+const rangeStart = computed(() => {
+  if (!selectedSlots.value.length) return null
+  return selectedSlots.value.reduce((a, b) => (a.start_time < b.start_time ? a : b))
+})
+const rangeEnd = computed(() => {
+  if (!selectedSlots.value.length) return null
+  return selectedSlots.value.reduce((a, b) => (a.end_time > b.end_time ? a : b))
+})
+
+const totalPrice = computed(() =>
+  selectedSlots.value.reduce((sum, s) => sum + Number(s.price || 0), 0)
+)
+
+const toMin = (t) => {
+  if (!t) return 0
+  const [h, m] = String(t).split(':')
+  return parseInt(h, 10) * 60 + parseInt(m, 10)
+}
+const normEnd = (start, end) => {
+  const s = toMin(start), e = toMin(end)
+  return e <= s ? e + 1440 : e
+}
+
+// Slot select করা যাবে কিনা (contiguous)
+const isSelectable = (slot) => {
+  if (slot.booked) return false
+  if (!selectedSlots.value.length) return true
+
+  const curStart = Math.min(...selectedSlots.value.map((s) => toMin(s.start_time)))
+  const curEnd   = Math.max(...selectedSlots.value.map((s) => normEnd(s.start_time, s.end_time)))
+  const sStart   = toMin(slot.start_time)
+  const sEnd     = normEnd(slot.start_time, slot.end_time)
+
+  const newStart = Math.min(curStart, sStart)
+  const newEnd   = Math.max(curEnd, sEnd)
+
+  return props.slots
+    .filter((x) => {
+      const xs = toMin(x.start_time)
+      const xe = normEnd(x.start_time, x.end_time)
+      return xs >= newStart && xe <= newEnd
+    })
+    .every((x) => !x.booked)
+}
+
+const pickSlot = (slot) => {
+  if (slot.booked) return
+
+  if (selectedSlotIds.value.includes(slot.id)) {
+    form.slot_ids = selectedSlotIds.value.filter((id) => id !== slot.id)
+    form.amount = totalPrice.value || ''
+    return
+  }
+
+  if (!isSelectable(slot)) {
+    notice.value = 'Selected slots must be continuous. There is a gap or a booked slot in between.'
+    return
+  }
+
+  notice.value = ''
+  form.slot_ids = [...selectedSlotIds.value, slot.id]
+  form.amount = totalPrice.value || ''
+  form.clearErrors('slot_ids')
+}
+
+const clearSelection = () => {
+  form.slot_ids = []
+  form.amount = ''
+  notice.value = ''
+}
+
+// Selected slots booked হয়ে গেলে auto-clear
+watch(
+  () => props.slots,
+  (list) => {
+    if (!form.slot_ids.length) return
+    const fresh = (list || []).filter((s) => form.slot_ids.includes(s.id))
+    const anyBooked = fresh.some((s) => s.booked)
+    if (anyBooked || fresh.length !== form.slot_ids.length) {
+      form.slot_ids = []
+      form.amount = ''
+      notice.value = 'One or more selected slots were just booked. Please pick again.'
+    }
+  }
+)
+
+const fmt12 = (t) => {
+  if (!t) return ''
+  const m = String(t).match(/^(\d{1,2}):(\d{2})/)
+  if (!m) return t
+  let h = parseInt(m[1], 10)
+  const ap = h >= 12 ? 'PM' : 'AM'
+  h = h % 12 || 12
+  return `${h}:${m[2]} ${ap}`
+}
+
+// ---------- Submit ----------
+const doPost = () => {
+  form.post(route('admin.book-slot.store'), {
+    preserveScroll: true,
+    onSuccess: () => {
+      form.reset('name', 'phone', 'transaction_id', 'amount')
+      form.slot_ids = []
+      form.payment_method = 'cash'
+      notice.value = ''
+      lastUpdated.value = new Date()
+    },
+    onError: (errs) => {
+      if (errs && (errs.slot_ids || errs.date)) {
+        form.slot_ids = []
+        form.amount = ''
+        refreshSlots()
+      }
+    },
+  })
+}
+
+const submit = () => {
+  if (!form.slot_ids.length || checking.value || form.processing) return
+  checking.value = true
+
+  router.reload({
+    only: ['slots', 'closed', 'counts', 'sportTotals'],
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => {
+      lastUpdated.value = new Date()
+    },
+    onFinish: () => {
+      checking.value = false
+      if (props.closed) {
+        clearSelection()
+        notice.value = 'Booking is closed on this date.'
+        return
+      }
+
+      const fresh = props.slots.filter((s) => form.slot_ids.includes(s.id))
+      const anyBooked = fresh.some((s) => s.booked)
+      if (anyBooked || fresh.length !== form.slot_ids.length) {
+        clearSelection()
+        notice.value = 'One or more selected slots were just booked. Please pick again.'
+        return
+      }
+
+      form.amount = totalPrice.value
+      doPost()
+    },
+  })
+}
+</script>
+
+<template>
+  <Head title="Book Slot" />
+
+  <AuthenticatedLayout>
+    <div class="w-full space-y-5 sm:space-y-6 lg:space-y-8">
+      <!-- Header -->
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-800 sm:text-2xl dark:text-white">Book a slot</h1>
+          <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+            For walk-in or phone customers. Pick one or more continuous slots — booking is confirmed immediately.
+          </p>
+          <p v-if="!closed" class="mt-2 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            Live · updated {{ timeLabel }}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+          <svg class="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Date</label>
+            <input
+              type="date"
+              :value="form.date"
+              :min="today"
+              @change="changeDate"
+              class="bg-transparent text-sm font-bold text-slate-800 outline-none dark:text-white"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-if="flashSuccess"
+        class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+      >
+        ✓ {{ flashSuccess }}
+      </div>
+
+      <div
+        v-if="notice"
+        class="flex items-start justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+      >
+        <span>{{ notice }}</span>
+        <button type="button" @click="notice = ''" class="shrink-0 text-amber-700/70 hover:text-amber-700 dark:text-amber-300/70" aria-label="Dismiss">✕</button>
+      </div>
+
+      <!-- Live status (click to filter — backend) -->
+      <div v-if="!closed" class="grid grid-cols-3 gap-3 sm:gap-4">
+        <button
+          type="button"
+          @click="setStatus('all')"
+          class="flex items-center gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:p-5 dark:bg-slate-800"
+          :class="statusFilter === 'all'
+            ? 'border-slate-800 ring-2 ring-slate-800 dark:border-white dark:ring-white'
+            : 'border-slate-200 dark:border-slate-700'"
+        >
+          <span class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 sm:flex dark:bg-slate-700 dark:text-slate-300">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total</p>
+            <p class="text-2xl font-extrabold tabular-nums text-slate-800 dark:text-white">{{ counts.total }}</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          @click="setStatus('available')"
+          class="flex items-center gap-3 rounded-2xl border bg-emerald-50/60 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:p-5 dark:bg-emerald-500/5"
+          :class="statusFilter === 'available'
+            ? 'border-emerald-500 ring-2 ring-emerald-500'
+            : 'border-emerald-200 dark:border-emerald-500/20'"
+        >
+          <span class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 sm:flex dark:bg-emerald-500/15 dark:text-emerald-300">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/70">Available</p>
+            <p class="text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">{{ counts.available }}</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          @click="setStatus('booked')"
+          class="flex items-center gap-3 rounded-2xl border bg-rose-50/60 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 sm:p-5 dark:bg-rose-500/5"
+          :class="statusFilter === 'booked'
+            ? 'border-rose-500 ring-2 ring-rose-500'
+            : 'border-rose-200 dark:border-rose-500/20'"
+        >
+          <span class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 sm:flex dark:bg-rose-500/15 dark:text-rose-300">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-700/80 dark:text-rose-300/70">Booked</p>
+            <p class="text-2xl font-extrabold tabular-nums text-rose-600 dark:text-rose-400">
+              {{ counts.booked }}
+              <span v-if="counts.pending > 0" class="block text-[11px] font-bold text-amber-600 sm:inline dark:text-amber-400">({{ counts.pending }} pending)</span>
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <div class="grid items-start gap-5 lg:grid-cols-[1fr_380px] lg:gap-6">
+        <!-- ============ SLOTS ============ -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-800">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-sm font-bold text-slate-800 dark:text-white">
+              {{ statusFilter === 'available' ? 'Available slots' : statusFilter === 'booked' ? 'Booked slots' : 'Pick a time slot' }}
+              <span class="ml-1 text-xs font-semibold text-slate-500 dark:text-slate-400">({{ slots.length }})</span>
+            </h2>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Available</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Pending</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Booked</span>
+            </div>
+          </div>
+
+          <div v-if="sports.length > 1" class="mb-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              @click="setSport('all')"
+              class="rounded-full border px-4 py-1.5 text-xs font-bold transition"
+              :class="selectedSport === 'all'
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
+            >
+              All ({{ sportTotal('all') }})
+            </button>
+            <button
+              v-for="s in sports"
+              :key="s.id"
+              type="button"
+              @click="setSport(s.id)"
+              class="rounded-full border px-4 py-1.5 text-xs font-bold transition"
+              :class="selectedSport === String(s.id)
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
+            >
+              {{ s.name }} ({{ sportTotal(s.id) }})
+            </button>
+          </div>
+
+          <p v-if="closed" class="rounded-xl bg-amber-50 p-6 text-center text-sm font-semibold text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
+            Booking is closed on this date. Pick another date.
+          </p>
+
+          <p v-else-if="!slots.length" class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-600 dark:text-slate-400">
+            {{ emptyText }}
+          </p>
+
+          <div
+            v-else
+            class="grid grid-cols-1 gap-3 transition-opacity min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+            :class="filtering ? 'opacity-50' : ''"
+          >
+            <button
+              v-for="slot in slots"
+              :key="slot.id"
+              type="button"
+              :disabled="slot.booked"
+              @click="pickSlot(slot)"
+              class="group relative overflow-hidden rounded-xl border p-4 pl-5 text-left transition"
+              :class="[
+                slot.booked
+                  ? 'cursor-not-allowed border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40'
+                  : selectedSlotIds.includes(slot.id)
+                    ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-600 dark:bg-blue-500/10'
+                    : isSelectable(slot)
+                      ? 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md dark:border-slate-600 dark:bg-slate-800 dark:hover:border-blue-400'
+                      : 'cursor-not-allowed border-slate-200 bg-slate-50 opacity-50 dark:border-slate-700 dark:bg-slate-900/40',
+              ]"
+            >
+              <!-- status accent bar -->
+              <span
+                class="absolute inset-y-0 left-0 w-1.5"
+                :class="slot.booked
+                  ? (slot.booking_status === 'pending' ? 'bg-amber-500' : 'bg-rose-500')
+                  : selectedSlotIds.includes(slot.id) ? 'bg-blue-600' : 'bg-emerald-500'"
+              ></span>
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="truncate text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ slot.sport_name || 'No sport' }}</span>
+                <span
+                  v-if="selectedSlotIds.includes(slot.id)"
+                  class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white"
+                >
+                  <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                </span>
+                <span
+                  v-else
+                  class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                  :class="slot.booked
+                    ? (slot.booking_status === 'pending'
+                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
+                        : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300')
+                    : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'"
+                >
+                  {{ slot.booked ? (slot.booking_status === 'pending' ? 'Pending' : 'Booked') : 'Available' }}
+                </span>
+              </div>
+
+              <p class="mt-2.5 text-[17px] font-extrabold leading-tight text-slate-800 dark:text-white" :class="slot.booked ? 'opacity-60' : ''">
+                {{ fmt12(slot.start_time) }} – {{ fmt12(slot.end_time) }}
+              </p>
+
+              <div class="mt-2 flex items-center justify-between gap-2">
+                <p class="text-sm font-extrabold text-blue-600 dark:text-blue-400" :class="slot.booked ? 'opacity-60' : ''">৳{{ slot.price }}</p>
+                <p v-if="slot.booked && slot.booked_by_name" class="min-w-0 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  👤 {{ slot.booked_by_name }}<span v-if="slot.blocked_by_other_sport"> · other sport</span>
+                </p>
+              </div>
+            </button>
+          </div>
+
+          <p v-if="form.errors.slot_ids" class="mt-4 text-sm font-semibold text-red-500">{{ form.errors.slot_ids }}</p>
+        </section>
+
+        <!-- ============ FORM ============ -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 dark:border-slate-700 dark:bg-slate-800">
+          <h2 class="text-sm font-bold text-slate-800 dark:text-white">Customer details</h2>
+
+          <!-- Selected slots summary -->
+          <div
+            class="mt-3 rounded-xl border border-dashed p-4 text-sm"
+            :class="selectedSlotIds.length ? 'border-blue-300 bg-blue-50 dark:border-blue-500/40 dark:bg-blue-500/10' : 'border-slate-300 dark:border-slate-600'"
+          >
+            <template v-if="selectedSlotIds.length">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="truncate font-bold text-slate-800 dark:text-white">
+                    {{ selectedSlotIds.length }} slot{{ selectedSlotIds.length > 1 ? 's' : '' }} selected
+                  </p>
+                  <p class="mt-1 text-slate-600 dark:text-slate-300">{{ form.date }}</p>
+                  <p class="font-extrabold text-slate-800 dark:text-white">
+                    {{ fmt12(rangeStart.start_time) }} – {{ fmt12(rangeEnd.end_time) }}
+                  </p>
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  <p class="shrink-0 text-lg font-extrabold text-blue-600 dark:text-blue-400">৳{{ totalPrice }}</p>
+                  <button type="button" @click="clearSelection" class="text-[11px] font-semibold text-red-500 hover:underline">
+                    Clear
+                  </button>
+                </div>
+              </div>
+            </template>
+            <p v-else class="text-center text-slate-500 dark:text-slate-400">👈 Pick one or more continuous slots.</p>
+          </div>
+
+          <form class="mt-4 space-y-3.5" @submit.prevent="submit">
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Name</label>
+              <input
+                v-model="form.name"
+                type="text"
+                placeholder="Customer name"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+              />
+              <p v-if="form.errors.name" class="mt-1 text-xs text-red-500">{{ form.errors.name }}</p>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Mobile number</label>
+              <input
+                v-model="form.phone"
+                type="tel"
+                inputmode="numeric"
+                maxlength="11"
+                placeholder="01XXXXXXXXX"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+              />
+              <p v-if="form.errors.phone" class="mt-1 text-xs text-red-500">{{ form.errors.phone }}</p>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Payment method</label>
+              <div class="grid grid-cols-4 gap-2">
+                <button
+                  v-for="p in paymentOptions"
+                  :key="p.value"
+                  type="button"
+                  @click="form.payment_method = p.value"
+                  class="rounded-lg border px-2 py-2 text-xs font-bold transition"
+                  :class="form.payment_method === p.value
+                    ? 'border-blue-600 bg-blue-600 text-white'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
+                >
+                  {{ p.label }}
+                </button>
+              </div>
+              <p v-if="form.errors.payment_method" class="mt-1 text-xs text-red-500">{{ form.errors.payment_method }}</p>
+            </div>
+
+            <div v-if="form.payment_method !== 'cash'">
+              <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Transaction ID (optional)</label>
+              <input
+                v-model="form.transaction_id"
+                type="text"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm uppercase text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+              />
+              <p v-if="form.errors.transaction_id" class="mt-1 text-xs text-red-500">{{ form.errors.transaction_id }}</p>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Amount received (৳)</label>
+              <input
+                v-model="form.amount"
+                type="number"
+                min="0"
+                step="1"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-bold text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+              />
+              <p v-if="form.errors.amount" class="mt-1 text-xs text-red-500">{{ form.errors.amount }}</p>
+            </div>
+
+            <p v-if="form.errors.date" class="text-xs font-semibold text-red-500">{{ form.errors.date }}</p>
+
+            <button
+              type="submit"
+              :disabled="form.processing || checking || !form.slot_ids.length || closed"
+              class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+            >
+              {{ checking ? 'Checking…' : form.processing ? 'Booking…' : 'Confirm booking' }}
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </AuthenticatedLayout>
+</template>

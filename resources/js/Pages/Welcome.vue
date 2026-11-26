@@ -1,0 +1,1924 @@
+<script setup>
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { Link, Head, router, usePage } from '@inertiajs/vue3'
+import PublicLayout from '@/Layouts/PublicLayout.vue'
+import PublicFooter from '@/Layouts/PublicFooter.vue'
+
+const props = defineProps({
+  today:          { type: String,  default: '' },
+  selectedDate:   { type: String,  default: '' },
+  closed:         { type: Boolean, default: false },
+  slots:          { type: Array,   default: () => [] },
+  availableCount: { type: Number,  default: 0 },
+  galleryImages:  { type: Array,   default: () => [] },
+  // booking drawer e optional category select er jonno
+  sports:         { type: Array,   default: () => [] },
+})
+
+// ---------- LOGO / FAVICON ----------
+const page = usePage()
+const settings = computed(() => {
+  const p = page.props || {}
+  return p.settings || p.siteSettings || p.site || p.websiteSettings || {}
+})
+
+const parseJson = (val, fallback) => {
+  if (val === null || val === undefined || val === '') return fallback
+  if (typeof val !== 'string') return val
+  try { const parsed = JSON.parse(val); return parsed ?? fallback } catch { return fallback }
+}
+
+const logoUrl = computed(() => {
+  const raw = settings.value.logo || settings.value.site_logo || settings.value.logo_url || ''
+  if (!raw) return ''
+  const str = String(raw)
+  if (/^(https?:)?\/\//.test(str) || str.startsWith('/') || str.startsWith('data:')) return str
+  return '/storage/' + str.replace(/^storage\//, '')
+})
+
+const siteName = computed(
+  () => settings.value.site_name || settings.value.app_name || settings.value.name || 'Rajnagar Indoor'
+)
+
+const faviconType = computed(() => {
+  const ext = (logoUrl.value.split('?')[0].split('.').pop() || '').toLowerCase()
+  if (ext === 'svg') return 'image/svg+xml'
+  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg'
+  if (ext === 'webp') return 'image/webp'
+  if (ext === 'ico') return 'image/x-icon'
+  return 'image/png'
+})
+
+// ⚡ chhoto size (faster load)
+const defaultHeroImage = 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?q=65&w=1400&auto=format&fit=crop'
+const heroFailed = ref(false)
+const heroImage = computed(() => {
+  const raw = settings.value.hero_image || settings.value.hero_bg || settings.value.hero_background || ''
+  if (!raw || heroFailed.value) return defaultHeroImage
+  const str = String(raw)
+  if (/^(https?:)?\/\//.test(str) || str.startsWith('/') || str.startsWith('data:')) return str
+  return '/storage/' + str.replace(/^storage\//, '')
+})
+
+const arenaImage = 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?q=65&w=1000&auto=format&fit=crop'
+
+const galleryTrackItems = computed(() => {
+  const list = props.galleryImages || []
+  if (!list.length) return []
+  if (list.length === 1) return list.map((image, i) => ({ image, key: `single-${image.id}-${i}` }))
+  const minItems = 8
+  const repeat = Math.max(1, Math.ceil(minItems / list.length))
+  const out = []
+  for (let r = 0; r < repeat * 2; r++) {
+    list.forEach((image, i) => out.push({ image, key: `r${r}-i${i}-${image.id}` }))
+  }
+  return out
+})
+
+// -------- SCROLL REVEAL --------
+let revealObserver = null
+const getRevealObserver = () => {
+  if (revealObserver || typeof IntersectionObserver === 'undefined') return revealObserver
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('cf-in')
+          revealObserver.unobserve(entry.target)
+        }
+      })
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+  )
+  return revealObserver
+}
+
+const vReveal = {
+  mounted(el, binding) {
+    if (typeof window === 'undefined') return
+    const obs = getRevealObserver()
+    if (!obs || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.classList.add('cf-reveal')
+    if (binding.arg) el.classList.add('cf-reveal-' + binding.arg)
+    if (binding.value) el.style.animationDelay = `${binding.value}ms`
+    obs.observe(el)
+  },
+  unmounted(el) {
+    if (revealObserver) revealObserver.unobserve(el)
+  },
+}
+
+// ⚡ Progress bar — Vue re-render chhara direct DOM e set kori (scroll smooth hoy)
+const progressEl = ref(null)
+let scrollTicking = false
+const updateProgress = () => {
+  scrollTicking = false
+  if (!progressEl.value) return
+  const max = document.documentElement.scrollHeight - window.innerHeight
+  const p = max > 0 ? Math.min(1, window.scrollY / max) : 0
+  progressEl.value.style.transform = `scaleX(${p})`
+}
+const onScroll = () => {
+  if (scrollTicking) return
+  scrollTicking = true
+  requestAnimationFrame(updateProgress)
+}
+
+const fmt12 = (t) => {
+  if (!t) return ''
+  const str = String(t).trim()
+  if (/am|pm/i.test(str)) return str.toUpperCase()
+  const m = str.match(/^(\d{1,2}):(\d{2})/)
+  if (!m) return str
+  let h = parseInt(m[1], 10)
+  const min = m[2]
+  const ap = h >= 12 ? 'PM' : 'AM'
+  h = h % 12 || 12
+  return `${h}:${min} ${ap}`
+}
+
+const slotState = (slot) => {
+  if (slot.is_past) return { key: 'past', label: 'Past' }
+  if (slot.booking_status === 'confirmed') return { key: 'booked',    label: 'Booked',    badge: 'cf-st-ok'  }
+  if (slot.booking_status === 'pending')   return { key: 'pending',   label: 'Pending',   badge: 'cf-st-pen' }
+  if (slot.booking_status === 'cancelled') return { key: 'available', label: 'Available', badge: 'cf-st-ok'  }
+  if (slot.is_booked || slot.available === false) return { key: 'booked', label: 'Booked', badge: 'cf-st-off' }
+  return { key: 'available', label: 'Available', badge: 'cf-st-ok' }
+}
+
+const bookedByName = (slot) => slot?.booked_by_name || ''
+
+// -------- DATE SELECTOR --------
+const todayIso = new Date().toISOString().slice(0, 10)
+const currentDate   = ref(props.selectedDate || todayIso)
+const loadingSlots  = ref(false)
+const localSlots    = ref(props.slots || [])
+const localClosed   = ref(props.closed)
+const localCount    = ref(props.availableCount || 0)
+const displayLabel  = ref(props.today)
+
+watch(() => props.slots, (val) => { localSlots.value = val || [] })
+watch(() => props.closed, (val) => { localClosed.value = !!val })
+watch(() => props.availableCount, (val) => { localCount.value = Number(val) || 0 })
+watch(() => props.selectedDate, (val) => { if (val) currentDate.value = val })
+watch(() => props.today, (val) => { if (val) displayLabel.value = val })
+
+// ✅ active slot check (backend theke asa flag)
+const isSlotActive = (slot) => {
+  if (slot.is_active === false) return false
+  if (slot.active === false) return false
+  if (slot.status === 'inactive') return false
+  return true
+}
+
+// category wise group nai, shob active slot ek sathe
+const activeSlots = computed(() => localSlots.value.filter(isSlotActive))
+
+const formatLabel = (dateStr) => {
+  if (!dateStr) return ''
+  try {
+    const d = new Date(dateStr + 'T00:00:00')
+    return d.toLocaleDateString('en-US', {
+      weekday: 'short', month: 'short', day: '2-digit', year: 'numeric',
+    })
+  } catch { return dateStr }
+}
+
+const fetchSlots = async (dateStr) => {
+  loadingSlots.value = true
+  try {
+    const res = await fetch(`/slots?date=${encodeURIComponent(dateStr)}`, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!res.ok) throw new Error('HTTP ' + res.status)
+    const data = await res.json()
+    localSlots.value  = data.slots || []
+    localClosed.value = !!data.closed
+    localCount.value  = Number(data.availableCount) || 0
+    displayLabel.value = data.label || formatLabel(dateStr)
+  } catch (e) {
+    console.error('Slot fetch failed', e)
+  } finally {
+    loadingSlots.value = false
+  }
+}
+
+const changeDate = (dateStr) => {
+  if (!dateStr) return
+  currentDate.value  = dateStr
+  displayLabel.value = formatLabel(dateStr)
+
+  router.get(
+    route('home'),
+    { date: dateStr },
+    {
+      preserveState: true,
+      preserveScroll: true,
+      replace: true,
+      only: ['slots', 'closed', 'selectedDate', 'today', 'availableCount'],
+      onStart:  () => { loadingSlots.value = true },
+      onFinish: () => { loadingSlots.value = false },
+    }
+  )
+}
+
+const onDateInput = (e) => changeDate(e.target.value)
+
+const goToSlots = () => {
+  const el = document.getElementById('slots')
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// -------- PAYMENT METHODS --------
+const paymentMethodList = computed(() => {
+  const list = parseJson(settings.value.payment_methods, [])
+  return (Array.isArray(list) ? list : [])
+    .filter((m) => m && m.enabled !== false && (m.name || m.number))
+    .map((m, i) => ({
+      id: String(m.id || `pm-${i}`),
+      provider: m.provider || 'custom',
+      name: String(m.name || 'Payment'),
+      type: m.type || 'Personal',
+      number: String(m.number || ''),
+      instructions: m.instructions || '',
+      color: m.color || '#2563eb',
+    }))
+})
+
+const typeAction = (type) => {
+  const t = String(type || '').toLowerCase()
+  if (t === 'agent') return 'Cash Out'
+  if (t === 'merchant') return 'Payment'
+  return 'Send Money'
+}
+
+// -------- BOOKING DRAWER --------
+const bookingEndpoint = '/booking/quick'
+const drawerOpen     = ref(false)
+const selectedSlots  = ref([])          // ek ba ekadhik continuous slot (kono limit nai)
+const paymentMethod  = ref('')
+const copied         = ref(false)
+const submitting     = ref(false)
+const bookingDone    = ref(false)
+const errors         = ref({})
+const screenshotFile = ref(null)
+const form = ref({ name: '', phone: '', transaction_id: '' })
+
+// optional category (default: kisu select kora na)
+const selectedSportId = ref('')
+const selectedSportName = computed(() => {
+  if (!selectedSportId.value) return ''
+  const s = (props.sports || []).find((x) => String(x.id) === String(selectedSportId.value))
+  return s ? s.name : ''
+})
+const selectSport = (id) => {
+  selectedSportId.value = String(selectedSportId.value) === String(id) ? '' : String(id)
+}
+
+const selectedMethod = computed(
+  () => paymentMethodList.value.find((m) => m.id === paymentMethod.value) || null
+)
+const paymentLabel = computed(() => selectedMethod.value?.name || '')
+const paymentNumber = computed(() => selectedMethod.value?.number || '')
+const paymentColor = computed(() => selectedMethod.value?.color || '#888888')
+const paymentType = computed(() => selectedMethod.value?.type || '')
+
+const toMinutes = (t) => {
+  if (!t) return null
+  const str = String(t).trim()
+  const m = str.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?$/i)
+  if (!m) return null
+  let h = parseInt(m[1], 10)
+  const min = parseInt(m[2], 10)
+  const ap = m[3] ? m[3].toLowerCase() : null
+  if (ap === 'pm' && h < 12) h += 12
+  if (ap === 'am' && h === 12) h = 0
+  return h * 60 + min
+}
+
+const minutesLabel = (diff) => {
+  const h = Math.floor(diff / 60)
+  const m = diff % 60
+  if (h && m) return `${h} hr ${m} min`
+  if (h) return `${h} hour${h > 1 ? 's' : ''}`
+  return `${m} min`
+}
+
+const durationLabel = (slot) => {
+  if (!slot) return ''
+  const s = toMinutes(slot.start_time)
+  const e = toMinutes(slot.end_time)
+  if (s === null || e === null) return ''
+  let diff = e - s
+  if (diff <= 0) diff += 24 * 60
+  return minutesLabel(diff)
+}
+
+// ---------- MULTI-HOUR BOOKING (continuous slots, unlimited) ----------
+const slotStartMin = (slot) => toMinutes(slot?.start_time)
+// end <= start hole midnight (24:00) dhori — backend er sathe same
+const slotEndMin = (slot) => {
+  const s = toMinutes(slot?.start_time)
+  const e = toMinutes(slot?.end_time)
+  if (s === null || e === null) return null
+  return e <= s ? 1440 : e
+}
+
+const sortedSelected = computed(() =>
+  [...selectedSlots.value].sort((a, b) => (slotStartMin(a) ?? 0) - (slotStartMin(b) ?? 0))
+)
+const rangeStart = computed(() => sortedSelected.value[0]?.start_time || '')
+const rangeEnd = computed(() => {
+  const arr = sortedSelected.value
+  return arr.length ? arr[arr.length - 1].end_time : ''
+})
+const totalPrice = computed(() =>
+  selectedSlots.value.reduce((sum, s) => sum + (Number(s.price) || 0), 0)
+)
+const totalDurationLabel = computed(() => {
+  const arr = sortedSelected.value
+  if (!arr.length) return ''
+  const s = slotStartMin(arr[0])
+  const e = slotEndMin(arr[arr.length - 1])
+  if (s === null || e === null) return ''
+  return minutesLabel(e - s)
+})
+
+// selected range er thik age/pore er continuous khali slot
+const nextOptions = computed(() => {
+  const arr = sortedSelected.value
+  if (!arr.length) return { before: null, after: null }
+  const firstStart = slotStartMin(arr[0])
+  const lastEnd = slotEndMin(arr[arr.length - 1])
+  const chosen = new Set(arr.map((s) => s.id))
+  const avail = activeSlots.value.filter(
+    (s) => !chosen.has(s.id) && slotState(s).key === 'available'
+  )
+  return {
+    before: avail.find((s) => slotEndMin(s) === firstStart) || null,
+    after:  avail.find((s) => slotStartMin(s) === lastEnd) || null,
+  }
+})
+
+const addSlot = (slot) => {
+  if (!slot) return
+  if (selectedSlots.value.some((s) => s.id === slot.id)) return
+  selectedSlots.value = [...selectedSlots.value, slot]
+  errors.value = {}
+}
+const canRemove = (slot) => {
+  const arr = sortedSelected.value
+  return arr.length > 1 && (arr[0].id === slot.id || arr[arr.length - 1].id === slot.id)
+}
+const removeSlot = (slot) => {
+  if (!canRemove(slot)) return
+  selectedSlots.value = selectedSlots.value.filter((s) => s.id !== slot.id)
+}
+// ---------- /MULTI-HOUR BOOKING ----------
+
+const resetForm = () => {
+  form.value = { name: '', phone: '', transaction_id: '' }
+  screenshotFile.value = null
+  errors.value = {}
+  paymentMethod.value = ''
+  selectedSportId.value = ''
+  copied.value = false
+  bookingDone.value = false
+}
+
+const openBooking = (slot) => {
+  selectedSlots.value = [slot]
+  resetForm()
+  drawerOpen.value = true
+}
+
+const closeDrawer = () => {
+  if (submitting.value) return
+  drawerOpen.value = false
+}
+
+watch(drawerOpen, (val) => {
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = val ? 'hidden' : ''
+  }
+})
+
+const onKeydown = (e) => {
+  if (e.key === 'Escape' && drawerOpen.value) closeDrawer()
+}
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('scroll', onScroll)
+  if (typeof document !== 'undefined') document.body.style.overflow = ''
+})
+
+const selectPayment = (id) => {
+  paymentMethod.value = paymentMethod.value === id ? '' : id
+  copied.value = false
+}
+
+const copyNumber = async () => {
+  try {
+    await navigator.clipboard.writeText(paymentNumber.value)
+    copied.value = true
+    setTimeout(() => { copied.value = false }, 1800)
+  } catch (e) {
+    console.error('Copy failed', e)
+  }
+}
+
+const onScreenshot = (e) => {
+  const file = e.target.files && e.target.files[0]
+  screenshotFile.value = file || null
+}
+
+const validate = () => {
+  const err = {}
+  if (!form.value.name.trim()) err.name = 'Please enter your name'
+  if (!/^01[3-9]\d{8}$/.test(form.value.phone.trim())) err.phone = 'Please enter a valid 11-digit mobile number (01XXXXXXXXX)'
+  if (!paymentMethod.value) err.payment = 'Please select a payment method and complete the payment first'
+  if (!form.value.transaction_id.trim() || form.value.transaction_id.trim().length < 6) err.transaction_id = 'Please enter your Transaction ID'
+  errors.value = err
+  return Object.keys(err).length === 0
+}
+
+const submitBooking = () => {
+  if (!selectedSlots.value.length) return
+
+  // shob selected slot ekhono available kina check
+  for (const sel of selectedSlots.value) {
+    const fresh = localSlots.value.find((s) => s.id === sel.id)
+    if (fresh && slotState(fresh).key !== 'available') {
+      errors.value = {
+        slot_id: `The ${fmt12(sel.start_time)} slot is now ${slotState(fresh).label.toLowerCase()}. Please pick another time.`,
+      }
+      fetchSlots(currentDate.value)
+      return
+    }
+  }
+
+  if (!validate()) return
+
+  const method = selectedMethod.value
+  const methodKey =
+    method && method.provider !== 'custom'
+      ? method.provider
+      : String(method?.name || '').trim().toLowerCase()
+
+  const ids = sortedSelected.value.map((s) => s.id)
+
+  const data = new FormData()
+  data.append('slot_id', ids[0])                          // ager moto (backward compatible)
+  ids.forEach((id) => data.append('slot_ids[]', id))      // shob slot
+  data.append('date', currentDate.value)
+  data.append('name', form.value.name.trim())
+  data.append('phone', form.value.phone.trim())
+  data.append('payment_method', methodKey)
+  data.append('payment_type', paymentType.value)
+  data.append('transaction_id', form.value.transaction_id.trim())
+  data.append('amount', totalPrice.value)
+  // category optional, select korle tobei pathai
+  if (selectedSportId.value) data.append('sport_id', selectedSportId.value)
+  if (screenshotFile.value) data.append('screenshot', screenshotFile.value)
+
+  submitting.value = true
+  router.post(bookingEndpoint, data, {
+    forceFormData: true,
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => {
+      bookingDone.value = true
+      fetchSlots(currentDate.value)
+    },
+    onError: (errs) => {
+      errors.value = { ...errs }
+      if (errs && (errs.slot_id || errs.slot_ids || errs.message)) fetchSlots(currentDate.value)
+    },
+    onFinish: () => { submitting.value = false },
+  })
+}
+</script>
+
+<template>
+  <PublicLayout :title="`${siteName} — Home`">
+    <!-- Fonts (preconnect + display=swap) + browser tab icon (favicon) = settings table er logo -->
+    <Head>
+      <link head-key="preconnect-gfonts" rel="preconnect" href="https://fonts.googleapis.com" />
+      <link head-key="preconnect-gstatic" rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+      <link
+        head-key="cf-fonts"
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap"
+      />
+      <template v-if="logoUrl">
+        <link head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
+        <link head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
+      </template>
+    </Head>
+
+    <div class="cf-root cf-page">
+      <div ref="progressEl" class="cf-progress"></div>
+
+      <!-- ================= HERO ================= -->
+      <section class="cf-hero relative isolate overflow-hidden text-white">
+        <img
+          :src="heroImage"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+          class="absolute inset-0 -z-30 h-full w-full object-cover object-center"
+          @error="heroFailed = true"
+        />
+        <div class="cf-hero-tint absolute inset-0 -z-20"></div>
+
+        <div class="cf-blob cf-blob-a pointer-events-none absolute -left-24 top-1/3 -z-10 h-72 w-72 rounded-full"></div>
+        <div class="cf-blob cf-blob-b pointer-events-none absolute -right-20 bottom-10 -z-10 h-80 w-80 rounded-full"></div>
+
+        <div class="cf-ball pointer-events-none absolute right-[5%] top-6 -z-10 hidden md:block">
+          <svg class="h-14 w-14 drop-shadow-lg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#0B1634" stroke-width="4" />
+            <polygon points="50,30 68,43 61,64 39,64 32,43" fill="#0B1634" />
+            <path d="M50 30V8M68 43l22-8M61 64l14 18M39 64L25 82M32 43L10 35" stroke="#0B1634" stroke-width="4" fill="none" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <svg
+          class="cf-draw pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/20"
+          viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"
+          fill="none" stroke="currentColor" stroke-width="3"
+        >
+          <rect pathLength="1" x="40" y="40" width="1120" height="620" rx="4" />
+          <line pathLength="1" x1="600" y1="40" x2="600" y2="660" />
+          <circle pathLength="1" cx="600" cy="350" r="110" />
+          <circle cx="600" cy="350" r="6" fill="currentColor" />
+          <path pathLength="1" d="M40 220 H190 a130 130 0 0 1 0 260 H40" />
+          <path pathLength="1" d="M1160 220 H1010 a130 130 0 0 0 0 260 H1160" />
+        </svg>
+
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-20 pt-14 sm:gap-12 sm:px-6 sm:pb-24 sm:pt-20 md:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:pb-32 lg:pt-28">
+          <div>
+            <div class="cf-rise cf-d1 inline-flex items-center gap-2 rounded-full border border-white/40 px-3.5 py-1.5 text-xs font-semibold sm:text-sm">
+              <span class="relative flex h-2 w-2">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF6B1A] opacity-80"></span>
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-[#FF6B1A]"></span>
+              </span>
+              Indoor Football Facility
+            </div>
+
+            <h1 class="cf-rise cf-d2 cf-display mt-6 text-[3.5rem] font-black uppercase min-[400px]:text-7xl sm:mt-7 sm:text-8xl lg:text-9xl">
+              Book Your<br />
+              <span class="cf-or-hero cf-shimmer">Game Time</span>
+            </h1>
+
+            <p class="cf-rise cf-d3 mt-6 max-w-lg text-base leading-relaxed text-white/80 sm:mt-7 sm:text-lg">
+              Play with your friends, family or team. Book indoor football fields easily and enjoy the game, rain or shine!
+            </p>
+
+            <div class="cf-rise cf-d4 mt-8 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap min-[480px]:items-center sm:mt-9 sm:gap-4">
+              <!-- Book Now → Available Time Slots section e scroll -->
+              <a
+                href="#slots"
+                @click.prevent="goToSlots"
+                class="cf-btn cf-btn-or cf-pulse inline-flex w-full items-center justify-center gap-2 rounded-full px-8 py-3.5 min-[480px]:w-auto sm:py-4"
+              >
+                Book Now
+                <svg class="cf-nudge h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </a>
+              <a
+                href="#slots"
+                class="cf-btn cf-btn-white inline-flex w-full items-center justify-center rounded-full px-8 py-3.5 min-[480px]:w-auto sm:py-4"
+              >
+                See Time Slots
+              </a>
+            </div>
+
+            <div class="cf-rise cf-d5 mt-10 flex flex-wrap gap-x-6 gap-y-5 sm:mt-12 sm:gap-x-8">
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/50 sm:h-11 sm:w-11">
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+                <span class="text-sm font-semibold leading-snug text-white/90">Clean & Safe<br />Facilities</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/50 sm:h-11 sm:w-11">
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <span class="text-sm font-semibold leading-snug text-white/90">Flexible<br />Time Slots</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/50 sm:h-11 sm:w-11">
+                  <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <span class="text-sm font-semibold leading-snug text-white/90">Easy<br />Booking</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cf-rise cf-delay relative mx-auto w-full max-w-xl lg:max-w-none">
+            <div class="cf-panel relative rounded-md p-5 sm:p-7 md:p-8">
+              <div>
+                <h2 class="cf-display cf-t text-3xl font-extrabold sm:text-4xl">Find & Book a Field</h2>
+                <p class="cf-t-60 mt-2 text-sm leading-relaxed">
+                  Select your preferred location, date and time to book your game.
+                </p>
+              </div>
+
+              <div class="cf-chip cf-t-80 mt-4 inline-flex items-center gap-2 rounded px-3 py-1.5 text-xs font-semibold">
+                <svg class="cf-or h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Dhaka, Bangladesh
+              </div>
+
+              <div class="mt-5 space-y-3 sm:mt-6">
+                <div class="cf-field rounded-lg px-4 py-3 transition">
+                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Location</label>
+                  <div class="flex items-center gap-3">
+                    <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <select class="cf-t w-full min-w-0 appearance-none bg-transparent text-sm font-bold outline-none">
+                      <option class="text-slate-900">Dhanmondi</option>
+                    </select>
+                    <svg class="cf-t-40 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+                  <div class="cf-field rounded-lg px-4 py-3 transition">
+                    <label class="cf-t-60 mb-1 block text-xs font-semibold">Date</label>
+                    <div class="flex items-center gap-2">
+                      <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <input
+                        type="date"
+                        :value="currentDate"
+                        :min="todayIso"
+                        @change="onDateInput"
+                        class="cf-t w-full min-w-0 bg-transparent text-sm font-bold outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="cf-field rounded-lg px-4 py-3 transition">
+                    <label class="cf-t-60 mb-1 block text-xs font-semibold">Players</label>
+                    <div class="flex items-center gap-2">
+                      <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                      </svg>
+                      <select class="cf-t w-full min-w-0 appearance-none bg-transparent text-sm font-bold outline-none">
+                        <option class="text-slate-900">5 v 5</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                v-if="!loadingSlots && !localClosed && localCount > 0"
+                key="note-ok"
+                class="cf-pop cf-note cf-note-ok mt-5 rounded-md px-4 py-3.5"
+              >
+                <p class="cf-t flex items-center gap-2 text-sm font-bold">
+                  <svg class="cf-ok h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {{ localCount }} slot{{ localCount > 1 ? 's' : '' }} available
+                  <span class="cf-t-60 font-normal">on {{ displayLabel }}</span>
+                </p>
+                <button
+                  type="button"
+                  @click="goToSlots"
+                  class="cf-ok mt-2 inline-flex items-center gap-1.5 text-xs font-bold transition hover:gap-2.5"
+                >
+                  See Available Time Slots
+                  <svg class="cf-bob h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                  </svg>
+                </button>
+              </div>
+
+              <div
+                v-else-if="!loadingSlots && !localClosed && localCount === 0"
+                key="note-none"
+                class="cf-pop cf-note cf-note-warn mt-5 rounded-md px-4 py-3.5"
+              >
+                <p class="cf-t flex items-center gap-2 text-sm font-bold">
+                  <svg class="cf-or h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  No slots available on {{ displayLabel }}
+                </p>
+                <p class="cf-t-60 mt-1 text-xs">Try another date or check below for the full list.</p>
+              </div>
+
+              <div
+                v-else-if="!loadingSlots && localClosed"
+                key="note-closed"
+                class="cf-pop cf-note cf-note-warn mt-5 rounded-md px-4 py-3.5"
+              >
+                <p class="cf-t flex items-center gap-2 text-sm font-bold">
+                  <svg class="cf-or h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Booking is closed on {{ displayLabel }}
+                </p>
+              </div>
+
+              <div
+                v-else-if="loadingSlots"
+                key="note-loading"
+                class="cf-note cf-note-neutral cf-loading mt-5 rounded-md px-4 py-3.5 text-sm"
+              >
+                <span class="cf-t-70">Checking availability…</span>
+              </div>
+
+              <button
+                type="button"
+                @click="goToSlots"
+                class="cf-btn cf-btn-ink mt-5 flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3.5 sm:py-4"
+              >
+                <svg class="cf-bob h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+                See Available Time Slots
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="cf-bar h-2 bg-[#FF6B1A]"></div>
+      </section>
+
+      <!-- ================= FIELD DETAILS ================= -->
+      <section class="relative overflow-hidden py-14 sm:py-20 md:py-28">
+        <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
+          <div class="grid items-stretch gap-10 lg:grid-cols-2 lg:gap-14">
+            <div v-reveal:left class="relative">
+              <div class="cf-float-y absolute -bottom-3 -left-3 h-24 w-24 bg-[#FF6B1A] sm:-bottom-4 sm:-left-4 sm:h-32 sm:w-32"></div>
+              <div class="relative h-72 overflow-hidden rounded-md sm:h-96 lg:h-full lg:min-h-[28rem]">
+                <img
+                  :src="arenaImage"
+                  alt="Indoor field"
+                  loading="lazy"
+                  decoding="async"
+                  class="cf-kenburns h-full w-full object-cover object-center"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0B1634]/75 via-transparent to-transparent"></div>
+
+                <div class="absolute bottom-0 left-0 right-0 flex flex-wrap items-end justify-between gap-3 p-4 sm:p-5">
+                  <div class="cf-float-y rounded bg-[#FF6B1A] px-4 py-3 text-[#0B1634]">
+                    <p class="text-xs font-semibold text-[#0B1634]/75">Starting From</p>
+                    <p class="cf-display text-3xl font-extrabold leading-none sm:text-4xl">
+                      ৳ 600 <span class="text-sm font-semibold">/ hour</span>
+                    </p>
+                  </div>
+                  <span class="rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#0B1634]">Futsal (5v5)</span>
+                </div>
+              </div>
+            </div>
+
+            <div v-reveal:right class="flex flex-col justify-center">
+              <p class="cf-or text-sm font-extrabold">Indoor Field</p>
+              <h2 class="cf-display cf-t mt-3 text-5xl font-black uppercase sm:text-6xl md:text-7xl">
+                {{ siteName }}
+              </h2>
+
+              <div class="cf-t-75 mt-6 flex flex-wrap items-center gap-2.5 text-sm sm:gap-3">
+                <div class="cf-chip flex items-center gap-1.5 rounded px-3.5 py-2 font-semibold">
+                  <svg class="cf-or h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  Dhanmondi, Dhaka
+                </div>
+                <div class="cf-chip flex items-center gap-1.5 rounded px-3.5 py-2 font-semibold">
+                  <svg class="cf-or cf-twinkle h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                  4.8 (120+ reviews)
+                </div>
+                <div class="cf-chip flex items-center gap-1.5 rounded px-3.5 py-2 font-semibold">
+                  <svg class="cf-t-50 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                  </svg>
+                  Futsal Size (5v5 / 7v7)
+                </div>
+              </div>
+
+              <p class="cf-t-70 mt-6 max-w-lg text-base leading-relaxed sm:mt-7">
+                Our indoor football arena offers a premium playing experience with high-quality turf, proper lighting and a safe environment.
+              </p>
+
+              <div class="mt-7 grid grid-cols-1 gap-x-6 min-[420px]:grid-cols-2 sm:mt-8">
+                <div v-reveal="100" class="cf-amen cf-line-t flex items-center gap-3 py-4">
+                  <div class="cf-icon flex h-10 w-10 shrink-0 items-center justify-center rounded">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <span class="cf-t text-sm font-bold">Air Conditioned</span>
+                </div>
+                <div v-reveal="200" class="cf-amen cf-line-t flex items-center gap-3 py-4">
+                  <div class="cf-icon flex h-10 w-10 shrink-0 items-center justify-center rounded">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                  </div>
+                  <span class="cf-t text-sm font-bold">Clean & Safe</span>
+                </div>
+                <div v-reveal="300" class="cf-amen cf-line-t flex items-center gap-3 py-4">
+                  <div class="cf-icon flex h-10 w-10 shrink-0 items-center justify-center rounded">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                  </div>
+                  <span class="cf-t text-sm font-bold">Changing Room</span>
+                </div>
+                <div v-reveal="400" class="cf-amen cf-line-t flex items-center gap-3 py-4">
+                  <div class="cf-icon flex h-10 w-10 shrink-0 items-center justify-center rounded">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <span class="cf-t text-sm font-bold">Parking Available</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= AVAILABLE TIME SLOTS ================= -->
+      <section id="slots" class="cf-court relative isolate scroll-mt-16 overflow-hidden py-14 text-white sm:py-20 md:py-28">
+        <div class="cf-slots-glow pointer-events-none absolute inset-0 -z-10"></div>
+        <svg
+          class="cf-breathe pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/10"
+          viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"
+          fill="none" stroke="currentColor" stroke-width="3"
+        >
+          <line x1="600" y1="0" x2="600" y2="700" />
+          <circle class="cf-ring-spin" cx="600" cy="350" r="140" />
+          <circle cx="600" cy="350" r="6" fill="currentColor" />
+        </svg>
+
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+          <div v-reveal class="mb-8 flex flex-col gap-5 border-b border-white/15 pb-8 sm:mb-10 md:flex-row md:items-end md:justify-between md:gap-6">
+            <div class="flex items-center gap-4 sm:gap-5">
+              <div class="cf-wiggle flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FF6B1A] text-[#0B1634] shadow-[0_14px_30px_-12px_rgba(255,107,26,0.8)] sm:h-16 sm:w-16">
+                <svg class="h-7 w-7 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <h2 class="cf-display text-4xl font-black uppercase sm:text-5xl md:text-6xl">Available Time Slots</h2>
+                <p class="mt-1.5 text-sm text-white/70 sm:text-base">Pick a time and book instantly. Want to play longer? Add extra hours while booking.</p>
+              </div>
+            </div>
+
+            <div class="inline-flex items-center gap-2.5 self-start rounded-full bg-white px-5 py-2.5 text-sm font-extrabold text-[#0B1634] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.6)] md:self-auto">
+              <svg class="h-4 w-4 shrink-0 text-[#FF6B1A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              {{ displayLabel || today || 'Today' }}
+            </div>
+          </div>
+
+          <div v-if="loadingSlots" class="cf-state cf-loading rounded-2xl p-8 text-center text-white/80 sm:p-10">
+            Loading slots…
+          </div>
+
+          <div v-else-if="localClosed" class="cf-pop cf-state cf-state-warn rounded-2xl p-8 text-center sm:p-10">
+            Booking is closed on this date. Please select another date.
+          </div>
+
+          <div v-else-if="!activeSlots.length" class="cf-pop cf-state rounded-2xl p-8 text-center text-white/80 sm:p-10">
+            No slots available on this date.
+          </div>
+
+          <!-- shob slot ek grid e (category wise group nai) -->
+          <div v-else class="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+            <div
+              v-for="(slot, i) in activeSlots"
+              :key="slot.id"
+              v-reveal:zoom="(i % 4) * 90"
+              class="cf-tile flex flex-col"
+              :class="slotState(slot).key === 'available' ? 'cf-tile-on' : 'cf-tile-off'"
+            >
+              <div class="cf-tile-top p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
+                    :class="slotState(slot).badge"
+                  >
+                    <span
+                      class="h-1.5 w-1.5 rounded-full"
+                      :class="slotState(slot).key === 'available' ? 'cf-dot-ok' : 'cf-dot-off'"
+                    ></span>
+                    {{ slotState(slot).label }}
+                  </span>
+
+                  <span v-if="durationLabel(slot)" class="cf-dur inline-flex items-center gap-1 text-xs font-bold">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {{ durationLabel(slot) }}
+                  </span>
+                </div>
+
+                <p
+                  v-if="bookedByName(slot)"
+                  class="mt-2 truncate text-[11px] font-semibold text-[#0B1634]/60"
+                  :title="bookedByName(slot)"
+                >
+                  👤 {{ bookedByName(slot) }}
+                </p>
+
+                <div class="cf-track mt-6">
+                  <span class="cf-track-dot"></span>
+                  <span class="cf-track-line"></span>
+                  <span class="cf-track-dot"></span>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <p class="cf-display cf-t text-[1.6rem] font-extrabold leading-none">{{ fmt12(slot.start_time) }}</p>
+                  <p class="cf-display cf-t-60 text-[1.6rem] font-bold leading-none">{{ fmt12(slot.end_time) }}</p>
+                </div>
+              </div>
+
+              <div class="relative">
+                <span class="cf-notch cf-notch-l"></span>
+                <span class="cf-notch cf-notch-r"></span>
+                <div class="cf-dash mx-6 border-t-2 border-dashed"></div>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 p-5 sm:p-6">
+                <p class="cf-display cf-price text-4xl font-extrabold leading-none">৳{{ slot.price }}</p>
+
+                <button
+                  v-if="slotState(slot).key === 'available'"
+                  type="button"
+                  @click="openBooking(slot)"
+                  class="cf-btn cf-btn-or cf-book inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs"
+                >
+                  Book
+                  <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </button>
+                <span
+                  v-else
+                  class="cf-st-off inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-bold"
+                >
+                  {{ slotState(slot).key === 'past' ? 'Passed' : slotState(slot).label }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= WHY CHOOSE ================= -->
+      <section class="cf-defer relative overflow-hidden py-14 sm:py-20 md:py-28">
+        <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 v-reveal class="cf-display cf-t text-5xl font-black uppercase sm:text-6xl md:text-7xl">
+            Why Choose
+            <span class="cf-or">{{ siteName }}?</span>
+          </h2>
+
+          <div class="cf-line-t mt-10 grid grid-cols-1 min-[520px]:grid-cols-2 sm:mt-14 lg:grid-cols-4">
+            <div v-reveal="0" class="cf-why py-7 sm:px-7">
+              <div class="cf-icon flex h-14 w-14 items-center justify-center rounded">
+                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                </svg>
+              </div>
+              <h3 class="cf-display cf-t mt-5 text-3xl font-extrabold">Premium Facility</h3>
+              <p class="cf-t-65 mt-2 text-sm leading-relaxed">
+                Well-maintained indoor play arena with quality equipment.
+              </p>
+            </div>
+
+            <div v-reveal="120" class="cf-why py-7 sm:px-7">
+              <div class="cf-icon flex h-14 w-14 items-center justify-center rounded">
+                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 class="cf-display cf-t mt-5 text-3xl font-extrabold">Easy Booking</h3>
+              <p class="cf-t-65 mt-2 text-sm leading-relaxed">
+                Book your preferred slot online in just a few clicks.
+              </p>
+            </div>
+
+            <div v-reveal="240" class="cf-why py-7 sm:px-7">
+              <div class="cf-icon flex h-14 w-14 items-center justify-center rounded">
+                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 class="cf-display cf-t mt-5 text-3xl font-extrabold">Best Price</h3>
+              <p class="cf-t-65 mt-2 text-sm leading-relaxed">
+                Affordable pricing suitable for everyone.
+              </p>
+            </div>
+
+            <div v-reveal="360" class="cf-why py-7 sm:px-7">
+              <div class="cf-icon flex h-14 w-14 items-center justify-center rounded">
+                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </div>
+              <h3 class="cf-display cf-t mt-5 text-3xl font-extrabold">24/7 Support</h3>
+              <p class="cf-t-65 mt-2 text-sm leading-relaxed">
+                Dedicated support whenever you need assistance.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= GALLERY (Marquee) ================= -->
+      <section class="cf-bg2 cf-defer relative overflow-hidden py-14 sm:py-20 md:py-28">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 v-reveal class="cf-display cf-t text-5xl font-black uppercase sm:text-6xl md:text-7xl">
+            {{ siteName }}
+            <span class="cf-or">Gallery</span>
+          </h2>
+
+          <p v-if="!galleryImages.length" class="cf-t-50 mt-10 text-sm sm:mt-12">
+            No gallery images available yet.
+          </p>
+
+          <div
+            v-else
+            class="cf-gallery-marquee mt-10 sm:mt-14"
+            :class="{ 'cf-gallery-static': galleryTrackItems.length <= 1 }"
+          >
+            <div class="cf-gallery-fade cf-gallery-fade-l"></div>
+            <div class="cf-gallery-fade cf-gallery-fade-r"></div>
+
+            <div class="cf-gallery-track">
+              <div
+                v-for="item in galleryTrackItems"
+                :key="item.key"
+                class="cf-gallery-item"
+              >
+                <img
+                  :src="item.image.url"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="cf-gallery-img"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CTA ================= -->
+      <section class="cf-defer relative isolate overflow-hidden bg-[#FF6B1A] px-4 py-16 text-center text-[#0B1634] sm:px-6 sm:py-24 md:py-32">
+        <svg
+          class="cf-breathe pointer-events-none absolute inset-0 -z-10 h-full w-full text-[#0B1634]/15"
+          viewBox="0 0 800 400"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <line x1="400" y1="0" x2="400" y2="400" />
+          <circle class="cf-ring-spin" cx="400" cy="200" r="90" />
+          <rect x="0" y="110" width="110" height="180" />
+          <rect x="690" y="110" width="110" height="180" />
+        </svg>
+
+        <div class="relative mx-auto max-w-4xl">
+          <p class="cf-float-y inline-block rounded-full border-2 border-[#0B1634] px-4 py-1.5 text-sm font-bold">
+            🏸 {{ siteName }}
+          </p>
+
+          <h2 v-reveal:zoom class="cf-display mt-6 text-6xl font-black uppercase sm:mt-7 sm:text-8xl md:text-9xl">
+            Ready to Book Your<br class="hidden md:block" />
+            <span>Indoor Slot?</span>
+          </h2>
+
+          <p v-reveal="150" class="mx-auto mt-5 max-w-2xl text-sm font-medium leading-relaxed text-[#0B1634]/80 sm:mt-6 sm:text-base md:text-lg">
+            Experience a premium indoor sports environment with hassle-free online booking.
+            Reserve your preferred badminton court in just a few clicks and enjoy playing
+            with your friends.
+          </p>
+
+          <div v-reveal="300" class="mt-9 flex flex-col items-center justify-center gap-3 sm:mt-11 sm:flex-row sm:gap-4">
+            <!-- Book Now → Available Time Slots section e scroll -->
+            <a
+              href="#slots"
+              @click.prevent="goToSlots"
+              class="cf-btn cf-pulse-dark inline-flex w-full items-center justify-center rounded-full bg-[#0B1634] px-10 py-3.5 text-white hover:bg-[#13214A] sm:w-auto sm:py-4"
+            >
+              Book Now
+            </a>
+
+            <a
+              href="/contact"
+              class="cf-btn inline-flex w-full items-center justify-center rounded-full border-2 border-[#0B1634] px-10 py-3.5 text-[#0B1634] hover:bg-[#0B1634] hover:text-white sm:w-auto sm:py-4"
+            >
+              Contact
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FOOTER ================= -->
+      <PublicFooter />
+    </div>
+
+    <!-- ================= BOOKING DRAWER ================= -->
+    <Teleport to="body">
+      <Transition name="cf-fade">
+        <div
+          v-if="drawerOpen"
+          class="fixed inset-0 z-[100] bg-[#0B1634]/75"
+          @click="closeDrawer"
+        ></div>
+      </Transition>
+
+      <Transition name="cf-slide">
+        <aside
+          v-if="drawerOpen"
+          class="cf-root cf-page fixed right-0 top-0 z-[101] flex h-full w-full max-w-md flex-col shadow-2xl"
+        >
+          <div class="cf-court flex items-center justify-between border-b-4 border-[#FF6B1A] px-5 py-4 text-white sm:px-6">
+            <div>
+              <h3 class="cf-display text-3xl font-extrabold uppercase">Booking Summary</h3>
+              <p class="text-xs text-white/70">Review the details and complete your payment</p>
+            </div>
+            <button
+              type="button"
+              @click="closeDrawer"
+              class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/50 text-white transition duration-300 hover:rotate-90 hover:bg-white hover:text-[#0B1634]"
+              aria-label="Close"
+            >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div v-if="bookingDone" class="flex flex-1 flex-col items-center justify-center px-6 text-center">
+            <div class="cf-success flex h-16 w-16 items-center justify-center rounded-full bg-[#FF6B1A] text-[#0B1634]">
+              <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path class="cf-check" pathLength="1" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h4 class="cf-pop cf-display cf-t mt-5 text-4xl font-extrabold uppercase">Booking Request Submitted!</h4>
+            <p class="cf-pop cf-t-70 mt-2 text-sm leading-relaxed">
+              Your booking will be confirmed after your payment is verified.
+            </p>
+            <button
+              type="button"
+              @click="closeDrawer"
+              class="cf-btn cf-btn-ink mt-6 rounded-full px-8 py-3 text-sm"
+            >
+              Close
+            </button>
+          </div>
+
+          <div v-else class="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+            <div class="cf-pop cf-receipt rounded-md p-4">
+              <div class="space-y-3 text-sm">
+                <div class="flex items-center justify-between">
+                  <span class="cf-t-60">Category</span>
+                  <span class="cf-t font-bold">{{ selectedSportName || 'Any (Open)' }}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="cf-t-60">Date</span>
+                  <span class="cf-t font-bold">{{ formatLabel(currentDate) }}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="cf-t-60">Time</span>
+                  <span class="cf-t font-bold">
+                    {{ fmt12(rangeStart) }} – {{ fmt12(rangeEnd) }}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="cf-t-60">Duration</span>
+                  <span class="cf-t font-bold">{{ totalDurationLabel || '—' }}</span>
+                </div>
+                <div class="cf-dash border-t-2 border-dashed"></div>
+                <div class="flex items-center justify-between">
+                  <span class="cf-t font-bold">Total Amount</span>
+                  <span class="cf-display cf-price text-3xl font-extrabold">৳{{ totalPrice }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Play Time: continuous extra ghonta add/remove (kono limit nai) -->
+            <div class="mt-5">
+              <p class="cf-t mb-2 text-sm font-bold">
+                Play Time
+                <span class="cf-t-60 text-xs font-semibold">(add as many hours as you like)</span>
+              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  v-if="nextOptions.before"
+                  type="button"
+                  class="cf-add"
+                  @click="addSlot(nextOptions.before)"
+                >
+                  + {{ fmt12(nextOptions.before.start_time) }} – {{ fmt12(nextOptions.before.end_time) }} · ৳{{ nextOptions.before.price }}
+                </button>
+
+                <span v-for="s in sortedSelected" :key="s.id" class="cf-sel">
+                  {{ fmt12(s.start_time) }} – {{ fmt12(s.end_time) }}
+                  <button
+                    v-if="canRemove(s)"
+                    type="button"
+                    class="cf-sel-x"
+                    :aria-label="`Remove ${fmt12(s.start_time)} slot`"
+                    @click="removeSlot(s)"
+                  >×</button>
+                </span>
+
+                <button
+                  v-if="nextOptions.after"
+                  type="button"
+                  class="cf-add"
+                  @click="addSlot(nextOptions.after)"
+                >
+                  + {{ fmt12(nextOptions.after.start_time) }} – {{ fmt12(nextOptions.after.end_time) }} · ৳{{ nextOptions.after.price }}
+                </button>
+              </div>
+              <p v-if="!nextOptions.before && !nextOptions.after" class="cf-t-60 mt-2 text-xs leading-relaxed">
+                No more continuous slot is free right before or after this time.
+              </p>
+            </div>
+
+            <!-- Category select (optional) -->
+            <div v-if="sports.length" class="mt-5">
+              <p class="cf-t mb-2 text-sm font-bold">
+                Category
+                <span class="cf-t-60 text-xs font-semibold">(Optional)</span>
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="cf-cat"
+                  :class="{ 'cf-cat-on': !selectedSportId }"
+                  @click="selectedSportId = ''"
+                >
+                  Any / Not sure
+                </button>
+                <button
+                  v-for="s in sports"
+                  :key="s.id"
+                  type="button"
+                  class="cf-cat"
+                  :class="{ 'cf-cat-on': String(selectedSportId) === String(s.id) }"
+                  @click="selectSport(s.id)"
+                >
+                  {{ s.name }}
+                </button>
+              </div>
+              <p class="cf-t-60 mt-2 text-xs leading-relaxed">
+                You don't have to choose — you can play whichever game you like at your booked time.
+              </p>
+              <p v-if="errors.sport_id" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.sport_id }}</p>
+            </div>
+
+            <div class="mt-5 space-y-3">
+              <div>
+                <div class="cf-field rounded-lg px-4 py-3 transition">
+                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Name</label>
+                  <input
+                    v-model="form.name"
+                    type="text"
+                    placeholder="Your name"
+                    class="cf-t w-full bg-transparent text-sm font-bold outline-none"
+                  />
+                </div>
+                <p v-if="errors.name" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.name }}</p>
+              </div>
+
+              <div>
+                <div class="cf-field rounded-lg px-4 py-3 transition">
+                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Mobile Number</label>
+                  <input
+                    v-model="form.phone"
+                    type="tel"
+                    inputmode="numeric"
+                    maxlength="11"
+                    placeholder="01XXXXXXXXX"
+                    class="cf-t w-full bg-transparent text-sm font-bold outline-none"
+                  />
+                </div>
+                <p v-if="errors.phone" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.phone }}</p>
+              </div>
+            </div>
+
+            <!-- ===== Payment Method (backend settings theke) ===== -->
+            <div class="mt-6">
+              <p class="cf-t mb-2 text-sm font-bold">Payment Method</p>
+
+              <p v-if="!paymentMethodList.length" class="cf-t-60 rounded-lg px-4 py-3 text-xs cf-field">
+                No payment method available right now. Please contact us.
+              </p>
+
+              <div v-else class="grid grid-cols-2 gap-3">
+                <button
+                  v-for="m in paymentMethodList"
+                  :key="m.id"
+                  type="button"
+                  @click="selectPayment(m.id)"
+                  class="flex items-center justify-between rounded-lg px-4 py-3.5 text-left text-white transition hover:-translate-y-0.5"
+                  :class="paymentMethod === m.id ? 'ring-2 ring-[#FF6B1A] ring-offset-2' : (paymentMethod ? 'opacity-60' : '')"
+                  :style="{ background: m.color }"
+                >
+                  <span class="flex min-w-0 items-center gap-2.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/20 text-sm font-extrabold">{{ m.name.charAt(0).toUpperCase() }}</span>
+                    <span class="min-w-0">
+                      <span class="block truncate text-sm font-bold">{{ m.name }}</span>
+                      <span class="block text-[10px] font-semibold uppercase tracking-wide text-white/80">{{ m.type }}</span>
+                    </span>
+                  </span>
+                  <svg v-if="paymentMethod === m.id" class="cf-pop h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+              </div>
+              <p v-if="errors.payment" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.payment }}</p>
+
+              <div v-if="selectedMethod" :key="paymentMethod" class="cf-pop cf-receipt mt-3 rounded-md p-4">
+                <p class="cf-t-70 text-xs leading-relaxed">
+                  Please <b class="cf-t">{{ typeAction(paymentType) }}</b> to this {{ paymentLabel }}
+                  <b class="cf-t">{{ paymentType }}</b> number:
+                </p>
+                <div
+                  class="mt-2 flex items-center justify-between gap-3 rounded-md px-4 py-3"
+                  :style="{ background: paymentColor + '1A', border: '1px solid ' + paymentColor + '4D' }"
+                >
+                  <span class="cf-display cf-t break-all text-2xl font-extrabold tracking-wide">{{ paymentNumber || '—' }}</span>
+                  <button
+                    v-if="paymentNumber"
+                    type="button"
+                    @click="copyNumber"
+                    class="shrink-0 rounded-full px-3 py-1.5 text-xs font-bold text-white transition active:scale-90"
+                    :style="{ background: paymentColor }"
+                  >
+                    {{ copied ? 'Copied ✓' : 'Copy' }}
+                  </button>
+                </div>
+                <p class="cf-t-70 mt-3 text-xs leading-relaxed">
+                  Amount: <b class="cf-or">৳{{ totalPrice }}</b>. After sending the payment, enter the
+                  <b class="cf-t">Transaction ID</b> below.
+                </p>
+                <p v-if="selectedMethod.instructions" class="cf-t-60 mt-2 text-xs leading-relaxed">
+                  {{ selectedMethod.instructions }}
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-5 space-y-3">
+              <div>
+                <div class="cf-field rounded-lg px-4 py-3 transition">
+                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Transaction ID</label>
+                  <input
+                    v-model="form.transaction_id"
+                    type="text"
+                    placeholder="e.g. 9A7B6C5D4E"
+                    class="cf-t w-full bg-transparent text-sm font-bold uppercase outline-none"
+                  />
+                </div>
+                <p v-if="errors.transaction_id" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.transaction_id }}</p>
+              </div>
+
+              <div>
+                <label class="cf-field flex cursor-pointer items-center justify-between gap-3 rounded-lg px-4 py-3 transition">
+                  <span class="min-w-0">
+                    <span class="cf-t-60 block text-xs font-semibold">Payment Screenshot (Optional)</span>
+                    <span class="cf-t mt-1 block truncate text-sm font-bold">
+                      {{ screenshotFile ? screenshotFile.name : 'Choose image…' }}
+                    </span>
+                  </span>
+                  <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4-4a3 3 0 014 0l4 4m-2-2l1-1a3 3 0 014 0l2 2M4 20h16a2 2 0 002-2V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <input type="file" accept="image/*" class="hidden" @change="onScreenshot" />
+                </label>
+                <p v-if="errors.screenshot" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.screenshot }}</p>
+              </div>
+            </div>
+
+            <p v-if="errors.slot_id || errors.slot_ids || errors.date || errors.message" class="cf-pop mt-3 px-2 rounded bg-red-50 py-2 text-xs font-semibold text-red-600">
+              {{ errors.slot_id || errors.slot_ids || errors.date || errors.message }}
+            </p>
+          </div>
+
+          <div v-if="!bookingDone" class="cf-line-t px-5 py-4 sm:px-6">
+            <button
+              type="button"
+              @click="submitBooking"
+              :disabled="submitting"
+              class="cf-btn cf-btn-or flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3.5 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {{ submitting ? 'Submitting…' : 'Confirm Booking' }}
+            </button>
+          </div>
+        </aside>
+      </Transition>
+    </Teleport>
+  </PublicLayout>
+</template>
+
+<style>
+:root {
+  color-scheme: light;
+  --cf-bg: 238 241 248;
+  --cf-bg2: 222 229 244;
+  --cf-court: 29 63 143;
+  --cf-t: 11 22 52;
+  --cf-card: 255 255 255;
+  --cf-line: 11 22 52;
+  --cf-or: 255 107 26;
+  --cf-or-text: 196 62 0;
+  --cf-ok: 21 128 61;
+  --cf-field: 11 22 52;
+  --cf-field-a: 0.05;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --cf-bg: 9 16 38;
+  --cf-bg2: 13 24 56;
+  --cf-court: 22 48 120;
+  --cf-t: 236 241 255;
+  --cf-card: 18 31 72;
+  --cf-line: 236 241 255;
+  --cf-or: 255 107 26;
+  --cf-or-text: 255 138 70;
+  --cf-ok: 74 222 128;
+  --cf-field: 236 241 255;
+  --cf-field-a: 0.07;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --cf-bg: 9 16 38;
+    --cf-bg2: 13 24 56;
+    --cf-court: 22 48 120;
+    --cf-t: 236 241 255;
+    --cf-card: 18 31 72;
+    --cf-line: 236 241 255;
+    --cf-or: 255 107 26;
+    --cf-or-text: 255 138 70;
+    --cf-ok: 74 222 128;
+    --cf-field: 236 241 255;
+    --cf-field-a: 0.07;
+  }
+}
+
+.cf-root { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; overflow-x: hidden; }
+.cf-display { font-family: 'Big Shoulders Display', 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; line-height: 0.95; letter-spacing: 0.005em; }
+.cf-page { background: rgb(var(--cf-bg)); color: rgb(var(--cf-t)); transition: background-color 0.3s ease, color 0.3s ease; }
+.cf-bg2 { background: rgb(var(--cf-bg2)); }
+.cf-court { background: rgb(var(--cf-court)); }
+
+/* ⚡ Screen er bahire thaka section gulo render skip kore — page onek halka hoy */
+.cf-defer { content-visibility: auto; contain-intrinsic-size: auto 700px; }
+
+.cf-t { color: rgb(var(--cf-t)); }
+.cf-t-80 { color: rgb(var(--cf-t) / 0.8); }
+.cf-t-75 { color: rgb(var(--cf-t) / 0.75); }
+.cf-t-70 { color: rgb(var(--cf-t) / 0.7); }
+.cf-t-65 { color: rgb(var(--cf-t) / 0.65); }
+.cf-t-60 { color: rgb(var(--cf-t) / 0.6); }
+.cf-t-50 { color: rgb(var(--cf-t) / 0.5); }
+.cf-t-40 { color: rgb(var(--cf-t) / 0.4); }
+.cf-or { color: rgb(var(--cf-or-text)); }
+.cf-ok { color: rgb(var(--cf-ok)); }
+.cf-or-hero { color: rgb(var(--cf-or)); }
+.cf-price { color: rgb(var(--cf-or-text)); }
+
+.cf-hero { background: rgb(29 63 143); }
+.cf-hero-tint { background: linear-gradient(100deg, rgb(20 46 118 / 0.96) 0%, rgb(29 63 143 / 0.9) 55%, rgb(29 63 143 / 0.8) 100%); }
+:root.dark .cf-hero-tint { background: linear-gradient(100deg, rgb(9 20 56 / 0.97) 0%, rgb(14 34 92 / 0.92) 55%, rgb(14 34 92 / 0.82) 100%); }
+
+.cf-panel {
+  background: rgb(var(--cf-card));
+  color: rgb(var(--cf-t));
+  border-top: 6px solid rgb(var(--cf-or));
+  box-shadow: 0 0 0 1px rgb(var(--cf-line) / 0.12);
+}
+.cf-chip { background: transparent; border: 1px solid rgb(var(--cf-line) / 0.22); }
+.cf-field { background: rgb(var(--cf-field) / var(--cf-field-a)); border: 1px solid rgb(var(--cf-line) / 0.15); }
+.cf-field:focus-within { border-color: rgb(var(--cf-or)); box-shadow: 0 0 0 2px rgb(var(--cf-or) / 0.35); }
+.cf-receipt { background: rgb(var(--cf-card)); border: 1px solid rgb(var(--cf-line) / 0.15); }
+.cf-line-t { border-top: 1px solid rgb(var(--cf-line) / 0.18); }
+.cf-dash { border-color: rgb(var(--cf-line) / 0.25); }
+.cf-icon { color: rgb(var(--cf-or-text)); border: 2px solid rgb(var(--cf-or)); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, color 0.25s ease; }
+
+.cf-why { border-bottom: 1px solid rgb(var(--cf-line) / 0.18); }
+@media (min-width: 1024px) {
+  .cf-why { border-bottom: 0; border-left: 1px solid rgb(var(--cf-line) / 0.18); }
+  .cf-why:first-child { border-left: 0; padding-left: 0; }
+}
+
+.cf-note { border-left: 4px solid; }
+.cf-note-ok { background: rgb(var(--cf-ok) / 0.12); border-color: rgb(var(--cf-ok)); }
+.cf-note-warn { background: rgb(var(--cf-or) / 0.12); border-color: rgb(var(--cf-or)); }
+.cf-note-neutral { background: rgb(var(--cf-t) / 0.06); border-color: rgb(var(--cf-t) / 0.3); }
+
+.cf-btn { font-weight: 800; transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease; }
+.cf-btn:hover { transform: translateY(-2px); }
+.cf-btn:active { transform: translateY(0); }
+.cf-btn:focus-visible { outline: 3px solid rgb(var(--cf-or)); outline-offset: 3px; }
+.cf-btn-or { background: rgb(var(--cf-or)); color: #0B1634; }
+.cf-btn-or:hover { background: #FF8240; }
+.cf-btn-white { border: 2px solid rgb(255 255 255 / 0.7); color: #fff; }
+.cf-btn-white:hover { background: #fff; color: #0B1634; }
+.cf-btn-ink { background: rgb(var(--cf-t)); color: rgb(var(--cf-bg)); }
+.cf-btn-ink:hover { background: rgb(var(--cf-or)); color: #0B1634; }
+
+.cf-slots-glow { background: radial-gradient(60% 55% at 50% 0%, rgb(255 255 255 / 0.14), transparent 70%); }
+.cf-state { border: 1.5px dashed rgb(255 255 255 / 0.35); background: rgb(255 255 255 / 0.06); }
+.cf-state-warn { border-color: rgb(var(--cf-or) / 0.85); background: rgb(var(--cf-or) / 0.14); color: #fff; }
+
+/* ============ CATEGORY CHIPS (booking drawer) ============ */
+.cf-cat {
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: rgb(var(--cf-t));
+  background: transparent;
+  border: 1.5px solid rgb(var(--cf-line) / 0.25);
+  transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.cf-cat:hover { border-color: rgb(var(--cf-or)); transform: translateY(-1px); }
+.cf-cat:focus-visible { outline: 3px solid rgb(var(--cf-or)); outline-offset: 2px; }
+.cf-cat-on { background: rgb(var(--cf-or)); color: #0B1634; border-color: rgb(var(--cf-or)); }
+/* ============ /CATEGORY CHIPS ============ */
+
+/* ============ MULTI-HOUR (Play Time chips) ============ */
+.cf-sel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: rgb(var(--cf-or));
+  color: #0B1634;
+}
+.cf-sel-x {
+  display: inline-flex;
+  width: 1.2rem;
+  height: 1.2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgb(11 22 52 / 0.15);
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: background-color 0.2s ease;
+}
+.cf-sel-x:hover { background: rgb(11 22 52 / 0.32); }
+.cf-sel-x:focus-visible { outline: 2px solid #0B1634; outline-offset: 2px; }
+.cf-add {
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: rgb(var(--cf-or-text));
+  background: transparent;
+  border: 1.5px dashed rgb(var(--cf-or));
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+.cf-add:hover { background: rgb(var(--cf-or) / 0.12); transform: translateY(-1px); }
+.cf-add:focus-visible { outline: 3px solid rgb(var(--cf-or)); outline-offset: 2px; }
+/* ============ /MULTI-HOUR ============ */
+
+.cf-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgb(var(--cf-card));
+  color: rgb(var(--cf-t));
+  box-shadow: 0 22px 40px -26px rgb(0 0 0 / 0.6);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.cf-tile-on:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 2px rgb(var(--cf-or)), 0 28px 46px -24px rgb(var(--cf-or) / 0.6);
+}
+.cf-tile-on .cf-tile-top { background: linear-gradient(180deg, rgb(var(--cf-or) / 0.1), transparent 75%); }
+.cf-tile-off { opacity: 0.6; filter: saturate(0.35); }
+
+.cf-notch {
+  position: absolute;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgb(var(--cf-court));
+}
+.cf-notch-l { left: -11px; }
+.cf-notch-r { right: -11px; }
+
+.cf-track { display: flex; align-items: center; }
+.cf-track-dot { flex-shrink: 0; width: 10px; height: 10px; border-radius: 9999px; background: rgb(var(--cf-or)); box-shadow: 0 0 0 4px rgb(var(--cf-or) / 0.18); }
+.cf-track-line { flex: 1; height: 2px; margin: 0 6px; background: linear-gradient(90deg, rgb(var(--cf-or)), rgb(var(--cf-t) / 0.18)); border-radius: 2px; }
+.cf-tile-off .cf-track-dot { background: rgb(var(--cf-t) / 0.35); box-shadow: none; }
+.cf-tile-off .cf-track-line { background: rgb(var(--cf-t) / 0.18); }
+
+.cf-dur { color: rgb(var(--cf-t) / 0.6); }
+.cf-book { box-shadow: 0 12px 24px -12px rgb(var(--cf-or) / 0.9); }
+.cf-st-ok { color: rgb(var(--cf-ok)); background: rgb(var(--cf-ok) / 0.14); }
+.cf-st-off { color: rgb(var(--cf-t) / 0.6); background: rgb(var(--cf-t) / 0.08); }
+.cf-st-pen { color: #b45309; background: rgba(245, 158, 11, 0.18); }
+/* ⚡ static dot (prottek slot e infinite box-shadow animation chhilo — bondho) */
+.cf-dot-ok { background: rgb(var(--cf-ok)); box-shadow: 0 0 0 3px rgb(var(--cf-ok) / 0.2); }
+.cf-dot-off { background: rgb(var(--cf-t) / 0.4); }
+
+.cf-photo { border: 6px solid rgb(var(--cf-card)); border-radius: 2px; background: rgb(var(--cf-card)); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease; }
+.cf-photo:hover { transform: rotate(-1.2deg) scale(1.03); z-index: 5; box-shadow: 0 24px 40px -18px rgb(0 0 0 / 0.55); }
+
+@keyframes cf-rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cf-rise { animation: cf-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.cf-delay { animation-delay: 0.15s; }
+.cf-d1 { animation-delay: 0.05s; }
+.cf-d2 { animation-delay: 0.18s; }
+.cf-d3 { animation-delay: 0.32s; }
+.cf-d4 { animation-delay: 0.46s; }
+.cf-d5 { animation-delay: 0.6s; }
+
+.cf-fade-enter-active, .cf-fade-leave-active { transition: opacity 0.3s ease; }
+.cf-fade-enter-from, .cf-fade-leave-to { opacity: 0; }
+.cf-slide-enter-active, .cf-slide-leave-active { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.cf-slide-enter-from, .cf-slide-leave-to { transform: translateX(100%); }
+
+html { scroll-behavior: smooth; }
+
+.cf-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 90;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, rgb(var(--cf-or)), #FFC38A);
+  box-shadow: 0 0 12px rgb(var(--cf-or) / 0.8);
+  pointer-events: none;
+  will-change: transform;
+}
+
+@keyframes cf-reveal-up    { from { opacity: 0; transform: translateY(44px) scale(0.97); } }
+@keyframes cf-reveal-left  { from { opacity: 0; transform: translateX(-64px); } }
+@keyframes cf-reveal-right { from { opacity: 0; transform: translateX(64px); } }
+@keyframes cf-reveal-zoom  { from { opacity: 0; transform: scale(0.8) translateY(30px); } }
+.cf-reveal:not(.cf-in) { opacity: 0; }
+.cf-reveal.cf-in { animation: cf-reveal-up 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.cf-reveal-left.cf-in  { animation-name: cf-reveal-left; }
+.cf-reveal-right.cf-in { animation-name: cf-reveal-right; }
+.cf-reveal-zoom.cf-in  { animation-name: cf-reveal-zoom; animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1); }
+
+@keyframes cf-drawline { to { stroke-dashoffset: 0; } }
+.cf-draw > * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cf-drawline 2.6s ease-out 0.3s forwards; }
+.cf-draw > circle:not([pathLength]) { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+
+@keyframes cf-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(70px, -50px) scale(1.25); }
+}
+/* ⚡ filter: blur() remove kora hoyeche (onek heavy) — radial-gradient e already soft */
+.cf-blob { background: radial-gradient(circle, rgb(255 107 26 / 0.4), transparent 70%); animation: cf-drift 9s ease-in-out infinite alternate; will-change: transform; }
+.cf-blob-b { background: radial-gradient(circle, rgb(120 170 255 / 0.35), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
+
+@keyframes cf-ball-float {
+  0%   { transform: translateY(0) rotate(0deg); }
+  50%  { transform: translateY(18px) rotate(180deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+.cf-ball { animation: cf-ball-float 6s ease-in-out infinite; opacity: 0.95; will-change: transform; }
+
+@keyframes cf-shine { to { background-position: 200% center; } }
+.cf-shimmer {
+  background: linear-gradient(90deg, #FF6B1A 0%, #FFD2A8 25%, #FF6B1A 50%, #FFD2A8 75%, #FF6B1A 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: cf-shine 3.5s linear infinite;
+}
+
+@keyframes cf-ring {
+  0%   { box-shadow: 0 0 0 0 rgb(var(--cf-or) / 0.6); }
+  70%  { box-shadow: 0 0 0 16px rgb(var(--cf-or) / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(var(--cf-or) / 0); }
+}
+@keyframes cf-ring-dark {
+  0%   { box-shadow: 0 0 0 0 rgb(11 22 52 / 0.5); }
+  70%  { box-shadow: 0 0 0 16px rgb(11 22 52 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(11 22 52 / 0); }
+}
+.cf-pulse { animation: cf-ring 2.2s ease-out infinite; }
+.cf-pulse-dark { animation: cf-ring-dark 2.2s ease-out infinite; }
+
+@keyframes cf-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes cf-bob   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+.cf-nudge { animation: cf-nudge 1.2s ease-in-out infinite; }
+.cf-bob { animation: cf-bob 1.2s ease-in-out infinite; }
+
+@keyframes cf-sweep { from { background-position: -30% 0; } to { background-position: 130% 0; } }
+.cf-bar {
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  background-size: 30% 100%;
+  background-repeat: no-repeat;
+  animation: cf-sweep 2.8s linear infinite;
+}
+
+@keyframes cf-pop { from { opacity: 0; transform: scale(0.92) translateY(8px); } }
+.cf-pop { animation: cf-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+
+@keyframes cf-loadpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.cf-loading { animation: cf-loadpulse 1.2s ease-in-out infinite; }
+
+@keyframes cf-float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.cf-float-y { animation: cf-float-y 3.4s ease-in-out infinite; }
+
+@keyframes cf-kenburns { from { transform: scale(1); } to { transform: scale(1.12); } }
+.cf-kenburns { animation: cf-kenburns 14s ease-in-out infinite alternate; will-change: transform; }
+
+@keyframes cf-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.3) rotate(18deg); } }
+.cf-twinkle { animation: cf-twinkle 2s ease-in-out infinite; }
+
+@keyframes cf-wiggle { 0%, 88%, 100% { transform: rotate(0deg); } 91% { transform: rotate(-10deg); } 94% { transform: rotate(9deg); } 97% { transform: rotate(-5deg); } }
+.cf-wiggle { animation: cf-wiggle 4s ease-in-out infinite; }
+
+@keyframes cf-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.cf-breathe { animation: cf-breathe 5s ease-in-out infinite; }
+@keyframes cf-ring-spin { to { transform: scale(1.12); } }
+.cf-ring-spin { transform-box: fill-box; transform-origin: center; animation: cf-ring-spin 4s ease-in-out infinite alternate; }
+
+.cf-amen:hover .cf-icon,
+.cf-why:hover .cf-icon {
+  background: rgb(var(--cf-or));
+  color: #0B1634;
+  transform: rotate(-8deg) scale(1.12);
+}
+
+@keyframes cf-success-pop { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes cf-success-ring { 0% { box-shadow: 0 0 0 0 rgb(var(--cf-or) / 0.6); } 100% { box-shadow: 0 0 0 28px rgb(var(--cf-or) / 0); } }
+.cf-success { animation: cf-success-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both, cf-success-ring 1.4s ease-out 0.5s 2; }
+.cf-check { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cf-drawline 0.5s ease-out 0.5s forwards; }
+
+/* ============ GALLERY MARQUEE (right → left infinite scroll) ============ */
+.cf-gallery-marquee {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 0.5rem 0;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.cf-gallery-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4rem;
+  z-index: 2;
+  pointer-events: none;
+}
+.cf-gallery-fade-l { left: 0; background: linear-gradient(90deg, rgb(var(--cf-bg2)) 0%, transparent 100%); }
+.cf-gallery-fade-r { right: 0; background: linear-gradient(270deg, rgb(var(--cf-bg2)) 0%, transparent 100%); }
+
+.cf-gallery-track {
+  display: flex;
+  gap: 1rem;
+  width: max-content;
+  animation: cf-gallery-scroll 90s linear infinite;
+  will-change: transform;
+}
+
+.cf-gallery-marquee:hover .cf-gallery-track {
+  animation-play-state: paused;
+}
+
+.cf-gallery-item {
+  flex-shrink: 0;
+  width: 18rem;
+  height: 12rem;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 4px solid rgb(var(--cf-card));
+  background: rgb(var(--cf-card));
+  box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.45);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+}
+
+.cf-gallery-item:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 24px 44px -20px rgb(0 0 0 / 0.55);
+}
+
+.cf-gallery-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.5s ease;
+}
+
+.cf-gallery-item:hover .cf-gallery-img {
+  transform: scale(1.06);
+}
+
+@keyframes cf-gallery-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* 1 image hole static — animation off, center align */
+.cf-gallery-static .cf-gallery-track {
+  animation: none;
+  justify-content: center;
+  width: 100%;
+}
+.cf-gallery-static {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.cf-gallery-static .cf-gallery-fade { display: none; }
+
+@media (min-width: 640px) {
+  .cf-gallery-track { gap: 1.25rem; }
+  .cf-gallery-item { width: 22rem; height: 14rem; }
+}
+
+@media (min-width: 1024px) {
+  .cf-gallery-track { gap: 1.5rem; }
+  .cf-gallery-item { width: 26rem; height: 16rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-gallery-track { animation: none; }
+  .cf-gallery-marquee { mask-image: none; -webkit-mask-image: none; overflow-x: auto; }
+  .cf-gallery-fade { display: none; }
+}
+/* ============ /GALLERY MARQUEE ============ */
+
+/* ⚡ Mobile e shobcheye bhari animation gulo bondho — scroll smooth hoy */
+@media (max-width: 767px) {
+  .cf-blob, .cf-ball { display: none; }
+  .cf-kenburns { animation: none; }
+  .cf-bar { animation: none; }
+  .cf-float-y { animation: none; }
+  .cf-pulse, .cf-pulse-dark { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-rise { animation: none; }
+  html { scroll-behavior: auto; }
+  .cf-page { transition: none; }
+  .cf-btn { transition: none; }
+  .cf-cat, .cf-add, .cf-sel-x { transition: none; }
+  .cf-fade-enter-active, .cf-fade-leave-active,
+  .cf-slide-enter-active, .cf-slide-leave-active { transition: none; }
+
+  .cf-reveal:not(.cf-in) { opacity: 1; }
+  .cf-reveal.cf-in,
+  .cf-blob, .cf-ball, .cf-shimmer, .cf-pulse, .cf-pulse-dark,
+  .cf-nudge, .cf-bob, .cf-bar, .cf-pop, .cf-loading, .cf-float-y,
+  .cf-kenburns, .cf-twinkle, .cf-wiggle, .cf-breathe, .cf-ring-spin,
+  .cf-success { animation: none; }
+  .cf-draw > *, .cf-check { animation: none; stroke-dashoffset: 0; }
+  .cf-shimmer { -webkit-text-fill-color: currentColor; background: none; color: rgb(var(--cf-or)); }
+}
+</style>

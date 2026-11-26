@@ -1,0 +1,162 @@
+<?php
+
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\ClosedDateController;
+use App\Http\Controllers\Admin\ExpenseCategoryController;
+use App\Http\Controllers\Admin\ExpenseController;
+use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\IncomeController;
+use App\Http\Controllers\Admin\ManageSportsController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\SlotController;
+use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
+use App\Models\Booking;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+// ============ PUBLIC ROUTES ============
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/about', fn () => Inertia::render('About'))->name('about');
+Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
+Route::post('/booking/quick', [AdminBookingController::class, 'store'])
+    ->name('booking.quick');
+Route::get('/booking-slots', [BookingController::class, 'index'])
+    ->name('booking.index');
+
+Route::get('/booking-slots/available', [BookingController::class, 'available'])
+    ->name('booking.available');
+
+Route::post('/booking-slots/{slot}/book', [BookingController::class, 'store'])
+    ->name('booking.store');
+
+Route::get('/booking-confirmation/{code}', function ($code) {
+    $booking = Booking::where('booking_code', $code)->firstOrFail();
+
+    return Inertia::render('Booking/Confirmation', [
+        'booking' => [
+            'booking_code' => $booking->booking_code,
+            'booking_date' => $booking->booking_date->toDateString(),
+            'price' => $booking->price,
+            'status' => $booking->status,
+            'slot' => $booking->slot()->first(['id', 'start_time', 'end_time']),
+        ],
+    ]);
+})->name('booking.confirmation');
+
+// ============ DASHBOARD (Breeze Default) ============
+// URL: /dashboard → resources/js/Pages/Dashboard.vue
+// Login-এর পরে admin এখানে redirect হবে
+
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+
+// ============ ADMIN ROUTES ============
+// Prefix: /admin, Name prefix: admin.
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'admin'])
+    ->group(function () {
+        // /admin/dashboard → optional (তোমার custom Admin Dashboard সহ sidebar)
+        Route::get('/dashboard', fn () => Inertia::render('Admin/Dashboard'))
+            ->name('dashboard');
+
+        // Slots
+        Route::get('/slots', [SlotController::class, 'index'])->name('slots.index');
+        Route::post('/slots', [SlotController::class, 'store'])->name('slots.store');
+        Route::patch('/slots/{slot}', [SlotController::class, 'update'])->name('slots.update');
+        Route::delete('/slots/{slot}', [SlotController::class, 'destroy'])->name('slots.destroy');
+        Route::delete('/slots/{slot}/permanent-delete', [SlotController::class, 'permanentDelete'])
+            ->name('slots.permanent-delete');
+
+            Route::post('/slots/bulk-status', [\App\Http\Controllers\Admin\SlotController::class, 'bulkStatus'])->name('slots.bulk-status');
+
+        // Bookings
+        Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+
+        // ✅ NEW — Sidebar badge er jonno pending booking count (multi-hour booking = 1)
+        Route::get('/bookings/pending-count', function () {
+            $pending = \App\Models\Booking::where('status', 'pending')
+                ->get(['customer_phone', 'booking_date', 'payment_method', 'transaction_id']);
+
+            $single  = $pending->filter(fn ($b) => empty($b->transaction_id))->count();
+            $grouped = $pending->filter(fn ($b) => ! empty($b->transaction_id))
+                ->unique(fn ($b) => implode('|', [
+                    $b->customer_phone,
+                    \Carbon\Carbon::parse($b->booking_date)->toDateString(),
+                    $b->payment_method,
+                    $b->transaction_id,
+                ]))
+                ->count();
+
+            return response()->json(['pending' => $single + $grouped]);
+        })->name('bookings.pending-count');
+
+        Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])
+            ->name('bookings.status');
+
+//Admin Booking Slot
+Route::get('/book-slot', [\App\Http\Controllers\Admin\BookingController::class, 'create'])->name('book-slot.create');
+Route::post('/book-slot', [\App\Http\Controllers\Admin\BookingController::class, 'storeManual'])->name('book-slot.store');
+
+        // ✅ NEW — Income
+        Route::get('/income', [IncomeController::class, 'index'])->name('income.index');
+        Route::post('/income', [IncomeController::class, 'store'])->name('income.store');
+        Route::put('/income/{income}', [IncomeController::class, 'update'])->name('income.update');
+        Route::delete('/income/{income}', [IncomeController::class, 'destroy'])->name('income.destroy');
+
+        // ✅ NEW — Users (admin.users.index / store / update / destroy)
+        Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);
+
+        //Gallery
+
+            Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+    Route::post('/gallery', [GalleryController::class, 'store'])->name('gallery.store');
+    Route::put('/gallery/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
+    Route::delete('/gallery/{gallery}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
+
+    
+        // Closed Dates
+        Route::get('/closed-dates', [ClosedDateController::class, 'index'])->name('closed-dates.index');
+        Route::post('/closed-dates', [ClosedDateController::class, 'store'])->name('closed-dates.store');
+        Route::delete('/closed-dates/{closedDate}', [ClosedDateController::class, 'destroy'])
+            ->name('closed-dates.destroy');
+
+
+
+// Expenses
+    Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+    Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+    Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+    Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+
+    // Expense Categories
+    Route::post('/expenses/categories', [ExpenseCategoryController::class, 'store'])->name('expenses.categories.store');
+    Route::put('/expenses/categories/{category}', [ExpenseCategoryController::class, 'update'])->name('expenses.categories.update');
+    Route::delete('/expenses/categories/{category}', [ExpenseCategoryController::class, 'destroy'])->name('expenses.categories.destroy');
+
+
+
+//Staff
+Route::resource('staff', StaffController::class)->except(['create', 'show', 'edit']);
+
+        // Settings
+        Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+
+
+         Route::get('manage-sports', [ManageSportsController::class, 'index'])->name('manage-sports.index');
+    Route::post('manage-sports', [ManageSportsController::class, 'store'])->name('manage-sports.store');
+    Route::put('manage-sports/{manageSport}', [ManageSportsController::class, 'update'])->name('manage-sports.update');
+    Route::delete('manage-sports/{manageSport}', [ManageSportsController::class, 'destroy'])->name('manage-sports.destroy');
+    });
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/slots', [HomeController::class, 'slots'])->name('slots.byDate');
+require __DIR__.'/auth.php';

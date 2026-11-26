@@ -1,0 +1,506 @@
+<script setup>
+import { ref, watch, onMounted, onBeforeUnmount, computed } from 'vue'
+import { Head, Link, usePage, router } from '@inertiajs/vue3'
+
+const page = usePage()
+const sidebarOpen = ref(false)
+const userMenuOpen = ref(false)
+
+// ─── Site logo (backend settings table: key = logo) ───
+const siteLogo = computed(() => {
+    const raw = page.props?.settings || page.props?.siteSettings || page.props?.site || page.props?.websiteSettings || {}
+    const val = Array.isArray(raw)
+        ? raw.find((s) => s.key === 'logo')?.value
+        : raw.logo || raw.site_logo || raw.logo_url
+    if (!val) return ''
+    const str = String(val)
+    if (/^(https?:)?\/\//.test(str) || str.startsWith('/') || str.startsWith('data:')) return str
+    return '/storage/' + str.replace(/^storage\//, '')
+})
+
+const siteLogoType = computed(() => {
+    const ext = (siteLogo.value.split('?')[0].split('.').pop() || '').toLowerCase()
+    if (ext === 'svg') return 'image/svg+xml'
+    if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg'
+    if (ext === 'webp') return 'image/webp'
+    if (ext === 'ico') return 'image/x-icon'
+    return 'image/png'
+})
+
+const logoFailed = ref(false)
+
+// ─── Site name from settings ───
+const siteName = computed(() => {
+    const raw = page.props?.settings || page.props?.siteSettings || page.props?.site || page.props?.websiteSettings || {}
+    if (Array.isArray(raw)) {
+        return raw.find((s) => s.key === 'site_name')?.value || 'Indoor Booking'
+    }
+    return raw.site_name || raw.app_name || raw.name || 'Indoor Booking'
+})
+
+// ─── Dark / Light Mode ───
+const isDark = ref(false)
+
+const applyTheme = (dark) => {
+    if (dark) {
+        document.documentElement.classList.add('dark')
+        localStorage.setItem('theme', 'dark')
+    } else {
+        document.documentElement.classList.remove('dark')
+        localStorage.setItem('theme', 'light')
+    }
+}
+
+const toggleTheme = () => {
+    isDark.value = !isDark.value
+    applyTheme(isDark.value)
+}
+
+// ─── Pending bookings badge ───
+const pendingCount = ref(0)
+let pendingTimer = null
+let removeFinishListener = null
+
+const fetchPendingCount = async () => {
+    try {
+        const res = await fetch('/admin/bookings/pending-count', {
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        })
+        if (!res.ok) return
+        const data = await res.json()
+        pendingCount.value = Number(data.pending) || 0
+    } catch (e) {
+        /* ignore */
+    }
+}
+
+const badgeLabel = computed(() => (pendingCount.value > 99 ? '99+' : String(pendingCount.value)))
+
+onMounted(() => {
+    const saved = localStorage.getItem('theme')
+    isDark.value = saved === 'dark'
+    applyTheme(isDark.value)
+
+    fetchPendingCount()
+    pendingTimer = setInterval(() => {
+        if (!document.hidden) fetchPendingCount()
+    }, 5000)
+    removeFinishListener = router.on('finish', () => fetchPendingCount())
+
+    // close user dropdown on click outside
+    document.addEventListener('click', onClickOutside)
+})
+
+onBeforeUnmount(() => {
+    clearInterval(pendingTimer)
+    if (typeof removeFinishListener === 'function') removeFinishListener()
+    document.removeEventListener('click', onClickOutside)
+})
+
+// close user menu on click outside
+const userMenuRef = ref(null)
+const onClickOutside = (e) => {
+    if (userMenuRef.value && !userMenuRef.value.contains(e.target)) {
+        userMenuOpen.value = false
+    }
+}
+
+// close user menu on page navigation
+watch(() => page.url, () => {
+    userMenuOpen.value = false
+    sidebarOpen.value = false
+})
+
+// icon = SVG path data (24x24, stroke icons)
+const menuItems = [
+    {
+        label: 'Dashboard', route: 'dashboard', url: '/dashboard',
+        icon: 'M3 3h7v9H3z M14 3h7v5h-7z M14 12h7v9h-7z M3 16h7v5H3z',
+    },
+    {
+        label: 'Manage Slots', route: 'admin.slots.index', url: '/admin/slots',
+        icon: 'M12 6v6l4 2 M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+    },
+    {
+        label: 'Manage Sports', route: 'admin.manage-sports.index', url: '/admin/manage-sports',
+        icon: 'M12 21a9 9 0 100-18 9 9 0 000 18z M12 8l3.5 2.5-1.3 4.1H9.8L8.5 10.5z',
+    },
+    {
+        label: 'Bookings', route: 'admin.bookings.index', url: '/admin/bookings',
+        icon: 'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z M9 16l2 2 4-4',
+    },
+    {
+        label: 'Book Slot', route: 'admin.book-slot.create', url: '/admin/book-slot',
+        icon: 'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z M12 13v6 M9 16h6',
+    },
+    {
+        label: 'Income', route: 'admin.income.index', url: '/admin/income',
+        icon: 'M23 6l-9.5 9.5-5-5L1 18 M17 6h6v6',
+    },
+    {
+        label: 'Closed Dates', route: 'admin.closed-dates.index', url: '/admin/closed-dates',
+        icon: 'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z M10 14l4 4 M14 14l-4 4',
+    },
+    {
+        label: 'Gallery', route: 'admin.gallery.index', url: '/admin/gallery',
+        icon: 'M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z M8.5 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3z M21 15l-5-5L5 21',
+    },
+    {
+        label: 'Expenses', route: 'admin.expenses.index', url: '/admin/expenses',
+        icon: 'M12 2v20 M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',
+    },
+    {
+        label: 'Staff', route: 'admin.staff.index', url: '/admin/staff',
+        icon: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2 M9 11a4 4 0 100-8 4 4 0 000 8z M23 21v-2a4 4 0 00-3-3.87 M16 3.13a4 4 0 010 7.75',
+    },
+    {
+        label: 'Users', route: 'admin.users.index', url: '/admin/users',
+        icon: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2 M9 11a4 4 0 100-8 4 4 0 000 8z M19 8v6 M22 11h-6',
+    },
+    {
+        label: 'Website Settings', route: 'admin.settings.index', url: '/admin/settings',
+        icon: 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6',
+    },
+]
+
+const isCurrent = (url) => {
+    if (url === '/dashboard') {
+        return page.url === '/dashboard'
+    }
+    return page.url.startsWith(url)
+}
+
+// group menu items into sections for cleaner look
+const groupedMenu = computed(() => [
+    {
+        title: 'Overview',
+        items: menuItems.filter((i) =>
+            ['Dashboard', 'Bookings', 'Book Slot', 'Income'].includes(i.label)
+        ),
+    },
+    {
+        title: 'Management',
+        items: menuItems.filter((i) =>
+            ['Manage Slots', 'Manage Sports', 'Closed Dates', 'Gallery'].includes(i.label)
+        ),
+    },
+    {
+        title: 'Finance & Staff',
+        items: menuItems.filter((i) =>
+            ['Expenses', 'Staff'].includes(i.label)
+        ),
+    },
+    {
+        title: 'System',
+        items: menuItems.filter((i) =>
+            ['Users', 'Website Settings'].includes(i.label)
+        ),
+    },
+].filter((g) => g.items.length > 0))
+</script>
+
+<template>
+    <Head>
+        <template v-if="siteLogo">
+            <link head-key="favicon" rel="icon" :type="siteLogoType" :href="siteLogo" />
+            <link head-key="favicon-shortcut" rel="shortcut icon" :href="siteLogo" />
+        </template>
+    </Head>
+
+    <div class="min-h-screen bg-slate-100 dark:bg-slate-950">
+        <!-- Mobile overlay -->
+        <div
+            v-if="sidebarOpen"
+            @click="sidebarOpen = false"
+            class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
+        ></div>
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside
+            class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/[0.06] bg-[#0a0f1e] text-white shadow-2xl shadow-black/60 transition-transform duration-300 lg:translate-x-0"
+            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+        >
+            <!-- subtle top glow -->
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-blue-500/10 to-transparent"></div>
+
+            <!-- Brand -->
+            <div class="relative flex h-16 items-center justify-between border-b border-white/[0.06] px-5">
+                <Link href="/admin/dashboard" class="group flex items-center gap-2.5">
+                    <div
+                        v-if="siteLogo && !logoFailed"
+                        class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 ring-1 ring-white/10 transition group-hover:ring-blue-500/40"
+                    >
+                        <img :src="siteLogo" alt="Logo" class="h-full w-full object-contain" @error="logoFailed = true" />
+                    </div>
+                    <div
+                        v-else
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 text-xs font-extrabold tracking-tight text-white ring-1 ring-white/10"
+                    >
+                        IB
+                    </div>
+
+                    <div class="min-w-0 leading-tight">
+                        <h1 class="truncate text-sm font-bold tracking-tight text-white">
+                            {{ siteName }}
+                        </h1>
+                        <p class="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                            Admin Panel
+                        </p>
+                    </div>
+                </Link>
+
+                <button
+                    type="button"
+                    @click="sidebarOpen = false"
+                    class="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white lg:hidden"
+                    aria-label="Close sidebar"
+                >
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Navigation (grouped) -->
+            <nav class="relative flex-1 overflow-y-auto px-3 py-4 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10">
+                <div v-for="group in groupedMenu" :key="group.title" class="mb-5 last:mb-0">
+                    <p class="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+                        {{ group.title }}
+                    </p>
+                    <div class="space-y-0.5">
+                        <template v-for="item in group.items" :key="item.label">
+                            <Link
+                                v-if="route().has(item.route)"
+                                :href="route(item.route)"
+                                @click="sidebarOpen = false"
+                                class="group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-all duration-150"
+                                :class="isCurrent(item.url)
+                                    ? 'bg-blue-600/15 text-white ring-1 ring-inset ring-blue-500/30'
+                                    : 'text-slate-400 hover:bg-white/[0.04] hover:text-white'"
+                            >
+                                <!-- active indicator -->
+                                <span
+                                    v-if="isCurrent(item.url)"
+                                    class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]"
+                                ></span>
+
+                                <!-- icon -->
+                                <span
+                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition"
+                                    :class="isCurrent(item.url)
+                                        ? 'text-blue-400'
+                                        : 'text-slate-500 group-hover:text-blue-400'"
+                                >
+                                    <svg
+                                        class="h-[16px] w-[16px]"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <path :d="item.icon" />
+                                    </svg>
+                                </span>
+
+                                <span class="truncate">{{ item.label }}</span>
+
+                                <!-- pending badge -->
+                                <span
+                                    v-if="item.route === 'admin.bookings.index' && pendingCount > 0"
+                                    class="ml-auto inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-bold tabular-nums text-white ring-2 ring-[#0a0f1e]"
+                                    :title="`${pendingCount} pending booking`"
+                                >
+                                    {{ badgeLabel }}
+                                </span>
+                            </Link>
+                        </template>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Sidebar footer — only a small note, no user profile -->
+            <div class="relative border-t border-white/[0.06] px-4 py-3">
+                <p class="text-center text-[10px] font-medium text-slate-600">
+                    v1.0 · Indoor Booking System
+                </p>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <div class="min-h-screen lg:pl-64">
+            <!-- Topbar -->
+            <header
+                class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90"
+            >
+                <div class="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+                    <!-- Left: hamburger + page title -->
+                    <div class="flex min-w-0 items-center gap-3">
+                        <button
+                            type="button"
+                            @click="sidebarOpen = !sidebarOpen"
+                            class="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+                            aria-label="Toggle sidebar"
+                        >
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+
+                        <div class="min-w-0">
+                            <h2 class="truncate text-sm font-bold text-slate-800 dark:text-white sm:text-base">
+                                Admin Dashboard
+                            </h2>
+                            <p class="hidden truncate text-[11px] text-slate-500 dark:text-slate-400 sm:block">
+                                Manage your indoor booking system
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right: actions -->
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <!-- Pending quick alert -->
+                        <Link
+                            v-if="pendingCount > 0"
+                            :href="route('admin.bookings.index')"
+                            class="hidden items-center gap-1.5 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600 ring-1 ring-rose-200 transition hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30 sm:inline-flex"
+                            :title="`${pendingCount} pending bookings`"
+                        >
+                            <span class="relative flex h-2 w-2">
+                                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-500 opacity-75"></span>
+                                <span class="relative inline-flex h-2 w-2 rounded-full bg-rose-500"></span>
+                            </span>
+                            {{ badgeLabel }} pending
+                        </Link>
+
+                        <!-- Theme toggle -->
+                        <button
+                            type="button"
+                            @click="toggleTheme"
+                            class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                            :title="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+                        >
+                            <svg v-if="isDark" class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                            <svg v-else class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                            </svg>
+                        </button>
+
+                        <!-- View Website -->
+                        <Link
+                            href="/"
+                            target="_blank"
+                            class="hidden h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 sm:inline-flex"
+                            title="View Website"
+                        >
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4 M14 4h6m0 0v6m0-6L10 14" />
+                            </svg>
+                            Website
+                        </Link>
+
+                        <!-- Divider -->
+                        <div class="hidden h-6 w-px bg-slate-200 dark:bg-slate-700 sm:block"></div>
+
+                        <!-- User dropdown -->
+                        <div ref="userMenuRef" class="relative">
+                            <button
+                                type="button"
+                                @click="userMenuOpen = !userMenuOpen"
+                                class="flex items-center gap-2 rounded-lg py-1 pl-1 pr-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800 sm:pr-2"
+                                :aria-expanded="userMenuOpen"
+                            >
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-xs font-bold uppercase text-white ring-2 ring-white dark:ring-slate-900">
+                                    {{ (page.props.auth.user.name || 'A').charAt(0) }}
+                                </div>
+                                <div class="hidden min-w-0 text-left md:block">
+                                    <p class="truncate text-xs font-bold text-slate-800 dark:text-white">
+                                        {{ page.props.auth.user.name }}
+                                    </p>
+                                    <p class="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                                        {{ page.props.auth.user.email }}
+                                    </p>
+                                </div>
+                                <svg class="hidden h-4 w-4 text-slate-400 transition md:block" :class="userMenuOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <!-- Dropdown -->
+                            <Transition
+                                enter-active-class="transition ease-out duration-150"
+                                enter-from-class="opacity-0 -translate-y-1 scale-95"
+                                enter-to-class="opacity-100 translate-y-0 scale-100"
+                                leave-active-class="transition ease-in duration-100"
+                                leave-from-class="opacity-100 translate-y-0 scale-100"
+                                leave-to-class="opacity-0 -translate-y-1 scale-95"
+                            >
+                                <div
+                                    v-if="userMenuOpen"
+                                    class="absolute right-0 mt-2 w-64 origin-top-right rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-800"
+                                >
+                                    <!-- User info header -->
+                                    <div class="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-700">
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-sm font-bold uppercase text-white">
+                                            {{ (page.props.auth.user.name || 'A').charAt(0) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-bold text-slate-800 dark:text-white">
+                                                {{ page.props.auth.user.name }}
+                                            </p>
+                                            <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                                                {{ page.props.auth.user.email }}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Actions -->
+                                    <div class="p-1.5">
+                                        <Link
+                                            href="/"
+                                            target="_blank"
+                                            class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700"
+                                        >
+                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4 M14 4h6m0 0v6m0-6L10 14" />
+                                            </svg>
+                                            View Website
+                                        </Link>
+
+                                        <Link
+                                            :href="route('logout')"
+                                            method="post"
+                                            as="button"
+                                            class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                                        >
+                                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4 M16 17l5-5-5-5 M21 12H9" />
+                                            </svg>
+                                            Logout
+                                        </Link>
+                                    </div>
+                                </div>
+                            </Transition>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Optional page heading -->
+            <div v-if="$slots.header" class="px-4 pt-6 sm:px-6 lg:px-8">
+                <div class="rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+                    <slot name="header" />
+                </div>
+            </div>
+
+            <!-- Page content -->
+            <main class="p-4 sm:p-6 lg:p-8">
+                <slot />
+            </main>
+        </div>
+    </div>
+</template>

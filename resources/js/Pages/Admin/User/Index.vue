@@ -1,0 +1,227 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { Head, router, useForm, usePage } from '@inertiajs/vue3'
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+
+const props = defineProps({
+    users: { type: Array, default: () => [] },
+})
+
+const page = usePage()
+const flashSuccess = computed(() => page.props.flash?.success || '')
+const topError = computed(() => page.props.errors?.user || '')
+
+const showModal = ref(false)
+const editingId = ref(null)
+
+const form = useForm({
+    name: '',
+    email: '',
+    password: '',
+})
+
+const initials = (name) => {
+    const parts = String(name || '').trim().split(/\s+/)
+    return ((parts[0]?.[0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() || '?'
+}
+
+function openCreate() {
+    editingId.value = null
+    form.reset()
+    form.clearErrors()
+    showModal.value = true
+}
+
+function openEdit(user) {
+    editingId.value = user.id
+    form.clearErrors()
+    form.name = user.name
+    form.email = user.email
+    form.password = ''
+    showModal.value = true
+}
+
+function closeModal() {
+    if (form.processing) return
+    showModal.value = false
+}
+
+function submit() {
+    const opts = {
+        preserveScroll: true,
+        onSuccess: () => {
+            showModal.value = false
+            form.reset()
+        },
+    }
+    if (editingId.value) {
+        form.put(route('admin.users.update', editingId.value), opts)
+    } else {
+        form.post(route('admin.users.store'), opts)
+    }
+}
+
+function remove(user) {
+    if (!confirm(`Delete user "${user.name}"?`)) return
+    router.delete(route('admin.users.destroy', user.id), { preserveScroll: true })
+}
+</script>
+
+<template>
+    <Head title="Users" />
+
+    <AuthenticatedLayout>
+        <div class="w-full space-y-5 sm:space-y-6">
+            <!-- Header -->
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800 sm:text-2xl dark:text-white">Users</h1>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ users.length }} user{{ users.length === 1 ? '' : 's' }}</p>
+                </div>
+                <button
+                    type="button"
+                    @click="openCreate"
+                    class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700"
+                >
+                    + Add user
+                </button>
+            </div>
+
+            <div
+                v-if="flashSuccess"
+                class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+            >
+                {{ flashSuccess }}
+            </div>
+
+            <div
+                v-if="topError"
+                class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+            >
+                {{ topError }}
+            </div>
+
+            <!-- Users table -->
+            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[640px] text-left text-sm">
+                        <thead class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <tr class="border-b border-slate-100 dark:border-slate-700">
+                                <th class="px-5 py-3 font-semibold">User</th>
+                                <th class="px-5 py-3 font-semibold">Email</th>
+                                <th class="px-5 py-3 font-semibold">Created</th>
+                                <th class="px-5 py-3 text-right font-semibold">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <tr v-for="u in users" :key="u.id">
+                                <td class="px-5 py-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-white">
+                                            {{ initials(u.name) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="truncate font-semibold text-slate-800 dark:text-white">{{ u.name }}</p>
+                                            <div class="mt-0.5 flex flex-wrap gap-1">
+                                                <span v-if="u.is_first" class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">🔒 First admin</span>
+                                                <span v-if="u.is_me" class="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">You</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3 text-slate-600 dark:text-slate-300">{{ u.email }}</td>
+                                <td class="whitespace-nowrap px-5 py-3 text-slate-600 dark:text-slate-300">{{ u.created_at || '—' }}</td>
+                                <td class="whitespace-nowrap px-5 py-3 text-right">
+                                    <button
+                                        v-if="u.can_edit"
+                                        type="button"
+                                        @click="openEdit(u)"
+                                        class="rounded-md px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-700"
+                                    >
+                                        Edit
+                                    </button>
+                                    <button
+                                        v-if="u.can_delete"
+                                        type="button"
+                                        @click="remove(u)"
+                                        class="rounded-md px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-slate-700"
+                                    >
+                                        Delete
+                                    </button>
+                                    <span v-if="!u.can_edit && !u.can_delete" class="text-xs text-slate-400 dark:text-slate-500">Protected</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Add / Edit modal -->
+        <div
+            v-if="showModal"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+            @click.self="closeModal"
+        >
+            <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+                <h2 class="text-lg font-bold text-slate-800 dark:text-white">{{ editingId ? 'Edit user' : 'Add user' }}</h2>
+
+                <form class="mt-4 space-y-4" @submit.prevent="submit">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Name</label>
+                        <input
+                            v-model="form.name"
+                            type="text"
+                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-600 dark:text-white"
+                        />
+                        <p v-if="form.errors.name" class="mt-1 text-xs text-red-500">{{ form.errors.name }}</p>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Email</label>
+                        <input
+                            v-model="form.email"
+                            type="email"
+                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-600 dark:text-white"
+                        />
+                        <p v-if="form.errors.email" class="mt-1 text-xs text-red-500">{{ form.errors.email }}</p>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
+                            Password
+                            <span v-if="editingId" class="font-normal">(leave empty to keep the current one)</span>
+                        </label>
+                        <input
+                            v-model="form.password"
+                            type="password"
+                            autocomplete="new-password"
+                            placeholder="Minimum 8 characters"
+                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-600 dark:text-white"
+                        />
+                        <p v-if="form.errors.password" class="mt-1 text-xs text-red-500">{{ form.errors.password }}</p>
+                    </div>
+
+                    <p v-if="form.errors.user" class="text-xs font-semibold text-red-500">{{ form.errors.user }}</p>
+
+                    <div class="flex gap-2 pt-1">
+                        <button
+                            type="button"
+                            @click="closeModal"
+                            class="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="form.processing"
+                            class="flex-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                        >
+                            {{ form.processing ? 'Saving…' : 'Save' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </AuthenticatedLayout>
+</template>
