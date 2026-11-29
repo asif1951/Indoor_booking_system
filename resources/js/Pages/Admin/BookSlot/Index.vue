@@ -9,9 +9,10 @@ const props = defineProps({
   closed:      { type: Boolean, default: false },
   slots:       { type: Array,   default: () => [] },
   sports:      { type: Array,   default: () => [] },
+  grounds:     { type: Array,   default: () => [] },   // ✅ [{ id, name }]
   counts:      { type: Object,  default: () => ({ total: 0, available: 0, booked: 0, pending: 0 }) },
   sportTotals: { type: Object,  default: () => ({ all: 0 }) },
-  filters:     { type: Object,  default: () => ({ status: 'all', sport: 'all' }) },
+  filters:     { type: Object,  default: () => ({ status: 'all', sport: 'all', ground: 'all' }) },
 })
 
 const page = usePage()
@@ -19,6 +20,7 @@ const flashSuccess = computed(() => page.props.flash?.success || '')
 
 const form = useForm({
   slot_ids: [],          // ✅ array
+  ground_id: null,       // ✅ selected slots kon ground er
   date: props.date,
   name: '',
   phone: '',
@@ -34,17 +36,16 @@ const paymentOptions = [
   { value: 'other', label: 'Other' },
 ]
 
-// ---------- backend filter (status + sport + date) ----------
-const statusFilter  = computed(() => props.filters?.status || 'all')
-const selectedSport = computed(() => String(props.filters?.sport || 'all'))
-const filtering     = ref(false)
+// ---------- backend filter (status + sport + ground + date) ----------
+const statusFilter   = computed(() => props.filters?.status || 'all')
+const selectedSport  = computed(() => String(props.filters?.sport || 'all'))
+const selectedGround = computed(() => String(props.filters?.ground || 'all'))
+const filtering      = ref(false)
 
 const LIST_PROPS = ['slots', 'closed', 'date', 'counts', 'sportTotals', 'filters']
 
-const applyFilter = (status, sport, date = form.date) => {
-  form.slot_ids = []
-  form.amount = ''
-  notice.value = ''
+const applyFilter = (status, sport, date = form.date, ground = selectedGround.value) => {
+  clearSelection()
 
   router.get(
     route('admin.book-slot.create'),
@@ -52,6 +53,7 @@ const applyFilter = (status, sport, date = form.date) => {
       date,
       status: status !== 'all' ? status : undefined,
       sport:  sport  !== 'all' ? sport  : undefined,
+      ground: ground !== 'all' ? ground : undefined,
     },
     {
       preserveState: true,
@@ -67,6 +69,7 @@ const applyFilter = (status, sport, date = form.date) => {
 
 const setStatus = (key) => applyFilter(statusFilter.value === key ? 'all' : key, selectedSport.value)
 const setSport  = (id)  => applyFilter(statusFilter.value, String(id))
+const setGround = (id)  => applyFilter(statusFilter.value, selectedSport.value, form.date, String(id))
 
 const changeDate = (e) => {
   const d = e.target.value
@@ -93,28 +96,52 @@ const timeLabel = computed(() =>
   lastUpdated.value.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 )
 
+let inFlight = false
+const POLL_MS = 3000
+
 const refreshSlots = (extra = {}) => {
+  if (inFlight) return
+  inFlight = true
+
   router.reload({
     only: ['slots', 'closed', 'counts', 'sportTotals'],
     preserveScroll: true,
     preserveState: true,
+    headers: { 'Cache-Control': 'no-cache' },   // ✅ browser cache bypass
     ...extra,
     onSuccess: (p) => {
       lastUpdated.value = new Date()
       if (extra.onSuccess) extra.onSuccess(p)
     },
+    onFinish: (v) => {
+      inFlight = false
+      if (extra.onFinish) extra.onFinish(v)
+    },
   })
 }
 
+const canPoll = () => !(document.hidden || form.processing || checking.value || filtering.value)
+
+// ✅ tab e fire ashle sathe sathe refresh (Home page e booking hoye thakle ekhane sathe sathe dekha jabe)
+const onVisible = () => {
+  if (!document.hidden && canPoll()) refreshSlots()
+}
+
+const tick = () => {
+  if (canPoll()) refreshSlots()
+  pollTimer = setTimeout(tick, POLL_MS)
+}
+
 onMounted(() => {
-  pollTimer = setInterval(() => {
-    if (document.hidden || form.processing || checking.value || filtering.value) return
-    refreshSlots()
-  }, 5000)
+  pollTimer = setTimeout(tick, POLL_MS)
+  document.addEventListener('visibilitychange', onVisible)
+  window.addEventListener('focus', onVisible)
 })
 
 onBeforeUnmount(() => {
-  clearInterval(pollTimer)
+  clearTimeout(pollTimer)
+  document.removeEventListener('visibilitychange', onVisible)
+  window.removeEventListener('focus', onVisible)
 })
 
 // ---------- Multi-slot selection ----------
@@ -123,6 +150,8 @@ const selectedSlotIds = computed(() => form.slot_ids || [])
 const selectedSlots = computed(() =>
   props.slots.filter((s) => selectedSlotIds.value.includes(s.id))
 )
+
+const selectedGroundName = computed(() => selectedSlots.value[0]?.ground_name || '')
 
 const rangeStart = computed(() => {
   if (!selectedSlots.value.length) return null
@@ -147,10 +176,16 @@ const normEnd = (start, end) => {
   return e <= s ? e + 1440 : e
 }
 
-// Slot select করা যাবে কিনা (contiguous)
+// ✅ duita slot ki same ground er?
+const sameGround = (a, b) => (a.ground_id ?? null) === (b.ground_id ?? null)
+
+// Slot select করা যাবে কিনা (same ground + contiguous)
 const isSelectable = (slot) => {
   if (slot.booked) return false
   if (!selectedSlots.value.length) return true
+
+  // ❌ onno ground er slot mix kora jabe na
+  if (!sameGround(selectedSlots.value[0], slot)) return false
 
   const curStart = Math.min(...selectedSlots.value.map((s) => toMin(s.start_time)))
   const curEnd   = Math.max(...selectedSlots.value.map((s) => normEnd(s.start_time, s.end_time)))
@@ -160,7 +195,9 @@ const isSelectable = (slot) => {
   const newStart = Math.min(curStart, sStart)
   const newEnd   = Math.max(curEnd, sEnd)
 
+  // ✅ shudhu EI ground er slot gulo check hobe
   return props.slots
+    .filter((x) => sameGround(x, slot))
     .filter((x) => {
       const xs = toMin(x.start_time)
       const xe = normEnd(x.start_time, x.end_time)
@@ -174,16 +211,21 @@ const pickSlot = (slot) => {
 
   if (selectedSlotIds.value.includes(slot.id)) {
     form.slot_ids = selectedSlotIds.value.filter((id) => id !== slot.id)
+    if (!form.slot_ids.length) form.ground_id = null
     form.amount = totalPrice.value || ''
     return
   }
 
   if (!isSelectable(slot)) {
-    notice.value = 'Selected slots must be continuous. There is a gap or a booked slot in between.'
+    notice.value =
+      selectedSlots.value.length && !sameGround(selectedSlots.value[0], slot)
+        ? 'You can only select slots from one ground at a time.'
+        : 'Selected slots must be continuous. There is a gap or a booked slot in between.'
     return
   }
 
   notice.value = ''
+  form.ground_id = slot.ground_id ?? null
   form.slot_ids = [...selectedSlotIds.value, slot.id]
   form.amount = totalPrice.value || ''
   form.clearErrors('slot_ids')
@@ -191,6 +233,7 @@ const pickSlot = (slot) => {
 
 const clearSelection = () => {
   form.slot_ids = []
+  form.ground_id = null
   form.amount = ''
   notice.value = ''
 }
@@ -203,8 +246,7 @@ watch(
     const fresh = (list || []).filter((s) => form.slot_ids.includes(s.id))
     const anyBooked = fresh.some((s) => s.booked)
     if (anyBooked || fresh.length !== form.slot_ids.length) {
-      form.slot_ids = []
-      form.amount = ''
+      clearSelection()
       notice.value = 'One or more selected slots were just booked. Please pick again.'
     }
   }
@@ -227,6 +269,7 @@ const doPost = () => {
     onSuccess: () => {
       form.reset('name', 'phone', 'transaction_id', 'amount')
       form.slot_ids = []
+      form.ground_id = null
       form.payment_method = 'cash'
       notice.value = ''
       lastUpdated.value = new Date()
@@ -234,6 +277,7 @@ const doPost = () => {
     onError: (errs) => {
       if (errs && (errs.slot_ids || errs.date)) {
         form.slot_ids = []
+        form.ground_id = null
         form.amount = ''
         refreshSlots()
       }
@@ -249,6 +293,7 @@ const submit = () => {
     only: ['slots', 'closed', 'counts', 'sportTotals'],
     preserveScroll: true,
     preserveState: true,
+    headers: { 'Cache-Control': 'no-cache' },
     onSuccess: () => {
       lastUpdated.value = new Date()
     },
@@ -397,6 +442,32 @@ const submit = () => {
             </div>
           </div>
 
+          <!-- Ground filter -->
+          <div v-if="grounds.length > 1" class="mb-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              @click="setGround('all')"
+              class="rounded-full border px-4 py-1.5 text-xs font-bold transition"
+              :class="selectedGround === 'all'
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
+            >
+              All grounds
+            </button>
+            <button
+              v-for="g in grounds"
+              :key="g.id"
+              type="button"
+              @click="setGround(g.id)"
+              class="rounded-full border px-4 py-1.5 text-xs font-bold transition"
+              :class="selectedGround === String(g.id)
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
+            >
+              {{ g.name }}
+            </button>
+          </div>
+
           <div v-if="sports.length > 1" class="mb-4 flex flex-wrap gap-2">
             <button
               type="button"
@@ -461,7 +532,9 @@ const submit = () => {
               ></span>
 
               <div class="flex items-center justify-between gap-2">
-                <span class="truncate text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ slot.sport_name || 'No sport' }}</span>
+                <span class="truncate text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                  {{ slot.ground_name ? slot.ground_name + ' · ' : '' }}{{ slot.sport_name || 'No sport' }}
+                </span>
                 <span
                   v-if="selectedSlotIds.includes(slot.id)"
                   class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white"
@@ -512,6 +585,7 @@ const submit = () => {
                   <p class="truncate font-bold text-slate-800 dark:text-white">
                     {{ selectedSlotIds.length }} slot{{ selectedSlotIds.length > 1 ? 's' : '' }} selected
                   </p>
+                  <p v-if="selectedGroundName" class="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{{ selectedGroundName }}</p>
                   <p class="mt-1 text-slate-600 dark:text-slate-300">{{ form.date }}</p>
                   <p class="font-extrabold text-slate-800 dark:text-white">
                     {{ fmt12(rangeStart.start_time) }} – {{ fmt12(rangeEnd.end_time) }}

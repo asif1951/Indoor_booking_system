@@ -14,6 +14,7 @@ class SettingController extends Controller
     private const RESERVED = [
         'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
         'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
+        'mission', 'vision', 'about_image', 'featured_venue_image',
     ];
 
     private const PLATFORMS = [
@@ -30,26 +31,32 @@ class SettingController extends Controller
     public function update(Request $request)
     {
         $data = $request->validate([
-            'site_name'         => ['required', 'string', 'max:120'],
-            'contact_email'     => ['nullable', 'email', 'max:120'],
-            'contact_phones'    => ['nullable', 'json'],
-            'social_links'      => ['nullable', 'json'],
-            'address'           => ['nullable', 'string', 'max:500'],
-            'map_embed'         => ['nullable', 'string', 'max:1500'],
-            'logo'              => ['nullable', 'image', 'max:2048'],
-            'hero_image'        => ['nullable', 'image', 'max:4096'],
-            'remove_logo'       => ['nullable', 'boolean'],
-            'remove_hero_image' => ['nullable', 'boolean'],
-            'hours_mode'        => ['nullable', 'in:same,custom'],
-            'working_hours'     => ['nullable', 'json'],
-            'payment_methods'   => ['nullable', 'json'],
-            'extra'             => ['nullable', 'json'],
+            'site_name'                   => ['required', 'string', 'max:120'],
+            'contact_email'               => ['nullable', 'email', 'max:120'],
+            'contact_phones'              => ['nullable', 'json'],
+            'social_links'                => ['nullable', 'json'],
+            'address'                     => ['nullable', 'string', 'max:500'],
+            'mission'                     => ['nullable', 'string', 'max:2000'],
+            'vision'                      => ['nullable', 'string', 'max:2000'],
+            'map_embed'                   => ['nullable', 'string', 'max:1500'],
+            'logo'                        => ['nullable', 'image', 'max:2048'],
+            'hero_image'                  => ['nullable', 'image', 'max:4096'],
+            'about_image'                 => ['nullable', 'image', 'max:4096'],
+            'featured_venue_image'        => ['nullable', 'image', 'max:4096'],
+            'remove_logo'                 => ['nullable', 'boolean'],
+            'remove_hero_image'           => ['nullable', 'boolean'],
+            'remove_about_image'          => ['nullable', 'boolean'],
+            'remove_featured_venue_image' => ['nullable', 'boolean'],
+            'hours_mode'                  => ['nullable', 'in:same,custom'],
+            'working_hours'               => ['nullable', 'json'],
+            'payment_methods'             => ['nullable', 'json'],
+            'extra'                       => ['nullable', 'json'],
         ]);
 
         $put = fn (string $k, $v) => Setting::updateOrCreate(['key' => $k], ['value' => $v]);
 
         // Basic
-        foreach (['site_name', 'contact_email', 'address'] as $k) {
+        foreach (['site_name', 'contact_email', 'address', 'mission', 'vision'] as $k) {
             $put($k, $data[$k] ?? '');
         }
 
@@ -89,7 +96,12 @@ class SettingController extends Controller
         $put('map_embed', $map);
 
         // Images
-        foreach (['logo' => 'remove_logo', 'hero_image' => 'remove_hero_image'] as $key => $flag) {
+        foreach ([
+            'logo'                 => 'remove_logo',
+            'hero_image'           => 'remove_hero_image',
+            'about_image'          => 'remove_about_image',
+            'featured_venue_image' => 'remove_featured_venue_image',
+        ] as $key => $flag) {
             $old = Setting::where('key', $key)->value('value');
 
             if ($request->hasFile($key)) {

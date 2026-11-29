@@ -13,6 +13,7 @@ const props = defineProps({
     pendingList:       Array,
     recent:            Array,
     sportCounts:       { type: Array, default: () => [] },
+    groundCounts:      { type: Array, default: () => [] },   // ✅ NEW: [{ ground_id, name, total, pending, confirmed }]
     expenseByCategory: { type: Array, default: () => [] },
 });
 
@@ -69,6 +70,13 @@ function sportIcon(name) {
     return sportIcons[String(name).trim().toLowerCase()] || '🏟️';
 }
 
+// ✅ NEW: ground name (e.g. "Football Court") theke icon
+function groundIcon(name) {
+    const n = String(name || '').trim().toLowerCase();
+    const key = Object.keys(sportIcons).find((k) => n.includes(k));
+    return key ? sportIcons[key] : '🏟️';
+}
+
 /* ---------- Premium Donut Colors ---------- */
 const donutPalette = [
     '#10b981', '#f59e0b', '#3b82f6', '#8b5cf6',
@@ -107,6 +115,41 @@ const donutSegments = computed(() => {
 });
 
 const hoveredSport = ref(null);
+
+/* ---------- Bookings by ground donut (NEW) ---------- */
+const groundPalette = [
+    '#0ea5e9', '#22c55e', '#f43f5e', '#a855f7',
+    '#eab308', '#14b8a6', '#f97316', '#6366f1',
+];
+
+const groundDonutData = computed(() => {
+    const total = props.groundCounts.reduce((s, x) => s + x.total, 0) || 0;
+    return props.groundCounts.map((g, i) => ({
+        ...g,
+        color: groundPalette[i % groundPalette.length],
+        percent: total > 0 ? (g.total / total) * 100 : 0,
+    }));
+});
+
+const groundDonutTotal = computed(() =>
+    props.groundCounts.reduce((s, x) => s + x.total, 0)
+);
+
+const groundSegments = computed(() => {
+    let offset = 0;
+    return groundDonutData.value.map((s) => {
+        const dash = (s.percent / 100) * donutCircumference;
+        const seg = {
+            ...s,
+            dasharray: `${dash} ${donutCircumference - dash}`,
+            dashoffset: -offset,
+        };
+        offset += dash;
+        return seg;
+    });
+});
+
+const hoveredGround = ref(null);
 
 /* ---------- Expense category donut ---------- */
 const expensePalette = [
@@ -238,14 +281,15 @@ const payTotal = computed(
                             <p class="mt-2 break-words text-4xl font-extrabold tracking-tight sm:text-5xl">{{ taka(periodStats.netProfit) }}</p>
 
                             <!-- income vs expense split -->
+                            <!-- ✅ NEW: bar now uses totalIncome (booking + other income) -->
                             <div class="mt-6 flex h-2.5 overflow-hidden rounded-full bg-white/15">
                                 <div
                                     class="h-full bg-emerald-300 transition-all duration-700 motion-reduce:transition-none"
-                                    :style="{ width: ((periodStats.revenue + periodStats.totalExpense) > 0 ? (periodStats.revenue / (periodStats.revenue + periodStats.totalExpense)) * 100 : 0) + '%' }"
+                                    :style="{ width: ((periodStats.totalIncome + periodStats.totalExpense) > 0 ? (periodStats.totalIncome / (periodStats.totalIncome + periodStats.totalExpense)) * 100 : 0) + '%' }"
                                 ></div>
                                 <div
                                     class="h-full bg-rose-300 transition-all duration-700 motion-reduce:transition-none"
-                                    :style="{ width: ((periodStats.revenue + periodStats.totalExpense) > 0 ? (periodStats.totalExpense / (periodStats.revenue + periodStats.totalExpense)) * 100 : 0) + '%' }"
+                                    :style="{ width: ((periodStats.totalIncome + periodStats.totalExpense) > 0 ? (periodStats.totalExpense / (periodStats.totalIncome + periodStats.totalExpense)) * 100 : 0) + '%' }"
                                 ></div>
                             </div>
 
@@ -253,9 +297,13 @@ const payTotal = computed(
                                 <div>
                                     <p class="flex items-center gap-2 text-xs text-white/75 sm:text-sm">
                                         <span class="h-2.5 w-2.5 rounded-full bg-emerald-300"></span>
-                                        Confirmed income
+                                        Total income
                                     </p>
-                                    <p class="mt-1 break-words text-lg font-bold sm:text-2xl">{{ taka(periodStats.revenue) }}</p>
+                                    <p class="mt-1 break-words text-lg font-bold sm:text-2xl">{{ taka(periodStats.totalIncome) }}</p>
+                                    <!-- ✅ NEW: breakdown of income -->
+                                    <p class="text-xs text-white/60">
+                                        Booking {{ taka(periodStats.revenue) }} + Other {{ taka(periodStats.otherIncome) }}
+                                    </p>
                                 </div>
                                 <div>
                                     <p class="flex items-center gap-2 text-xs text-white/75 sm:text-sm">
@@ -306,6 +354,10 @@ const payTotal = computed(
                             </div>
                             <p class="mt-2 break-words text-xl font-bold tracking-tight text-stone-900 sm:text-2xl dark:text-white">{{ taka(c.revenue) }}</p>
                             <p class="mt-1 text-xs text-stone-500 sm:text-sm dark:text-slate-400">{{ c.bookings }} confirmed bookings</p>
+                            <!-- ✅ NEW: other income line -->
+                            <p v-if="c.otherIncome > 0" class="mt-1 text-xs text-stone-500 dark:text-slate-400">
+                                incl. {{ taka(c.otherIncome) }} other income
+                            </p>
                             <p v-if="c.pendingCount > 0" class="mt-3 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
                                 {{ c.pendingCount }} pending · {{ taka(c.pending) }}
                             </p>
@@ -340,7 +392,7 @@ const payTotal = computed(
                 </div>
 
                 <!-- ============ DONUTS ============ -->
-                <div v-if="sportCounts.length || expenseByCategory.length" class="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-2">
+                <div v-if="sportCounts.length || groundCounts.length || expenseByCategory.length" class="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-2 2xl:grid-cols-3">
 
                     <!-- Bookings by sport -->
                     <div v-if="sportCounts.length" class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800">
@@ -518,6 +570,100 @@ const payTotal = computed(
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ✅ NEW: Bookings by ground -->
+                    <div v-if="groundCounts.length" class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6 xl:col-span-2 2xl:col-span-1 dark:border-slate-700 dark:bg-slate-800">
+                        <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-semibold text-stone-800 sm:text-lg dark:text-white">Bookings by ground</h3>
+                                <p class="text-xs text-stone-500 dark:text-slate-400">Which grounds are booked most in this period</p>
+                            </div>
+                            <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600 dark:bg-slate-700 dark:text-slate-300">
+                                {{ groundCounts.length }} {{ groundCounts.length === 1 ? 'ground' : 'grounds' }}
+                            </span>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-6">
+                            <div class="relative flex-shrink-0">
+                                <svg
+                                    viewBox="0 0 200 200"
+                                    class="h-52 w-52 -rotate-90 sm:h-60 sm:w-60"
+                                    aria-label="Bookings by ground"
+                                >
+                                    <circle cx="100" cy="100" :r="donutRadius" fill="none" stroke="currentColor" class="text-stone-100 dark:text-slate-700" :stroke-width="donutStroke" />
+                                    <circle
+                                        v-for="(seg) in groundSegments"
+                                        :key="seg.ground_id"
+                                        cx="100"
+                                        cy="100"
+                                        :r="donutRadius"
+                                        fill="none"
+                                        :stroke="seg.color"
+                                        :stroke-width="hoveredGround === seg.ground_id ? donutStroke + 4 : donutStroke"
+                                        :stroke-dasharray="seg.dasharray"
+                                        :stroke-dashoffset="seg.dashoffset"
+                                        stroke-linecap="butt"
+                                        class="cursor-pointer transition-all duration-300 motion-reduce:transition-none"
+                                        :style="{
+                                            opacity: hoveredGround && hoveredGround !== seg.ground_id ? 0.35 : 1,
+                                            filter: hoveredGround === seg.ground_id ? `drop-shadow(0 0 6px ${seg.color}80)` : 'none',
+                                        }"
+                                        @mouseenter="hoveredGround = seg.ground_id"
+                                        @mouseleave="hoveredGround = null"
+                                    >
+                                        <title>{{ seg.name }}: {{ seg.total }} bookings ({{ seg.percent.toFixed(1) }}%)</title>
+                                    </circle>
+                                </svg>
+                                <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                                    <span class="text-xs font-medium text-stone-400 dark:text-slate-500">
+                                        {{ hoveredGround ? 'Ground' : 'Total' }}
+                                    </span>
+                                    <span class="mt-0.5 text-3xl font-black text-stone-800 dark:text-white sm:text-4xl">
+                                        {{ hoveredGround
+                                            ? (groundDonutData.find(g => g.ground_id === hoveredGround)?.total ?? 0)
+                                            : groundDonutTotal
+                                        }}
+                                    </span>
+                                    <span class="mt-0.5 max-w-[7rem] truncate text-xs font-medium text-stone-500 dark:text-slate-400">
+                                        {{ hoveredGround
+                                            ? (groundDonutData.find(g => g.ground_id === hoveredGround)?.name ?? '')
+                                            : 'bookings'
+                                        }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="w-full min-w-0">
+                                <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                                    <div
+                                        v-for="g in groundDonutData"
+                                        :key="g.ground_id"
+                                        class="group flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 transition"
+                                        :class="hoveredGround === g.ground_id
+                                            ? 'border-stone-300 bg-stone-50 dark:border-slate-500 dark:bg-slate-700/50'
+                                            : 'border-transparent hover:bg-stone-50 dark:hover:bg-slate-700/40'"
+                                        @mouseenter="hoveredGround = g.ground_id"
+                                        @mouseleave="hoveredGround = null"
+                                    >
+                                        <span class="h-3 w-3 flex-shrink-0 rounded-full" :style="{ backgroundColor: g.color }"></span>
+                                        <span class="text-lg" aria-hidden="true">{{ groundIcon(g.name) }}</span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-sm font-semibold text-stone-800 dark:text-white">{{ g.name }}</p>
+                                            <div class="mt-0.5 flex flex-wrap gap-1 text-[10px] font-semibold">
+                                                <span v-if="g.pending > 0" class="rounded-full bg-amber-100 px-1.5 py-0.5 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">{{ g.pending }}p</span>
+                                                <span v-if="g.confirmed > 0" class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">{{ g.confirmed }}c</span>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <p class="text-base font-bold text-stone-800 dark:text-white">{{ g.total }}</p>
+                                            <p class="text-[10px] font-medium text-stone-500 dark:text-slate-400">{{ g.percent.toFixed(0) }}%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="mt-3 text-[11px] text-stone-400 dark:text-slate-500">p = pending, c = confirmed</p>
                             </div>
                         </div>
                     </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\Ground;
 use App\Models\RecurringSlot;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,11 +15,23 @@ class SlotController extends Controller
 {
     public function index(Request $request)
     {
-        // ⚡ stats: ১টি query
-        $stats = RecurringSlot::selectRaw('COUNT(*) as total, COALESCE(SUM(is_active), 0) as active')->first();
+        // GROUND: shob ground er list + selected ground
+        $grounds = Ground::orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'is_active']);
+
+        // GROUND: ground na thakle $groundId = null (ground chhara slot dekhabe)
+        $groundId = (int) $request->input('ground');
+        if (! $grounds->contains('id', $groundId)) {
+            $groundId = $grounds->first()?->id;
+        }
+
+        // ⚡ stats: ১টি query (GROUND: selected ground er, ground na thakle ground-chhara slot er)
+        $stats = $this->groundScope(RecurringSlot::query(), $groundId)
+            ->selectRaw('COUNT(*) as total, COALESCE(SUM(is_active), 0) as active')
+            ->first();
 
         // ⚡ শুধু দরকারি কলাম
-        $slots = RecurringSlot::orderBy('start_time')
+        $slots = $this->groundScope(RecurringSlot::query(), $groundId) // GROUND
+            ->orderBy('start_time')
             ->orderBy('id')
             ->get(['id', 'start_time', 'end_time', 'price', 'is_active'])
             ->map(fn (RecurringSlot $slot) => [
@@ -35,15 +48,23 @@ class SlotController extends Controller
                 'total_slots'  => (int) $stats->total,
                 'active_slots' => (int) $stats->active,
             ],
+            'grounds'          => $grounds,   // GROUND
+            'selectedGroundId' => $groundId,  // GROUND (ground na thakle null)
         ]);
     }
 
     public function store(Request $request)
     {
+        // GROUND: ground thakle ground_id lagbei, na thakle lagbe na
+        $hasGrounds = Ground::exists();
+
         $data = $request->validate([
+            'ground_id'  => $hasGrounds ? ['required', 'exists:grounds,id'] : ['nullable'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time'   => ['required', 'date_format:H:i'],
             'price'      => ['required', 'numeric', 'min:0', 'max:9999999'],
+        ], [
+            'ground_id.required' => 'Please select a ground.',
         ]);
 
         $start = Carbon::createFromFormat('H:i', $data['start_time']);
@@ -59,19 +80,28 @@ class SlotController extends Controller
             $end->addDay();
         }
 
-        $data['start_time'] .= ':00';
-        $data['end_time']   .= ':00';
+        // GROUND: ground na thakle always null
+        $groundId  = $hasGrounds ? (int) $data['ground_id'] : null;
+        $startTime = $data['start_time'] . ':00';
+        $endTime   = $data['end_time'] . ':00';
 
-        if ($this->hasOverlap($data['start_time'], $data['end_time'])) {
+        // GROUND: overlap shudhu ei ground er moddhe (ba ground-chhara slot er moddhe) check hobe
+        if ($this->hasOverlap($startTime, $endTime, $groundId)) {
             throw ValidationException::withMessages([
                 'start_time' => 'This time overlaps with another active slot.',
             ]);
         }
 
-        RecurringSlot::create($data + ['is_active' => true]);
+        RecurringSlot::create([
+            'ground_id'  => $groundId,
+            'start_time' => $startTime,
+            'end_time'   => $endTime,
+            'price'      => $data['price'],
+            'is_active'  => true,
+        ]);
 
         return redirect()
-            ->route('admin.slots.index')
+            ->route('admin.slots.index', ['ground' => $groundId]) // GROUND
             ->with('success', 'Slot created successfully.');
     }
 
@@ -101,7 +131,7 @@ class SlotController extends Controller
         $data['end_time']   .= ':00';
 
         if ($data['is_active']) {
-            if ($this->hasOverlap($data['start_time'], $data['end_time'], $slot->id)) {
+            if ($this->hasOverlap($data['start_time'], $data['end_time'], $slot->ground_id ? (int) $slot->ground_id : null, $slot->id)) { // GROUND
                 throw ValidationException::withMessages([
                     'start_time' => 'This time overlaps with another active slot.',
                 ]);
@@ -122,7 +152,7 @@ class SlotController extends Controller
         $slot->update($data);
 
         return redirect()
-            ->route('admin.slots.index')
+            ->route('admin.slots.index', ['ground' => $slot->ground_id]) // GROUND
             ->with('success', 'Slot updated successfully.');
     }
 
@@ -142,20 +172,26 @@ class SlotController extends Controller
         $slot->update(['is_active' => false]);
 
         return redirect()
-            ->route('admin.slots.index')
+            ->route('admin.slots.index', ['ground' => $slot->ground_id]) // GROUND
             ->with('success', 'Slot deactivated successfully.');
     }
 
     public function bulkStatus(Request $request)
     {
+        // GROUND: ground thakle ground_id lagbei, na thakle lagbe na
+        $hasGrounds = Ground::exists();
+
         $request->validate([
             'is_active' => ['required', 'boolean'],
+            'ground_id' => $hasGrounds ? ['required', 'exists:grounds,id'] : ['nullable'],
         ]);
 
         $makeActive = $request->boolean('is_active');
+        $groundId   = $hasGrounds ? (int) $request->input('ground_id') : null; // GROUND
 
-        // ⚡ সব slot একবারে load — তারপর memory-তে compare
-        $all = RecurringSlot::orderBy('start_time')->orderBy('id')->get();
+        // ⚡ সব slot একবারে load — তারপর memory-তে compare (GROUND: shudhu selected ground er)
+        $all = $this->groundScope(RecurringSlot::query(), $groundId)
+            ->orderBy('start_time')->orderBy('id')->get();
         $changed = 0;
         $skipped = 0;
 
@@ -215,7 +251,7 @@ class SlotController extends Controller
         }
 
         return redirect()
-            ->route('admin.slots.index')
+            ->route('admin.slots.index', ['ground' => $groundId]) // GROUND
             ->with('success', $message);
     }
 
@@ -238,19 +274,32 @@ class SlotController extends Controller
             ]);
         }
 
+        $groundId = $slot->ground_id; // GROUND
+
         $slot->delete();
 
         return redirect()
-            ->route('admin.slots.index')
+            ->route('admin.slots.index', ['ground' => $groundId]) // GROUND
             ->with('success', 'Slot permanently deleted.');
     }
 
     /* ─────────────── Helpers ─────────────── */
 
     /**
-     * ⚡ DB-তেই overlap filter — সব slot লোড করে লুপ করে না
+     * GROUND: $groundId thakle sei ground er slot, null hole ground-chhara slot
      */
-    private function hasOverlap(string $start, string $end, ?int $ignoreId = null): bool
+    private function groundScope($query, ?int $groundId)
+    {
+        return $groundId === null
+            ? $query->whereNull('ground_id')
+            : $query->where('ground_id', $groundId);
+    }
+
+    /**
+     * ⚡ DB-তেই overlap filter — সব slot লোড করে লুপ করে না
+     * GROUND: shudhu same ground er (ba ground-chhara) slot er sathe overlap check kore
+     */
+    private function hasOverlap(string $start, string $end, ?int $groundId, ?int $ignoreId = null): bool
     {
         $startMin = $this->toMinutes($start);
         $endMin   = $this->toMinutes($end);
@@ -259,7 +308,7 @@ class SlotController extends Controller
         $crossOver = $endMin <= $startMin;
         if ($crossOver) $endMin += 1440;
 
-        $query = RecurringSlot::where('is_active', true)
+        $query = $this->groundScope(RecurringSlot::where('is_active', true), $groundId) // GROUND
             ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId));
 
         if (! $crossOver) {
@@ -274,17 +323,20 @@ class SlotController extends Controller
         //   a) existing যেটা নতুন slot-এর start-এর আগে শুরু, পরে শেষ (যেমন 22:00–23:30)
         //   b) existing cross-over যেটা নতুন slot-এর start-এর পরে শুরু (23:30–00:30)
         //   c) existing যেটা নতুন slot-এর end (00:00) থেকে শুরু (00:00–01:00) → overlap
-        return $query
-            ->where(function ($q) use ($start, $end) {
-                // a) start এর ভেতরে existing শেষ
-                $q->where('start_time', '<', $start)
-                  ->where('end_time',   '>', $start);
-            })
-            ->orWhere(function ($q) use ($start) {
-                // b/c) start এর পরে existing শুরু (cross-over বা early morning)
-                $q->where('start_time', '>=', $start);
-            })
-            ->where('is_active', true)
+        return $this->groundScope(
+                $query
+                    ->where(function ($q) use ($start, $end) {
+                        // a) start এর ভেতরে existing শেষ
+                        $q->where('start_time', '<', $start)
+                          ->where('end_time',   '>', $start);
+                    })
+                    ->orWhere(function ($q) use ($start) {
+                        // b/c) start এর পরে existing শুরু (cross-over বা early morning)
+                        $q->where('start_time', '>=', $start);
+                    })
+                    ->where('is_active', true),
+                $groundId // GROUND
+            )
             ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
             ->exists();
     }

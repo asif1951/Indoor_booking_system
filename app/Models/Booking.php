@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Booking extends Model
 {
     protected $fillable = [
+        'ground_id',
         'customer_name',
         'customer_phone',
         'recurring_slot_id',
@@ -40,5 +41,13 @@ class Booking extends Model
     public function sport(): BelongsTo
     {
         return $this->belongsTo(ManageSports::class, 'sport_id');
+    }
+
+    /**
+     * ✅ Ground relationship — NEW
+     */
+    public function ground(): BelongsTo
+    {
+        return $this->belongsTo(Ground::class, 'ground_id');
     }
 }

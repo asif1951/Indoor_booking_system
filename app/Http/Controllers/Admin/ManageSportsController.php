@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Ground;
 use App\Models\ManageSports;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -14,12 +15,14 @@ class ManageSportsController extends Controller
         $filters = $request->validate([
             'search'   => ['nullable', 'string', 'max:100'],
             'status'   => ['nullable', 'in:active,inactive'],
+            'ground'   => ['nullable', 'integer', 'exists:grounds,id'],
             'per_page' => ['nullable', 'integer', 'in:10,25,50'],
         ]);
 
         $perPage = (int) ($filters['per_page'] ?? 10);
 
         $sports = ManageSports::query()
+            ->with('ground:id,name')
             ->when($filters['search'] ?? null, function ($query, $search) {
                 // % ar _ ke normal character hishebe search korar jonno escape kora
                 $term = '%' . addcslashes($search, '%_\\') . '%';
@@ -31,6 +34,9 @@ class ManageSportsController extends Controller
             })
             ->when($filters['status'] ?? null, function ($query, $status) {
                 $query->where('is_active', $status === 'active');
+            })
+            ->when($filters['ground'] ?? null, function ($query, $groundId) {
+                $query->where('ground_id', $groundId);
             })
             ->latest('id')
             ->paginate($perPage)
@@ -53,11 +59,18 @@ class ManageSportsController extends Controller
             ->selectRaw('COALESCE(SUM(CASE WHEN is_active = 0 THEN 1 ELSE 0 END), 0) as inactive')
             ->first();
 
+        $grounds = Ground::query()
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'is_active']);
+
         return Inertia::render('ManageSports/Index', [
             'sports'  => $sports,
+            'grounds' => $grounds,
             'filters' => [
                 'search'   => $filters['search'] ?? '',
                 'status'   => $filters['status'] ?? '',
+                'ground'   => $filters['ground'] ?? '',
                 'per_page' => $perPage,
             ],
             'stats' => [
@@ -71,6 +84,7 @@ class ManageSportsController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
+            'ground_id'   => ['nullable', 'integer', 'exists:grounds,id'],
             'name'        => ['required', 'string', 'max:255', 'unique:manage_sports,name'],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active'   => ['boolean'],
@@ -84,6 +98,7 @@ class ManageSportsController extends Controller
     public function update(Request $request, ManageSports $manageSport)
     {
         $data = $request->validate([
+            'ground_id'   => ['nullable', 'integer', 'exists:grounds,id'],
             'name'        => ['required', 'string', 'max:255', 'unique:manage_sports,name,' . $manageSport->id],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active'   => ['boolean'],

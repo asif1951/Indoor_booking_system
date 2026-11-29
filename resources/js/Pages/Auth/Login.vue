@@ -79,6 +79,9 @@ const address = computed(() => settings.value.address || '')
 
 const logoFailed = ref(false)
 const heroFailed = ref(false)
+
+// hero image thakle ar load fail na hole true
+const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
 </script>
 
 <template>
@@ -87,27 +90,30 @@ const heroFailed = ref(false)
       <link head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
       <link head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
     </template>
+    <link v-if="heroUrl" head-key="hero-preload" rel="preload" as="image" :href="heroUrl" fetchpriority="high" />
   </Head>
 
   <div class="lg-page relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#070E24] px-4 pb-4 pt-[4.25rem] sm:px-6 sm:py-16">
     <!-- ============ BACKGROUND ============ -->
     <img
-      v-if="heroUrl && !heroFailed"
+      v-if="hasHero"
       :src="heroUrl"
       alt=""
-      class="absolute inset-0 -z-30 h-full w-full object-cover opacity-30"
+      fetchpriority="high"
+      loading="eager"
+      decoding="async"
+      class="absolute inset-0 -z-30 h-full w-full object-cover"
       @error="heroFailed = true"
     />
-    <div class="lg-mesh absolute inset-0 -z-20"></div>
+    <div class="absolute inset-0 -z-20" :class="hasHero ? 'lg-mesh-img' : 'lg-mesh'"></div>
     <div class="lg-grid pointer-events-none absolute inset-0 -z-10"></div>
 
-    <div class="lg-blob pointer-events-none absolute -left-24 top-10 -z-10 h-64 w-64 rounded-full sm:-left-32 sm:h-96 sm:w-96 bg-[#FF6B1A]/30 blur-3xl"></div>
-    <div class="lg-blob lg-blob-b pointer-events-none absolute -right-20 bottom-0 -z-10 h-72 w-72 rounded-full sm:-right-28 sm:h-[26rem] sm:w-[26rem] bg-blue-500/30 blur-3xl"></div>
-    <div class="lg-blob lg-blob-c pointer-events-none absolute left-1/2 top-1/2 -z-10 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500/20 sm:h-72 sm:w-72 blur-3xl"></div>
+    <div class="lg-blob lg-blob-a pointer-events-none absolute -left-24 top-10 -z-10 h-64 w-64 rounded-full sm:-left-32 sm:h-96 sm:w-96"></div>
+    <div class="lg-blob lg-blob-b lg-blob-blue pointer-events-none absolute -right-20 bottom-0 -z-10 h-72 w-72 rounded-full sm:-right-28 sm:h-[26rem] sm:w-[26rem]"></div>
 
     <!-- Court lines -->
     <svg
-      class="lg-court pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/[0.07]"
+      class="lg-court pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/[0.35]"
       viewBox="0 0 1200 700"
       preserveAspectRatio="xMidYMid slice"
       fill="none"
@@ -125,20 +131,20 @@ const heroFailed = ref(false)
 
     <!-- Floating ball -->
     <div class="lg-ball pointer-events-none absolute right-[8%] top-[12%] -z-10 hidden sm:block" aria-hidden="true">
-      <svg class="h-16 w-16 drop-shadow-2xl" viewBox="0 0 100 100">
+      <svg class="h-16 w-16" viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#0B1634" stroke-width="4" />
         <polygon points="50,30 68,43 61,64 39,64 32,43" fill="#0B1634" />
         <path d="M50 30V8M68 43l22-8M61 64l14 18M39 64L25 82M32 43L10 35" stroke="#0B1634" stroke-width="4" fill="none" stroke-linecap="round" />
       </svg>
     </div>
     <div class="lg-ball lg-ball-b pointer-events-none absolute bottom-[14%] left-[7%] -z-10 hidden sm:block" aria-hidden="true">
-      <div class="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFB27A] to-[#FF6B1A] opacity-80 shadow-xl shadow-orange-500/30"></div>
+      <div class="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFB27A] to-[#FF6B1A] opacity-80"></div>
     </div>
 
     <!-- Back link -->
     <Link
       :href="route('home')"
-      class="lg-back absolute left-4 top-5 z-10 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white/80 backdrop-blur-md transition hover:bg-white/15 hover:text-white sm:left-8 sm:top-7"
+      class="lg-back absolute left-4 top-5 z-10 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 px-4 py-2 text-xs font-bold text-white/90 transition hover:bg-white/15 hover:text-white sm:left-8 sm:top-7"
     >
       <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
@@ -155,7 +161,7 @@ const heroFailed = ref(false)
           v-if="logoUrl && !logoFailed"
           class="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white p-2 shadow-2xl shadow-black/40 ring-4 ring-[#FF6B1A] sm:h-20 sm:w-20 sm:p-2.5"
         >
-          <img :src="logoUrl" :alt="siteName" class="h-full w-full object-contain" @error="logoFailed = true" />
+          <img :src="logoUrl" :alt="siteName" decoding="async" class="h-full w-full object-contain" @error="logoFailed = true" />
         </span>
         <span
           v-else
@@ -314,36 +320,50 @@ const heroFailed = ref(false)
 }
 
 /* ---------- Background ---------- */
+/* Hero image na thakle: solid gradient */
 .lg-mesh {
   background:
     radial-gradient(60% 50% at 15% 10%, rgb(29 63 143 / 0.75), transparent 70%),
     radial-gradient(55% 55% at 90% 90%, rgb(255 107 26 / 0.22), transparent 70%),
     linear-gradient(160deg, #0B1634 0%, #0E1D4A 55%, #070E24 100%);
 }
+/* Hero image thakle: aro halka overlay, image japsha dekha jay, court design o dekha jay */
+.lg-mesh-img {
+  background:
+    radial-gradient(60% 50% at 15% 10%, rgb(29 63 143 / 0.2), transparent 70%),
+    radial-gradient(55% 55% at 90% 90%, rgb(255 107 26 / 0.1), transparent 70%),
+    linear-gradient(160deg, rgb(11 22 52 / 0.3) 0%, rgb(14 29 74 / 0.22) 55%, rgb(7 14 36 / 0.4) 100%);
+}
 .lg-grid {
-  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(255 255 255 / 0.18) 1px, transparent 1px);
   background-size: 26px 26px;
   mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
 }
 
-@keyframes lg-drift {
-  from { transform: translate(0, 0) scale(1); }
-  to   { transform: translate(60px, -45px) scale(1.2); }
+/* Blob: blur er bodole radial-gradient (onek fast) */
+.lg-blob {
+  background: radial-gradient(circle, rgb(255 107 26 / 0.45), transparent 70%);
+  will-change: transform;
+  animation: lg-drift 10s ease-in-out infinite alternate;
 }
-.lg-blob { animation: lg-drift 10s ease-in-out infinite alternate; }
+.lg-blob-blue { background: radial-gradient(circle, rgb(59 130 246 / 0.45), transparent 70%); }
 .lg-blob-b { animation-duration: 13s; animation-delay: -4s; }
-.lg-blob-c { animation-duration: 16s; animation-delay: -8s; }
+
+@keyframes lg-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(60px, -45px, 0) scale(1.2); }
+}
 
 @keyframes lg-ball-float {
-  0%   { transform: translateY(0) rotate(0deg); }
-  50%  { transform: translateY(22px) rotate(180deg); }
-  100% { transform: translateY(0) rotate(360deg); }
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50%  { transform: translate3d(0, 22px, 0) rotate(180deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(360deg); }
 }
-.lg-ball { animation: lg-ball-float 7s ease-in-out infinite; opacity: 0.9; }
+.lg-ball { will-change: transform; animation: lg-ball-float 7s ease-in-out infinite; opacity: 0.9; }
 .lg-ball-b { animation-duration: 9s; animation-delay: -3s; }
 
-@keyframes lg-court-breathe { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes lg-court-breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
 .lg-court { animation: lg-court-breathe 6s ease-in-out infinite; }
 
 /* ---------- Card ---------- */
@@ -352,11 +372,9 @@ const heroFailed = ref(false)
   color: #0B1634;
   border: 1px solid rgb(255 255 255 / 0.6);
   box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(11 22 52 / 0.04);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
 }
 :root.dark .lg-card {
-  background: rgb(18 31 72 / 0.62);
+  background: rgb(18 31 72 / 0.88);
   color: #ECF1FF;
   border-color: rgb(255 255 255 / 0.12);
   box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(255 255 255 / 0.08);
@@ -368,7 +386,6 @@ const heroFailed = ref(false)
 
 .lg-halo {
   background: radial-gradient(circle, rgb(255 107 26 / 0.55), transparent 70%);
-  filter: blur(14px);
   transform: scale(1.5);
   animation: lg-halo 3s ease-in-out infinite;
 }
@@ -468,14 +485,16 @@ const heroFailed = ref(false)
 .lg-btn:active:not(:disabled) { transform: translateY(0); }
 .lg-btn:focus-visible { outline: 3px solid rgb(255 255 255 / 0.8); outline-offset: 3px; }
 
+/* Shine: left er bodole transform (layout lagbe na) */
 .lg-shine {
   background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
-  transform: skewX(-20deg);
+  transform: translate3d(0, 0, 0) skewX(-20deg);
+  will-change: transform;
   animation: lg-shine 3.4s ease-in-out infinite;
 }
 @keyframes lg-shine {
-  0%, 55% { left: -40%; }
-  100%    { left: 140%; }
+  0%, 55% { transform: translate3d(0, 0, 0) skewX(-20deg); }
+  100%    { transform: translate3d(520%, 0, 0) skewX(-20deg); }
 }
 
 /* ---------- Chips ---------- */
@@ -491,11 +510,9 @@ const heroFailed = ref(false)
   border-radius: 9999px;
   font-size: 0.72rem;
   font-weight: 700;
-  color: rgb(255 255 255 / 0.85);
-  background: rgb(255 255 255 / 0.07);
+  color: rgb(255 255 255 / 0.9);
+  background: rgb(0 0 0 / 0.35);
   border: 1px solid rgb(255 255 255 / 0.14);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 /* ---------- Responsive ---------- */
@@ -550,11 +567,11 @@ const heroFailed = ref(false)
 
 /* ---------- Entrance ---------- */
 @keyframes lg-rise {
-  from { opacity: 0; transform: translateY(22px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.98); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
-.lg-rise { animation: lg-rise 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.lg-rise-2 { animation: lg-rise 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both; }
+.lg-rise { animation: lg-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.lg-rise-2 { animation: lg-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
 
 @media (prefers-reduced-motion: reduce) {
   .lg-blob, .lg-ball, .lg-court, .lg-halo, .lg-shine, .lg-rise, .lg-rise-2 { animation: none; }

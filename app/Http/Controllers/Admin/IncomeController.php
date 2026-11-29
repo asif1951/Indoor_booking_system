@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Income;
-use App\Models\ManageSports;
-use Carbon\Carbon;
+use App\Models\IncomeCategory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -14,104 +13,46 @@ class IncomeController extends Controller
 {
     public function index(Request $request)
     {
-        $now   = Carbon::now('Asia/Dhaka');
-        $today = $now->toDateString();
+        $today = now()->toDateString();
+        $from  = $request->input('from') ?: now()->startOfMonth()->toDateString();
+        $to    = $request->input('to') ?: now()->endOfMonth()->toDateString();
 
-        $from = $this->parseDate($request->query('from')) ?? $now->copy()->startOfMonth()->toDateString();
-        $to   = $this->parseDate($request->query('to'))   ?? $now->copy()->endOfMonth()->toDateString();
-
-        if ($from > $to) {
-            [$from, $to] = [$to, $from];
-        }
-
-        // ---------- Booking income (shudhu confirmed booking) ----------
-        $bookingBase = Booking::where('status', 'confirmed')
-            ->whereDate('booking_date', '>=', $from)
-            ->whereDate('booking_date', '<=', $to);
-
-        $bookingTotal = (float) (clone $bookingBase)->sum('price');
-        $bookingCount = (int) (clone $bookingBase)->count();
-
-        $bySport = (clone $bookingBase)
-            ->selectRaw('sport_id, COUNT(*) as cnt, SUM(price) as total')
-            ->groupBy('sport_id')
-            ->get();
-
-        $sportNames = ManageSports::whereIn('id', $bySport->pluck('sport_id')->filter()->all())
-            ->pluck('name', 'id');
-
-        $payments = (clone $bookingBase)
-            ->selectRaw('payment_method, COUNT(*) as cnt, SUM(price) as total')
-            ->groupBy('payment_method')
-            ->get()
-            ->map(fn ($r) => [
-                'label' => $r->payment_method ? ucfirst($r->payment_method) : 'Not set',
-                'count' => (int) $r->cnt,
-                'total' => (float) $r->total,
-            ])
-            ->sortByDesc('total')
-            ->values()
-            ->all();
-
-        // ---------- Other income (admin nijer add kora) ----------
-        $incomeBase = Income::whereBetween('income_date', [$from, $to]);
-
-        $otherTotal = (float) (clone $incomeBase)->sum('amount');
-        $otherCount = (int) (clone $incomeBase)->count();
-
-        $bySource = (clone $incomeBase)
-            ->selectRaw('source, COUNT(*) as cnt, SUM(amount) as total')
-            ->groupBy('source')
-            ->get();
-
-        // ---------- Kun kun khat teke income (combined) ----------
-        $breakdown = collect();
-
-        foreach ($bySport as $r) {
-            $name = $r->sport_id ? ($sportNames[$r->sport_id] ?? 'Unknown sport') : 'General';
-            $breakdown->push([
-                'label' => 'Booking · ' . $name,
-                'type'  => 'booking',
-                'count' => (int) $r->cnt,
-                'total' => (float) $r->total,
-            ]);
-        }
-
-        foreach ($bySource as $r) {
-            $breakdown->push([
-                'label' => $r->source,
-                'type'  => 'other',
-                'count' => (int) $r->cnt,
-                'total' => (float) $r->total,
-            ]);
-        }
-
-        $incomes = $incomeBase
-            ->orderByDesc('income_date')
-            ->orderByDesc('id')
-            ->paginate(15)
-            ->withQueryString();
+        $search     = trim((string) $request->input('search', ''));
+        $categoryId = $request->input('category_id');
+        $perPage    = in_array((int) $request->input('per_page'), [10, 15, 25, 50, 100], true)
+            ? (int) $request->input('per_page') : 15;
 
         return Inertia::render('Admin/Income/Index', [
-            'today'     => $today,
-            'filters'   => ['from' => $from, 'to' => $to],
-            'summary'   => [
-                'total'         => $bookingTotal + $otherTotal,
-                'booking_total' => $bookingTotal,
-                'booking_count' => $bookingCount,
-                'other_total'   => $otherTotal,
-                'other_count'   => $otherCount,
+            'today'   => $today,
+            'filters' => [
+                'from' => $from, 'to' => $to, 'search' => $search,
+                'category_id' => $categoryId, 'per_page' => $perPage,
             ],
-            'breakdown' => $breakdown->sortByDesc('total')->values()->all(),
-            'payments'  => $payments,
-            'incomes'   => $incomes,
-            'sources'   => Income::select('source')->distinct()->orderBy('source')->pluck('source'),
+
+            'categories' => fn () => IncomeCategory::withCount('incomes')
+                ->orderBy('name')->get(['id', 'name', 'icon', 'color', 'is_active']),
+
+            'incomes' => fn () => Income::query()
+                ->select(['id', 'income_category_id', 'source', 'title', 'amount', 'income_date', 'note'])
+                ->with('category:id,name,icon,color')
+                ->whereBetween('income_date', [$from, $to])
+                ->when($categoryId, fn ($q, $id) => $q->where('income_category_id', $id))
+                ->when($search !== '', fn ($q) => $q->where(function ($w) use ($search) {
+                    $w->where('title', 'like', "%{$search}%")->orWhere('note', 'like', "%{$search}%");
+                }))
+                ->orderByDesc('income_date')->orderByDesc('id')
+                ->paginate($perPage)->withQueryString(),
+
+            'summary'   => fn () => $this->summary($from, $to),
+            'breakdown' => fn () => $this->breakdown($from, $to),
+            'payments'  => fn () => $this->bookingStats($from, $to)['payments'],
         ]);
     }
 
     public function store(Request $request)
     {
-        Income::create($this->validated($request));
+        $data = $this->validated($request);
+        Income::create($data);
 
         return back()->with('success', 'Income added.');
     }
@@ -130,27 +71,100 @@ class IncomeController extends Controller
         return back()->with('success', 'Income deleted.');
     }
 
+    /* ---------------- helpers ---------------- */
+
     private function validated(Request $request): array
     {
-        return $request->validate([
-            'source'      => ['required', 'string', 'max:100'],
-            'title'       => ['nullable', 'string', 'max:150'],
-            'amount'      => ['required', 'numeric', 'min:0'],
-            'income_date' => ['required', 'date_format:Y-m-d'],
-            'note'        => ['nullable', 'string', 'max:1000'],
+        $data = $request->validate([
+            'income_category_id' => ['required', 'exists:income_categories,id'],
+            'title'              => ['nullable', 'string', 'max:120'],
+            'amount'             => ['required', 'numeric', 'min:0.01'],
+            'income_date'        => ['required', 'date'],
+            'note'               => ['nullable', 'string', 'max:1000'],
         ]);
+
+        $data['source'] = IncomeCategory::whereKey($data['income_category_id'])->value('name');
+
+        return $data;
     }
 
-    private function parseDate($value): ?string
+    private function summary(string $from, string $to): array
     {
-        if (! $value) {
-            return null;
+        $other   = Income::whereBetween('income_date', [$from, $to])
+            ->selectRaw('COUNT(*) as c, COALESCE(SUM(amount),0) as t')->first();
+        $booking = $this->bookingStats($from, $to);
+
+        return [
+            'total'         => (float) $booking['total'] + (float) $other->t,
+            'booking_total' => (float) $booking['total'],
+            'booking_count' => (int) $booking['count'],
+            'other_total'   => (float) $other->t,
+            'other_count'   => (int) $other->c,
+        ];
+    }
+
+    private function breakdown(string $from, string $to): array
+    {
+        $cats = IncomeCategory::get(['id', 'name', 'icon', 'color'])->keyBy('id');
+
+        $rows = Income::whereBetween('income_date', [$from, $to])
+            ->selectRaw('income_category_id, source, COUNT(*) as c, SUM(amount) as t')
+            ->groupBy('income_category_id', 'source')
+            ->orderByDesc('t')->get()
+            ->map(function ($r) use ($cats) {
+                $c = $cats->get($r->income_category_id);
+
+                return [
+                    'key'   => 'c' . ($r->income_category_id ?? $r->source),
+                    'type'  => 'category',
+                    'label' => $c->name ?? ($r->source ?: 'Other'),
+                    'icon'  => $c->icon ?? '💰',
+                    'color' => $c->color ?? '#10b981',
+                    'total' => (float) $r->t,
+                    'count' => (int) $r->c,
+                ];
+            })->all();
+
+        $b = $this->bookingStats($from, $to);
+        if ($b['count'] > 0) {
+            array_unshift($rows, [
+                'key' => 'booking', 'type' => 'booking', 'label' => 'Bookings',
+                'icon' => '🏟️', 'color' => '#3b82f6',
+                'total' => (float) $b['total'], 'count' => (int) $b['count'],
+            ]);
         }
 
-        try {
-            return Carbon::createFromFormat('Y-m-d', (string) $value)->toDateString();
-        } catch (\Throwable $e) {
-            return null;
+        usort($rows, fn ($a, $z) => $z['total'] <=> $a['total']);
+
+        return $rows;
+    }
+
+    /**
+     * ✅ Booking income stats — bookings.price ব্যবহার করে
+     * (bookings টেবিলে amount কলাম নেই, price আছে)
+     */
+    private function bookingStats(string $from, string $to): array
+    {
+        static $cache = [];
+        $k = $from . $to;
+        if (isset($cache[$k])) {
+            return $cache[$k];
         }
+
+        $payments = Booking::where('status', 'confirmed')
+            ->whereBetween('booking_date', [$from, $to])
+            ->selectRaw('payment_method as label, COUNT(*) as count, COALESCE(SUM(price),0) as total')
+            ->groupBy('payment_method')->orderByDesc('total')->get()
+            ->map(fn ($p) => [
+                'label' => ucfirst((string) ($p->label ?: 'Cash')),
+                'count' => (int) $p->count,
+                'total' => (float) $p->total,
+            ])->all();
+
+        return $cache[$k] = [
+            'total'    => array_sum(array_column($payments, 'total')),
+            'count'    => array_sum(array_column($payments, 'count')),
+            'payments' => $payments,
+        ];
     }
 }

@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\ClosedDateController;
 use App\Http\Controllers\Admin\ExpenseCategoryController;
 use App\Http\Controllers\Admin\ExpenseController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\GroundController;
+use App\Http\Controllers\Admin\IncomeCategoryController;
 use App\Http\Controllers\Admin\IncomeController;
 use App\Http\Controllers\Admin\ManageSportsController;
 use App\Http\Controllers\Admin\SettingController;
@@ -111,6 +113,19 @@ Route::post('/book-slot', [\App\Http\Controllers\Admin\BookingController::class,
         Route::post('/income', [IncomeController::class, 'store'])->name('income.store');
         Route::put('/income/{income}', [IncomeController::class, 'update'])->name('income.update');
         Route::delete('/income/{income}', [IncomeController::class, 'destroy'])->name('income.destroy');
+
+
+Route::get('income', [IncomeController::class, 'index'])->name('income.index');
+Route::post('income', [IncomeController::class, 'store'])->name('income.store');
+Route::put('income/{income}', [IncomeController::class, 'update'])->name('income.update');
+Route::delete('income/{income}', [IncomeController::class, 'destroy'])->name('income.destroy');
+
+Route::post('income/categories', [IncomeCategoryController::class, 'store'])->name('income.categories.store');
+Route::put('income/categories/{category}', [IncomeCategoryController::class, 'update'])->name('income.categories.update');
+Route::delete('income/categories/{category}', [IncomeCategoryController::class, 'destroy'])->name('income.categories.destroy');
+
+//Ground Routes
+Route::resource('grounds', GroundController::class)->only(['index', 'store', 'update', 'destroy']);
 
         // ✅ NEW — Users (admin.users.index / store / update / destroy)
         Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);

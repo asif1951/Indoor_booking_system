@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Expense;
+use App\Models\Ground; // ✅ NEW
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB; // ✅ NEW
 use Inertia\Inertia;
 
 class DashboardController extends Controller
@@ -33,6 +35,9 @@ class DashboardController extends Controller
 
         // ✅ Expense query (date range filtered)
         $expensesInRange = fn () => Expense::whereBetween('expense_date', [$from->toDateString(), $to->toDateString()]);
+
+        // ✅ NEW: Other income query (incomes table, date range filtered)
+        $incomesInRange = fn () => DB::table('incomes')->whereBetween('income_date', [$from->toDateString(), $to->toDateString()]);
 
         // Chart (confirmed only): month-wise if range > 62 days, otherwise day-wise.
         $byMonth = $from->diffInDays($to) > 62;
@@ -74,16 +79,50 @@ class DashboardController extends Controller
             ->values()
             ->toArray();
 
+        // ✅ NEW: Ground-wise booking counts (sportCounts er moto same date range + same status rule)
+        $groundNames = Ground::pluck('name', 'id');
+
+        $groundCounts = $inRange()
+            ->whereNotNull('ground_id')
+            ->selectRaw('ground_id, COUNT(*) as total,
+                SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as pending,
+                SUM(CASE WHEN status = "confirmed" THEN 1 ELSE 0 END) as confirmed,
+                SUM(CASE WHEN status = "cancelled" THEN 1 ELSE 0 END) as cancelled')
+            ->groupBy('ground_id')
+            ->get()
+            ->map(fn ($row) => [
+                'ground_id' => (int) $row->ground_id,
+                'name'      => $groundNames[$row->ground_id] ?? 'Unknown',
+                'total'     => (int) $row->total,
+                'pending'   => (int) $row->pending,
+                'confirmed' => (int) $row->confirmed,
+                'cancelled' => (int) $row->cancelled,
+            ])
+            ->sortByDesc('total')
+            ->values()
+            ->toArray();
+
         // ✅ Expense stats (total + this month + by category)
         $totalExpense = (float) $expensesInRange()->sum('amount');
         $expenseCount = $expensesInRange()->count();
+
+        // ✅ NEW: Other income stats (this period)
+        $otherIncome      = (float) $incomesInRange()->sum('amount');
+        $otherIncomeCount = $incomesInRange()->count();
+
+        // ✅ NEW: Booking revenue (this period) + total income
+        $bookingRevenue = (float) $confirmed()->sum('price');
+        $totalIncome    = $bookingRevenue + $otherIncome;
 
         $thisMonthExpense = (float) Expense::whereMonth('expense_date', $now->month)
             ->whereYear('expense_date', $now->year)
             ->sum('amount');
 
-        $totalRevenueAllTime = (float) Booking::where('status', 'confirmed')->sum('price');
-        $totalExpenseAllTime = (float) Expense::sum('amount');
+        // ✅ NEW: All-time income = confirmed bookings + other incomes
+        $allTimeBookingRevenue = (float) Booking::where('status', 'confirmed')->sum('price');
+        $allTimeOtherIncome    = (float) DB::table('incomes')->sum('amount');
+        $totalRevenueAllTime   = $allTimeBookingRevenue + $allTimeOtherIncome;
+        $totalExpenseAllTime   = (float) Expense::sum('amount');
 
         // ✅ Expense by category (for chart / breakdown)
         $expenseByCategory = $expensesInRange()
@@ -113,17 +152,22 @@ class DashboardController extends Controller
             // Income and bookings count confirmed only. Pending is reported separately.
             'periodStats' => [
                 'bookings'     => $confirmed()->count(),
-                'revenue'      => (float) $confirmed()->sum('price'),
+                'revenue'      => $bookingRevenue,
                 'pending'      => (float) $pending()->sum('price'),
                 'pendingCount' => $pending()->count(),
                 'cancelled'    => $inRange()->where('status', 'cancelled')->count(),
+
+                // ✅ NEW: Other income (incomes table) + total income (this period)
+                'otherIncome'      => $otherIncome,
+                'otherIncomeCount' => $otherIncomeCount,
+                'totalIncome'      => $totalIncome,
 
                 // ✅ Expenses (this period)
                 'totalExpense'  => $totalExpense,
                 'expenseCount'  => $expenseCount,
 
-                // ✅ Net Profit = Confirmed Revenue - Total Expense (this period)
-                'netProfit'     => (float) $confirmed()->sum('price') - $totalExpense,
+                // ✅ Net Profit = Confirmed Revenue + Other Income - Total Expense (this period)
+                'netProfit'     => $totalIncome - $totalExpense,
 
                 // Total pending across all dates (ignores the selected range).
                 'totalPending'      => (float) Booking::where('status', 'pending')->sum('price'),
@@ -146,6 +190,9 @@ class DashboardController extends Controller
             'chart' => $chart,
 
             'sportCounts' => $sportCounts,
+
+            // ✅ NEW: Ground-wise bookings (Bookings by ground chart)
+            'groundCounts' => $groundCounts,
 
             // ✅ Expense categories breakdown
             'expenseByCategory' => $expenseByCategory,
@@ -178,9 +225,16 @@ class DashboardController extends Controller
     {
         $base = fn () => Booking::whereBetween('booking_date', [$from->toDateString(), $to->toDateString()]);
 
+        // ✅ NEW: other income in the same range
+        $otherIncome = (float) DB::table('incomes')
+            ->whereBetween('income_date', [$from->toDateString(), $to->toDateString()])
+            ->sum('amount');
+
         return [
             'bookings'     => $base()->where('status', 'confirmed')->count(),
-            'revenue'      => (float) $base()->where('status', 'confirmed')->sum('price'),
+            // ✅ CHANGED: revenue now = confirmed bookings + other income
+            'revenue'      => (float) $base()->where('status', 'confirmed')->sum('price') + $otherIncome,
+            'otherIncome'  => $otherIncome, // ✅ NEW
             'pending'      => (float) $base()->where('status', 'pending')->sum('price'),
             'pendingCount' => $base()->where('status', 'pending')->count(),
         ];

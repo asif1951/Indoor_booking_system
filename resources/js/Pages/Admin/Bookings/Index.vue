@@ -5,7 +5,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
     bookings:    Object,
-    filters:     { type: Object, default: () => ({ search: '', status: 'all' }) },
+    filters:     { type: Object, default: () => ({ search: '', status: 'all', ground: 'all' }) },
+    grounds:     { type: Array,  default: () => [] },
     counts:      { type: Object, default: () => ({ all: 0, pending: 0, confirmed: 0, cancelled: 0 }) },
     sportCounts: { type: Array,  default: () => [] },
     summary:     { type: Object, default: () => ({ pending_count: 0, latest_id: 0, recent_ids: [] }) },
@@ -14,6 +15,7 @@ const props = defineProps({
 /* ---------- State ---------- */
 const search       = ref(props.filters?.search || '')
 const activeFilter = ref('pending')
+const activeGround = ref(props.filters?.ground || 'all')
 const updatingId   = ref(null)
 const previewImage = ref(null)
 const copiedKey    = ref(null)
@@ -32,7 +34,9 @@ const filterTabs = [
 /* ---------- Backend-driven ---------- */
 const counts = computed(() => props.counts || { all: 0, pending: 0, confirmed: 0, cancelled: 0 })
 const visibleBookings = computed(() => props.bookings.data)
-const hasActiveFilter = computed(() => !!props.filters?.search || (props.filters?.status || 'all') !== 'all')
+const hasActiveFilter = computed(
+    () => !!props.filters?.search || (props.filters?.status || 'all') !== 'all' || (props.filters?.ground || 'all') !== 'all'
+)
 
 const statCards = computed(() => [
     { key: 'all', label: 'All Bookings', value: counts.value.all, tone: 'plain' },
@@ -54,12 +58,13 @@ function applyFilters() {
         {
             search: search.value.trim() || undefined,
             status: activeFilter.value !== 'all' ? activeFilter.value : undefined,
+            ground: activeGround.value !== 'all' ? activeGround.value : undefined,
         },
         {
             preserveState: true,
             preserveScroll: true,
             replace: true,
-            only: ['bookings', 'filters', 'counts', 'sportCounts', 'summary'],
+            only: ['bookings', 'filters', 'grounds', 'counts', 'sportCounts', 'summary'],
         }
     )
 }
@@ -69,9 +74,15 @@ function setFilter(key) {
     applyFilters()
 }
 
+function setGround(id) {
+    activeGround.value = String(id)
+    applyFilters()
+}
+
 function clearFilters() {
     search.value = ''
     activeFilter.value = 'all'
+    activeGround.value = 'all'
     applyFilters()
 }
 
@@ -288,6 +299,11 @@ function sportIcon(name) {
     return sportIcons[String(name).trim().toLowerCase()] || '🏟️'
 }
 
+/* ---------- Ground ---------- */
+function groundName(booking) {
+    return booking?.ground?.name || null
+}
+
 /* ---------- Styles ---------- */
 const statusStyle = {
     confirmed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
@@ -417,10 +433,37 @@ function statTone(card, active) {
                             <input
                                 v-model="search"
                                 type="search"
-                                placeholder="Name, phone, code, sport or transaction ID"
+                                placeholder="Name, phone, code, sport, ground or transaction ID"
                                 class="w-full rounded-lg border-amber-200 bg-white py-2 pl-9 pr-3 text-sm text-stone-700 placeholder-stone-400 focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 dark:placeholder-slate-400"
                             />
                         </div>
+                    </div>
+
+                    <!-- ✅ Ground filter (grounds table theke) -->
+                    <div v-if="grounds.length" class="mt-3 flex flex-wrap items-center gap-2 border-t border-amber-100 pt-3 dark:border-slate-700">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 sm:text-xs dark:text-slate-400">Ground</span>
+                        <button
+                            type="button"
+                            @click="setGround('all')"
+                            class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:text-sm"
+                            :class="activeGround === 'all'
+                                ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
+                                : 'bg-sky-50 text-stone-600 hover:bg-sky-100 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'"
+                        >
+                            All grounds
+                        </button>
+                        <button
+                            v-for="g in grounds"
+                            :key="g.id"
+                            type="button"
+                            @click="setGround(g.id)"
+                            class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:text-sm"
+                            :class="String(activeGround) === String(g.id)
+                                ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
+                                : 'bg-sky-50 text-stone-600 hover:bg-sky-100 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'"
+                        >
+                            📍 {{ g.name }}
+                        </button>
                     </div>
                 </div>
 
@@ -455,6 +498,13 @@ function statTone(card, active) {
 
                                 <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
                                     <span
+                                        v-if="groundName(booking)"
+                                        class="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-1 text-xs font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
+                                    >
+                                        <span aria-hidden="true">📍</span>
+                                        {{ groundName(booking) }}
+                                    </span>
+                                    <span
                                         v-if="sportName(booking)"
                                         class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
                                     >
@@ -476,7 +526,7 @@ function statTone(card, active) {
                             </div>
 
                             <!-- Details -->
-                            <dl class="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3 lg:grid-cols-5">
+                            <dl class="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
                                 <div>
                                     <dt class="text-[11px] uppercase tracking-wider text-stone-500 sm:text-xs dark:text-slate-400">Booking code</dt>
                                     <dd class="mt-1 flex items-center gap-1.5">
@@ -491,6 +541,17 @@ function statTone(card, active) {
                                         >
                                             {{ copiedKey === `code-${booking.id}` ? 'Copied' : 'Copy' }}
                                         </button>
+                                    </dd>
+                                </div>
+
+                                <div>
+                                    <dt class="text-[11px] uppercase tracking-wider text-stone-500 sm:text-xs dark:text-slate-400">Ground</dt>
+                                    <dd class="mt-1 font-medium text-stone-800 dark:text-white">
+                                        <template v-if="groundName(booking)">
+                                            <span aria-hidden="true">📍</span>
+                                            {{ groundName(booking) }}
+                                        </template>
+                                        <span v-else class="text-stone-400 dark:text-slate-500">—</span>
                                     </dd>
                                 </div>
 

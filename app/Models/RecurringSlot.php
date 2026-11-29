@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class RecurringSlot extends Model
 {
     protected $fillable = [
+        'ground_id',
         'sport_id',
         'start_time',
         'end_time',
@@ -22,6 +23,11 @@ class RecurringSlot extends Model
             'price' => 'decimal:2',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function ground(): BelongsTo
+    {
+        return $this->belongsTo(Ground::class);
     }
 
     public function sport(): BelongsTo

@@ -11,6 +11,7 @@ const props = defineProps({
 const RESERVED = [
   'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
   'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
+  'mission', 'vision', 'about_image', 'featured_venue_image',
 ]
 
 const saved = Object.fromEntries(props.settings.map((s) => [s.key, s.value ?? '']))
@@ -187,11 +188,17 @@ const form = useForm({
   contact_phones: initialPhones,
   social_links: initialSocials,
   address: saved.address || '',
+  mission: saved.mission || '',
+  vision: saved.vision || '',
   map_embed: saved.map_embed || '',
   logo: null,
   hero_image: null,
+  about_image: null,
+  featured_venue_image: null,
   remove_logo: false,
   remove_hero_image: false,
+  remove_about_image: false,
+  remove_featured_venue_image: false,
   hours_mode: detectMode(),
   hours_same: initialSame,
   closed_days: savedHours.filter((h) => h.closed).map((h) => h.day),
@@ -296,33 +303,39 @@ const mapInvalid = computed(() => !!(form.map_embed || '').trim() && !mapSrc.val
 /* ---------- Images ---------- */
 const logoPreview = ref(saved.logo ? `/storage/${saved.logo}` : null)
 const heroPreview = ref(saved.hero_image ? `/storage/${saved.hero_image}` : null)
+const aboutPreview = ref(saved.about_image ? `/storage/${saved.about_image}` : null)
+const venuePreview = ref(saved.featured_venue_image ? `/storage/${saved.featured_venue_image}` : null)
+
+const FILE_FIELDS = {
+  logo: 'logo',
+  hero: 'hero_image',
+  about: 'about_image',
+  venue: 'featured_venue_image',
+}
+const PREVIEWS = {
+  logo: logoPreview,
+  hero: heroPreview,
+  about: aboutPreview,
+  venue: venuePreview,
+}
 
 function pickFile(kind, file) {
   if (!file || !file.type.startsWith('image/')) return
-  const url = URL.createObjectURL(file)
-  if (kind === 'logo') {
-    form.logo = file
-    form.remove_logo = false
-    logoPreview.value = url
-  } else {
-    form.hero_image = file
-    form.remove_hero_image = false
-    heroPreview.value = url
-  }
+  const field = FILE_FIELDS[kind]
+  if (!field) return
+  form[field] = file
+  form['remove_' + field] = false
+  PREVIEWS[kind].value = URL.createObjectURL(file)
 }
 const onInput = (kind, e) => pickFile(kind, e.target.files?.[0])
 const onDrop = (kind, e) => pickFile(kind, e.dataTransfer?.files?.[0])
 
 function clearFile(kind) {
-  if (kind === 'logo') {
-    form.logo = null
-    form.remove_logo = true
-    logoPreview.value = null
-  } else {
-    form.hero_image = null
-    form.remove_hero_image = true
-    heroPreview.value = null
-  }
+  const field = FILE_FIELDS[kind]
+  if (!field) return
+  form[field] = null
+  form['remove_' + field] = true
+  PREVIEWS[kind].value = null
 }
 
 /* ---------- Payment actions ---------- */
@@ -370,6 +383,8 @@ form.transform((data) => {
     social_links: JSON.stringify(socials),
     remove_logo: data.remove_logo ? 1 : 0,
     remove_hero_image: data.remove_hero_image ? 1 : 0,
+    remove_about_image: data.remove_about_image ? 1 : 0,
+    remove_featured_venue_image: data.remove_featured_venue_image ? 1 : 0,
     map_embed: mapSrc.value,
     working_hours: JSON.stringify(expandHours(data)),
     payment_methods: JSON.stringify(data.payment_methods),
@@ -377,6 +392,8 @@ form.transform((data) => {
   }
   if (!out.logo) delete out.logo
   if (!out.hero_image) delete out.hero_image
+  if (!out.about_image) delete out.about_image
+  if (!out.featured_venue_image) delete out.featured_venue_image
   return out
 })
 
@@ -387,8 +404,12 @@ function save() {
     onSuccess: () => {
       form.logo = null
       form.hero_image = null
+      form.about_image = null
+      form.featured_venue_image = null
       form.remove_logo = false
       form.remove_hero_image = false
+      form.remove_about_image = false
+      form.remove_featured_venue_image = false
       form.defaults()
       showToast('Settings saved successfully!')
     },
@@ -740,6 +761,90 @@ const chipBtn =
                   &times;
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About, Mission & Vision + Featured venue -->
+        <div :class="cardClass">
+          <div class="mb-5 flex items-start gap-3">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-md shadow-violet-500/20">
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base font-semibold text-gray-900 dark:text-white">About, Mission &amp; Vision</h2>
+              <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">About section image, Featured Venue image and Our Mission / Vision text.</p>
+            </div>
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-2">
+            <!-- About image -->
+            <div>
+              <label :class="labelClass">About section image</label>
+              <div
+                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100/60 transition hover:border-indigo-400 hover:from-indigo-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-indigo-500/50"
+                @dragover.prevent
+                @drop.prevent="onDrop('about', $event)"
+              >
+                <img v-if="aboutPreview" :src="aboutPreview" alt="About preview" class="absolute inset-0 h-full w-full object-cover" />
+                <div v-else class="px-4 text-center text-sm text-gray-500 dark:text-slate-400">
+                  <svg class="mx-auto mb-2 h-8 w-8 text-gray-400 transition group-hover:text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+                  </svg>
+                  Drag &amp; drop or click
+                </div>
+                <input type="file" accept="image/*" class="absolute inset-0 z-20 cursor-pointer opacity-0" @change="onInput('about', $event)" />
+              </div>
+              <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
+                <span>JPG/WebP/PNG · max 4MB</span>
+                <button v-if="aboutPreview" type="button" @click="clearFile('about')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
+                  Remove
+                </button>
+              </div>
+              <p v-if="form.errors.about_image" :class="errClass">{{ form.errors.about_image }}</p>
+            </div>
+
+            <!-- Featured venue image -->
+            <div>
+              <label :class="labelClass">Featured venue image</label>
+              <div
+                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100/60 transition hover:border-indigo-400 hover:from-indigo-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-indigo-500/50"
+                @dragover.prevent
+                @drop.prevent="onDrop('venue', $event)"
+              >
+                <img v-if="venuePreview" :src="venuePreview" alt="Featured venue preview" class="absolute inset-0 h-full w-full object-cover" />
+                <div v-else class="px-4 text-center text-sm text-gray-500 dark:text-slate-400">
+                  <svg class="mx-auto mb-2 h-8 w-8 text-gray-400 transition group-hover:text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+                  </svg>
+                  Drag &amp; drop or click
+                </div>
+                <input type="file" accept="image/*" class="absolute inset-0 z-20 cursor-pointer opacity-0" @change="onInput('venue', $event)" />
+              </div>
+              <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
+                <span>JPG/WebP/PNG · max 4MB</span>
+                <button v-if="venuePreview" type="button" @click="clearFile('venue')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
+                  Remove
+                </button>
+              </div>
+              <p v-if="form.errors.featured_venue_image" :class="errClass">{{ form.errors.featured_venue_image }}</p>
+            </div>
+          </div>
+
+          <div class="mt-6 grid gap-4 lg:grid-cols-2">
+            <div>
+              <label :class="labelClass" for="mission">Our Mission</label>
+              <textarea id="mission" v-model="form.mission" rows="5" placeholder="Write your mission here..." :class="inputClass"></textarea>
+              <div class="mt-1 text-right text-[11px] text-gray-400 dark:text-slate-500">{{ form.mission.length }}/2000</div>
+              <p v-if="form.errors.mission" :class="errClass">{{ form.errors.mission }}</p>
+            </div>
+            <div>
+              <label :class="labelClass" for="vision">Our Vision</label>
+              <textarea id="vision" v-model="form.vision" rows="5" placeholder="Write your vision here..." :class="inputClass"></textarea>
+              <div class="mt-1 text-right text-[11px] text-gray-400 dark:text-slate-500">{{ form.vision.length }}/2000</div>
+              <p v-if="form.errors.vision" :class="errClass">{{ form.errors.vision }}</p>
             </div>
           </div>
         </div>

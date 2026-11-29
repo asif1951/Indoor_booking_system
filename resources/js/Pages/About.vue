@@ -5,20 +5,19 @@ import PublicLayout from '@/Layouts/PublicLayout.vue'
 import PublicFooter from '@/Layouts/PublicFooter.vue'
 
 /*
-  Images — online Unsplash URLs (no local files needed):
-    about-hero     -> badminton court wide banner
-    about-court    -> indoor court photo
-    about-player   -> badminton player silhouette
+  Images:
+    hero    -> backend (settings.hero_image), na thakle Unsplash fallback
+    court   -> backend (settings.about_image), na thakle Unsplash fallback
+    player  -> Unsplash
   Fallback gradient shows if image fails to load.
 */
-const failed = ref({ hero: false, court: false, player: false, logo: false })
+const failed = ref({ hero: false, heroBackend: false, court: false, courtBackend: false, player: false, logo: false })
 
-// Online images (Unsplash — free license) — size/quality kombano hoyeche jate fast load hoy
-const heroImage = 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=70&w=1600&auto=format&fit=crop'
+const HERO_FALLBACK = 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=70&w=1600&auto=format&fit=crop'
 const courtImage = 'https://images.unsplash.com/photo-1613918431703-aa50889e3be9?q=70&w=1000&auto=format&fit=crop'
 const playerImage = 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=70&w=600&auto=format&fit=crop'
 
-// ---------- LOGO (Website Settings table theke) ----------
+// ---------- Website Settings (settings table theke) ----------
 const page = usePage()
 
 const settings = computed(() => {
@@ -26,17 +25,31 @@ const settings = computed(() => {
   return p.settings || p.siteSettings || p.site || p.websiteSettings || {}
 })
 
-const siteName = computed(
-  () => settings.value.site_name || settings.value.app_name || settings.value.name || 'IndoorSlot'
-)
-
-const logoUrl = computed(() => {
-  const raw = settings.value.logo || settings.value.site_logo || settings.value.logo_url || ''
+// storage path -> public URL
+const toStorageUrl = (raw) => {
   if (!raw) return ''
   const str = String(raw)
   if (/^(https?:)?\/\//.test(str) || str.startsWith('/') || str.startsWith('data:')) return str
   return '/storage/' + str.replace(/^storage\//, '')
-})
+}
+
+const siteName = computed(
+  () => settings.value.site_name || settings.value.app_name || settings.value.name || 'IndoorSlot'
+)
+
+// ---------- MISSION & VISION (settings table theke) ----------
+const DEFAULT_MISSION =
+  'To promote an active and healthy lifestyle by providing easy access to quality indoor sports facilities.'
+const DEFAULT_VISION =
+  'To become the leading indoor sports booking platform, connecting sports lovers with the best facilities nationwide.'
+
+const missionText = computed(() => (settings.value.mission || '').trim() || DEFAULT_MISSION)
+const visionText = computed(() => (settings.value.vision || '').trim() || DEFAULT_VISION)
+
+// ---------- LOGO ----------
+const logoUrl = computed(() =>
+  toStorageUrl(settings.value.logo || settings.value.site_logo || settings.value.logo_url || '')
+)
 
 const faviconType = computed(() => {
   const ext = (logoUrl.value.split('?')[0].split('.').pop() || '').toLowerCase()
@@ -46,6 +59,40 @@ const faviconType = computed(() => {
   if (ext === 'ico') return 'image/x-icon'
   return 'image/png'
 })
+
+// ---------- HERO IMAGE ----------
+const backendHero = computed(() =>
+  toStorageUrl(settings.value.hero_image || settings.value.hero_image_url || settings.value.hero || '')
+)
+
+// backend image thakle ar seta fail na korle seta, nahole Unsplash fallback
+const heroImage = computed(() =>
+  backendHero.value && !failed.value.heroBackend ? backendHero.value : HERO_FALLBACK
+)
+
+const onHeroError = () => {
+  if (backendHero.value && !failed.value.heroBackend) {
+    failed.value.heroBackend = true // fallback image e jabe
+  } else {
+    failed.value.hero = true // gradient dekhabe
+  }
+}
+
+// ---------- ABOUT (COURT) IMAGE ----------
+const backendCourt = computed(() => toStorageUrl(settings.value.about_image || ''))
+
+// backend about_image thakle ar seta fail na korle seta, nahole Unsplash fallback
+const courtSrc = computed(() =>
+  backendCourt.value && !failed.value.courtBackend ? backendCourt.value : courtImage
+)
+
+const onCourtError = () => {
+  if (backendCourt.value && !failed.value.courtBackend) {
+    failed.value.courtBackend = true // fallback image e jabe
+  } else {
+    failed.value.court = true // gradient dekhabe
+  }
+}
 
 // ---------- "Book a Slot" → Home page er Available Time Slots section ----------
 const slotsHref = computed(() => route('home') + '#slots')
@@ -109,12 +156,13 @@ const features = [
       <header class="relative overflow-hidden bg-[#0B1B3A]">
         <img
           v-if="!failed.hero"
+          :key="heroImage"
           :src="heroImage"
           alt=""
           fetchpriority="high"
           decoding="async"
           class="absolute inset-0 h-full w-full object-cover object-right"
-          @error="failed.hero = true"
+          @error="onHeroError"
         />
         <div
           v-else
@@ -148,12 +196,13 @@ const features = [
             <div class="relative aspect-[4/3] overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 to-emerald-600 shadow-xl dark:from-emerald-900 dark:to-emerald-800">
               <img
                 v-if="!failed.court"
-                :src="courtImage"
+                :key="courtSrc"
+                :src="courtSrc"
                 alt="Indoor badminton court"
                 loading="lazy"
                 decoding="async"
                 class="h-full w-full object-cover"
-                @error="failed.court = true"
+                @error="onCourtError"
               />
             </div>
           </div>
@@ -199,8 +248,7 @@ const features = [
               <div>
                 <h3 class="text-2xl font-extrabold">Our Mission</h3>
                 <p class="mt-2 leading-7 text-slate-700 dark:text-slate-300">
-                  To promote an active and healthy lifestyle by providing easy access to quality indoor sports
-                  facilities.
+                  {{ missionText }}
                 </p>
               </div>
             </div>
@@ -220,8 +268,7 @@ const features = [
               <div>
                 <h3 class="text-2xl font-extrabold">Our Vision</h3>
                 <p class="mt-2 leading-7 text-slate-700 dark:text-slate-300">
-                  To become the leading indoor sports booking platform, connecting sports lovers with the best
-                  facilities nationwide.
+                  {{ visionText }}
                 </p>
               </div>
             </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\ClosedDate;
+use App\Models\Ground;
 use App\Models\ManageSports;
 use App\Models\RecurringSlot;
 use Carbon\Carbon;
@@ -23,15 +24,29 @@ class BookingController extends Controller
         $search = trim((string) $request->query('search', ''));
         $status = (string) $request->query('status', 'all');
 
-        $query = Booking::with(['slot.sport:id,name', 'sport:id,name']);
+        // ✅ Ground filter (grounds table theke)
+        $grounds  = Ground::orderBy('name')->get(['id', 'name']);
+        $groundId = (string) $request->query('ground', 'all');
+        if ($groundId !== 'all' && ! $grounds->contains('id', (int) $groundId)) {
+            $groundId = 'all';
+        }
+
+        $query = Booking::with(['slot.sport:id,name', 'sport:id,name', 'ground:id,name']);
 
         if (in_array($status, ['pending', 'confirmed', 'cancelled'], true)) {
             $query->where('status', $status);
         }
 
+        if ($groundId !== 'all') {
+            $query->where('ground_id', (int) $groundId);
+        }
+
         $this->applySearch($query, $search);
 
         $countBase = Booking::query();
+        if ($groundId !== 'all') {
+            $countBase->where('ground_id', (int) $groundId);
+        }
         $this->applySearch($countBase, $search);
 
         $counts = [
@@ -83,7 +98,9 @@ class BookingController extends Controller
             'filters'     => [
                 'search' => $search,
                 'status' => $status,
+                'ground' => $groundId,
             ],
+            'grounds'     => $grounds,
             'counts'      => $counts,
             'sportCounts' => $sportCounts,
             'summary'     => $summary,
@@ -105,6 +122,9 @@ class BookingController extends Controller
               ->orWhere('booking_code', 'like', $like)
               ->orWhere('transaction_id', 'like', $prefix)
               ->orWhereHas('slot.sport', function ($c) use ($like) {
+                  $c->where('name', 'like', $like);
+              })
+              ->orWhereHas('ground', function ($c) use ($like) {
                   $c->where('name', 'like', $like);
               });
         });
@@ -233,6 +253,7 @@ class BookingController extends Controller
      * ✅ FIXED — Public site (Welcome.vue) er POST /booking/quick ekhane ashe.
      * Ekhon ek ba ekadhik CONTINUOUS slot (slot_ids[]) ekshathe book kora jay.
      * Prottek slot er jonno ekta kore booking row toiri hoy, price DB theke ashe.
+     * ✅ Overlap check shudhu SAME ground er slot er moddhe hoy.
      */
     public function store(Request $request)
     {
@@ -258,8 +279,8 @@ class BookingController extends Controller
             ->all();
 
         DB::transaction(function () use ($data, $request, $slotIds) {
-            // 🔒 Selected slot gulo + tader same/overlapping (shob sport er) slot lock
-            $all      = RecurringSlot::get(['id', 'start_time', 'end_time']);
+            // 🔒 Selected slot gulo + tader same ground er overlapping slot lock
+            $all      = RecurringSlot::get(['id', 'ground_id', 'start_time', 'end_time']);
             $selected = $all->whereIn('id', $slotIds);
 
             $overlapIds = [];
@@ -268,6 +289,11 @@ class BookingController extends Controller
                 $oe = $this->bsEndMinutes($other->start_time, $other->end_time);
 
                 foreach ($selected as $s) {
+                    // ✅ onno ground er slot ignore
+                    if ((int) $other->ground_id !== (int) $s->ground_id) {
+                        continue;
+                    }
+
                     $ss = $this->bsToMinutes($s->start_time);
                     $se = $this->bsEndMinutes($s->start_time, $s->end_time);
 
@@ -293,6 +319,13 @@ class BookingController extends Controller
             if ($slots->count() !== count($slotIds)) {
                 throw ValidationException::withMessages([
                     'slot_ids' => 'নির্বাচিত slot পাওয়া যায়নি।',
+                ]);
+            }
+
+            // ✅ Shob slot ek ground er hote hobe
+            if ($slots->pluck('ground_id')->map(fn ($g) => (int) $g)->unique()->count() > 1) {
+                throw ValidationException::withMessages([
+                    'slot_ids' => 'একসাথে শুধু একটি ground-এর slot বুক করা যাবে।',
                 ]);
             }
 
@@ -324,7 +357,7 @@ class BookingController extends Controller
                 ]);
             }
 
-            // 4) Already booked kina (nijer slot + onno sport er overlapping slot)
+            // 4) Already booked kina (nijer slot + SAME ground er overlapping slot)
             $alreadyBooked = Booking::whereIn('recurring_slot_id', $overlapIds)
                 ->whereDate('booking_date', $data['date'])
                 ->whereIn('status', ['pending', 'confirmed'])
@@ -350,6 +383,7 @@ class BookingController extends Controller
                 } while (Booking::where('booking_code', $code)->exists());
 
                 Booking::create([
+                    'ground_id'         => $slot->ground_id,
                     'customer_name'     => $data['name'],
                     'customer_phone'    => $data['phone'],
                     'recurring_slot_id' => $slot->id,
@@ -424,7 +458,10 @@ class BookingController extends Controller
 
         $sports = ManageSports::where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
-        // ✅ Backend filter — status (all / available / booked) + sport
+        // ✅ Ground list (slot gulo ground onujayi dekhanor jonno)
+        $grounds = Ground::orderBy('name')->get(['id', 'name']);
+
+        // ✅ Backend filter — status (all / available / booked) + sport + ground
         $status = (string) $request->query('status', 'all');
         if (! in_array($status, ['all', 'available', 'booked'], true)) {
             $status = 'all';
@@ -435,7 +472,13 @@ class BookingController extends Controller
             $sport = 'all';
         }
 
-        $all = collect($closed ? [] : $this->bookSlotList($date));
+        $ground = (string) $request->query('ground', 'all');
+        if ($ground !== 'all' && ! $grounds->contains('id', (int) $ground)) {
+            $ground = 'all';
+        }
+
+        // ✅ Ground filter query level e (fast) — sport chip count ও ground onujayi hobe
+        $all = collect($closed ? [] : $this->bookSlotList($date, $ground !== 'all' ? (int) $ground : null));
 
         // Sport chip er count (shob sport er slot sonkha)
         $sportTotals = ['all' => $all->count()];
@@ -466,122 +509,135 @@ class BookingController extends Controller
             'slots'       => $slots->values()->all(),
             'counts'      => $counts,
             'sportTotals' => $sportTotals,
-            'filters'     => ['status' => $status, 'sport' => $sport],
+            'filters'     => ['status' => $status, 'sport' => $sport, 'ground' => $ground],
             'sports'      => $sports,
+            'grounds'     => $grounds,
         ]);
     }
 
     /**
      * Admin theke booking = sorasori 'confirmed'.
-     * Same / overlapping time er onno sport er slot o block hoy.
+     * ✅ Shudhu selected ground e booking hoy. Onno ground er same time er slot block hoy na.
      */
     public function storeManual(Request $request)
-{
-    $data = $request->validate([
-        'slot_ids'       => ['required', 'array', 'min:1'],
-        'slot_ids.*'     => ['integer', 'exists:recurring_slots,id'],
-        'date'           => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
-        'name'           => ['required', 'string', 'max:150'],
-        'phone'          => ['required', 'regex:/^01[3-9]\d{8}$/'],
-        'payment_method' => ['required', 'in:cash,bkash,nagad,other'],
-        'transaction_id' => ['nullable', 'string', 'max:100'],
-        'amount'         => ['required', 'numeric', 'min:0'],
-    ], [
-        'slot_ids.required' => 'Please pick at least one slot.',
-        'phone.regex'       => 'Enter a valid 11-digit mobile number (01XXXXXXXXX).',
-    ]);
+    {
+        $data = $request->validate([
+            'slot_ids'       => ['required', 'array', 'min:1'],
+            'slot_ids.*'     => ['integer', 'exists:recurring_slots,id'],
+            'ground_id'      => ['nullable', 'integer'],
+            'date'           => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'name'           => ['required', 'string', 'max:150'],
+            'phone'          => ['required', 'regex:/^01[3-9]\d{8}$/'],
+            'payment_method' => ['required', 'in:cash,bkash,nagad,other'],
+            'transaction_id' => ['nullable', 'string', 'max:100'],
+            'amount'         => ['required', 'numeric', 'min:0'],
+        ], [
+            'slot_ids.required' => 'Please pick at least one slot.',
+            'phone.regex'       => 'Enter a valid 11-digit mobile number (01XXXXXXXXX).',
+        ]);
 
-    DB::transaction(function () use ($data) {
-        // ১. Selected slot গুলো lock
-        $slots = RecurringSlot::whereIn('id', $data['slot_ids'])
-            ->orderBy('start_time')
-            ->lockForUpdate()
-            ->get();
+        DB::transaction(function () use ($data) {
+            // ১. Selected slot গুলো lock
+            $slots = RecurringSlot::whereIn('id', $data['slot_ids'])
+                ->orderBy('start_time')
+                ->lockForUpdate()
+                ->get();
 
-        if ($slots->count() !== count(array_unique($data['slot_ids']))) {
-            throw ValidationException::withMessages([
-                'slot_ids' => 'One or more selected slots no longer exist.',
-            ]);
-        }
-
-        // ২. সব active কিনা
-        if ($slots->contains(fn ($s) => ! $s->is_active)) {
-            throw ValidationException::withMessages([
-                'slot_ids' => 'One or more selected slots are inactive.',
-            ]);
-        }
-
-        // ৩. Closed date
-        if (ClosedDate::whereDate('closed_date', $data['date'])->exists()) {
-            throw ValidationException::withMessages(['date' => 'Booking is closed on this date.']);
-        }
-
-        // ৪. Contiguous check — মাঝে ফাঁক নেই
-        $sorted = $slots->sortBy(fn ($s) => $this->bsToMinutes($s->start_time))->values();
-        for ($i = 1; $i < $sorted->count(); $i++) {
-            $prev = $sorted[$i - 1];
-            $cur  = $sorted[$i];
-            if ($this->bsEndMinutes($prev->start_time, $prev->end_time) !== $this->bsToMinutes($cur->start_time)) {
+            if ($slots->count() !== count(array_unique($data['slot_ids']))) {
                 throw ValidationException::withMessages([
-                    'slot_ids' => 'Selected slots must be continuous (no gaps).',
+                    'slot_ids' => 'One or more selected slots no longer exist.',
                 ]);
             }
-        }
 
-        // ৫. Overlap check — same time range-এ অন্য booking আছে কিনা
-        $first = $sorted->first();
-        $last  = $sorted->last();
+            // ২. সব active কিনা
+            if ($slots->contains(fn ($s) => ! $s->is_active)) {
+                throw ValidationException::withMessages([
+                    'slot_ids' => 'One or more selected slots are inactive.',
+                ]);
+            }
 
-        $overlapIds = RecurringSlot::where('start_time', '<', $last->end_time)
-            ->where('end_time', '>', $first->start_time)
-            ->orderBy('id')
-            ->lockForUpdate()
-            ->pluck('id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
+            // ✅ ২.৫ সব slot একই ground-এর কিনা
+            $groundIds = $slots->pluck('ground_id')->map(fn ($g) => $g ? (int) $g : null)->unique()->values();
+            if ($groundIds->count() > 1) {
+                throw ValidationException::withMessages([
+                    'slot_ids' => 'Select slots from one ground only.',
+                ]);
+            }
+            $groundId = $groundIds->first();
 
-        $alreadyBooked = Booking::whereIn('recurring_slot_id', $overlapIds)
-            ->whereDate('booking_date', $data['date'])
-            ->whereIn('status', ['pending', 'confirmed'])
-            ->lockForUpdate()
-            ->exists();
+            // ৩. Closed date
+            if (ClosedDate::whereDate('closed_date', $data['date'])->exists()) {
+                throw ValidationException::withMessages(['date' => 'Booking is closed on this date.']);
+            }
 
-        if ($alreadyBooked) {
-            throw ValidationException::withMessages([
-                'slot_ids' => 'One or more selected slots are already booked. Pick another range.',
-            ]);
-        }
+            // ৪. Contiguous check — মাঝে ফাঁক নেই
+            $sorted = $slots->sortBy(fn ($s) => $this->bsToMinutes($s->start_time))->values();
+            for ($i = 1; $i < $sorted->count(); $i++) {
+                $prev = $sorted[$i - 1];
+                $cur  = $sorted[$i];
+                if ($this->bsEndMinutes($prev->start_time, $prev->end_time) !== $this->bsToMinutes($cur->start_time)) {
+                    throw ValidationException::withMessages([
+                        'slot_ids' => 'Selected slots must be continuous (no gaps).',
+                    ]);
+                }
+            }
 
-        // ৬. প্রতিটি slot-এর জন্য আলাদা booking
-        foreach ($sorted as $slot) {
-            do {
-                $code = 'BK-' . strtoupper(Str::random(10));
-            } while (Booking::where('booking_code', $code)->exists());
+            // ৫. Overlap check — শুধু এই ground-এর same time range-এ অন্য booking আছে কিনা
+            $first = $sorted->first();
+            $last  = $sorted->last();
 
-            Booking::create([
-                'customer_name'     => $data['name'],
-                'customer_phone'    => $data['phone'],
-                'recurring_slot_id' => $slot->id,
-                'sport_id'          => $slot->sport_id,
-                'booking_date'      => $data['date'],
-                'price'             => $slot->price,
-                'payment_method'    => $data['payment_method'],
-                'transaction_id'    => $data['transaction_id'] ?: null,
-                'booking_code'      => $code,
-                'status'            => 'confirmed',
-            ]);
-        }
-    });
+            $overlapIds = RecurringSlot::query()
+                ->when(
+                    $groundId,
+                    fn ($q) => $q->where('ground_id', $groundId),
+                    fn ($q) => $q->whereNull('ground_id')
+                )
+                ->where('start_time', '<', $last->end_time)
+                ->where('end_time', '>', $first->start_time)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
 
-    return redirect()
-        ->route('admin.book-slot.create', ['date' => $data['date']])
-        ->with('success', 'Booking confirmed.');
-}
+            $alreadyBooked = Booking::whereIn('recurring_slot_id', $overlapIds)
+                ->whereDate('booking_date', $data['date'])
+                ->whereIn('status', ['pending', 'confirmed'])
+                ->lockForUpdate()
+                ->exists();
 
+            if ($alreadyBooked) {
+                throw ValidationException::withMessages([
+                    'slot_ids' => 'One or more selected slots are already booked. Pick another range.',
+                ]);
+            }
 
+            // ৬. প্রতিটি slot-এর জন্য আলাদা booking
+            foreach ($sorted as $slot) {
+                do {
+                    $code = 'BK-' . strtoupper(Str::random(10));
+                } while (Booking::where('booking_code', $code)->exists());
 
+                Booking::create([
+                    'ground_id'         => $slot->ground_id,
+                    'customer_name'     => $data['name'],
+                    'customer_phone'    => $data['phone'],
+                    'recurring_slot_id' => $slot->id,
+                    'sport_id'          => $slot->sport_id,
+                    'booking_date'      => $data['date'],
+                    'price'             => $slot->price,
+                    'payment_method'    => $data['payment_method'],
+                    'transaction_id'    => $data['transaction_id'] ?: null,
+                    'booking_code'      => $code,
+                    'status'            => 'confirmed',
+                ]);
+            }
+        });
 
-
+        return redirect()
+            ->route('admin.book-slot.create', ['date' => $data['date']])
+            ->with('success', 'Booking confirmed.');
+    }
 
     // ---------------- helpers for Book Slot page ----------------
 
@@ -599,51 +655,67 @@ class BookingController extends Controller
     }
 
     /**
-     * Ekta date er sob active slot. Kono sport e booking thakle
-     * SAME / OVERLAPPING time er sob sport er slot booked dekhay.
+     * Ekta date er sob active slot. Kono ground e booking thakle
+     * shudhu SAME ground er SAME / OVERLAPPING time er slot booked dekhay.
+     * ✅ Prottek slot e ground_id + ground_name o thake.
+     * ✅ Fast: shudhu dorkari column, ground filter query te, O(1) lookup.
      */
-    private function bookSlotList(string $date): array
+    private function bookSlotList(string $date, ?int $groundFilter = null): array
     {
-        $slots = RecurringSlot::with('sport:id,name')
+        $slots = RecurringSlot::query()
+            ->with('sport:id,name')
             ->where('is_active', true)
+            ->when($groundFilter, fn ($q) => $q->where('ground_id', $groundFilter))
             ->orderBy('start_time')
             ->orderBy('id')
-            ->get();
+            ->get(['id', 'sport_id', 'ground_id', 'start_time', 'end_time', 'price']);
 
-        $bookings = Booking::query()
+        if ($slots->isEmpty()) {
+            return [];
+        }
+
+        $groundNames = Ground::pluck('name', 'id');
+
+        $rows = Booking::query()
             ->join('recurring_slots', 'recurring_slots.id', '=', 'bookings.recurring_slot_id')
             ->whereDate('bookings.booking_date', $date)
             ->whereIn('bookings.status', ['pending', 'confirmed'])
+            ->when($groundFilter, fn ($q) => $q->where('recurring_slots.ground_id', $groundFilter))
             ->orderByDesc('bookings.id')
             ->get([
                 'bookings.recurring_slot_id',
                 'bookings.status',
                 'bookings.customer_name',
+                'recurring_slots.ground_id as slot_ground_id',
                 'recurring_slots.start_time as slot_start',
                 'recurring_slots.end_time as slot_end',
-            ])
-            ->map(fn ($b) => [
+            ]);
+
+        // slot_id => booking (latest), ground_id => [bookings]
+        $bySlot   = [];
+        $byGround = [];
+        foreach ($rows as $b) {
+            $item = [
                 'slot_id' => (int) $b->recurring_slot_id,
                 'start'   => $this->bsToMinutes($b->slot_start),
                 'end'     => $this->bsEndMinutes($b->slot_start, $b->slot_end),
                 'status'  => $b->status,
                 'name'    => $b->customer_name,
-            ])
-            ->all();
+            ];
+            $bySlot[$item['slot_id']] ??= $item;
+            $byGround[(int) $b->slot_ground_id][] = $item;
+        }
 
-        return $slots->map(function ($slot) use ($bookings) {
-            $s = $this->bsToMinutes($slot->start_time);
-            $e = $this->bsEndMinutes($slot->start_time, $slot->end_time);
+        return $slots->map(function ($slot) use ($bySlot, $byGround, $groundNames) {
+            $s          = $this->bsToMinutes($slot->start_time);
+            $e          = $this->bsEndMinutes($slot->start_time, $slot->end_time);
+            $slotGround = $slot->ground_id ? (int) $slot->ground_id : null;
 
-            $active = null;
-            foreach ($bookings as $b) {
-                if ($b['slot_id'] === (int) $slot->id) {
-                    $active = $b;
-                    break;
-                }
-            }
+            $active = $bySlot[(int) $slot->id] ?? null;
+
             if (! $active) {
-                foreach ($bookings as $b) {
+                // ✅ shudhu same ground er overlapping booking
+                foreach ($byGround[(int) $slotGround] ?? [] as $b) {
                     if ($s < $b['end'] && $e > $b['start']) {
                         $active = $b;
                         break;
@@ -655,8 +727,10 @@ class BookingController extends Controller
                 'id'                     => $slot->id,
                 'sport_id'               => $slot->sport_id,
                 'sport_name'             => $slot->sport?->name,
-                'start_time'             => Carbon::parse($slot->start_time)->format('H:i'),
-                'end_time'               => Carbon::parse($slot->end_time)->format('H:i'),
+                'ground_id'              => $slotGround,
+                'ground_name'            => $slotGround ? ($groundNames[$slotGround] ?? null) : null,
+                'start_time'             => substr((string) $slot->start_time, 0, 5),
+                'end_time'               => substr((string) $slot->end_time, 0, 5),
                 'price'                  => (float) $slot->price,
                 'booked'                 => (bool) $active,
                 'booking_status'         => $active['status'] ?? null,

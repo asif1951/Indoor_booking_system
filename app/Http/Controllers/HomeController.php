@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\ClosedDate;
 use App\Models\Gallery;
+use App\Models\Ground;
 use App\Models\RecurringSlot;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -34,8 +35,8 @@ class HomeController extends Controller
 
     /**
      * Ekta nirdisto date er slot list banay.
-     * - Sob active slot ashe
-     * - Kono sport e booking thakle, SAME / OVERLAPPING time er sob sport er slot booked dekhay
+     * - Sob active slot ashe (GROUND: shudhu active ground er slot)
+     * - Kono slot e booking thakle, SAME GROUND er SAME / OVERLAPPING time er slot booked dekhay
      * - Past gulo is_past = true
      * - booking_status (pending / confirmed)
      * - booked_by_name — customer name
@@ -48,8 +49,13 @@ class HomeController extends Controller
         $isToday    = $date === $today;
         $isPastDate = $date < $today;
 
-        $slots = RecurringSlot::with('sport:id,name')
+        $slots = RecurringSlot::with(['sport:id,name', 'ground:id,name']) // GROUND
             ->where('is_active', true)
+            // GROUND: inactive ground er slot public e dekhabe na (ground_id null hole purono slot, tai dekhabe)
+            ->where(function ($q) {
+                $q->whereNull('ground_id')
+                  ->orWhereHas('ground', fn ($g) => $g->where('is_active', true));
+            })
             // ->whereHas('sport', fn ($q) => $q->where('is_active', true)) // inactive sport er slot lukate chaile eta on koro
             ->orderBy('start_time')
             ->orderBy('id')
@@ -65,15 +71,17 @@ class HomeController extends Controller
                 'bookings.recurring_slot_id',
                 'bookings.status',
                 'bookings.customer_name',
+                'recurring_slots.ground_id as slot_ground_id', // GROUND
                 'recurring_slots.start_time as slot_start',
                 'recurring_slots.end_time as slot_end',
             ])
             ->map(fn ($b) => [
-                'slot_id' => (int) $b->recurring_slot_id,
-                'start'   => $this->toMinutes($b->slot_start),
-                'end'     => $this->endMinutes($b->slot_start, $b->slot_end),
-                'status'  => $b->status,
-                'name'    => $b->customer_name,
+                'slot_id'   => (int) $b->recurring_slot_id,
+                'ground_id' => (int) $b->slot_ground_id, // GROUND
+                'start'     => $this->toMinutes($b->slot_start),
+                'end'       => $this->endMinutes($b->slot_start, $b->slot_end),
+                'status'    => $b->status,
+                'name'      => $b->customer_name,
             ])
             ->all();
 
@@ -92,7 +100,7 @@ class HomeController extends Controller
                 $slotStart = $this->toMinutes($slot->start_time);
                 $slotEnd   = $this->endMinutes($slot->start_time, $slot->end_time);
 
-                // 1) nijer slot-er booking age, 2) na thakle onno sport er overlapping booking
+                // 1) nijer slot-er booking age, 2) na thakle SAME GROUND er overlapping booking
                 $activeBooking = null;
                 foreach ($bookings as $b) {
                     if ($b['slot_id'] === (int) $slot->id) {
@@ -102,7 +110,10 @@ class HomeController extends Controller
                 }
                 if (! $activeBooking) {
                     foreach ($bookings as $b) {
-                        if ($slotStart < $b['end'] && $slotEnd > $b['start']) {
+                        if (
+                            $b['ground_id'] === (int) $slot->ground_id && // GROUND
+                            $slotStart < $b['end'] && $slotEnd > $b['start']
+                        ) {
                             $activeBooking = $b;
                             break;
                         }
@@ -124,11 +135,15 @@ class HomeController extends Controller
                     'booking_status' => $isBooked ? $activeBooking['status'] : null,   // pending | confirmed
                     'booked_by_name' => $isBooked ? $activeBooking['name'] : null,
 
-                    // onno sport er booking er karone block hole true
+                    // onno slot er booking er karone block hole true
                     'blocked_by_other_sport' => $isBooked && $activeBooking['slot_id'] !== (int) $slot->id,
 
                     'sport_id'       => $slot->sport_id,
                     'sport_name'     => $slot->sport?->name,
+
+                    // GROUND
+                    'ground_id'      => $slot->ground_id,
+                    'ground_name'    => $slot->ground?->name,
                 ];
             })
             ->values()
@@ -187,6 +202,11 @@ class HomeController extends Controller
             'sports'         => DB::table('manage_sports')
                                     ->where('is_active', 1)
                                     ->orderBy('name')
+                                    ->get(['id', 'name']),
+            // GROUND: active ground list (sort order onujayi)
+            'grounds'        => Ground::where('is_active', true)
+                                    ->orderBy('sort_order')
+                                    ->orderBy('id')
                                     ->get(['id', 'name']),
         ]);
     }

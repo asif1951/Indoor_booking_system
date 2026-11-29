@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useForm, router } from '@inertiajs/vue3'
+import { useForm, router, Link } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
@@ -9,7 +9,17 @@ const props = defineProps({
     type: Object,
     default: () => ({ total_slots: 0, active_slots: 0 }),
   },
+  grounds: { type: Array, default: () => [] },
+  selectedGroundId: { type: Number, default: null },
 })
+
+/* ───────────── Ground ───────────── */
+const selectedGround = computed(() => props.grounds.find((g) => g.id === props.selectedGroundId) || null)
+
+function selectGround(id) {
+  if (id === props.selectedGroundId) return
+  router.get(route('admin.slots.index'), { ground: id }, { preserveScroll: true, replace: true })
+}
 
 /* ───────────── Helpers ───────────── */
 const timeCache = new Map()
@@ -59,6 +69,7 @@ const showToast = (message, type = 'success') => {
 const isCreateModalOpen = ref(false)
 
 const createForm = useForm({
+  ground_id: props.selectedGroundId,
   start_time: '09:00',
   end_time: '10:00',
   price: 600,
@@ -66,6 +77,7 @@ const createForm = useForm({
 
 function openCreateModal() {
   createForm.clearErrors()
+  createForm.ground_id = props.selectedGroundId
   isCreateModalOpen.value = true
 }
 
@@ -185,7 +197,7 @@ function bulkStatus(isActive) {
   const verb = isActive ? 'activate' : 'deactivate'
   if (!confirm(`Do you want to ${verb} all slots?`)) return
 
-  router.post(route('admin.slots.bulk-status'), { is_active: isActive }, {
+  router.post(route('admin.slots.bulk-status'), { is_active: isActive, ground_id: props.selectedGroundId }, {
     preserveScroll: true,
     onSuccess: (page) => showToast(page?.props?.flash?.success || 'Slots updated.'),
     onError: (errors) => {
@@ -243,13 +255,39 @@ function bulkStatus(isActive) {
         <button
           type="button"
           @click="openCreateModal()"
-          class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+          class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-950"
         >
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           Add slot
         </button>
+      </div>
+
+      <!-- Ground selector (ground thakle) -->
+      <div v-if="grounds.length" class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <button
+          v-for="g in grounds"
+          :key="g.id"
+          type="button"
+          @click="selectGround(g.id)"
+          class="shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          :class="g.id === selectedGroundId
+            ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm'
+            : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'"
+        >
+          {{ g.name }}
+          <span v-if="!g.is_active" class="ml-1 text-xs font-normal opacity-70">(inactive)</span>
+        </button>
+      </div>
+      <!-- Ground na thakle: ground chhara slot create hobe -->
+      <div
+        v-else
+        class="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-medium text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300"
+      >
+        Ekhono kono ground nai, tai slot ground chhara create hobe. Ground add korle
+        <Link :href="route('admin.grounds.index')" class="font-bold underline">Manage Grounds</Link>
+        theke add koro, tarpor thekei slot ground er under e create korte hobe.
       </div>
 
       <!-- Summary -->
@@ -402,6 +440,19 @@ function bulkStatus(isActive) {
 
           <form @submit.prevent="createSlot">
             <div class="space-y-4 px-5 py-5 sm:px-8">
+              <!-- Ground select shudhu ground thakle dekhabe (ground thakle lagbei) -->
+              <div v-if="grounds.length">
+                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Ground</label>
+                <select
+                  v-model="createForm.ground_id"
+                  required
+                  class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                >
+                  <option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }}</option>
+                </select>
+                <p v-if="createForm.errors.ground_id" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ createForm.errors.ground_id }}</p>
+              </div>
+
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Start time</label>

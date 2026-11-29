@@ -5,7 +5,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
     sports: { type: Object, required: true },
-    filters: { type: Object, default: () => ({ search: '', status: '', per_page: 10 }) },
+    grounds: { type: Array, default: () => [] },
+    filters: { type: Object, default: () => ({ search: '', status: '', ground: '', per_page: 10 }) },
     stats: { type: Object, default: () => ({ total: 0, active: 0, inactive: 0 }) },
 })
 
@@ -41,6 +42,7 @@ const loading = ref(false)
 const filter = reactive({
     search: props.filters.search ?? '',
     status: props.filters.status ?? '',
+    ground: props.filters.ground ?? '',
     per_page: Number(props.filters.per_page ?? 10),
 })
 
@@ -48,6 +50,7 @@ const applyFilters = () => {
     const params = {}
     if (filter.search) params.search = filter.search
     if (filter.status) params.status = filter.status
+    if (filter.ground) params.ground = filter.ground
     if (Number(filter.per_page) !== 10) params.per_page = filter.per_page
 
     router.get(route('admin.manage-sports.index'), params, {
@@ -67,13 +70,14 @@ watch(
         searchTimer = setTimeout(applyFilters, 350)
     }
 )
-watch(() => [filter.status, filter.per_page], applyFilters)
+watch(() => [filter.status, filter.ground, filter.per_page], applyFilters)
 
-const hasActiveFilters = computed(() => !!(filter.search || filter.status))
+const hasActiveFilters = computed(() => !!(filter.search || filter.status || filter.ground))
 
 const resetFilters = () => {
     filter.search = ''
     filter.status = ''
+    filter.ground = ''
 }
 
 const statCards = computed(() => [
@@ -124,6 +128,7 @@ const editingId = ref(null)
 const nameInput = ref(null)
 
 const form = useForm({
+    ground_id: '',
     name: '',
     description: '',
     is_active: true,
@@ -135,12 +140,14 @@ const openCreate = () => {
     editingId.value = null
     form.reset()
     form.clearErrors()
+    form.ground_id = ''
     showModal.value = true
     focusName()
 }
 
 const openEdit = (sport) => {
     editingId.value = sport.id
+    form.ground_id = sport.ground_id ?? ''
     form.name = sport.name
     form.description = sport.description ?? ''
     form.is_active = !!sport.is_active
@@ -179,6 +186,7 @@ const toggleActive = (sport) => {
     router.put(
         route('admin.manage-sports.update', sport.id),
         {
+            ground_id: sport.ground_id ?? '',
             name: sport.name,
             description: sport.description ?? '',
             is_active: !sport.is_active,
@@ -365,6 +373,15 @@ const inputBase =
                         </button>
 
                         <select
+                            v-model="filter.ground"
+                            aria-label="Filter by ground"
+                            :class="[inputBase, 'w-auto pr-9']"
+                        >
+                            <option value="">All grounds</option>
+                            <option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }}</option>
+                        </select>
+
+                        <select
                             v-model="filter.per_page"
                             aria-label="Rows per page"
                             :class="[inputBase, 'w-auto pr-9']"
@@ -383,6 +400,7 @@ const inputBase =
                     <thead class="bg-slate-50 dark:bg-slate-900/40">
                         <tr class="text-left text-xs font-semibold text-slate-500 dark:text-slate-400">
                             <th scope="col" class="px-4 py-3 sm:px-6">Sport</th>
+                            <th scope="col" class="hidden px-6 py-3 md:table-cell">Ground</th>
                             <th scope="col" class="hidden px-6 py-3 md:table-cell">Description</th>
                             <th scope="col" class="px-4 py-3 sm:px-6">Bookable</th>
                             <th scope="col" class="px-4 py-3 text-right sm:px-6"><span class="sr-only">Actions</span></th>
@@ -411,6 +429,10 @@ const inputBase =
                                         </p>
                                     </div>
                                 </div>
+                            </td>
+
+                            <td class="hidden px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 md:table-cell">
+                                {{ sport.ground?.name ?? '—' }}
                             </td>
 
                             <td class="hidden max-w-sm px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 md:table-cell">
@@ -476,7 +498,7 @@ const inputBase =
 
                         <!-- Empty state -->
                         <tr v-if="!sports.data.length">
-                            <td colspan="4" class="px-6 py-16 text-center">
+                            <td colspan="5" class="px-6 py-16 text-center">
                                 <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-700">
                                     <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
@@ -590,6 +612,24 @@ const inputBase =
                         </div>
 
                         <div class="space-y-5 px-6 py-6">
+                            <div>
+                                <label for="sport-ground" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Ground <span class="font-normal text-slate-400">(optional)</span>
+                                </label>
+                                <select
+                                    id="sport-ground"
+                                    v-model="form.ground_id"
+                                    :class="[inputBase, form.errors.ground_id ? '!border-red-400 focus:!ring-red-500/30' : '']"
+                                >
+                                    <option value="">No ground (standalone sport)</option>
+                                    <option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }}</option>
+                                </select>
+                                <p v-if="form.errors.ground_id" class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ form.errors.ground_id }}</p>
+                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                    Ground select na korle sport ta kono ground er under e thakbe na.
+                                </p>
+                            </div>
+
                             <div>
                                 <label for="sport-name" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Name</label>
                                 <input

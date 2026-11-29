@@ -119,6 +119,10 @@ const menuItems = [
         icon: 'M3 3h7v9H3z M14 3h7v5h-7z M14 12h7v9h-7z M3 16h7v5H3z',
     },
     {
+        label: 'Manage Grounds', route: 'admin.grounds.index', url: '/admin/grounds',
+        icon: 'M3 5h18v14H3z M12 5v14 M12 9a3 3 0 100 6 3 3 0 000-6z',
+    },
+    {
         label: 'Manage Slots', route: 'admin.slots.index', url: '/admin/slots',
         icon: 'M12 6v6l4 2 M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
     },
@@ -151,12 +155,14 @@ const menuItems = [
         icon: 'M12 2v20 M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',
     },
     {
+        // briefcase icon (staff / employees)
         label: 'Staff', route: 'admin.staff.index', url: '/admin/staff',
-        icon: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2 M9 11a4 4 0 100-8 4 4 0 000 8z M23 21v-2a4 4 0 00-3-3.87 M16 3.13a4 4 0 010 7.75',
+        icon: 'M4 7h16a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2 M2 13h20',
     },
     {
+        // users group icon (website users)
         label: 'Users', route: 'admin.users.index', url: '/admin/users',
-        icon: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2 M9 11a4 4 0 100-8 4 4 0 000 8z M19 8v6 M22 11h-6',
+        icon: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2 M9 11a4 4 0 100-8 4 4 0 000 8z M23 21v-2a4 4 0 00-3-3.87 M16 3.13a4 4 0 010 7.75',
     },
     {
         label: 'Website Settings', route: 'admin.settings.index', url: '/admin/settings',
@@ -165,37 +171,40 @@ const menuItems = [
 ]
 
 const isCurrent = (url) => {
+    const path = (page.url || '').split('?')[0]
     if (url === '/dashboard') {
-        return page.url === '/dashboard'
+        return path === '/dashboard' || path === '/admin/dashboard'
     }
-    return page.url.startsWith(url)
+    return path === url || path.startsWith(url + '/')
 }
 
-// group menu items into sections for cleaner look
+// group menu items into the right sections
 const groupedMenu = computed(() => [
     {
         title: 'Overview',
-        items: menuItems.filter((i) =>
-            ['Dashboard', 'Bookings', 'Book Slot', 'Income'].includes(i.label)
-        ),
+        items: menuItems.filter((i) => ['Dashboard'].includes(i.label)),
+    },
+    {
+        title: 'Bookings',
+        items: menuItems.filter((i) => ['Bookings', 'Book Slot'].includes(i.label)),
     },
     {
         title: 'Management',
         items: menuItems.filter((i) =>
-            ['Manage Slots', 'Manage Sports', 'Closed Dates', 'Gallery'].includes(i.label)
+            ['Manage Grounds', 'Manage Slots', 'Manage Sports', 'Closed Dates', 'Gallery'].includes(i.label)
         ),
     },
     {
-        title: 'Finance & Staff',
-        items: menuItems.filter((i) =>
-            ['Expenses', 'Staff'].includes(i.label)
-        ),
+        title: 'Finance',
+        items: menuItems.filter((i) => ['Income', 'Expenses'].includes(i.label)),
+    },
+    {
+        title: 'People',
+        items: menuItems.filter((i) => ['Staff', 'Users'].includes(i.label)),
     },
     {
         title: 'System',
-        items: menuItems.filter((i) =>
-            ['Users', 'Website Settings'].includes(i.label)
-        ),
+        items: menuItems.filter((i) => ['Website Settings'].includes(i.label)),
     },
 ].filter((g) => g.items.length > 0))
 </script>
@@ -218,33 +227,35 @@ const groupedMenu = computed(() => [
 
         <!-- ================= SIDEBAR ================= -->
         <aside
-            class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/[0.06] bg-[#0a0f1e] text-white shadow-2xl shadow-black/60 transition-transform duration-300 lg:translate-x-0"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-hidden border-r border-white/[0.07] bg-gradient-to-b from-[#0d1428] via-[#0a0f1e] to-[#060a15] text-white shadow-2xl shadow-black/60 transition-transform duration-300 lg:translate-x-0"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         >
-            <!-- subtle top glow -->
-            <div class="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-blue-500/10 to-transparent"></div>
+            <!-- ambient glows -->
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-blue-500/[0.14] via-blue-500/[0.04] to-transparent"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-indigo-600/10 blur-3xl"></div>
 
             <!-- Brand -->
-            <div class="relative flex h-16 items-center justify-between border-b border-white/[0.06] px-5">
-                <Link href="/admin/dashboard" class="group flex items-center gap-2.5">
+            <div class="relative flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] px-5">
+                <Link href="/dashboard" class="group flex min-w-0 items-center gap-3">
                     <div
                         v-if="siteLogo && !logoFailed"
-                        class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 ring-1 ring-white/10 transition group-hover:ring-blue-500/40"
+                        class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-lg shadow-blue-500/10 ring-1 ring-white/20 transition group-hover:ring-blue-400/60"
                     >
                         <img :src="siteLogo" alt="Logo" class="h-full w-full object-contain" @error="logoFailed = true" />
                     </div>
                     <div
                         v-else
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 text-xs font-extrabold tracking-tight text-white ring-1 ring-white/10"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-extrabold tracking-tight text-white shadow-lg shadow-blue-600/30 ring-1 ring-white/20"
                     >
                         IB
                     </div>
 
                     <div class="min-w-0 leading-tight">
-                        <h1 class="truncate text-sm font-bold tracking-tight text-white">
+                        <h1 class="truncate text-[13.5px] font-bold tracking-tight text-white">
                             {{ siteName }}
                         </h1>
-                        <p class="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                        <p class="mt-0.5 flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-blue-300/70">
+                            <span class="h-1 w-1 rounded-full bg-emerald-400"></span>
                             Admin Panel
                         </p>
                     </div>
@@ -263,34 +274,38 @@ const groupedMenu = computed(() => [
             </div>
 
             <!-- Navigation (grouped) -->
-            <nav class="relative flex-1 overflow-y-auto px-3 py-4 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10">
+            <nav class="relative flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10">
                 <div v-for="group in groupedMenu" :key="group.title" class="mb-5 last:mb-0">
-                    <p class="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
-                        {{ group.title }}
-                    </p>
-                    <div class="space-y-0.5">
+                    <div class="mb-2 flex items-center gap-2 px-3">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                            {{ group.title }}
+                        </p>
+                        <span class="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent"></span>
+                    </div>
+
+                    <div class="space-y-1">
                         <template v-for="item in group.items" :key="item.label">
                             <Link
                                 v-if="route().has(item.route)"
                                 :href="route(item.route)"
                                 @click="sidebarOpen = false"
-                                class="group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-all duration-150"
+                                class="group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-all duration-200"
                                 :class="isCurrent(item.url)
-                                    ? 'bg-blue-600/15 text-white ring-1 ring-inset ring-blue-500/30'
-                                    : 'text-slate-400 hover:bg-white/[0.04] hover:text-white'"
+                                    ? 'bg-gradient-to-r from-blue-600/30 via-blue-600/10 to-transparent text-white ring-1 ring-inset ring-blue-400/25'
+                                    : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'"
                             >
                                 <!-- active indicator -->
                                 <span
                                     v-if="isCurrent(item.url)"
-                                    class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]"
+                                    class="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-blue-300 to-blue-600 shadow-[0_0_12px_rgba(59,130,246,0.9)]"
                                 ></span>
 
                                 <!-- icon -->
                                 <span
-                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition"
+                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200"
                                     :class="isCurrent(item.url)
-                                        ? 'text-blue-400'
-                                        : 'text-slate-500 group-hover:text-blue-400'"
+                                        ? 'bg-blue-500/20 text-blue-300 shadow-inner shadow-blue-400/10 ring-1 ring-blue-400/30'
+                                        : 'bg-white/[0.03] text-slate-500 ring-1 ring-white/[0.05] group-hover:bg-blue-500/10 group-hover:text-blue-300 group-hover:ring-blue-400/20'"
                                 >
                                     <svg
                                         class="h-[16px] w-[16px]"
@@ -310,11 +325,23 @@ const groupedMenu = computed(() => [
                                 <!-- pending badge -->
                                 <span
                                     v-if="item.route === 'admin.bookings.index' && pendingCount > 0"
-                                    class="ml-auto inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-bold tabular-nums text-white ring-2 ring-[#0a0f1e]"
+                                    class="ml-auto inline-flex h-5 min-w-[1.35rem] items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-rose-600 px-1.5 text-[10px] font-bold tabular-nums text-white shadow-md shadow-rose-600/40 ring-2 ring-[#0a0f1e]"
                                     :title="`${pendingCount} pending booking`"
                                 >
                                     {{ badgeLabel }}
                                 </span>
+
+                                <!-- active chevron -->
+                                <svg
+                                    v-else-if="isCurrent(item.url)"
+                                    class="ml-auto h-3.5 w-3.5 text-blue-300/70"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                >
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                </svg>
                             </Link>
                         </template>
                     </div>
@@ -322,10 +349,16 @@ const groupedMenu = computed(() => [
             </nav>
 
             <!-- Sidebar footer — only a small note, no user profile -->
-            <div class="relative border-t border-white/[0.06] px-4 py-3">
-                <p class="text-center text-[10px] font-medium text-slate-600">
-                    v1.0 · Indoor Booking System
-                </p>
+            <div class="relative shrink-0 border-t border-white/[0.07] p-3">
+                <div class="flex items-center gap-2.5 rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-white/[0.06]">
+                    <span class="relative flex h-2 w-2 shrink-0">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+                        <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+                    </span>
+                    <p class="truncate text-[10.5px] font-semibold text-slate-400">
+                        v1.0 · Indoor Booking System
+                    </p>
+                </div>
             </div>
         </aside>
 
