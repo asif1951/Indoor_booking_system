@@ -170,13 +170,13 @@ const contacts = computed(() => {
 
     <div class="relative overflow-hidden">
       <!-- Ambient background glow -->
-      <div class="ct-glow pointer-events-none absolute left-1/2 top-0 h-72 w-[36rem] -translate-x-1/2 rounded-full blur-3xl"></div>
+      <div class="ct-glow pointer-events-none absolute left-1/2 top-0 h-56 w-72 -translate-x-1/2 rounded-full blur-3xl sm:h-72 sm:w-[36rem]"></div>
       <div class="ct-glow pointer-events-none absolute -right-24 top-96 hidden h-64 w-64 rounded-full blur-3xl lg:block"></div>
 
-      <div class="relative mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+      <div class="relative mx-auto max-w-4xl px-4 py-10 min-[425px]:px-5 sm:px-6 sm:py-16 min-[1440px]:max-w-5xl">
         <!-- Page Header -->
-        <div class="ct-fade mb-12 text-center sm:mb-14">
-          <span class="ct-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em]">
+        <div class="ct-fade mb-9 text-center sm:mb-14">
+          <span class="ct-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] sm:px-4 sm:text-[11px] sm:tracking-[0.24em]">
             <span class="relative flex h-2 w-2">
               <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
               <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
@@ -184,35 +184,35 @@ const contacts = computed(() => {
             We're here to help
           </span>
 
-          <h1 class="ct-title mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">
+          <h1 class="ct-title mt-4 text-3xl font-extrabold tracking-tight min-[425px]:text-4xl sm:mt-5 sm:text-5xl">
             Contact
             <span class="ct-grad-text">Us</span>
           </h1>
 
-          <div class="ct-rule mx-auto mt-5 h-[3px] w-16 rounded-full"></div>
+          <div class="ct-rule mx-auto mt-4 h-[3px] w-14 rounded-full sm:mt-5 sm:w-16"></div>
 
-          <p class="ct-text mx-auto mt-5 max-w-xl text-base leading-relaxed sm:text-lg">
+          <p class="ct-text mx-auto mt-4 max-w-xl text-sm leading-relaxed min-[425px]:text-base sm:mt-5 sm:text-lg">
             Get in touch with us for any questions or support
           </p>
         </div>
 
         <!-- Contact Cards -->
-        <div class="grid gap-4 sm:grid-cols-2 sm:gap-5">
+        <div class="grid gap-3.5 sm:gap-5 md:grid-cols-2">
           <div
             v-for="(item, i) in contacts"
             :key="item.title"
-            class="ct-card ct-fade group relative overflow-hidden rounded-2xl p-6 sm:p-7"
+            class="ct-card ct-fade group relative overflow-hidden rounded-2xl p-4 min-[425px]:p-5 sm:p-7"
             :style="{ animationDelay: `${120 + i * 90}ms` }"
           >
             <!-- top accent line -->
             <div class="ct-card-line pointer-events-none absolute inset-x-0 top-0 h-[2px]"></div>
 
-            <div class="flex items-start gap-4">
+            <div class="flex items-start gap-3 sm:gap-4">
               <div
-                class="ct-chip flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl transition duration-300 group-hover:-rotate-6 group-hover:scale-110"
+                class="ct-chip flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-14 sm:w-14 sm:rounded-2xl"
               >
                 <svg
-                  class="h-7 w-7"
+                  class="h-6 w-6 sm:h-7 sm:w-7"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -230,22 +230,22 @@ const contacts = computed(() => {
               </div>
 
               <div class="min-w-0 flex-1">
-                <h3 class="ct-muted text-[11px] font-bold uppercase tracking-[0.22em]">
+                <h3 class="ct-muted text-[10px] font-bold uppercase tracking-[0.2em] sm:text-[11px] sm:tracking-[0.22em]">
                   {{ item.title }}
                 </h3>
-                <p v-if="item.value" class="ct-title mt-1.5 break-words text-lg font-semibold">
+                <p v-if="item.value" class="ct-title mt-1 break-words text-base font-semibold sm:mt-1.5 sm:text-lg">
                   {{ item.value }}
                 </p>
                 <p
                   v-for="(line, li) in item.lines"
                   :key="li"
-                  class="ct-title break-words text-lg font-semibold"
-                  :class="li === 0 && !item.value ? 'mt-1.5' : 'mt-0.5'"
+                  class="ct-title break-words text-base font-semibold sm:text-lg"
+                  :class="li === 0 && !item.value ? 'mt-1 sm:mt-1.5' : 'mt-0.5'"
                 >
                   {{ line }}
                 </p>
-                <p v-if="item.note" class="ct-muted mt-1.5 flex items-center gap-1.5 text-xs">
-                  <span class="ct-dot h-1 w-1 rounded-full"></span>
+                <p v-if="item.note" class="ct-muted mt-1.5 flex items-center gap-1.5 text-[11px] sm:text-xs">
+                  <span class="ct-dot h-1 w-1 shrink-0 rounded-full"></span>
                   {{ item.note }}
                 </p>
               </div>
@@ -255,16 +255,16 @@ const contacts = computed(() => {
 
         <!-- Info Note -->
         <div
-          class="ct-note ct-fade relative mt-8 flex gap-4 overflow-hidden rounded-2xl p-5 sm:p-6"
+          class="ct-note ct-fade relative mt-6 flex gap-3 overflow-hidden rounded-2xl p-4 sm:mt-8 sm:gap-4 sm:p-6"
           style="animation-delay: 520ms"
         >
           <div class="ct-note-bar absolute inset-y-0 left-0 w-1"></div>
-          <div class="ct-note-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+          <div class="ct-note-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10">
             <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
             </svg>
           </div>
-          <p class="ct-note-text text-sm leading-relaxed">
+          <p class="ct-note-text min-w-0 text-[13px] leading-relaxed sm:text-sm">
             <strong class="font-bold">Quick help:</strong>
             For any booking-related issue, please call us directly.
             Keep your booking code handy.
@@ -273,21 +273,21 @@ const contacts = computed(() => {
 
         <!-- CTA Banner -->
         <div
-          class="ct-banner ct-fade relative mt-8 overflow-hidden rounded-3xl px-6 py-10 text-center sm:px-10 sm:py-12"
+          class="ct-banner ct-fade relative mt-6 overflow-hidden rounded-2xl px-5 py-8 text-center sm:mt-8 sm:rounded-3xl sm:px-10 sm:py-12"
           style="animation-delay: 620ms"
         >
           <div class="ct-banner-orb pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full blur-2xl"></div>
           <div class="ct-banner-orb pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full blur-2xl"></div>
 
           <div class="relative">
-            <p class="ct-banner-text mb-5 text-base font-medium sm:text-lg">
+            <p class="ct-banner-text mb-4 text-sm font-medium min-[425px]:text-base sm:mb-5 sm:text-lg">
               Or book directly:
             </p>
             <!-- Book a Slot → Home page er Available Time Slots section -->
             <a
               :href="slotsHref"
               @click.prevent="goToSlots"
-              class="ct-btn group inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-extrabold tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
+              class="ct-btn group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 sm:gap-2.5 sm:px-7 sm:py-3.5"
             >
               Book a Slot
               <svg

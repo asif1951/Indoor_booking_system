@@ -6,6 +6,29 @@ const page = usePage()
 const sidebarOpen = ref(false)
 const userMenuOpen = ref(false)
 
+// ─── Sidebar nav scroll position (keep after page navigation) ───
+const navRef = ref(null)
+const NAV_SCROLL_KEY = 'admin_sidebar_scroll'
+
+const saveNavScroll = () => {
+    if (!navRef.value) return
+    try {
+        sessionStorage.setItem(NAV_SCROLL_KEY, String(navRef.value.scrollTop))
+    } catch (e) {
+        /* ignore */
+    }
+}
+
+const restoreNavScroll = () => {
+    if (!navRef.value) return
+    try {
+        const saved = Number(sessionStorage.getItem(NAV_SCROLL_KEY))
+        if (saved > 0) navRef.value.scrollTop = saved
+    } catch (e) {
+        /* ignore */
+    }
+}
+
 // ─── Site logo (backend settings table: key = logo) ───
 const siteLogo = computed(() => {
     const raw = page.props?.settings || page.props?.siteSettings || page.props?.site || page.props?.websiteSettings || {}
@@ -82,6 +105,9 @@ onMounted(() => {
     isDark.value = saved === 'dark'
     applyTheme(isDark.value)
 
+    // restore sidebar scroll position
+    restoreNavScroll()
+
     fetchPendingCount()
     pendingTimer = setInterval(() => {
         if (!document.hidden) fetchPendingCount()
@@ -93,6 +119,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+    saveNavScroll()
     clearInterval(pendingTimer)
     if (typeof removeFinishListener === 'function') removeFinishListener()
     document.removeEventListener('click', onClickOutside)
@@ -274,7 +301,11 @@ const groupedMenu = computed(() => [
             </div>
 
             <!-- Navigation (grouped) -->
-            <nav class="relative flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10">
+            <nav
+                ref="navRef"
+                @scroll.passive="saveNavScroll"
+                class="relative flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10"
+            >
                 <div v-for="group in groupedMenu" :key="group.title" class="mb-5 last:mb-0">
                     <div class="mb-2 flex items-center gap-2 px-3">
                         <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">

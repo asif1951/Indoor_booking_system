@@ -86,22 +86,22 @@ const year = new Date().getFullYear()
 </script>
 
 <template>
-  <footer class="bg-slate-950 text-slate-300">
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+  <footer class="overflow-x-hidden bg-slate-950 text-slate-300">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 min-[1440px]:max-w-[1360px]">
+      <div class="grid gap-9 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-8 xl:gap-10">
 
         <!-- Brand -->
-        <div>
+        <div class="min-w-0">
           <Link href="/" class="flex items-center gap-3">
-            <img v-if="footer.logo" :src="footer.logo" :alt="footer.site_name" class="h-10 w-auto" />
-            <span class="text-xl font-bold text-white">{{ footer.site_name }}</span>
+            <img v-if="footer.logo" :src="footer.logo" :alt="footer.site_name" class="h-9 w-auto sm:h-10" />
+            <span class="text-lg font-bold text-white sm:text-xl">{{ footer.site_name }}</span>
           </Link>
-          <p v-if="footer.address" class="mt-4 text-sm leading-relaxed text-slate-400">
+          <p v-if="footer.address" class="mt-4 text-sm leading-relaxed text-slate-400 [overflow-wrap:anywhere]">
             {{ footer.address }}
           </p>
 
           <!-- Social icons -->
-          <div v-if="socials.length" class="mt-5 flex flex-wrap gap-3">
+          <div v-if="socials.length" class="mt-5 flex flex-wrap gap-2.5 sm:gap-3">
             <a
               v-for="(s, i) in socials"
               :key="i"
@@ -120,35 +120,35 @@ const year = new Date().getFullYear()
         </div>
 
         <!-- Contact -->
-        <div>
-          <h3 class="text-sm font-semibold uppercase tracking-wider text-white">Contact</h3>
-          <ul class="mt-4 space-y-3 text-sm">
+        <div class="min-w-0">
+          <h3 class="text-[13px] font-semibold uppercase tracking-wider text-white sm:text-sm">Contact</h3>
+          <ul class="mt-3 space-y-3 text-sm sm:mt-4">
             <li v-for="(p, i) in phones" :key="i">
               <span v-if="p.label" class="block text-xs text-slate-500">{{ p.label }}</span>
               <a :href="`tel:${p.number}`" class="hover:text-emerald-400">{{ p.number }}</a>
             </li>
             <li v-if="footer.email">
               <span class="block text-xs text-slate-500">Email</span>
-              <a :href="`mailto:${footer.email}`" class="hover:text-emerald-400">{{ footer.email }}</a>
+              <a :href="`mailto:${footer.email}`" class="hover:text-emerald-400 [overflow-wrap:anywhere]">{{ footer.email }}</a>
             </li>
           </ul>
         </div>
 
         <!-- Working hours -->
-        <div>
-          <h3 class="text-sm font-semibold uppercase tracking-wider text-white">Working Hours</h3>
-          <div class="mt-4 text-sm">
+        <div class="min-w-0">
+          <h3 class="text-[13px] font-semibold uppercase tracking-wider text-white sm:text-sm">Working Hours</h3>
+          <div class="mt-3 text-sm sm:mt-4">
             <p v-if="isSame && sameHours">{{ sameHours }}</p>
             <ul v-else class="space-y-2">
-              <li v-for="h in hoursList" :key="h.day" class="flex justify-between gap-4">
+              <li v-for="h in hoursList" :key="h.day" class="flex justify-between gap-3 sm:gap-4">
                 <span class="text-slate-400">{{ h.label }}</span>
-                <span :class="h.closed ? 'text-red-400' : ''">{{ hourLabel(h) }}</span>
+                <span class="text-right" :class="h.closed ? 'text-red-400' : ''">{{ hourLabel(h) }}</span>
               </li>
             </ul>
           </div>
 
           <div v-if="payments.length" class="mt-6">
-            <h3 class="text-sm font-semibold uppercase tracking-wider text-white">We Accept</h3>
+            <h3 class="text-[13px] font-semibold uppercase tracking-wider text-white sm:text-sm">We Accept</h3>
             <div class="mt-3 flex flex-wrap gap-2">
               <span
                 v-for="(p, i) in payments"
@@ -162,16 +162,16 @@ const year = new Date().getFullYear()
         </div>
 
         <!-- Map -->
-        <div v-if="footer.map_embed">
-          <h3 class="text-sm font-semibold uppercase tracking-wider text-white">Find Us</h3>
-          <div class="mt-4 overflow-hidden rounded-xl border border-slate-800">
+        <div v-if="footer.map_embed" class="min-w-0">
+          <h3 class="text-[13px] font-semibold uppercase tracking-wider text-white sm:text-sm">Find Us</h3>
+          <div class="mt-3 overflow-hidden rounded-xl border border-slate-800 sm:mt-4">
             <div v-if="mapIsIframe" class="aspect-video w-full [&>iframe]:h-full [&>iframe]:w-full" v-html="footer.map_embed" />
             <iframe v-else :src="footer.map_embed" class="aspect-video w-full" loading="lazy" />
           </div>
         </div>
       </div>
 
-      <div class="mt-10 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
+      <div class="mt-8 border-t border-slate-800 pt-5 text-center text-xs text-slate-500 sm:mt-10 sm:pt-6">
         &copy; {{ year }} {{ footer.site_name }}. All rights reserved.
       </div>
     </div>

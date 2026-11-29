@@ -153,7 +153,7 @@ onMounted(() => {
 <template>
     <Head :title="title" />
 
-    <div class="pl-root min-h-screen flex flex-col bg-gradient-to-b from-slate-50 via-white to-blue-50/40 text-slate-800">
+    <div class="pl-root min-h-screen flex flex-col overflow-x-clip bg-gradient-to-b from-slate-50 via-white to-blue-50/40 text-slate-800">
         <!-- Navbar (editorial / luxury) -->
         <nav
             class="pl-nav sticky top-0 z-50 backdrop-blur-xl transition-shadow duration-300"
@@ -164,7 +164,7 @@ onMounted(() => {
                 class="pl-strip hidden overflow-hidden transition-all duration-300 md:block"
                 :class="scrolled ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'"
             >
-                <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-2 text-[10px] font-semibold uppercase tracking-[0.28em]">
+                <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] lg:tracking-[0.28em] min-[1440px]:max-w-7xl">
                     <span class="flex items-center gap-2">
                         <span class="relative flex h-2 w-2">
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
@@ -177,10 +177,10 @@ onMounted(() => {
             </div>
 
             <!-- Main bar -->
-            <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mx-auto max-w-6xl px-3 min-[375px]:px-4 sm:px-6 min-[1440px]:max-w-7xl">
                 <div
                     class="grid grid-cols-[1fr_auto_1fr] items-center transition-all duration-300"
-                    :class="scrolled ? 'h-16' : 'h-[72px] md:h-20'"
+                    :class="scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[72px] md:h-20'"
                 >
                     <!-- Left: desktop links / mobile hamburger -->
                     <div class="flex items-center justify-self-start">
@@ -188,7 +188,7 @@ onMounted(() => {
                         <div class="hidden items-center md:flex">
                             <Link
                                 :href="route('home')"
-                                class="pl-link pl-ul relative px-3 py-2 text-[12px] font-bold uppercase tracking-[0.18em] transition-colors duration-200 lg:px-4"
+                                class="pl-link pl-ul relative px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
                                 :class="page.url === '/' ? 'pl-active text-blue-700' : 'text-slate-600'"
                             >
                                 Home
@@ -196,7 +196,7 @@ onMounted(() => {
 
                             <Link
                                 :href="route('about')"
-                                class="pl-link pl-ul relative px-3 py-2 text-[12px] font-bold uppercase tracking-[0.18em] transition-colors duration-200 lg:px-4"
+                                class="pl-link pl-ul relative px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
                                 :class="page.url.startsWith('/about') ? 'pl-active text-blue-700' : 'text-slate-600'"
                             >
                                 About
@@ -212,7 +212,7 @@ onMounted(() => {
 
                             <Link
                                 :href="route('contact')"
-                                class="pl-link pl-ul relative px-3 py-2 text-[12px] font-bold uppercase tracking-[0.18em] transition-colors duration-200 lg:px-4"
+                                class="pl-link pl-ul relative whitespace-nowrap px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
                                 :class="page.url.startsWith('/contact') ? 'pl-active text-blue-700' : 'text-slate-600'"
                             >
                                 Contact Us
@@ -265,10 +265,10 @@ onMounted(() => {
                     <!-- Center: Website Logo (backend settings theke) -->
                     <Link
                         :href="route('home')"
-                        class="group flex items-center gap-2.5 justify-self-center sm:gap-3"
+                        class="group flex min-w-0 items-center gap-2 justify-self-center sm:gap-3"
                     >
                         <span
-                            class="pl-emblem relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full transition duration-500 group-hover:rotate-[360deg] sm:h-10 sm:w-10"
+                            class="pl-emblem relative grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full transition duration-500 group-hover:rotate-[360deg] sm:h-10 sm:w-10"
                         >
                             <!-- Backend logo image -->
                             <img
@@ -283,16 +283,16 @@ onMounted(() => {
                             <template v-else>
                                 <!-- inner ring -->
                                 <span class="pointer-events-none absolute inset-[3px] rounded-full border border-current opacity-40"></span>
-                                <span class="font-serif text-[13px] font-bold italic tracking-tight sm:text-sm">{{ brandInitials }}</span>
+                                <span class="font-serif text-xs font-bold italic tracking-tight sm:text-sm">{{ brandInitials }}</span>
                             </template>
                         </span>
 
-                        <span class="flex flex-col items-start leading-none">
-                            <span class="pl-logo-text font-serif text-[17px] font-bold tracking-wide sm:text-xl">
+                        <span class="flex min-w-0 flex-col items-start leading-none">
+                            <span class="pl-logo-text max-w-[7.5rem] font-serif text-[15px] font-bold leading-[1.15] tracking-wide min-[375px]:max-w-[9rem] min-[425px]:max-w-[12rem] min-[425px]:text-base sm:max-w-none sm:text-xl sm:leading-none lg:text-[22px]">
                                 {{ brandParts.first }}
                                 <span v-if="brandParts.rest" class="pl-brand-accent italic">{{ brandParts.rest }}</span>
                             </span>
-                            <span class="pl-tag mt-1 hidden text-[8px] font-semibold uppercase tracking-[0.42em] sm:block">
+                            <span class="pl-tag mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.36em] sm:block lg:tracking-[0.42em]">
                                 Premium Slots
                             </span>
                         </span>
@@ -346,7 +346,7 @@ onMounted(() => {
                         <a
                             :href="slotsHref"
                             @click.prevent="goToSlots"
-                            class="pl-cta group hidden items-center gap-2.5 rounded-md px-5 py-3 text-[12px] font-extrabold uppercase tracking-[0.18em] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 md:inline-flex"
+                            class="pl-cta group hidden items-center gap-2 whitespace-nowrap rounded-md px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.1em] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 md:inline-flex lg:gap-2.5 lg:px-5 lg:py-3 lg:text-[13px] lg:tracking-[0.16em]"
                         >
                             Book a Slot
                             <svg
@@ -378,17 +378,17 @@ onMounted(() => {
             >
                 <div
                     v-show="mobileMenuOpen"
-                    class="pl-panel pl-divider absolute inset-x-0 top-full border-b border-t backdrop-blur-2xl md:hidden"
+                    class="pl-panel pl-divider absolute inset-x-0 top-full max-h-[calc(100vh-3.5rem)] overflow-y-auto border-b border-t backdrop-blur-2xl md:hidden"
                 >
-                    <div class="mx-auto flex max-w-6xl flex-col px-6 pb-6 pt-3">
+                    <div class="mx-auto flex max-w-6xl flex-col px-4 pb-6 pt-2 sm:px-6 sm:pt-3">
                         <Link
                             :href="route('home')"
-                            class="pl-link group flex items-center gap-4 border-b py-4 transition-colors pl-divider"
+                            class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
                             :class="page.url === '/' ? 'pl-active text-blue-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[11px] font-bold tracking-widest">01</span>
-                            <span class="flex-1 font-serif text-2xl font-semibold">Home</span>
+                            <span class="flex-1 font-serif text-xl font-semibold sm:text-2xl">Home</span>
                             <svg class="h-5 w-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
@@ -396,12 +396,12 @@ onMounted(() => {
 
                         <Link
                             :href="route('about')"
-                            class="pl-link group flex items-center gap-4 border-b py-4 transition-colors pl-divider"
+                            class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
                             :class="page.url.startsWith('/about') ? 'pl-active text-blue-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[11px] font-bold tracking-widest">02</span>
-                            <span class="flex-1 font-serif text-2xl font-semibold">About</span>
+                            <span class="flex-1 font-serif text-xl font-semibold sm:text-2xl">About</span>
                             <svg class="h-5 w-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
@@ -409,12 +409,12 @@ onMounted(() => {
 
                         <a
                             :href="slotsHref"
-                            class="pl-link group flex items-center gap-4 border-b py-4 transition-colors pl-divider"
+                            class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
                             :class="page.url.startsWith('/booking-slots') ? 'pl-active text-blue-700' : 'text-slate-700'"
                             @click.prevent="goToSlots"
                         >
                             <span class="pl-tag w-6 text-[11px] font-bold tracking-widest">03</span>
-                            <span class="flex-1 font-serif text-2xl font-semibold">Booking Slots</span>
+                            <span class="flex-1 font-serif text-xl font-semibold sm:text-2xl">Booking Slots</span>
                             <svg class="h-5 w-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
@@ -422,12 +422,12 @@ onMounted(() => {
 
                         <Link
                             :href="route('contact')"
-                            class="pl-link group flex items-center gap-4 border-b py-4 transition-colors pl-divider"
+                            class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
                             :class="page.url.startsWith('/contact') ? 'pl-active text-blue-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[11px] font-bold tracking-widest">04</span>
-                            <span class="flex-1 font-serif text-2xl font-semibold">Contact Us</span>
+                            <span class="flex-1 font-serif text-xl font-semibold sm:text-2xl">Contact Us</span>
                             <svg class="h-5 w-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
@@ -436,7 +436,7 @@ onMounted(() => {
                         <!-- Mobile CTA → Available Time Slots section -->
                         <a
                             :href="slotsHref"
-                            class="pl-cta mt-6 flex items-center justify-center gap-2 rounded-md px-4 py-4 text-[12px] font-extrabold uppercase tracking-[0.2em] transition active:scale-95"
+                            class="pl-cta mt-5 flex items-center justify-center gap-2 rounded-md px-4 py-3.5 text-[13px] font-extrabold uppercase tracking-[0.16em] transition active:scale-95 sm:mt-6 sm:py-4 sm:tracking-[0.2em]"
                             @click.prevent="goToSlots"
                         >
                             Book a Slot
