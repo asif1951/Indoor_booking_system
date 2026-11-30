@@ -133,6 +133,12 @@ const tick = () => {
 }
 
 onMounted(() => {
+  // ✅ page refresh (F5 / reload) hole URL er date/filter clear kore ajker date e fire jabe
+  const navEntry = performance.getEntriesByType?.('navigation')?.[0]
+  if (navEntry?.type === 'reload' && window.location.search) {
+    router.get(route('admin.book-slot.create'), {}, { replace: true })
+  }
+
   pollTimer = setTimeout(tick, POLL_MS)
   document.addEventListener('visibilitychange', onVisible)
   window.addEventListener('focus', onVisible)
@@ -238,14 +244,18 @@ const clearSelection = () => {
   notice.value = ''
 }
 
-// Selected slots booked হয়ে গেলে auto-clear
+// Selected slots booked হয়ে গেলে (ba shomoy chole gele) auto-clear
 watch(
   () => props.slots,
   (list) => {
     if (!form.slot_ids.length) return
     const fresh = (list || []).filter((s) => form.slot_ids.includes(s.id))
     const anyBooked = fresh.some((s) => s.booked)
-    if (anyBooked || fresh.length !== form.slot_ids.length) {
+    if (fresh.length !== form.slot_ids.length) {
+      // slot list theke hide hoye geche (shomoy chole gese)
+      clearSelection()
+      notice.value = 'One or more selected slots are no longer available (time has passed). Please pick again.'
+    } else if (anyBooked) {
       clearSelection()
       notice.value = 'One or more selected slots were just booked. Please pick again.'
     }
@@ -307,7 +317,13 @@ const submit = () => {
 
       const fresh = props.slots.filter((s) => form.slot_ids.includes(s.id))
       const anyBooked = fresh.some((s) => s.booked)
-      if (anyBooked || fresh.length !== form.slot_ids.length) {
+      if (fresh.length !== form.slot_ids.length) {
+        // slot list theke hide hoye geche (shomoy chole gese)
+        clearSelection()
+        notice.value = 'One or more selected slots are no longer available (time has passed). Please pick again.'
+        return
+      }
+      if (anyBooked) {
         clearSelection()
         notice.value = 'One or more selected slots were just booked. Please pick again.'
         return

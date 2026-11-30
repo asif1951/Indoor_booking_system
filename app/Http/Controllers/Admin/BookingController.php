@@ -254,6 +254,7 @@ class BookingController extends Controller
      * Ekhon ek ba ekadhik CONTINUOUS slot (slot_ids[]) ekshathe book kora jay.
      * Prottek slot er jonno ekta kore booking row toiri hoy, price DB theke ashe.
      * ✅ Overlap check shudhu SAME ground er slot er moddhe hoy.
+     * ✅ Je slot er shomoy chole gese (ajker date e) segulo ar book kora jabe na.
      */
     public function store(Request $request)
     {
@@ -336,6 +337,13 @@ class BookingController extends Controller
                         'slot_id' => 'এই slot এখন booking-এর জন্য চালু নেই।',
                     ]);
                 }
+            }
+
+            // 1.5) ❌ Shomoy chole gese emon slot book kora jabe na
+            if ($this->anySlotPassed($slots, $data['date'])) {
+                throw ValidationException::withMessages([
+                    'slot_id' => 'এই slot-এর সময় পার হয়ে গেছে। অনুগ্রহ করে অন্য সময় বেছে নিন।',
+                ]);
             }
 
             // 2) Slot gulo continuous kina
@@ -518,6 +526,7 @@ class BookingController extends Controller
     /**
      * Admin theke booking = sorasori 'confirmed'.
      * ✅ Shudhu selected ground e booking hoy. Onno ground er same time er slot block hoy na.
+     * ✅ Je slot er shomoy chole gese (ajker date e) segulo book kora jabe na.
      */
     public function storeManual(Request $request)
     {
@@ -553,6 +562,13 @@ class BookingController extends Controller
             if ($slots->contains(fn ($s) => ! $s->is_active)) {
                 throw ValidationException::withMessages([
                     'slot_ids' => 'One or more selected slots are inactive.',
+                ]);
+            }
+
+            // ❌ ২.২ Shomoy chole gese emon slot book kora jabe na (ajker date e)
+            if ($this->anySlotPassed($slots, $data['date'])) {
+                throw ValidationException::withMessages([
+                    'slot_ids' => 'The time for one or more selected slots has already passed. Please pick a later slot.',
                 ]);
             }
 
@@ -655,13 +671,56 @@ class BookingController extends Controller
     }
 
     /**
+     * Ekhon (Asia/Dhaka) koyta minute holo — 0..1439
+     */
+    private function bsNowMinutes(): int
+    {
+        $now = Carbon::now('Asia/Dhaka');
+        return ((int) $now->format('G')) * 60 + (int) $now->format('i');
+    }
+
+    /**
+     * ❌ Ei date e kono slot er start time chole gese kina?
+     * - Ager date hole shob slot-i passed
+     * - Ajker date hole start time <= ekhon hole passed
+     * - Porer date hole kono slot passed na
+     */
+    private function anySlotPassed($slots, string $date): bool
+    {
+        $today = Carbon::now('Asia/Dhaka')->toDateString();
+
+        if ($date < $today) {
+            return true;
+        }
+        if ($date > $today) {
+            return false;
+        }
+
+        $nowMin = $this->bsNowMinutes();
+        foreach ($slots as $slot) {
+            if ($this->bsToMinutes($slot->start_time) <= $nowMin) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Ekta date er sob active slot. Kono ground e booking thakle
      * shudhu SAME ground er SAME / OVERLAPPING time er slot booked dekhay.
      * ✅ Prottek slot e ground_id + ground_name o thake.
      * ✅ Fast: shudhu dorkari column, ground filter query te, O(1) lookup.
+     * ❌ Book na howa slot er shomoy chole gele list theke HIDE (ajker date e).
+     * ✅ Book howa slot (pending/confirmed) list e thakbe.
      */
     private function bookSlotList(string $date, ?int $groundFilter = null): array
     {
+        $today      = Carbon::now('Asia/Dhaka')->toDateString();
+        $isToday    = $date === $today;
+        $isPastDate = $date < $today;
+        $nowMin     = $this->bsNowMinutes();
+
         $slots = RecurringSlot::query()
             ->with('sport:id,name')
             ->where('is_active', true)
@@ -706,7 +765,7 @@ class BookingController extends Controller
             $byGround[(int) $b->slot_ground_id][] = $item;
         }
 
-        return $slots->map(function ($slot) use ($bySlot, $byGround, $groundNames) {
+        return $slots->map(function ($slot) use ($bySlot, $byGround, $groundNames, $isToday, $isPastDate, $nowMin) {
             $s          = $this->bsToMinutes($slot->start_time);
             $e          = $this->bsEndMinutes($slot->start_time, $slot->end_time);
             $slotGround = $slot->ground_id ? (int) $slot->ground_id : null;
@@ -723,6 +782,11 @@ class BookingController extends Controller
                 }
             }
 
+            // ❌ Book hoy ni + shomoy chole gese → list theke hide (book kora jabe na)
+            if (! $active && ($isPastDate || ($isToday && $s <= $nowMin))) {
+                return null;
+            }
+
             return [
                 'id'                     => $slot->id,
                 'sport_id'               => $slot->sport_id,
@@ -737,6 +801,6 @@ class BookingController extends Controller
                 'booked_by_name'         => $active['name'] ?? null,
                 'blocked_by_other_sport' => $active && $active['slot_id'] !== (int) $slot->id,
             ];
-        })->values()->all();
+        })->filter()->values()->all();
     }
 }
