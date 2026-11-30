@@ -9,6 +9,8 @@ class Ground extends Model
 {
     protected $fillable = [
         'name',
+        'location',
+        'players',
         'is_active',
         'sort_order',
     ];

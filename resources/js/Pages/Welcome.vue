@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { Link, Head, router, usePage } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import PublicFooter from '@/Layouts/PublicFooter.vue'
@@ -15,6 +15,15 @@ const props = defineProps({
   sports:         { type: Array,   default: () => [] },
   // GROUND: active ground list
   grounds:        { type: Array,   default: () => [] },
+  // LOCATION: backend theke distinct location list + selected location
+  locations:        { type: Array,  default: () => [] },
+  selectedLocation: { type: String, default: '' },
+  // PLAYERS / FUTSAL SIZE + STARTING PRICE: backend theke (location select korle oi ground er)
+  playersLabel:   { type: String,            default: '' },
+  startingPrice:  { type: [Number, String],  default: null },
+  // server er (Asia/Dhaka) ajker date + ekhon koyta minute (shomoy chole gele slot remove korar jonno)
+  serverToday:    { type: String,  default: '' },
+  nowMinutes:     { type: Number,  default: 0 },
 })
 
 // ---------- LOGO / FAVICON ----------
@@ -79,6 +88,18 @@ const arenaImage = computed(() => {
   if (/^(https?:)?\/\//.test(str) || str.startsWith('/') || str.startsWith('data:')) return str
   return '/storage/' + str.replace(/^storage\//, '')
 })
+
+// ⚡ default (Unsplash) image e mobile er jonno chhoto version — kom data, fast load
+const heroSrcset = computed(() =>
+  heroImage.value === defaultHeroImage
+    ? `${defaultHeroImage.replace('w=1400', 'w=800')} 800w, ${defaultHeroImage} 1400w`
+    : undefined
+)
+const arenaSrcset = computed(() =>
+  arenaImage.value === arenaFallback
+    ? `${arenaFallback.replace('w=1000', 'w=600')} 600w, ${arenaFallback} 1000w`
+    : undefined
+)
 
 const galleryTrackItems = computed(() => {
   const list = props.galleryImages || []
@@ -197,17 +218,82 @@ const todayIso = (() => {
   return `${d.getFullYear()}-${mm}-${dd}`
 })()
 const currentDate   = ref(props.selectedDate || todayIso)
+const currentLocation = ref(props.selectedLocation || '') // LOCATION: selected location (backend filter)
 const loadingSlots  = ref(false)
-const localSlots    = ref(props.slots || [])
+const localSlots    = shallowRef(props.slots || []) // ⚡ shallow — boro list e reactivity kom lage
 const localClosed   = ref(props.closed)
 const localCount    = ref(props.availableCount || 0)
 const displayLabel  = ref(props.today)
+
+// LOCATION: dropdown er list — backend theke, na ashle ground list theke
+const locationOptions = computed(() => {
+  if (props.locations && props.locations.length) return props.locations
+  const set = new Set()
+  ;(props.grounds || []).forEach((g) => {
+    const l = String(g.location || '').trim()
+    if (l) set.add(l)
+  })
+  return [...set].sort()
+})
+
+// LOCATION: hero / field chip e dekhanor location (select kora thakle seta, na hole settings address)
+const activeLocationText = computed(() => currentLocation.value || locationText.value)
+
+// ---------- PLAYERS / FUTSAL SIZE (backend) ----------
+// Backend theke ashe: location select na thakle settings er default_players, select korle oi ground er players
+// Jemon "6 v 6" ba "6 v 6 / 7 v 7"
+const playersList = computed(() => {
+  const raw = String(props.playersLabel || settings.value.default_players || '').trim()
+  const list = raw.split('/').map((s) => s.trim()).filter(Boolean)
+  return list.length ? list : ['5 v 5']
+})
+// "6 v 6" → "6v6" (badge / chip er jonno)
+const playersCompact = computed(() => playersList.value.map((p) => p.replace(/\s+/g, '')).join(' / '))
+
+// ---------- STARTING FROM PRICE (backend) ----------
+const hasStartingPrice = computed(() => {
+  const v = props.startingPrice
+  return v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v))
+})
+const startingPriceText = computed(() => {
+  const n = Number(props.startingPrice)
+  return Number.isInteger(n) ? String(n) : n.toFixed(2)
+})
 
 watch(() => props.slots, (val) => { localSlots.value = val || [] })
 watch(() => props.closed, (val) => { localClosed.value = !!val })
 watch(() => props.availableCount, (val) => { localCount.value = Number(val) || 0 })
 watch(() => props.selectedDate, (val) => { if (val) currentDate.value = val })
+watch(() => props.selectedLocation, (val) => { currentLocation.value = val || '' })
 watch(() => props.today, (val) => { if (val) displayLabel.value = val })
+
+// ---------- TIME PASSED: shomoy chole gele slot remove ----------
+// Booked na hole: start time chole gele remove.
+// Booked hole: booking er end time (jemon 4-5pm hole 5pm) pore remove.
+const serverToday = ref(props.serverToday || '')
+const clockBase   = ref(Number(props.nowMinutes) || 0)
+const clockAt     = ref(Date.now())
+const calcNowMin  = () => clockBase.value + Math.floor((Date.now() - clockAt.value) / 60000)
+const nowMin      = ref(calcNowMin())
+let clockTimer = null
+
+const setServerClock = (dateStr, minutes) => {
+  if (!dateStr) return
+  serverToday.value = dateStr
+  clockBase.value   = Number(minutes) || 0
+  clockAt.value     = Date.now()
+  nowMin.value      = calcNowMin()
+}
+watch(() => [props.serverToday, props.nowMinutes], ([d, m]) => setServerClock(d, m))
+
+const isSlotGone = (slot) => {
+  if (!serverToday.value || currentDate.value !== serverToday.value) return false
+  const key   = slotState(slot).key
+  const start = toMinutes(slot.start_time)
+  const end   = slotEndMin(slot)
+  if (start === null || end === null) return false
+  return key === 'booked' || key === 'pending' ? end <= nowMin.value : start <= nowMin.value
+}
 
 // ✅ active slot check (backend theke asa flag)
 const isSlotActive = (slot) => {
@@ -218,7 +304,11 @@ const isSlotActive = (slot) => {
 }
 
 // category wise group nai, shob active slot ek sathe
-const activeSlots = computed(() => localSlots.value.filter(isSlotActive))
+// shomoy chole gelo je slot, segulo ar dekhabe na
+const activeSlots = computed(() => localSlots.value.filter((s) => isSlotActive(s) && !isSlotGone(s)))
+
+// hero card er "X slots available" — shomoy cholar sathe sathe update hoy
+const availableNow = computed(() => activeSlots.value.filter((s) => slotState(s).key === 'available').length)
 
 // ---------- GROUND WISE SECTIONS ----------
 // slot gulo ground onujayi group kore (ground list er order onujayi)
@@ -233,12 +323,12 @@ const groundGroups = computed(() => {
   const groups = []
   ;(props.grounds || []).forEach((g) => {
     if (map.has(g.id)) {
-      groups.push({ id: g.id, name: g.name, slots: map.get(g.id) })
+      groups.push({ id: g.id, name: g.name, location: g.location || '', slots: map.get(g.id) })
       map.delete(g.id)
     }
   })
   map.forEach((slots, key) => {
-    groups.push({ id: key, name: slots[0]?.ground_name || 'Ground', slots })
+    groups.push({ id: key, name: slots[0]?.ground_name || 'Ground', location: slots[0]?.ground_location || '', slots })
   })
   return groups
 })
@@ -248,7 +338,7 @@ const showGroundGroups = computed(() => groundGroups.value.length > 1)
 
 const slotSections = computed(() => {
   if (!showGroundGroups.value) {
-    return [{ id: 'all', name: '', availableCount: 0, slots: activeSlots.value }]
+    return [{ id: 'all', name: '', location: '', availableCount: 0, slots: activeSlots.value }]
   }
   return groundGroups.value.map((g) => ({
     ...g,
@@ -270,7 +360,8 @@ const formatLabel = (dateStr) => {
 const fetchSlots = async (dateStr) => {
   loadingSlots.value = true
   try {
-    const res = await fetch(`/slots?date=${encodeURIComponent(dateStr)}`, {
+    const locQuery = currentLocation.value ? `&location=${encodeURIComponent(currentLocation.value)}` : ''
+    const res = await fetch(`/slots?date=${encodeURIComponent(dateStr)}${locQuery}`, {
       headers: { Accept: 'application/json' },
     })
     if (!res.ok) throw new Error('HTTP ' + res.status)
@@ -279,12 +370,20 @@ const fetchSlots = async (dateStr) => {
     localClosed.value = !!data.closed
     localCount.value  = Number(data.availableCount) || 0
     displayLabel.value = data.label || formatLabel(dateStr)
+    setServerClock(data.serverToday, data.nowMinutes)
   } catch (e) {
     console.error('Slot fetch failed', e)
   } finally {
     loadingSlots.value = false
   }
 }
+
+// Date / location change e backend theke je props gulo refresh hobe (partial reload)
+const REFRESH_PROPS = [
+  'slots', 'closed', 'selectedDate', 'selectedLocation', 'today', 'availableCount',
+  'playersLabel', 'startingPrice', // players / futsal size + starting price (location onujayi)
+  'serverToday', 'nowMinutes',
+]
 
 // ---------- RELOAD: always ajker date e fire jabe ----------
 // Date select korle URL e ?date=... boshe jay, tai reload korle backend sei date dekhay.
@@ -300,12 +399,12 @@ const resetToCurrentDate = () => {
 
   router.get(
     route('home'),
-    {},
+    { location: currentLocation.value || undefined },
     {
       preserveState: true,
       preserveScroll: true,
       replace: true,
-      only: ['slots', 'closed', 'selectedDate', 'today', 'availableCount'],
+      only: REFRESH_PROPS,
       onStart:  () => { loadingSlots.value = true },
       onFinish: () => { loadingSlots.value = false },
     }
@@ -320,12 +419,12 @@ const changeDate = (dateStr) => {
 
   router.get(
     route('home'),
-    { date: dateStr },
+    { date: dateStr, location: currentLocation.value || undefined },
     {
       preserveState: true,
       preserveScroll: true,
       replace: true,
-      only: ['slots', 'closed', 'selectedDate', 'today', 'availableCount'],
+      only: REFRESH_PROPS,
       onStart:  () => { loadingSlots.value = true },
       onFinish: () => { loadingSlots.value = false },
     }
@@ -333,6 +432,27 @@ const changeDate = (dateStr) => {
 }
 
 const onDateInput = (e) => changeDate(e.target.value)
+
+// ---------- LOCATION FILTER (backend) ----------
+const changeLocation = (loc) => {
+  currentLocation.value = loc || ''
+
+  router.get(
+    route('home'),
+    { date: currentDate.value, location: currentLocation.value || undefined },
+    {
+      preserveState: true,
+      preserveScroll: true,
+      replace: true,
+      only: REFRESH_PROPS,
+      onStart:  () => { loadingSlots.value = true },
+      onFinish: () => { loadingSlots.value = false },
+    }
+  )
+}
+
+const onLocationChange = (e) => changeLocation(e.target.value)
+// ---------- /LOCATION FILTER ----------
 
 const goToSlots = () => {
   const el = document.getElementById('slots')
@@ -456,6 +576,8 @@ const totalDurationLabel = computed(() => {
 
 // GROUND: selected slot er ground er name (drawer e dekhanor jonno)
 const selectedGroundName = computed(() => sortedSelected.value[0]?.ground_name || '')
+// LOCATION: selected slot er ground er location (drawer e dekhanor jonno)
+const selectedGroundLocation = computed(() => sortedSelected.value[0]?.ground_location || '')
 
 // selected range er thik age/pore er continuous khali slot (GROUND: shudhu same ground er slot)
 const nextOptions = computed(() => {
@@ -529,8 +651,11 @@ onMounted(() => {
   onScroll()
   // reload korle ajker date e fire jabe
   resetToCurrentDate()
+  // prottek 15 second e shomoy check — page khola thakleo shomoy chole gele slot remove hobe
+  clockTimer = setInterval(() => { nowMin.value = calcNowMin() }, 15000)
 })
 onBeforeUnmount(() => {
+  if (clockTimer) clearInterval(clockTimer)
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onScroll)
   if (typeof document !== 'undefined') document.body.style.overflow = ''
@@ -630,6 +755,16 @@ const submitBooking = () => {
       <link head-key="preconnect-gfonts" rel="preconnect" href="https://fonts.googleapis.com" />
       <link head-key="preconnect-gstatic" rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
       <link head-key="preconnect-unsplash" rel="preconnect" href="https://images.unsplash.com" />
+      <!-- ⚡ Hero image age theke load shuru (LCP fast) -->
+      <link
+        head-key="preload-hero"
+        rel="preload"
+        as="image"
+        :href="heroImage"
+        :imagesrcset="heroSrcset"
+        imagesizes="100vw"
+        fetchpriority="high"
+      />
       <link
         head-key="cf-fonts"
         rel="stylesheet"
@@ -648,6 +783,8 @@ const submitBooking = () => {
       <section class="cf-hero relative isolate overflow-hidden text-white">
         <img
           :src="heroImage"
+          :srcset="heroSrcset"
+          sizes="100vw"
           alt=""
           fetchpriority="high"
           decoding="async"
@@ -761,7 +898,7 @@ const submitBooking = () => {
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <span class="min-w-0 truncate">{{ locationText }}</span>
+                <span class="min-w-0 truncate">{{ activeLocationText }}</span>
               </div>
 
               <div class="mt-4 space-y-3 min-[425px]:mt-5 sm:mt-6">
@@ -772,8 +909,14 @@ const submitBooking = () => {
                       <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
-                    <select class="cf-t w-full min-w-0 appearance-none truncate bg-transparent text-sm font-bold outline-none">
-                      <option class="text-slate-900">{{ locationText }}</option>
+                    <!-- LOCATION: backend theke ashe, select korle backend filter kore -->
+                    <select
+                      :value="currentLocation"
+                      @change="onLocationChange"
+                      class="cf-t w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent text-sm font-bold outline-none"
+                    >
+                      <option value="" :selected="currentLocation === ''">All locations</option>
+                      <option v-for="loc in locationOptions" :key="loc" :value="loc" :selected="currentLocation === loc">{{ loc }}</option>
                     </select>
                     <svg class="cf-t-40 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -804,8 +947,9 @@ const submitBooking = () => {
                       <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                       </svg>
+                      <!-- PLAYERS: backend theke (location select korle oi ground er players) -->
                       <select class="cf-t w-full min-w-0 appearance-none bg-transparent text-sm font-bold outline-none">
-                        <option class="text-slate-900">5 v 5</option>
+                        <option v-for="p in playersList" :key="p">{{ p }}</option>
                       </select>
                     </div>
                   </div>
@@ -813,7 +957,7 @@ const submitBooking = () => {
               </div>
 
               <div
-                v-if="!loadingSlots && !localClosed && localCount > 0"
+                v-if="!loadingSlots && !localClosed && availableNow > 0"
                 key="note-ok"
                 class="cf-pop cf-note cf-note-ok mt-4 rounded-md px-3.5 py-3 min-[425px]:mt-5 min-[425px]:px-4 min-[425px]:py-3.5"
               >
@@ -821,7 +965,7 @@ const submitBooking = () => {
                   <svg class="cf-ok h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  {{ localCount }} slot{{ localCount > 1 ? 's' : '' }} available
+                  {{ availableNow }} slot{{ availableNow > 1 ? 's' : '' }} available
                   <span class="cf-t-60 font-normal">on {{ displayLabel }}</span>
                 </p>
                 <button
@@ -837,7 +981,7 @@ const submitBooking = () => {
               </div>
 
               <div
-                v-else-if="!loadingSlots && !localClosed && localCount === 0"
+                v-else-if="!loadingSlots && !localClosed && availableNow === 0"
                 key="note-none"
                 class="cf-pop cf-note cf-note-warn mt-4 rounded-md px-3.5 py-3 min-[425px]:mt-5 min-[425px]:px-4 min-[425px]:py-3.5"
               >
@@ -896,6 +1040,8 @@ const submitBooking = () => {
               <div class="relative h-60 overflow-hidden rounded-md min-[425px]:h-72 sm:h-96 lg:h-full lg:min-h-[28rem]">
                 <img
                   :src="arenaImage"
+                  :srcset="arenaSrcset"
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                   alt="Indoor field"
                   loading="lazy"
                   decoding="async"
@@ -905,13 +1051,15 @@ const submitBooking = () => {
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0B1634]/75 via-transparent to-transparent"></div>
 
                 <div class="absolute bottom-0 left-0 right-0 flex flex-wrap items-end justify-between gap-2 p-3 min-[425px]:gap-3 min-[425px]:p-4 sm:p-5">
-                  <div class="cf-float-y rounded bg-[#FF6B1A] px-3 py-2 text-[#0B1634] min-[425px]:px-4 min-[425px]:py-3">
+                  <!-- STARTING FROM: backend theke (shobcheye kom per-hour price, location select korle oi location er) -->
+                  <div v-if="hasStartingPrice" class="cf-float-y rounded bg-[#FF6B1A] px-3 py-2 text-[#0B1634] min-[425px]:px-4 min-[425px]:py-3">
                     <p class="text-[11px] font-semibold text-[#0B1634]/75 min-[425px]:text-xs">Starting From</p>
                     <p class="cf-display text-xl font-extrabold leading-none min-[425px]:text-2xl sm:text-3xl">
-                      ৳ 600 <span class="text-xs font-semibold">/ hour</span>
+                      ৳ {{ startingPriceText }} <span class="text-xs font-semibold">/ hour</span>
                     </p>
                   </div>
-                  <span class="rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#0B1634] min-[425px]:px-4 min-[425px]:py-2 min-[425px]:text-xs">Futsal (5v5)</span>
+                  <!-- FUTSAL SIZE: backend theke -->
+                  <span class="rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#0B1634] min-[425px]:px-4 min-[425px]:py-2 min-[425px]:text-xs">Futsal ({{ playersCompact }})</span>
                 </div>
               </div>
             </div>
@@ -928,7 +1076,7 @@ const submitBooking = () => {
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
-                  <span class="min-w-0 break-words">{{ locationText }}</span>
+                  <span class="min-w-0 break-words">{{ activeLocationText }}</span>
                 </div>
                 <div class="cf-chip flex items-center gap-1.5 rounded px-3 py-1.5 font-semibold min-[425px]:px-3.5 min-[425px]:py-2">
                   <svg class="cf-or cf-twinkle h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
@@ -940,7 +1088,7 @@ const submitBooking = () => {
                   <svg class="cf-t-50 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
                   </svg>
-                  Futsal Size (5v5 / 7v7)
+                  Futsal Size ({{ playersCompact }})
                 </div>
               </div>
 
@@ -1049,7 +1197,7 @@ const submitBooking = () => {
           <!-- GROUND: ground wise section (single hole ekta-i section, heading thakbe na) -->
           <div v-else class="space-y-10 sm:space-y-14">
             <div v-for="section in slotSections" :key="section.id">
-              <!-- Ground er name (shudhu multiple ground hole) -->
+              <!-- Ground er name + location (shudhu multiple ground hole) -->
               <div
                 v-if="showGroundGroups"
                 v-reveal
@@ -1062,7 +1210,10 @@ const submitBooking = () => {
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                   </span>
-                  <h2 class="cf-display min-w-0 break-words text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl">{{ section.name }}</h2>
+                  <div class="min-w-0">
+                    <h2 class="cf-display min-w-0 break-words text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl">{{ section.name }}</h2>
+                    <p v-if="section.location" class="mt-1 truncate text-xs font-semibold text-white/70 sm:text-[13px]">{{ section.location }}</p>
+                  </div>
                 </div>
                 <span class="rounded-full border border-white/25 px-3 py-1 text-[11px] font-bold text-white/85 min-[425px]:px-3.5 min-[425px]:py-1.5 min-[425px]:text-xs">
                   {{ section.availableCount }} available
@@ -1367,6 +1518,11 @@ const submitBooking = () => {
                 <div v-if="showGroundGroups && selectedGroundName" class="flex items-center justify-between gap-3">
                   <span class="cf-t-60">Ground</span>
                   <span class="cf-t text-right font-bold">{{ selectedGroundName }}</span>
+                </div>
+                <!-- LOCATION: ground er location -->
+                <div v-if="selectedGroundLocation" class="flex items-center justify-between gap-3">
+                  <span class="cf-t-60">Location</span>
+                  <span class="cf-t text-right font-bold">{{ selectedGroundLocation }}</span>
                 </div>
                 <div class="flex items-center justify-between gap-3">
                   <span class="cf-t-60">Category</span>
@@ -1677,6 +1833,12 @@ const submitBooking = () => {
 .cf-page { background: rgb(var(--cf-bg)); color: rgb(var(--cf-t)); transition: background-color 0.3s ease, color 0.3s ease; }
 .cf-bg2 { background: rgb(var(--cf-bg2)); }
 .cf-court { background: rgb(var(--cf-court)); }
+
+/* 🌙 Dropdown (select) option — light + dark duitate lekha dekha jabe */
+.cf-root select option {
+  background: rgb(var(--cf-card));
+  color: rgb(var(--cf-t));
+}
 
 /* ⚡ Screen er bahire thaka section gulo render skip kore — page onek halka hoy */
 .cf-defer { content-visibility: auto; contain-intrinsic-size: auto 700px; }

@@ -11,7 +11,7 @@ const props = defineProps({
 const RESERVED = [
   'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
   'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
-  'mission', 'vision', 'about_image', 'featured_venue_image',
+  'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
 ]
 
 const saved = Object.fromEntries(props.settings.map((s) => [s.key, s.value ?? '']))
@@ -83,6 +83,9 @@ const HOUR_PRESETS = [
   { label: '8 AM – 11 PM', open: '08:00', close: '23:00', allDay: false },
   { label: '24 Hours', open: '00:00', close: '00:00', allDay: true },
 ]
+
+/* ---------- Players presets ---------- */
+const PLAYER_PRESETS = ['5 v 5', '6 v 6', '7 v 7', '8 v 8', '11 v 11']
 
 const savedHours = parseArray(saved.working_hours)
 const firstOpen = savedHours.find((h) => !h.closed)
@@ -184,6 +187,7 @@ const initialMethods = parseArray(saved.payment_methods).map((m) => ({
 /* ---------- Form ---------- */
 const form = useForm({
   site_name: saved.site_name || 'Indoor Booking',
+  default_players: saved.default_players || '5 v 5',
   contact_email: saved.contact_email || '',
   contact_phones: initialPhones,
   social_links: initialSocials,
@@ -626,6 +630,40 @@ const chipBtn =
               <input id="contact_email" v-model="form.contact_email" type="email" placeholder="contact@example.com" :class="inputClass" />
               <p v-if="form.errors.contact_email" :class="errClass">{{ form.errors.contact_email }}</p>
             </div>
+          </div>
+
+          <!-- Players per team -->
+          <div class="mt-4">
+            <label :class="labelClass" for="default_players">Players per team</label>
+            <input
+              id="default_players"
+              v-model="form.default_players"
+              type="text"
+              list="players-presets"
+              placeholder="e.g. 5 v 5"
+              :class="inputClass + ' sm:max-w-xs'"
+            />
+            <datalist id="players-presets">
+              <option v-for="p in PLAYER_PRESETS" :key="p" :value="p" />
+            </datalist>
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              <button
+                v-for="p in PLAYER_PRESETS"
+                :key="p"
+                type="button"
+                @click="form.default_players = p"
+                :class="[
+                  chipBtn,
+                  form.default_players === p
+                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-indigo-500/30'
+                    : 'border-gray-200 bg-white text-gray-700 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500/40',
+                ]"
+              >
+                {{ p }}
+              </button>
+            </div>
+            <p class="mt-2 text-xs text-gray-500 dark:text-slate-400">Kotojon kore khelte parbe (default). Protekta ground e alada o dewa jay.</p>
+            <p v-if="form.errors.default_players" :class="errClass">{{ form.errors.default_players }}</p>
           </div>
 
           <!-- Phones -->

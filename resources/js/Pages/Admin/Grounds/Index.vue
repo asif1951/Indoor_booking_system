@@ -24,7 +24,13 @@ const fetchGrounds = () => {
       status: status.value || undefined,
       per_page: perPage.value !== 10 ? perPage.value : undefined,
     },
-    { preserveState: true, preserveScroll: true, replace: true }
+    {
+      preserveState: true,
+      preserveScroll: true,
+      replace: true,
+      // ⚡ shudhu dorkari data reload hobe (stats lagbe na)
+      only: ['grounds', 'filters'],
+    }
   )
 }
 
@@ -42,8 +48,11 @@ const clearFilters = () => {
   status.value = ''
 }
 
+/* ---------- players presets ---------- */
+const playerPresets = ['5 v 5', '6 v 6', '7 v 7', '8 v 8', '11 v 11']
+
 /* ---------- create ---------- */
-const createForm = useForm({ name: '', is_active: true })
+const createForm = useForm({ name: '', location: '', players: '5 v 5', is_active: true })
 
 const createGround = () => {
   createForm.post(route('admin.grounds.store'), {
@@ -54,11 +63,13 @@ const createGround = () => {
 
 /* ---------- edit ---------- */
 const editingId = ref(null)
-const editForm = useForm({ name: '', is_active: true })
+const editForm = useForm({ name: '', location: '', players: '', is_active: true })
 
 const startEdit = (g) => {
   editingId.value = g.id
   editForm.name = g.name
+  editForm.location = g.location ?? ''
+  editForm.players = g.players ?? ''
   editForm.is_active = !!g.is_active
   editForm.clearErrors()
 }
@@ -137,6 +148,19 @@ const statusTabs = [
             placeholder="e.g. Ground 1"
             class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
           />
+          <input
+            v-model="createForm.location"
+            type="text"
+            placeholder="Location e.g. Dhanmondi, Dhaka"
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+          />
+          <input
+            v-model="createForm.players"
+            type="text"
+            list="ground-players-list"
+            placeholder="Players e.g. 5 v 5"
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white sm:w-44"
+          />
           <label class="flex shrink-0 cursor-pointer items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300">
             <input
               v-model="createForm.is_active"
@@ -147,13 +171,36 @@ const statusTabs = [
           </label>
           <button
             type="submit"
-            :disabled="createForm.processing || !createForm.name.trim()"
+            :disabled="createForm.processing || !createForm.name.trim() || !createForm.location.trim() || !createForm.players.trim()"
             class="shrink-0 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             + Add ground
           </button>
         </div>
+
+        <datalist id="ground-players-list">
+          <option v-for="p in playerPresets" :key="p" :value="p" />
+        </datalist>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Players:</span>
+          <button
+            v-for="p in playerPresets"
+            :key="p"
+            type="button"
+            class="rounded-full px-3 py-1 text-xs font-bold ring-1 transition"
+            :class="createForm.players === p
+              ? 'bg-blue-600 text-white ring-blue-600'
+              : 'bg-slate-50 text-slate-600 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-600 dark:hover:bg-slate-700'"
+            @click="createForm.players = p"
+          >
+            {{ p }}
+          </button>
+        </div>
+
         <p v-if="createForm.errors.name" class="mt-2 text-xs font-semibold text-rose-500">{{ createForm.errors.name }}</p>
+        <p v-if="createForm.errors.location" class="mt-2 text-xs font-semibold text-rose-500">{{ createForm.errors.location }}</p>
+        <p v-if="createForm.errors.players" class="mt-2 text-xs font-semibold text-rose-500">{{ createForm.errors.players }}</p>
       </form>
 
       <!-- Delete error -->
@@ -235,7 +282,22 @@ const statusTabs = [
 
               <div class="min-w-0 flex-1">
                 <p class="truncate text-sm font-bold text-slate-800 dark:text-white">{{ g.name }}</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400">{{ g.slots_count }} slots</p>
+                <p v-if="g.location" class="flex items-center gap-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                  <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <span class="truncate">{{ g.location }}</span>
+                </p>
+                <p class="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span v-if="g.players" class="inline-flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-300">
+                    <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    {{ g.players }}
+                  </span>
+                  <span>{{ g.slots_count }} slots</span>
+                </p>
               </div>
 
               <button
@@ -271,16 +333,42 @@ const statusTabs = [
 
             <!-- edit mode -->
             <template v-else>
-              <div class="min-w-0 flex-1">
-                <input
-                  v-model="editForm.name"
-                  type="text"
-                  autofocus
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
-                  @keyup.enter="saveEdit(g)"
-                  @keyup.esc="editingId = null"
-                />
-                <p v-if="editForm.errors.name" class="mt-1 text-xs font-semibold text-rose-500">{{ editForm.errors.name }}</p>
+              <div class="grid min-w-0 flex-1 gap-2 sm:grid-cols-3">
+                <div>
+                  <input
+                    v-model="editForm.name"
+                    type="text"
+                    autofocus
+                    placeholder="Ground name"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                    @keyup.enter="saveEdit(g)"
+                    @keyup.esc="editingId = null"
+                  />
+                  <p v-if="editForm.errors.name" class="mt-1 text-xs font-semibold text-rose-500">{{ editForm.errors.name }}</p>
+                </div>
+                <div>
+                  <input
+                    v-model="editForm.location"
+                    type="text"
+                    placeholder="Location"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                    @keyup.enter="saveEdit(g)"
+                    @keyup.esc="editingId = null"
+                  />
+                  <p v-if="editForm.errors.location" class="mt-1 text-xs font-semibold text-rose-500">{{ editForm.errors.location }}</p>
+                </div>
+                <div>
+                  <input
+                    v-model="editForm.players"
+                    type="text"
+                    list="ground-players-list"
+                    placeholder="Players e.g. 5 v 5"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                    @keyup.enter="saveEdit(g)"
+                    @keyup.esc="editingId = null"
+                  />
+                  <p v-if="editForm.errors.players" class="mt-1 text-xs font-semibold text-rose-500">{{ editForm.errors.players }}</p>
+                </div>
               </div>
               <button
                 type="button"

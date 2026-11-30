@@ -14,7 +14,7 @@ class SettingController extends Controller
     private const RESERVED = [
         'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
         'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
-        'mission', 'vision', 'about_image', 'featured_venue_image',
+        'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
     ];
 
     private const PLATFORMS = [
@@ -32,6 +32,7 @@ class SettingController extends Controller
     {
         $data = $request->validate([
             'site_name'                   => ['required', 'string', 'max:120'],
+            'default_players'             => ['nullable', 'string', 'max:30'],
             'contact_email'               => ['nullable', 'email', 'max:120'],
             'contact_phones'              => ['nullable', 'json'],
             'social_links'                => ['nullable', 'json'],
@@ -59,6 +60,9 @@ class SettingController extends Controller
         foreach (['site_name', 'contact_email', 'address', 'mission', 'vision'] as $k) {
             $put($k, $data[$k] ?? '');
         }
+
+        // Players (default, jemon "5 v 5")
+        $put('default_players', trim($data['default_players'] ?? ''));
 
         // Phones (max 5) + prothom number ta contact_phone hishebe (ager code-er sathe compatible)
         $phones = collect(json_decode($data['contact_phones'] ?? '[]', true) ?: [])

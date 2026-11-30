@@ -236,8 +236,8 @@ const features = [
             <div class="absolute -bottom-12 -right-10 h-44 w-44 rounded-full bg-orange-200/60 dark:bg-orange-500/10"></div>
             <div class="absolute -right-2 top-6 h-24 w-24 rounded-full bg-orange-200/40 dark:bg-orange-500/10"></div>
             <div class="relative flex flex-col items-center gap-4 text-center min-[425px]:flex-row min-[425px]:text-left sm:gap-6">
-              <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#0B1B3A] dark:bg-slate-800 sm:h-24 sm:w-24">
-                <svg class="h-11 w-11 sm:h-14 sm:w-14" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#0B1B3A] dark:bg-slate-800 sm:h-20 sm:w-20">
+                <svg class="h-9 w-9 sm:h-11 sm:w-11" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                   <circle cx="30" cy="34" r="22" stroke="#fff" stroke-width="4" />
                   <circle cx="30" cy="34" r="13" stroke="#fff" stroke-width="4" />
                   <circle cx="30" cy="34" r="4.5" fill="#F7891B" />
@@ -258,8 +258,8 @@ const features = [
             <div class="absolute -bottom-12 -right-10 h-44 w-44 rounded-full bg-blue-200/60 dark:bg-blue-500/10"></div>
             <div class="absolute -right-2 top-6 h-24 w-24 rounded-full bg-blue-200/40 dark:bg-blue-500/10"></div>
             <div class="relative flex flex-col items-center gap-4 text-center min-[425px]:flex-row min-[425px]:text-left sm:gap-6">
-              <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#0B1B3A] dark:bg-slate-800 sm:h-24 sm:w-24">
-                <svg class="h-11 w-11 sm:h-14 sm:w-14" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#0B1B3A] dark:bg-slate-800 sm:h-20 sm:w-20">
+                <svg class="h-9 w-9 sm:h-11 sm:w-11" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                   <path d="M4 32C12 18 22 12 32 12s20 6 28 20c-8 14-18 20-28 20S12 46 4 32z" stroke="#fff" stroke-width="4" stroke-linejoin="round" />
                   <circle cx="32" cy="32" r="10" fill="#F7891B" />
                   <circle cx="32" cy="32" r="4" fill="#0B1B3A" />

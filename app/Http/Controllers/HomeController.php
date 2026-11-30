@@ -9,11 +9,21 @@ use App\Models\Ground;
 use App\Models\RecurringSlot;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class HomeController extends Controller
 {
+    /**
+     * ⚡ Kom change hoy emon data (gallery / sports / ground list / price / players) koy second cache kore rakhe.
+     * Admin e change korle ei shomoyer moddhe public page e dekhabe. 0 dile cache bondho.
+     */
+    private const STATIC_CACHE_TTL = 60;
+
+    /** ⚡ ek request e ground list ekbar-i load hobe */
+    private $groundsMemo = null;
+
     /**
      * "HH:MM[:SS]" -> minute (0..1439)
      */
@@ -34,29 +44,208 @@ class HomeController extends Controller
     }
 
     /**
+     * Ekhon (Asia/Dhaka) koyta minute holo — 0..1439
+     */
+    private function nowMinutes(Carbon $now): int
+    {
+        return ((int) $now->format('G')) * 60 + (int) $now->format('i');
+    }
+
+    /**
+     * ⚡ Static data cache (TTL 0 hole cache chhara direct)
+     */
+    private function remember(string $key, \Closure $callback)
+    {
+        if (self::STATIC_CACHE_TTL <= 0) {
+            return $callback();
+        }
+        return Cache::remember($key, self::STATIC_CACHE_TTL, $callback);
+    }
+
+    /**
+     * ⚡ Active ground list (id, name, location, players) — cache kora, sort order onujayi
+     * (notun cache key: purono cache e players chhilo na)
+     */
+    private function activeGrounds()
+    {
+        if ($this->groundsMemo !== null) {
+            return $this->groundsMemo;
+        }
+
+        return $this->groundsMemo = $this->remember('home.grounds.v3', fn () => Ground::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['id', 'name', 'location', 'players']));
+    }
+
+    /**
+     * Active ground gulor distinct location list (backend theke dropdown er jonno)
+     */
+    private function locationList($grounds): array
+    {
+        return $grounds
+            ->pluck('location')
+            ->map(fn ($l) => trim((string) $l))
+            ->filter(fn ($l) => $l !== '')
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Request er location valid kina check kore (na hole '' = shob location)
+     */
+    private function resolveLocation($raw, array $locations): string
+    {
+        $loc = trim((string) $raw);
+        return $loc !== '' && in_array($loc, $locations, true) ? $loc : '';
+    }
+
+    /**
+     * Settings table er "default_players" (jemon "6 v 6")
+     */
+    private function defaultPlayers(): string
+    {
+        return (string) $this->remember('home.default_players', fn () => trim((string) DB::table('settings')
+            ->where('key', 'default_players')
+            ->value('value')));
+    }
+
+    /**
+     * 👥 Players / Futsal size label.
+     * - Kono location select na thakle: settings er default_players
+     * - Location select korle: oi location er ground gulor players (alada alada hole " / " diye jora)
+     * - Kichu na thakle fallback: default_players, tarpor shob ground er players
+     */
+    private function playersLabel($grounds, string $location): string
+    {
+        $default = $this->defaultPlayers();
+
+        $collect = function ($list) {
+            return $list
+                ->pluck('players')
+                ->map(fn ($p) => trim((string) $p))
+                ->filter(fn ($p) => $p !== '')
+                ->unique()
+                ->values()
+                ->all();
+        };
+
+        if ($location !== '') {
+            $fromGrounds = $collect($grounds->filter(fn ($g) => trim((string) $g->location) === $location));
+            if (! empty($fromGrounds)) {
+                return implode(' / ', $fromGrounds);
+            }
+            return $default;
+        }
+
+        if ($default !== '') {
+            return $default;
+        }
+
+        return implode(' / ', $collect($grounds));
+    }
+
+    /**
+     * 💰 "Starting From" — shobcheye kom per-hour price (active slot theke).
+     * - Location select korle shudhu oi location er ground er slot
+     * - Slot na thakle null
+     */
+    private function startingPrice($grounds, string $location)
+    {
+        // ground_id (0 = ground chhara purono slot) => oi ground er shobcheye kom per-hour price
+        $minByGround = $this->remember('home.min_prices.v1', function () {
+            $out = [];
+            $rows = DB::table('recurring_slots')
+                ->where('is_active', 1)
+                ->get(['ground_id', 'start_time', 'end_time', 'price']);
+
+            foreach ($rows as $r) {
+                $minutes = $this->endMinutes($r->start_time, $r->end_time) - $this->toMinutes($r->start_time);
+                if ($minutes <= 0) {
+                    continue;
+                }
+                $perHour = ((float) $r->price) * 60 / $minutes;
+                $key = (int) ($r->ground_id ?? 0);
+                if (! isset($out[$key]) || $perHour < $out[$key]) {
+                    $out[$key] = $perHour;
+                }
+            }
+            return $out;
+        });
+
+        if ($location !== '') {
+            $ids = $grounds->filter(fn ($g) => trim((string) $g->location) === $location)->pluck('id')->all();
+        } else {
+            $ids = array_merge([0], $grounds->pluck('id')->all());
+        }
+
+        $prices = [];
+        foreach ($ids as $id) {
+            if (isset($minByGround[(int) $id])) {
+                $prices[] = $minByGround[(int) $id];
+            }
+        }
+
+        if (empty($prices)) {
+            return null;
+        }
+
+        $min = min($prices);
+        return $min == floor($min) ? (int) $min : round($min, 2);
+    }
+
+    /**
      * Ekta nirdisto date er slot list banay.
      * - Sob active slot ashe (GROUND: shudhu active ground er slot)
+     * - LOCATION: location dile shudhu oi location er ground er slot ashe
      * - Kono slot e booking thakle, SAME GROUND er SAME / OVERLAPPING time er slot booked dekhay
-     * - Past gulo is_past = true
+     * - ❌ Booking chhara slot: start time chole gele list theke REMOVE
+     * - ❌ Booked slot: tar end time chole gele (jemon 4-5pm hole 5pm er pore) list theke REMOVE
+     * - ❌ Ager date hole kono slot-i ashe na
      * - booking_status (pending / confirmed)
      * - booked_by_name — customer name
      */
-    private function buildSlotsForDate(string $date): array
+    private function buildSlotsForDate(string $date, string $location = ''): array
     {
         $now        = Carbon::now('Asia/Dhaka');
         $today      = $now->toDateString();
-        $nowTime    = $now->format('H:i:s');
+        $nowMin     = $this->nowMinutes($now);
         $isToday    = $date === $today;
         $isPastDate = $date < $today;
 
-        $slots = RecurringSlot::with(['sport:id,name', 'ground:id,name']) // GROUND
+        // Ager date e kono slot dekhanor dorkar nai
+        if ($isPastDate) {
+            return [];
+        }
+
+        // ⚡ cache kora ground list theke id + map (extra query/join lage na)
+        $grounds   = $this->activeGrounds();
+        $groundMap = $grounds->keyBy('id');
+
+        if ($location !== '') {
+            $groundIds = $grounds->filter(fn ($g) => trim((string) $g->location) === $location)->pluck('id')->all();
+            if (empty($groundIds)) {
+                return [];
+            }
+        } else {
+            $groundIds = $grounds->pluck('id')->all();
+        }
+
+        $slots = RecurringSlot::with('sport:id,name')
+            // ⚡ shudhu dorkari column
+            ->select(['id', 'sport_id', 'ground_id', 'start_time', 'end_time', 'price', 'is_active'])
             ->where('is_active', true)
-            // GROUND: inactive ground er slot public e dekhabe na (ground_id null hole purono slot, tai dekhabe)
-            ->where(function ($q) {
-                $q->whereNull('ground_id')
-                  ->orWhereHas('ground', fn ($g) => $g->where('is_active', true));
-            })
-            // ->whereHas('sport', fn ($q) => $q->where('is_active', true)) // inactive sport er slot lukate chaile eta on koro
+            ->when(
+                $location !== '',
+                // LOCATION: shudhu oi location er ground
+                fn ($q) => $q->whereIn('ground_id', $groundIds),
+                // GROUND: inactive ground er slot public e dekhabe na (ground_id null hole purono slot, tai dekhabe)
+                fn ($q) => $q->where(function ($w) use ($groundIds) {
+                    $w->whereNull('ground_id')->orWhereIn('ground_id', $groundIds);
+                })
+            )
             ->orderBy('start_time')
             ->orderBy('id')
             ->get();
@@ -66,6 +255,8 @@ class HomeController extends Controller
             ->join('recurring_slots', 'recurring_slots.id', '=', 'bookings.recurring_slot_id')
             ->whereDate('bookings.booking_date', $date)
             ->whereIn('bookings.status', ['pending', 'confirmed'])
+            // ⚡ location dile shudhu oi location er ground er booking dekhlei hobe
+            ->when($location !== '', fn ($q) => $q->whereIn('recurring_slots.ground_id', $groundIds))
             ->orderByDesc('bookings.id')
             ->get([
                 'bookings.recurring_slot_id',
@@ -86,17 +277,7 @@ class HomeController extends Controller
             ->all();
 
         return $slots
-            ->map(function ($slot) use ($bookings, $isToday, $isPastDate, $nowTime) {
-                $start = Carbon::parse($slot->start_time)->format('H:i:s');
-
-                if ($isPastDate) {
-                    $isPast = true;
-                } elseif ($isToday) {
-                    $isPast = $start <= $nowTime;
-                } else {
-                    $isPast = false;
-                }
-
+            ->map(function ($slot) use ($bookings, $isToday, $nowMin, $groundMap) {
                 $slotStart = $this->toMinutes($slot->start_time);
                 $slotEnd   = $this->endMinutes($slot->start_time, $slot->end_time);
 
@@ -122,14 +303,30 @@ class HomeController extends Controller
 
                 $isBooked = (bool) $activeBooking;
 
+                // ❌ Shomoy chole gele REMOVE (shudhu ajker date e)
+                if ($isToday) {
+                    if ($isBooked) {
+                        // Booked: tar end time porjonto thakbe, tarpor remove (4-5pm → 5pm e remove)
+                        if ($slotEnd <= $nowMin) {
+                            return null;
+                        }
+                    } elseif ($slotStart <= $nowMin) {
+                        // Booked na: start time chole gele ar book kora jay na, tai remove
+                        return null;
+                    }
+                }
+
+                $ground = $slot->ground_id ? $groundMap->get($slot->ground_id) : null;
+
                 return [
                     'id'             => $slot->id,
-                    'start_time'     => Carbon::parse($slot->start_time)->format('H:i'),
-                    'end_time'       => Carbon::parse($slot->end_time)->format('H:i'),
+                    'start_time'     => substr((string) $slot->start_time, 0, 5),
+                    'end_time'       => substr((string) $slot->end_time, 0, 5),
                     'price'          => (float) $slot->price,
                     'is_booked'      => $isBooked,
-                    'is_past'        => $isPast,
-                    'available'      => ! $isBooked && ! $isPast,
+                    // Past slot ekhon list e thake-i na, tai sobshomoy false
+                    'is_past'        => false,
+                    'available'      => ! $isBooked,
 
                     // Backend-driven status + customer name
                     'booking_status' => $isBooked ? $activeBooking['status'] : null,   // pending | confirmed
@@ -141,21 +338,15 @@ class HomeController extends Controller
                     'sport_id'       => $slot->sport_id,
                     'sport_name'     => $slot->sport?->name,
 
-                    // GROUND
-                    'ground_id'      => $slot->ground_id,
-                    'ground_name'    => $slot->ground?->name,
+                    // GROUND + LOCATION
+                    'ground_id'       => $slot->ground_id,
+                    'ground_name'     => $ground?->name,
+                    'ground_location' => $ground?->location,
                 ];
             })
+            ->filter()   // remove kora (null) slot bad
             ->values()
             ->all();
-    }
-
-    /**
-     * Ei date e koyta slot available (not booked + not past)
-     */
-    private function availableCountForDate(string $date): int
-    {
-        return $this->countAvailable($this->buildSlotsForDate($date));
     }
 
     private function countAvailable(array $slots): int
@@ -184,10 +375,15 @@ class HomeController extends Controller
             $date = $today;
         }
 
+        // LOCATION: backend theke location list + selected location
+        $grounds   = $this->activeGrounds();
+        $locations = $this->locationList($grounds);
+        $location  = $this->resolveLocation($request->query('location', ''), $locations);
+
         $closed = ClosedDate::whereDate('closed_date', $date)->exists();
 
         // ⚡ ekbar-i build, closed hole build-i kori na
-        $slots          = $closed ? [] : $this->buildSlotsForDate($date);
+        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location);
         $availableCount = $closed ? 0 : $this->countAvailable($slots);
 
         return Inertia::render('Welcome', [
@@ -196,34 +392,50 @@ class HomeController extends Controller
             'closed'         => $closed,
             'slots'          => $slots,
             'availableCount' => $availableCount,
-            // ⚡ gallery te limit (page halka hoy)
-            'galleryImages'  => Gallery::latest()->limit(30)->get(),
+
+            // LOCATION
+            'locations'        => $locations,
+            'selectedLocation' => $location,
+
+            // 👥 Players / Futsal size (location select korle oi ground er) + 💰 Starting From price
+            'playersLabel'   => $this->playersLabel($grounds, $location),
+            'startingPrice'  => $this->startingPrice($grounds, $location),
+
+            // server er shomoy — frontend e shomoy chole gele slot remove korar jonno
+            'serverToday'    => $today,
+            'nowMinutes'     => $this->nowMinutes($now),
+
+            // ⚡ gallery te limit + cache (page halka hoy)
+            'galleryImages'  => $this->remember('home.gallery', fn () => Gallery::latest()->limit(30)->get()),
             // ✅ booking drawer er optional category list (manage_sports table theke)
-            'sports'         => DB::table('manage_sports')
+            'sports'         => $this->remember('home.sports', fn () => DB::table('manage_sports')
                                     ->where('is_active', 1)
                                     ->orderBy('name')
-                                    ->get(['id', 'name']),
-            // GROUND: active ground list (sort order onujayi)
-            'grounds'        => Ground::where('is_active', true)
-                                    ->orderBy('sort_order')
-                                    ->orderBy('id')
-                                    ->get(['id', 'name']),
+                                    ->get(['id', 'name'])),
+            // GROUND: active ground list (sort order onujayi) + location + players
+            'grounds'        => $grounds,
         ]);
     }
 
     /**
-     * AJAX endpoint — date change korle ekhane theke slot ashe
+     * AJAX endpoint — date / location change korle ekhane theke slot ashe
      */
     public function slots(Request $request)
     {
         $request->validate([
-            'date' => 'required|date_format:Y-m-d',
+            'date'     => 'required|date_format:Y-m-d',
+            'location' => 'nullable|string|max:255',
         ]);
 
+        $now    = Carbon::now('Asia/Dhaka');
         $date   = $request->query('date');
         $closed = ClosedDate::whereDate('closed_date', $date)->exists();
 
-        $slots          = $closed ? [] : $this->buildSlotsForDate($date);
+        $grounds   = $this->activeGrounds();
+        $locations = $this->locationList($grounds);
+        $location  = $this->resolveLocation($request->query('location', ''), $locations);
+
+        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location);
         $availableCount = $closed ? 0 : $this->countAvailable($slots);
 
         return response()->json([
@@ -231,7 +443,12 @@ class HomeController extends Controller
             'closed'         => $closed,
             'slots'          => $slots,
             'availableCount' => $availableCount,
+            'location'       => $location,
+            'playersLabel'   => $this->playersLabel($grounds, $location),
+            'startingPrice'  => $this->startingPrice($grounds, $location),
             'label'          => Carbon::createFromFormat('Y-m-d', $date, 'Asia/Dhaka')->format('D, M d, Y'),
+            'serverToday'    => $now->toDateString(),
+            'nowMinutes'     => $this->nowMinutes($now),
         ]);
     }
 }
