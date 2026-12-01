@@ -7,6 +7,7 @@ use App\Models\ClosedDate;
 use App\Models\Gallery;
 use App\Models\Ground;
 use App\Models\RecurringSlot;
+use App\Services\SlotHoldService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -60,6 +61,15 @@ class HomeController extends Controller
             return $callback();
         }
         return Cache::remember($key, self::STATIC_CACHE_TTL, $callback);
+    }
+
+    /**
+     * 🔒 Browser er hold token (header theke). Nijer hold nijer kache "On hold" dekhabe na.
+     */
+    private function holdToken(Request $request): ?string
+    {
+        $t = trim((string) $request->header('X-Hold-Token', ''));
+        return $t !== '' ? substr($t, 0, 100) : null;
     }
 
     /**
@@ -201,13 +211,14 @@ class HomeController extends Controller
      * - Sob active slot ashe (GROUND: shudhu active ground er slot)
      * - LOCATION: location dile shudhu oi location er ground er slot ashe
      * - Kono slot e booking thakle, SAME GROUND er SAME / OVERLAPPING time er slot booked dekhay
+     * - 🔒 HOLD: kew slot e click kore booking korte thakle (hold), onno der kache "On hold" (is_held) dekhay
      * - ❌ Booking chhara slot: start time chole gele list theke REMOVE
      * - ❌ Booked slot: tar end time chole gele (jemon 4-5pm hole 5pm er pore) list theke REMOVE
      * - ❌ Ager date hole kono slot-i ashe na
      * - booking_status (pending / confirmed)
      * - booked_by_name — customer name
      */
-    private function buildSlotsForDate(string $date, string $location = ''): array
+    private function buildSlotsForDate(string $date, string $location = '', ?string $holdToken = null): array
     {
         $now        = Carbon::now('Asia/Dhaka');
         $today      = $now->toDateString();
@@ -219,6 +230,9 @@ class HomeController extends Controller
         if ($isPastDate) {
             return [];
         }
+
+        // 🔒 Onno der hold (nijer hold bad)
+        $holds = app(SlotHoldService::class)->othersHolds($date, $holdToken);
 
         // ⚡ cache kora ground list theke id + map (extra query/join lage na)
         $grounds   = $this->activeGrounds();
@@ -277,7 +291,7 @@ class HomeController extends Controller
             ->all();
 
         return $slots
-            ->map(function ($slot) use ($bookings, $isToday, $nowMin, $groundMap) {
+            ->map(function ($slot) use ($bookings, $isToday, $nowMin, $groundMap, $holds) {
                 $slotStart = $this->toMinutes($slot->start_time);
                 $slotEnd   = $this->endMinutes($slot->start_time, $slot->end_time);
 
@@ -303,6 +317,20 @@ class HomeController extends Controller
 
                 $isBooked = (bool) $activeBooking;
 
+                // 🔒 Onno keu ei slot (ba same ground er overlapping slot) hold kore rekhechhe kina
+                $isHeld = false;
+                if (! $isBooked) {
+                    foreach ($holds as $h) {
+                        if (
+                            (int) $h['ground'] === (int) $slot->ground_id &&
+                            $slotStart < (int) $h['end'] && $slotEnd > (int) $h['start']
+                        ) {
+                            $isHeld = true;
+                            break;
+                        }
+                    }
+                }
+
                 // ❌ Shomoy chole gele REMOVE (shudhu ajker date e)
                 if ($isToday) {
                     if ($isBooked) {
@@ -324,9 +352,11 @@ class HomeController extends Controller
                     'end_time'       => substr((string) $slot->end_time, 0, 5),
                     'price'          => (float) $slot->price,
                     'is_booked'      => $isBooked,
+                    // 🔒 onno keu booking korche (hold) — click kora jabe na
+                    'is_held'        => $isHeld,
                     // Past slot ekhon list e thake-i na, tai sobshomoy false
                     'is_past'        => false,
-                    'available'      => ! $isBooked,
+                    'available'      => ! $isBooked && ! $isHeld,
 
                     // Backend-driven status + customer name
                     'booking_status' => $isBooked ? $activeBooking['status'] : null,   // pending | confirmed
@@ -383,7 +413,7 @@ class HomeController extends Controller
         $closed = ClosedDate::whereDate('closed_date', $date)->exists();
 
         // ⚡ ekbar-i build, closed hole build-i kori na
-        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location);
+        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location, $this->holdToken($request));
         $availableCount = $closed ? 0 : $this->countAvailable($slots);
 
         return Inertia::render('Welcome', [
@@ -435,7 +465,7 @@ class HomeController extends Controller
         $locations = $this->locationList($grounds);
         $location  = $this->resolveLocation($request->query('location', ''), $locations);
 
-        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location);
+        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location, $this->holdToken($request));
         $availableCount = $closed ? 0 : $this->countAvailable($slots);
 
         return response()->json([
@@ -450,5 +480,38 @@ class HomeController extends Controller
             'serverToday'    => $now->toDateString(),
             'nowMinutes'     => $this->nowMinutes($now),
         ]);
+    }
+
+    /**
+     * 🔒 Book e click korle slot hold kore (onno keu ar click korte parbe na).
+     * Drawer khola thakle frontend 30 second por por ekhane abar hit kore hold renew kore.
+     */
+    public function holdSlots(Request $request)
+    {
+        $data = $request->validate([
+            'date'       => 'required|date_format:Y-m-d',
+            'token'      => 'required|string|min:8|max:100',
+            'slot_ids'   => 'required|array|min:1|max:48',
+            'slot_ids.*' => 'integer',
+        ]);
+
+        $result = app(SlotHoldService::class)->hold($data['date'], $data['token'], $data['slot_ids']);
+
+        return response()->json($result, $result['ok'] ? 200 : 409);
+    }
+
+    /**
+     * 🔓 Drawer bondho / tab bondho hole hold release — slot abar available.
+     */
+    public function releaseSlots(Request $request)
+    {
+        $data = $request->validate([
+            'date'  => 'required|date_format:Y-m-d',
+            'token' => 'required|string|min:8|max:100',
+        ]);
+
+        app(SlotHoldService::class)->release($data['date'], $data['token']);
+
+        return response()->json(['ok' => true]);
     }
 }

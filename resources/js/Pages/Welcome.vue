@@ -180,6 +180,8 @@ const slotState = (slot) => {
   if (slot.is_past) return { key: 'past', label: 'Past' }
   if (slot.booking_status === 'confirmed') return { key: 'booked',    label: 'Booked',    badge: 'cf-st-booked' }
   if (slot.booking_status === 'pending')   return { key: 'pending',   label: 'Pending',   badge: 'cf-st-pen' }
+  // 🔒 onno keu ei slot e booking korche (hold) — click kora jabe na
+  if (slot.is_held) return { key: 'held', label: 'On hold', badge: 'cf-st-pen' }
   if (slot.booking_status === 'cancelled') return { key: 'available', label: 'Available', badge: 'cf-st-ok'  }
   if (slot.is_booked || slot.available === false) return { key: 'booked', label: 'Booked', badge: 'cf-st-booked' }
   return { key: 'available', label: 'Available', badge: 'cf-st-ok' }
@@ -190,20 +192,20 @@ const slotTileClass = (slot) => {
   const k = slotState(slot).key
   if (k === 'available') return 'cf-tile-on'
   if (k === 'booked') return 'cf-tile-booked'
-  if (k === 'pending') return 'cf-tile-pending'
+  if (k === 'pending' || k === 'held') return 'cf-tile-pending'
   return 'cf-tile-off'
 }
 const slotDotClass = (slot) => {
   const k = slotState(slot).key
   if (k === 'available') return 'cf-dot-ok'
   if (k === 'booked') return 'cf-dot-booked'
-  if (k === 'pending') return 'cf-dot-pen'
+  if (k === 'pending' || k === 'held') return 'cf-dot-pen'
   return 'cf-dot-off'
 }
 const slotStatusClass = (slot) => {
   const k = slotState(slot).key
   if (k === 'booked') return 'cf-st-booked'
-  if (k === 'pending') return 'cf-st-pen'
+  if (k === 'pending' || k === 'held') return 'cf-st-pen'
   return 'cf-st-off'
 }
 
@@ -224,6 +226,30 @@ const localSlots    = shallowRef(props.slots || []) // ⚡ shallow — boro list
 const localClosed   = ref(props.closed)
 const localCount    = ref(props.availableCount || 0)
 const displayLabel  = ref(props.today)
+
+// ---------- 🔒 SLOT HOLD (token + headers) ----------
+// Prottek browser tab er ekta unique token. Server ei token diye bujhe kon hold ta "amar", kon ta "onno er".
+const genToken = () =>
+  (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)
+const holdToken = genToken()
+const HOLD_URL = '/slots/hold'
+const RELEASE_URL = '/slots/release'
+
+const xsrfToken = () => {
+  if (typeof document === 'undefined') return ''
+  const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)
+  return m ? decodeURIComponent(m[1]) : ''
+}
+const holdHeaders = () => ({
+  Accept: 'application/json',
+  'Content-Type': 'application/json',
+  'X-Requested-With': 'XMLHttpRequest',
+  'X-XSRF-TOKEN': xsrfToken(),
+  'X-Hold-Token': holdToken,
+})
+// ---------- /SLOT HOLD (token + headers) ----------
 
 // LOCATION: dropdown er list — backend theke, na ashle ground list theke
 const locationOptions = computed(() => {
@@ -357,12 +383,13 @@ const formatLabel = (dateStr) => {
   } catch { return dateStr }
 }
 
-const fetchSlots = async (dateStr) => {
-  loadingSlots.value = true
+// quiet = true hole "Loading slots…" dekhay na (background polling er jonno)
+const fetchSlots = async (dateStr, quiet = false) => {
+  if (!quiet) loadingSlots.value = true
   try {
     const locQuery = currentLocation.value ? `&location=${encodeURIComponent(currentLocation.value)}` : ''
     const res = await fetch(`/slots?date=${encodeURIComponent(dateStr)}${locQuery}`, {
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', 'X-Hold-Token': holdToken },
     })
     if (!res.ok) throw new Error('HTTP ' + res.status)
     const data = await res.json()
@@ -374,7 +401,7 @@ const fetchSlots = async (dateStr) => {
   } catch (e) {
     console.error('Slot fetch failed', e)
   } finally {
-    loadingSlots.value = false
+    if (!quiet) loadingSlots.value = false
   }
 }
 
@@ -405,6 +432,7 @@ const resetToCurrentDate = () => {
       preserveScroll: true,
       replace: true,
       only: REFRESH_PROPS,
+      headers: { 'X-Hold-Token': holdToken },
       onStart:  () => { loadingSlots.value = true },
       onFinish: () => { loadingSlots.value = false },
     }
@@ -425,6 +453,7 @@ const changeDate = (dateStr) => {
       preserveScroll: true,
       replace: true,
       only: REFRESH_PROPS,
+      headers: { 'X-Hold-Token': holdToken },
       onStart:  () => { loadingSlots.value = true },
       onFinish: () => { loadingSlots.value = false },
     }
@@ -445,6 +474,7 @@ const changeLocation = (loc) => {
       preserveScroll: true,
       replace: true,
       only: REFRESH_PROPS,
+      headers: { 'X-Hold-Token': holdToken },
       onStart:  () => { loadingSlots.value = true },
       onFinish: () => { loadingSlots.value = false },
     }
@@ -544,6 +574,64 @@ const durationLabel = (slot) => {
   return minutesLabel(diff)
 }
 
+// ---------- 🔒 SLOT HOLD (request / notice / heartbeat) ----------
+const holdNotice = ref('')
+const holding = ref(false)
+let holdNoticeTimer = null
+let holdBeat = null
+let pollTimer = null
+
+const showHoldNotice = (msg) => {
+  holdNotice.value = msg
+  if (holdNoticeTimer) clearTimeout(holdNoticeTimer)
+  holdNoticeTimer = setTimeout(() => { holdNotice.value = '' }, 6000)
+}
+
+// Server e hold / release request. { ok, message } ferot dey.
+const holdRequest = async (url, ids = [], keepalive = false) => {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: holdHeaders(),
+      credentials: 'same-origin',
+      keepalive,
+      body: JSON.stringify({ date: currentDate.value, token: holdToken, slot_ids: ids }),
+    })
+    let data = {}
+    try { data = await res.json() } catch (e) { data = {} }
+    if (res.ok && data.ok !== false) return { ok: true, message: '' }
+    return { ok: false, message: data.message || 'Could not reserve this slot. Please try again.' }
+  } catch (e) {
+    return { ok: false, message: 'Network problem. Please check your connection and try again.' }
+  }
+}
+
+const releaseHold = async (keepalive = false) => {
+  await holdRequest(RELEASE_URL, [], keepalive)
+  if (!keepalive) fetchSlots(currentDate.value, true)
+}
+
+// Drawer khola thakle 30 second por por hold renew
+const startHeartbeat = () => {
+  stopHeartbeat()
+  holdBeat = setInterval(async () => {
+    if (!drawerOpen.value || bookingDone.value || !selectedSlots.value.length) return
+    const r = await holdRequest(HOLD_URL, selectedSlots.value.map((s) => s.id))
+    if (!r.ok) errors.value = { ...errors.value, slot_id: r.message }
+  }, 30000)
+}
+const stopHeartbeat = () => {
+  if (holdBeat) { clearInterval(holdBeat); holdBeat = null }
+}
+
+// Background e slot list refresh — onno keu hold korle / hold chhere dile dekha jabe
+const pollSlots = () => {
+  if (typeof document === 'undefined' || document.hidden) return
+  if (loadingSlots.value || submitting.value) return
+  fetchSlots(currentDate.value, true)
+}
+// ---------- /SLOT HOLD (request / notice / heartbeat) ----------
+
 // ---------- MULTI-HOUR BOOKING (continuous slots, unlimited) ----------
 const slotStartMin = (slot) => toMinutes(slot?.start_time)
 // end <= start hole midnight (24:00) dhori — backend er sathe same
@@ -599,9 +687,19 @@ const nextOptions = computed(() => {
   }
 })
 
-const addSlot = (slot) => {
+// 🔒 extra slot add korar age server e hold kore nei
+const addSlot = async (slot) => {
   if (!slot) return
   if (selectedSlots.value.some((s) => s.id === slot.id)) return
+
+  const ids = [...selectedSlots.value.map((s) => s.id), slot.id]
+  const r = await holdRequest(HOLD_URL, ids)
+  if (!r.ok) {
+    errors.value = { slot_id: r.message }
+    fetchSlots(currentDate.value, true)
+    return
+  }
+
   selectedSlots.value = [...selectedSlots.value, slot]
   errors.value = {}
 }
@@ -612,6 +710,8 @@ const canRemove = (slot) => {
 const removeSlot = (slot) => {
   if (!canRemove(slot)) return
   selectedSlots.value = selectedSlots.value.filter((s) => s.id !== slot.id)
+  // 🔒 baki slot gulor hold update (remove kora slot abar available)
+  holdRequest(HOLD_URL, selectedSlots.value.map((s) => s.id)).then(() => fetchSlots(currentDate.value, true))
 }
 // ---------- /MULTI-HOUR BOOKING ----------
 
@@ -625,7 +725,19 @@ const resetForm = () => {
   bookingDone.value = false
 }
 
-const openBooking = (slot) => {
+// 🔒 Book e click korle age server e slot hold hobe. Hold na pele drawer khulbe na.
+const openBooking = async (slot) => {
+  if (holding.value) return
+  holding.value = true
+  const r = await holdRequest(HOLD_URL, [slot.id])
+  holding.value = false
+
+  if (!r.ok) {
+    showHoldNotice(r.message)
+    fetchSlots(currentDate.value, true)
+    return
+  }
+
   selectedSlots.value = [slot]
   resetForm()
   drawerOpen.value = true
@@ -634,6 +746,8 @@ const openBooking = (slot) => {
 const closeDrawer = () => {
   if (submitting.value) return
   drawerOpen.value = false
+  // 🔓 hold chere dao — slot abar available
+  releaseHold()
 }
 
 watch(drawerOpen, (val) => {
@@ -642,22 +756,42 @@ watch(drawerOpen, (val) => {
   }
 })
 
+// 🔒 drawer khulle heartbeat shuru, bondho hole bondho
+watch(drawerOpen, (val) => {
+  if (val) startHeartbeat()
+  else stopHeartbeat()
+})
+
 const onKeydown = (e) => {
   if (e.key === 'Escape' && drawerOpen.value) closeDrawer()
 }
+
+// 🔓 tab / browser bondho korle hold chere dao
+const onPageHide = () => {
+  if (drawerOpen.value && !bookingDone.value) releaseHold(true)
+}
+
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('pagehide', onPageHide)
   onScroll()
   // reload korle ajker date e fire jabe
   resetToCurrentDate()
   // prottek 15 second e shomoy check — page khola thakleo shomoy chole gele slot remove hobe
   clockTimer = setInterval(() => { nowMin.value = calcNowMin() }, 15000)
+  // 🔒 prottek 5 second e slot list quietly refresh (onno keu hold korle "On hold" dekhabe)
+  pollTimer = setInterval(pollSlots, 5000)
 })
 onBeforeUnmount(() => {
   if (clockTimer) clearInterval(clockTimer)
+  if (pollTimer) clearInterval(pollTimer)
+  if (holdNoticeTimer) clearTimeout(holdNoticeTimer)
+  stopHeartbeat()
+  if (drawerOpen.value && !bookingDone.value) releaseHold(true)
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('pagehide', onPageHide)
   if (typeof document !== 'undefined') document.body.style.overflow = ''
 })
 
@@ -726,6 +860,7 @@ const submitBooking = () => {
   data.append('payment_type', paymentType.value)
   data.append('transaction_id', form.value.transaction_id.trim())
   data.append('amount', totalPrice.value)
+  data.append('hold_token', holdToken)                    // 🔒 hold verify + success hole release
   // category optional, select korle tobei pathai
   if (selectedSportId.value) data.append('sport_id', selectedSportId.value)
   if (screenshotFile.value) data.append('screenshot', screenshotFile.value)
@@ -756,13 +891,23 @@ const submitBooking = () => {
       <link head-key="preconnect-gstatic" rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
       <link head-key="preconnect-unsplash" rel="preconnect" href="https://images.unsplash.com" />
       <!-- ⚡ Hero image age theke load shuru (LCP fast) -->
+           <!-- ⚡ Hero image age theke load shuru (LCP fast) -->
       <link
+        v-if="heroSrcset"
         head-key="preload-hero"
         rel="preload"
         as="image"
         :href="heroImage"
         :imagesrcset="heroSrcset"
         imagesizes="100vw"
+        fetchpriority="high"
+      />
+      <link
+        v-else
+        head-key="preload-hero"
+        rel="preload"
+        as="image"
+        :href="heroImage"
         fetchpriority="high"
       />
       <link
@@ -778,6 +923,17 @@ const submitBooking = () => {
 
     <div class="cf-root cf-page">
       <div ref="progressEl" class="cf-progress"></div>
+
+      <!-- 🔒 Slot hold notice (onno keu booking korle) -->
+      <Transition name="cf-fade">
+        <div
+          v-if="holdNotice"
+          role="alert"
+          class="fixed left-1/2 top-4 z-[120] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg bg-[#0B1634] px-4 py-3 text-center text-sm font-bold text-white shadow-2xl ring-2 ring-[#FF6B1A]"
+        >
+          {{ holdNotice }}
+        </div>
+      </Transition>
 
       <!-- ================= HERO ================= -->
       <section class="cf-hero relative isolate overflow-hidden text-white">
@@ -1282,6 +1438,7 @@ const submitBooking = () => {
                     <button
                       v-if="slotState(slot).key === 'available'"
                       type="button"
+                      :disabled="holding"
                       @click="openBooking(slot)"
                       class="cf-btn cf-btn-or cf-book inline-flex items-center justify-center gap-1 rounded-full px-3.5 py-2 text-xs max-[374px]:w-full sm:gap-1.5 sm:px-5 sm:py-2.5"
                     >
