@@ -24,6 +24,8 @@ const props = defineProps({
   // server er (Asia/Dhaka) ajker date + ekhon koyta minute (shomoy chole gele slot remove korar jonno)
   serverToday:    { type: String,  default: '' },
   nowMinutes:     { type: Number,  default: 0 },
+  // ⏳ server er unix time (second) — hold er absolute expiry (held_until) er sathe milanor jonno
+  serverTime:     { type: Number,  default: 0 },
 })
 
 // ---------- LOGO / FAVICON ----------
@@ -237,6 +239,9 @@ const holdToken = genToken()
 const HOLD_URL = '/slots/hold'
 const RELEASE_URL = '/slots/release'
 
+// ⚡ Background slot list refresh er interval (ager 5s chhilo — server er chap kombe)
+const POLL_INTERVAL_MS = 20000
+
 const xsrfToken = () => {
   if (typeof document === 'undefined') return ''
   const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)
@@ -286,7 +291,86 @@ const startingPriceText = computed(() => {
   return Number.isInteger(n) ? String(n) : n.toFixed(2)
 })
 
-watch(() => props.slots, (val) => { localSlots.value = val || [] })
+// ---------- ⏳ HOLD COUNTDOWN (onno keu hold korle koto khon w8 korte hobe) ----------
+// Backend slot e held_until (absolute unix timestamp) pathay + response e serverTime.
+// Client server er sathe clock offset hishab kore, tai bar bar slot list na tanleo countdown thik cholbe.
+// (held_until na ashle purono held_seconds + slotsAt diye fallback)
+const slotsAt  = ref(Date.now())
+const heldTick = ref(Date.now())
+const serverOffsetMs = ref(0) // server time - device time (ms)
+let heldTimer = null
+let lastExpiryFetch = 0
+
+// server er unix time (second) theke device er sathe offset set kori
+const setServerTime = (sec) => {
+  const n = Number(sec)
+  if (!n) return
+  serverOffsetMs.value = n * 1000 - Date.now()
+}
+
+const heldRemaining = (slot) => {
+  if (!slot || !slot.is_held) return 0
+  // ✅ absolute expiry: hold shesh howar server timestamp - ekhon er server time
+  if (slot.held_until) {
+    const serverNowSec = (heldTick.value + serverOffsetMs.value) / 1000
+    return Math.max(0, Math.ceil(Number(slot.held_until) - serverNowSec))
+  }
+  // fallback (purono behaviour)
+  const passed = Math.floor((heldTick.value - slotsAt.value) / 1000)
+  return Math.max(0, Number(slot.held_seconds || 0) - passed)
+}
+// 272 → "4:32"
+const fmtWait = (sec) => {
+  const s = Math.max(0, Number(sec) || 0)
+  const m = Math.floor(s / 60)
+  const r = String(s % 60).padStart(2, '0')
+  return `${m}:${r}`
+}
+// slot er niche status text: "On hold · 4:32"
+const statusText = (slot) => {
+  const st = slotState(slot)
+  if (st.key === 'past') return 'Passed'
+  if (st.key === 'held') return `${st.label} · ${fmtWait(heldRemaining(slot))}`
+  return st.label
+}
+
+const hasHeld = computed(() => (localSlots.value || []).some((s) => s && s.is_held))
+const stopHeldTimer = () => {
+  if (heldTimer) { clearInterval(heldTimer); heldTimer = null }
+}
+
+// ⏳ kono held slot er countdown 0 hole ekbar-i quietly list refresh (slot ta abar "Available" hobe)
+// (3 second er gap — hold renew hole bar bar fetch na hoy)
+const checkHeldExpiry = () => {
+  if (typeof document === 'undefined' || document.hidden) return
+  const expired = (localSlots.value || []).some((s) => s && s.is_held && s.held_until && heldRemaining(s) <= 0)
+  if (!expired) return
+  const t = Date.now()
+  if (t - lastExpiryFetch < 3000) return
+  lastExpiryFetch = t
+  if (loadingSlots.value || submitting.value) return
+  fetchSlots(currentDate.value, true)
+}
+
+// kono slot hold e thakle tokhon-i timer chole (onno shomoy kono extra render nai)
+watch(
+  hasHeld,
+  (v) => {
+    stopHeldTimer()
+    if (v && typeof window !== 'undefined') {
+      heldTick.value = Date.now()
+      heldTimer = setInterval(() => {
+        heldTick.value = Date.now()
+        checkHeldExpiry()
+      }, 1000)
+    }
+  },
+  { immediate: true }
+)
+// ---------- /HOLD COUNTDOWN ----------
+
+watch(() => props.slots, (val) => { localSlots.value = val || []; slotsAt.value = Date.now() })
+watch(() => props.serverTime, (val) => setServerTime(val), { immediate: true })
 watch(() => props.closed, (val) => { localClosed.value = !!val })
 watch(() => props.availableCount, (val) => { localCount.value = Number(val) || 0 })
 watch(() => props.selectedDate, (val) => { if (val) currentDate.value = val })
@@ -394,6 +478,8 @@ const fetchSlots = async (dateStr, quiet = false) => {
     if (!res.ok) throw new Error('HTTP ' + res.status)
     const data = await res.json()
     localSlots.value  = data.slots || []
+    slotsAt.value     = Date.now()   // ⏳ hold countdown er base time
+    setServerTime(data.serverTime)   // ⏳ server clock offset (held_until er jonno)
     localClosed.value = !!data.closed
     localCount.value  = Number(data.availableCount) || 0
     displayLabel.value = data.label || formatLabel(dateStr)
@@ -409,7 +495,7 @@ const fetchSlots = async (dateStr, quiet = false) => {
 const REFRESH_PROPS = [
   'slots', 'closed', 'selectedDate', 'selectedLocation', 'today', 'availableCount',
   'playersLabel', 'startingPrice', // players / futsal size + starting price (location onujayi)
-  'serverToday', 'nowMinutes',
+  'serverToday', 'nowMinutes', 'serverTime',
 ]
 
 // ---------- RELOAD: always ajker date e fire jabe ----------
@@ -625,10 +711,18 @@ const stopHeartbeat = () => {
 }
 
 // Background e slot list refresh — onno keu hold korle / hold chhere dile dekha jabe
+// ⚡ Drawer khola thakle (user booking korche) list refresh dorkar nai, tai skip
 const pollSlots = () => {
   if (typeof document === 'undefined' || document.hidden) return
+  if (drawerOpen.value) return
   if (loadingSlots.value || submitting.value) return
   fetchSlots(currentDate.value, true)
+}
+
+// tab abar visible hole (ba polling beshi por ashle) shathe shathe ekbar refresh
+const onVisibilityChange = () => {
+  if (typeof document === 'undefined' || document.hidden) return
+  pollSlots()
 }
 // ---------- /SLOT HOLD (request / notice / heartbeat) ----------
 
@@ -775,23 +869,27 @@ onMounted(() => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('pagehide', onPageHide)
+  document.addEventListener('visibilitychange', onVisibilityChange)
   onScroll()
   // reload korle ajker date e fire jabe
   resetToCurrentDate()
   // prottek 15 second e shomoy check — page khola thakleo shomoy chole gele slot remove hobe
   clockTimer = setInterval(() => { nowMin.value = calcNowMin() }, 15000)
-  // 🔒 prottek 5 second e slot list quietly refresh (onno keu hold korle "On hold" dekhabe)
-  pollTimer = setInterval(pollSlots, 5000)
+  // 🔒 prottek 20 second e slot list quietly refresh (onno keu hold korle "On hold" dekhabe)
+  // drawer khola thakle pollSlots nijei skip kore
+  pollTimer = setInterval(pollSlots, POLL_INTERVAL_MS)
 })
 onBeforeUnmount(() => {
   if (clockTimer) clearInterval(clockTimer)
   if (pollTimer) clearInterval(pollTimer)
   if (holdNoticeTimer) clearTimeout(holdNoticeTimer)
+  stopHeldTimer()
   stopHeartbeat()
   if (drawerOpen.value && !bookingDone.value) releaseHold(true)
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('pagehide', onPageHide)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
   if (typeof document !== 'undefined') document.body.style.overflow = ''
 })
 
@@ -1406,6 +1504,14 @@ const submitBooking = () => {
                       </span>
                     </div>
 
+                    <!-- ⏳ Onno keu hold kore rakhle koto khon w8 korte hobe -->
+                    <p
+                      v-if="slotState(slot).key === 'held'"
+                      class="cf-wait mt-2.5 text-[11px] font-bold leading-snug sm:mt-3 sm:text-xs"
+                    >
+                      ⏳ Available again in ~{{ fmtWait(heldRemaining(slot)) }} if not booked
+                    </p>
+
                     <p
                       v-if="bookedByName(slot)"
                       class="cf-who mt-2.5 text-xs font-extrabold sm:mt-3 sm:text-sm"
@@ -1449,10 +1555,10 @@ const submitBooking = () => {
                     </button>
                     <span
                       v-else
-                      class="inline-flex items-center justify-center rounded-full px-2.5 py-1.5 text-[10px] font-bold max-[374px]:w-full sm:px-4 sm:py-2 sm:text-xs"
+                      class="inline-flex items-center justify-center rounded-full px-2.5 py-1.5 text-[10px] font-bold tabular-nums max-[374px]:w-full sm:px-4 sm:py-2 sm:text-xs"
                       :class="slotStatusClass(slot)"
                     >
-                      {{ slotState(slot).key === 'past' ? 'Passed' : slotState(slot).label }}
+                      {{ statusText(slot) }}
                     </span>
                   </div>
                 </div>
@@ -2049,7 +2155,15 @@ const submitBooking = () => {
 .cf-btn:focus-visible { outline: 3px solid rgb(var(--cf-or)); outline-offset: 3px; }
 .cf-btn-or { background: rgb(var(--cf-or)); color: #0B1634; }
 .cf-btn-or:hover { background: #FF8240; }
-.cf-btn-white { border: 2px solid rgb(255 255 255 / 0.7); color: #fff; }
+/* 🪟 Glass effect — background halka transparent + blur, pichoner image halka dekha jay */
+.cf-btn-white {
+  border: 2px solid rgb(255 255 255 / 0.55);
+  color: #fff;
+  background: rgb(255 255 255 / 0.12);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
 .cf-btn-white:hover { background: #fff; color: #0B1634; }
 .cf-btn-ink { background: rgb(var(--cf-t)); color: rgb(var(--cf-bg)); }
 .cf-btn-ink:hover { background: rgb(var(--cf-or)); color: #0B1634; }
@@ -2161,6 +2275,9 @@ const submitBooking = () => {
 .cf-tile-booked .cf-who { border-color: rgb(var(--cf-bk-st) / 0.55); background: rgb(var(--cf-bk-st) / 0.12); }
 .cf-tile-pending .cf-who { border-color: rgb(var(--cf-pn-st) / 0.55); background: rgb(var(--cf-pn-st) / 0.12); }
 /* ============ /BOOKED / PENDING TILE ============ */
+
+/* ⏳ Hold countdown text (On hold slot e) */
+.cf-wait { color: rgb(var(--cf-pn-st)); font-variant-numeric: tabular-nums; }
 
 .cf-notch {
   position: absolute;

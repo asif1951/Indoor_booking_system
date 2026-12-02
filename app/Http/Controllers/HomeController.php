@@ -212,6 +212,9 @@ class HomeController extends Controller
      * - LOCATION: location dile shudhu oi location er ground er slot ashe
      * - Kono slot e booking thakle, SAME GROUND er SAME / OVERLAPPING time er slot booked dekhay
      * - 🔒 HOLD: kew slot e click kore booking korte thakle (hold), onno der kache "On hold" (is_held) dekhay
+     * - ⏳ HOLD TIME: held_seconds = hold koto second pore shesh hobe (countdown er jonno)
+     * - ⏳ HOLD TIME (absolute): held_until = hold shesh howar exact unix timestamp (server clock),
+     *   frontend ei timestamp + serverTime diye countdown chalay, tai bar bar poll korte hoy na
      * - ❌ Booking chhara slot: start time chole gele list theke REMOVE
      * - ❌ Booked slot: tar end time chole gele (jemon 4-5pm hole 5pm er pore) list theke REMOVE
      * - ❌ Ager date hole kono slot-i ashe na
@@ -318,15 +321,20 @@ class HomeController extends Controller
                 $isBooked = (bool) $activeBooking;
 
                 // 🔒 Onno keu ei slot (ba same ground er overlapping slot) hold kore rekhechhe kina
-                $isHeld = false;
+                // ⏳ Hold koto second pore shesh hobe (overlapping hold gulor moddhe sobcheye pore je shesh hobe)
+                // ⏳ heldUntil = oi shesh howar absolute unix timestamp
+                $isHeld      = false;
+                $heldSeconds = 0;
+                $heldUntil   = 0;
                 if (! $isBooked) {
                     foreach ($holds as $h) {
                         if (
                             (int) $h['ground'] === (int) $slot->ground_id &&
                             $slotStart < (int) $h['end'] && $slotEnd > (int) $h['start']
                         ) {
-                            $isHeld = true;
-                            break;
+                            $isHeld      = true;
+                            $heldSeconds = max($heldSeconds, (int) ($h['expires'] ?? 0) - time());
+                            $heldUntil   = max($heldUntil, (int) ($h['expires'] ?? 0));
                         }
                     }
                 }
@@ -354,6 +362,10 @@ class HomeController extends Controller
                     'is_booked'      => $isBooked,
                     // 🔒 onno keu booking korche (hold) — click kora jabe na
                     'is_held'        => $isHeld,
+                    // ⏳ hold koto second pore shesh hobe (purono / fallback)
+                    'held_seconds'   => $isHeld ? max(0, $heldSeconds) : 0,
+                    // ⏳ hold shesh howar absolute unix timestamp (server clock) — countdown er jonno
+                    'held_until'     => $isHeld ? $heldUntil : null,
                     // Past slot ekhon list e thake-i na, tai sobshomoy false
                     'is_past'        => false,
                     'available'      => ! $isBooked && ! $isHeld,
@@ -434,6 +446,8 @@ class HomeController extends Controller
             // server er shomoy — frontend e shomoy chole gele slot remove korar jonno
             'serverToday'    => $today,
             'nowMinutes'     => $this->nowMinutes($now),
+            // ⏳ server er unix time — hold countdown er (held_until) sathe milanor jonno
+            'serverTime'     => time(),
 
             // ⚡ gallery te limit + cache (page halka hoy)
             'galleryImages'  => $this->remember('home.gallery', fn () => Gallery::latest()->limit(30)->get()),
@@ -479,6 +493,8 @@ class HomeController extends Controller
             'label'          => Carbon::createFromFormat('Y-m-d', $date, 'Asia/Dhaka')->format('D, M d, Y'),
             'serverToday'    => $now->toDateString(),
             'nowMinutes'     => $this->nowMinutes($now),
+            // ⏳ server er unix time — hold countdown er (held_until) sathe milanor jonno
+            'serverTime'     => time(),
         ]);
     }
 
