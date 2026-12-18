@@ -458,7 +458,7 @@ const groupedMenu = computed(() => [
                         <Link
                             v-if="pendingCount > 0"
                             :href="route('admin.bookings.index')"
-                            class="hidden items-center gap-1.5 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-600 ring-1 ring-rose-200 transition hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30 sm:inline-flex"
+                            class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-rose-50 px-2 py-1.5 text-[11px] font-bold text-rose-600 ring-1 ring-rose-200 transition hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30 sm:px-2.5 sm:text-xs"
                             :title="`${pendingCount} pending bookings`"
                         >
                             <span class="relative flex h-2 w-2">
