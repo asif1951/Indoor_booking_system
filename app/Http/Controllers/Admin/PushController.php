@@ -51,6 +51,7 @@ class PushController extends Controller
             'body'  => 'Booking alerts are working on this device.',
             'url'   => '/admin/bookings',
             'tag'   => 'booking-test',
+            'badge' => BookingPushService::pendingCount(),
         ]);
 
         return response()->json(['ok' => $sent > 0, 'sent' => $sent]);

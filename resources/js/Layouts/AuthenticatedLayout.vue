@@ -99,6 +99,15 @@ const fetchPendingCount = async () => {
         if (lastPending !== null && next > lastPending) playChime() // 🔔 notun booking
         lastPending = next
         pendingCount.value = next
+        // 📱 app icon er upor count (status change hole kome jabe)
+        try {
+            if ('setAppBadge' in navigator) {
+                if (next > 0) navigator.setAppBadge(next).catch(() => {})
+                else navigator.clearAppBadge().catch(() => {})
+            }
+        } catch (e) {
+            /* badge unsupported */
+        }
     } catch (e) {
         /* ignore */
     }

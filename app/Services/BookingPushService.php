@@ -20,6 +20,25 @@ class BookingPushService
         return (bool) config('webpush.public_key') && (bool) config('webpush.private_key');
     }
 
+    /** Pending booking count — sidebar badge er moto (multi-hour booking = 1). */
+    public static function pendingCount(): int
+    {
+        $pending = \App\Models\Booking::where('status', 'pending')
+            ->get(['customer_phone', 'booking_date', 'payment_method', 'transaction_id']);
+
+        $single  = $pending->filter(fn ($b) => empty($b->transaction_id))->count();
+        $grouped = $pending->filter(fn ($b) => ! empty($b->transaction_id))
+            ->unique(fn ($b) => implode('|', [
+                $b->customer_phone,
+                Carbon::parse($b->booking_date)->toDateString(),
+                $b->payment_method,
+                $b->transaction_id,
+            ]))
+            ->count();
+
+        return $single + $grouped;
+    }
+
     private function fmt(string $time): string
     {
         $p = explode(':', substr($time, 0, 5));
@@ -51,6 +70,7 @@ class BookingPushService
                 'body'  => trim(($ground ? $ground . ' · ' : '') . $time . ' · ' . $when),
                 'url'   => '/admin/bookings',
                 'tag'   => 'booking-' . $info['code'],
+                'badge' => self::pendingCount(), // app icon er upor count
             ]);
         } catch (\Throwable $e) {
             Log::warning('Booking push failed: ' . $e->getMessage());

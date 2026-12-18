@@ -17,7 +17,17 @@ self.addEventListener('push', function (event) {
     data: { url: data.url || '/admin/bookings' }
   };
 
+  // app icon er upor pending count (iOS 16.4+ installed app, Android Chrome)
+  var badgeJob = Promise.resolve();
+  if (typeof data.badge === 'number') {
+    try {
+      if (data.badge > 0 && self.navigator && self.navigator.setAppBadge) badgeJob = self.navigator.setAppBadge(data.badge);
+      else if (self.navigator && self.navigator.clearAppBadge) badgeJob = self.navigator.clearAppBadge();
+    } catch (e) {}
+  }
+
   event.waitUntil(Promise.all([
+    badgeJob.catch(function () {}),
     self.registration.showNotification(title, options),
     // panel khola thakle page ke bolo "ting ting" sound bajate
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {

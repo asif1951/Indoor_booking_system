@@ -103,22 +103,8 @@ Route::prefix('admin')
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
 
         // ✅ NEW — Sidebar badge er jonno pending booking count (multi-hour booking = 1)
-        Route::get('/bookings/pending-count', function () {
-            $pending = \App\Models\Booking::where('status', 'pending')
-                ->get(['customer_phone', 'booking_date', 'payment_method', 'transaction_id']);
-
-            $single  = $pending->filter(fn ($b) => empty($b->transaction_id))->count();
-            $grouped = $pending->filter(fn ($b) => ! empty($b->transaction_id))
-                ->unique(fn ($b) => implode('|', [
-                    $b->customer_phone,
-                    \Carbon\Carbon::parse($b->booking_date)->toDateString(),
-                    $b->payment_method,
-                    $b->transaction_id,
-                ]))
-                ->count();
-
-            return response()->json(['pending' => $single + $grouped]);
-        })->name('bookings.pending-count');
+        Route::get('/bookings/pending-count', fn () => response()->json(['pending' => \App\Services\BookingPushService::pendingCount()]))
+            ->name('bookings.pending-count');
 
         Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])
             ->name('bookings.status');
