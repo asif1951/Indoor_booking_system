@@ -23,20 +23,16 @@ class BookingPushService
     /** Pending booking count — sidebar badge er moto (multi-hour booking = 1). */
     public static function pendingCount(): int
     {
-        $pending = \App\Models\Booking::where('status', 'pending')
-            ->get(['customer_phone', 'booking_date', 'payment_method', 'transaction_id']);
+        // Ekta SQL query — row gulo PHP te anar dorkar nai (5s por por call hoy)
+        $r = \Illuminate\Support\Facades\DB::selectOne(
+            "SELECT
+                SUM(CASE WHEN transaction_id IS NULL OR transaction_id IN ('', '0') THEN 1 ELSE 0 END) AS single,
+                COUNT(DISTINCT CASE WHEN transaction_id IS NOT NULL AND transaction_id NOT IN ('', '0')
+                    THEN CONCAT_WS('|', customer_phone, DATE(booking_date), payment_method, transaction_id) END) AS grouped
+             FROM bookings WHERE status = 'pending'"
+        );
 
-        $single  = $pending->filter(fn ($b) => empty($b->transaction_id))->count();
-        $grouped = $pending->filter(fn ($b) => ! empty($b->transaction_id))
-            ->unique(fn ($b) => implode('|', [
-                $b->customer_phone,
-                Carbon::parse($b->booking_date)->toDateString(),
-                $b->payment_method,
-                $b->transaction_id,
-            ]))
-            ->count();
-
-        return $single + $grouped;
+        return (int) ($r->single ?? 0) + (int) ($r->grouped ?? 0);
     }
 
     private function fmt(string $time): string

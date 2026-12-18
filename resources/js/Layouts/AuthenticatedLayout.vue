@@ -131,10 +131,15 @@ onMounted(() => {
         if (!document.hidden) fetchPendingCount()
     }, 5000)
     removeFinishListener = router.on('finish', () => fetchPendingCount())
+    document.addEventListener('visibilitychange', onVisible)
 
     // close user dropdown on click outside
     document.addEventListener('click', onClickOutside)
 })
+
+const onVisible = () => {
+    if (!document.hidden) fetchPendingCount()
+}
 
 // 🔔 Service worker push ashle (panel khola) sound baja
 const onSwMessage = (e) => {
@@ -148,6 +153,7 @@ onBeforeUnmount(() => {
     if ('serviceWorker' in navigator) navigator.serviceWorker.removeEventListener('message', onSwMessage)
     saveNavScroll()
     clearInterval(pendingTimer)
+    document.removeEventListener('visibilitychange', onVisible)
     if (typeof removeFinishListener === 'function') removeFinishListener()
     document.removeEventListener('click', onClickOutside)
 })
@@ -348,6 +354,8 @@ const groupedMenu = computed(() => [
                             <Link
                                 v-if="route().has(item.route)"
                                 :href="route(item.route)"
+                                prefetch="hover"
+                                :cache-for="8000"
                                 @click="sidebarOpen = false"
                                 class="group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-all duration-200"
                                 :class="isCurrent(item.url)
