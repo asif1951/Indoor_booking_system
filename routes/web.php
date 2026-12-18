@@ -166,6 +166,11 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
 
+        // SMS (booking confirm hole customer ke)
+        Route::get('/sms', [\App\Http\Controllers\Admin\SmsController::class, 'index'])->name('sms.index');
+        Route::post('/sms', [\App\Http\Controllers\Admin\SmsController::class, 'update'])->name('sms.update');
+        Route::post('/sms/test', [\App\Http\Controllers\Admin\SmsController::class, 'test'])->name('sms.test');
+
 
          Route::get('manage-sports', [ManageSportsController::class, 'index'])->name('manage-sports.index');
     Route::post('manage-sports', [ManageSportsController::class, 'store'])->name('manage-sports.store');

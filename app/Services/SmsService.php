@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Booking;
+use App\Models\Setting;
+use App\Models\SmsSetting;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class SmsService
+{
+    /** Admin booking confirm korle customer ke SMS (group er sob row = ekta SMS) */
+    public static function bookingConfirmed(array $bookingIds): void
+    {
+        try {
+            $cfg = SmsSetting::first();
+            if (! $cfg || ! $cfg->enabled || ! $cfg->url) {
+                return;
+            }
+
+            $bookings = Booking::whereIn('id', $bookingIds)->with('slot:id,start_time,end_time')->get();
+            $first = $bookings->first();
+            if (! $first || ! $first->customer_phone) {
+                return;
+            }
+
+            // ekhon porjonto SMS gesilo? tahole abar pathabo na
+            if (DB::table('sms_logs')->whereIn('booking_id', $bookingIds)->where('status', 'sent')->exists()) {
+                return;
+            }
+
+            $starts = $bookings->map(fn ($b) => $b->slot?->start_time)->filter()->sort()->values();
+            $ends = $bookings->map(fn ($b) => $b->slot?->end_time)->filter()->sort()->values();
+
+            $msg = self::render($cfg->template ?: SmsSetting::DEFAULT_TEMPLATE, [
+                'indoor' => Setting::get('site_name', config('app.name')),
+                'date'   => Carbon::parse($first->booking_date)->format('d M Y'),
+                'start'  => $starts->isNotEmpty() ? self::t($starts->first()) : '',
+                'end'    => $ends->isNotEmpty() ? self::t($ends->last()) : '',
+                'phone'  => Setting::get('contact_phone', ''),
+                'name'   => $first->customer_name,
+                'code'   => $first->booking_code,
+            ]);
+
+            self::send($cfg, $first->customer_phone, $msg, $first->id);
+        } catch (\Throwable $e) {
+            Log::warning('SMS confirm failed: ' . $e->getMessage());
+        }
+    }
+
+    /** Raw send + log. Returns [bool ok, string response] */
+    public static function send(SmsSetting $cfg, string $phone, string $message, ?int $bookingId = null): array
+    {
+        $number = self::normalize($phone);
+        $map = [
+            '{api_key}'      => (string) $cfg->api_key,
+            '{sender}'       => (string) $cfg->sender_id,
+            '{number}'       => $number,
+            '{number_local}' => '0' . substr($number, 3),
+            '{message}'      => $message,
+        ];
+
+        try {
+            if (strtoupper($cfg->method) === 'POST') {
+                [$base, $query] = array_pad(explode('?', $cfg->url, 2), 2, '');
+                parse_str(strtr($query, array_map('rawurlencode', $map)), $form);
+                $res = Http::timeout(10)->asForm()->post(strtr($base, array_map('rawurlencode', $map)), $form);
+            } else {
+                $res = Http::timeout(10)->get(strtr($cfg->url, array_map('rawurlencode', $map)));
+            }
+            $body = mb_substr(trim((string) $res->body()), 0, 450);
+            $ok = $res->successful() && ! preg_match('/error|invalid|fail|insufficient|not\s*allowed/i', $body);
+        } catch (\Throwable $e) {
+            $ok = false;
+            $body = mb_substr($e->getMessage(), 0, 450);
+        }
+
+        DB::table('sms_logs')->insert([
+            'booking_id' => $bookingId, 'phone' => $number, 'message' => $message,
+            'status' => $ok ? 'sent' : 'failed', 'response' => $body,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return [$ok, $body];
+    }
+
+    public static function render(string $tpl, array $vars): string
+    {
+        $pairs = [];
+        foreach ($vars as $k => $v) {
+            $pairs['{' . $k . '}'] = (string) $v;
+        }
+
+        return trim(strtr($tpl, $pairs));
+    }
+
+    /** 01XXXXXXXXX -> 8801XXXXXXXXX */
+    public static function normalize(string $phone): string
+    {
+        $d = preg_replace('/\D+/', '', $phone);
+        if (str_starts_with($d, '880')) {
+            return $d;
+        }
+        if (str_starts_with($d, '0')) {
+            return '88' . $d;
+        }
+
+        return '880' . $d;
+    }
+
+    private static function t($time): string
+    {
+        return Carbon::parse($time)->format('g:i A');
+    }
+}

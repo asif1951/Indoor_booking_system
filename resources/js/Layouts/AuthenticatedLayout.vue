@@ -225,6 +225,10 @@ const menuItems = [
         icon: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2 M9 11a4 4 0 100-8 4 4 0 000 8z M23 21v-2a4 4 0 00-3-3.87 M16 3.13a4 4 0 010 7.75',
     },
     {
+        label: 'SMS Alerts', route: 'admin.sms.index', url: '/admin/sms',
+        icon: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z',
+    },
+    {
         label: 'Website Settings', route: 'admin.settings.index', url: '/admin/settings',
         icon: 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6',
     },

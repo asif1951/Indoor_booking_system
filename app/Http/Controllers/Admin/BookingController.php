@@ -467,7 +467,14 @@ class BookingController extends Controller
             }
         }
 
+        $wasConfirmed = $group->every(fn ($b) => $b->status === 'confirmed');
+
         Booking::whereIn('id', $groupIds)->update(['status' => $data['status']]);
+
+        // 📩 Pending -> Confirmed hole customer ke SMS (response er pore, tai admin ke wait korte hoy na)
+        if ($data['status'] === 'confirmed' && ! $wasConfirmed) {
+            dispatch(fn () => \App\Services\SmsService::bookingConfirmed($groupIds))->afterResponse();
+        }
 
         return back()->with('success', 'Booking status update হয়েছে।');
     }
