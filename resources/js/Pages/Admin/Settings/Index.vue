@@ -561,7 +561,7 @@ const chipBtn =
                 <input type="file" accept="image/*" class="absolute inset-0 cursor-pointer opacity-0" @change="onInput('logo', $event)" />
               </div>
               <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
-                <span>PNG/SVG/JPG · max 2MB</span>
+                <span>PNG/JPG/WebP · up to 10 MB (auto-compressed)</span>
                 <button v-if="logoPreview" type="button" @click="clearFile('logo')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
                   Remove
                 </button>
@@ -594,7 +594,7 @@ const chipBtn =
                 <input type="file" accept="image/*" class="absolute inset-0 z-20 cursor-pointer opacity-0" @change="onInput('hero', $event)" />
               </div>
               <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
-                <span>Recommended 1920×800 · JPG/WebP · max 4MB</span>
+                <span>Recommended 1920×800 · up to 10 MB (auto-compressed)</span>
                 <button v-if="heroPreview" type="button" @click="clearFile('hero')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
                   Remove
                 </button>
@@ -836,7 +836,7 @@ const chipBtn =
                 <input type="file" accept="image/*" class="absolute inset-0 z-20 cursor-pointer opacity-0" @change="onInput('about', $event)" />
               </div>
               <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
-                <span>JPG/WebP/PNG · max 4MB</span>
+                <span>JPG/WebP/PNG · up to 10 MB (auto-compressed)</span>
                 <button v-if="aboutPreview" type="button" @click="clearFile('about')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
                   Remove
                 </button>
@@ -862,7 +862,7 @@ const chipBtn =
                 <input type="file" accept="image/*" class="absolute inset-0 z-20 cursor-pointer opacity-0" @change="onInput('venue', $event)" />
               </div>
               <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
-                <span>JPG/WebP/PNG · max 4MB</span>
+                <span>JPG/WebP/PNG · up to 10 MB (auto-compressed)</span>
                 <button v-if="venuePreview" type="button" @click="clearFile('venue')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
                   Remove
                 </button>

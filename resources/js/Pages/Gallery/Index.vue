@@ -189,7 +189,7 @@ const submitEdit = () => {
                                         </svg>
                                     </span>
                                     <span class="text-sm font-medium text-stone-700 dark:text-slate-200">Click to choose an image</span>
-                                    <span class="text-xs text-stone-500 dark:text-slate-400">PNG, JPG or WEBP, up to 20 MB</span>
+                                    <span class="text-xs text-stone-500 dark:text-slate-400">PNG, JPG or WEBP, up to 10 MB (auto-compressed)</span>
                                     <input type="file" class="sr-only" accept="image/*" @change="handleFileChange" />
                                 </label>
                             </div>

@@ -109,12 +109,11 @@ class ExpenseController extends Controller
             'amount'              => 'required|numeric|min:0.01',
             'expense_date'        => 'required|date_format:Y-m-d',
             'note'                => 'nullable|string|max:1000',
-            'receipt'             => 'nullable|image|max:4096',
+            'receipt'             => 'nullable|image|max:10240',
         ]);
 
         if ($request->hasFile('receipt')) {
-            $data['receipt_path'] = $request->file('receipt')
-                ->store('expense-receipts', 'public');
+            $data['receipt_path'] = \App\Services\ImageStore::store($request->file('receipt'), 'expense-receipts', 1280, 250);
         }
 
         unset($data['receipt']);
@@ -132,20 +131,20 @@ class ExpenseController extends Controller
             'amount'              => 'required|numeric|min:0.01',
             'expense_date'        => 'required|date_format:Y-m-d',
             'note'                => 'nullable|string|max:1000',
-            'receipt'             => 'nullable|image|max:4096',
+            'receipt'             => 'nullable|image|max:10240',
         ]);
 
+        $oldReceipt = null;
         if ($request->hasFile('receipt')) {
-            if ($expense->receipt_path) {
-                Storage::disk('public')->delete($expense->receipt_path);
-            }
-            $data['receipt_path'] = $request->file('receipt')
-                ->store('expense-receipts', 'public');
+            // age notun chobi compress kore save, tarpor purono ta muche felo
+            $oldReceipt = $expense->receipt_path;
+            $data['receipt_path'] = \App\Services\ImageStore::store($request->file('receipt'), 'expense-receipts', 1280, 250);
         }
 
         unset($data['receipt']);
 
         $expense->update($data);
+        \App\Services\ImageStore::delete($oldReceipt);
 
         return back()->with('success', 'Expense updated successfully.');
     }

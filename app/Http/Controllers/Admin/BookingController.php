@@ -269,7 +269,7 @@ class BookingController extends Controller
             'payment_method' => ['required', 'in:bkash,nagad'],
             'transaction_id' => ['required', 'string', 'min:6', 'max:50'],
             'amount'         => ['required', 'numeric', 'min:0'],
-            'screenshot'     => ['nullable', 'image', 'max:4096'],
+            'screenshot'     => ['nullable', 'image', 'max:10240'],
         ]);
 
         $slotIds = collect($data['slot_ids'] ?? [])
@@ -282,7 +282,14 @@ class BookingController extends Controller
         $voucherCode = null;
         $pushInfo    = null;
 
-        DB::transaction(function () use ($data, $request, $slotIds, &$voucherCode, &$pushInfo) {
+        // Screenshot compress DB lock er BAIRE (boro chobi hole lock ber somoy atke thakbe na)
+        $screenshotPath = null;
+        if ($request->hasFile('screenshot')) {
+            $screenshotPath = \App\Services\ImageStore::store($request->file('screenshot'), 'booking-screenshots', 1280, 250);
+        }
+
+        try {
+        DB::transaction(function () use ($data, $request, $slotIds, $screenshotPath, &$voucherCode, &$pushInfo) {
             // 🔒 Selected slot gulo + tader same ground er overlapping slot lock
             $all      = RecurringSlot::get(['id', 'ground_id', 'start_time', 'end_time']);
             $selected = $all->whereIn('id', $slotIds);
@@ -381,11 +388,7 @@ class BookingController extends Controller
                 ]);
             }
 
-            // 5) Screenshot ekbar upload, shob row te same path
-            $screenshotPath = null;
-            if ($request->hasFile('screenshot')) {
-                $screenshotPath = $request->file('screenshot')->store('booking-screenshots', 'public');
-            }
+            // 5) Screenshot ager-i compress hoye geche, shob row te same path
 
             // 6) Prottek slot er jonno ekta booking row (pending)
             foreach ($slots as $slot) {
@@ -422,6 +425,11 @@ class BookingController extends Controller
                 'code'      => (string) $voucherCode,
             ];
         });
+        } catch (\Throwable $e) {
+            // booking hoy ni (slot nea / validation) — upload kora chobi ar rakhbo na
+            \App\Services\ImageStore::delete($screenshotPath);
+            throw $e;
+        }
 
         // 🔔 Response pathanor PORE notification jabe — booking er speed e kono prabhab nai
         if ($pushInfo) {

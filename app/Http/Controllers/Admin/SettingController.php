@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ImageStore;
+
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\Request;
@@ -40,10 +42,10 @@ class SettingController extends Controller
             'mission'                     => ['nullable', 'string', 'max:2000'],
             'vision'                      => ['nullable', 'string', 'max:2000'],
             'map_embed'                   => ['nullable', 'string', 'max:1500'],
-            'logo'                        => ['nullable', 'image', 'max:2048'],
-            'hero_image'                  => ['nullable', 'image', 'max:4096'],
-            'about_image'                 => ['nullable', 'image', 'max:4096'],
-            'featured_venue_image'        => ['nullable', 'image', 'max:4096'],
+            'logo'                        => ['nullable', 'image', 'max:10240'],
+            'hero_image'                  => ['nullable', 'image', 'max:10240'],
+            'about_image'                 => ['nullable', 'image', 'max:10240'],
+            'featured_venue_image'        => ['nullable', 'image', 'max:10240'],
             'remove_logo'                 => ['nullable', 'boolean'],
             'remove_hero_image'           => ['nullable', 'boolean'],
             'remove_about_image'          => ['nullable', 'boolean'],
@@ -109,10 +111,16 @@ class SettingController extends Controller
             $old = Setting::where('key', $key)->value('value');
 
             if ($request->hasFile($key)) {
-                if ($old) Storage::disk('public')->delete($old);
-                $put($key, $request->file($key)->store('settings', 'public'));
+                // notun chobi compress kore save, tarpor purono file muche felo
+                [$w, $kb] = match ($key) {
+                    'logo'       => [600, 80],
+                    'hero_image' => [1920, 400],
+                    default      => [1400, 300],
+                };
+                $put($key, ImageStore::store($request->file($key), 'settings', $w, $kb));
+                ImageStore::delete($old);
             } elseif ($request->boolean($flag) && $old) {
-                Storage::disk('public')->delete($old);
+                ImageStore::delete($old);
                 $put($key, '');
             }
         }
