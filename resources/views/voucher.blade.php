@@ -41,10 +41,11 @@
             padding: 40px 48px 28px;
         }
         .watermark {
-            position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%) rotate(-24deg);
-            font-size: 110px; font-weight: 800; letter-spacing: 12px; text-transform: uppercase; white-space: nowrap;
-            color: #000; opacity: .035; pointer-events: none; user-select: none;
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 58%; max-width: 440px; opacity: .07; filter: grayscale(1);
+            pointer-events: none; user-select: none; z-index: 0;
         }
+        .watermark img { width: 100%; height: auto; display: block; }
         .sheet > *:not(.watermark) { position: relative; }
 
         /* header */
@@ -94,6 +95,7 @@
         .grid th.n, .grid td.n { width: 52px; text-align: center; }
         .grid tfoot td { font-weight: 800; background: var(--soft); border-top: 2px solid var(--ink); }
         .grid tfoot .total { font-size: 16px; }
+        .grid tfoot tr.sub td { font-weight: 600; background: #fff; border-top: 1px solid var(--line); }
         .summary { margin-top: 8px; font-size: 12.5px; color: var(--muted); display: flex; gap: 20px; flex-wrap: wrap; }
         .summary b { color: var(--ink); }
 
@@ -109,7 +111,7 @@
         .foot-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .foot strong { color: var(--ink); }
         .gen { margin-top: 8px; text-align: center; font-size: 12px; color: var(--muted); }
-        .gen a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+        .gen a { color: var(--ink); font-weight: 700; text-decoration: none; }
 
         /* ---------- mobile ---------- */
         @media (max-width: 680px) {
@@ -120,7 +122,7 @@
             .ref > div { border-right: 0; border-bottom: 1px solid var(--line); }
             .ref > div:last-child { border-bottom: 0; }
             .two { grid-template-columns: 1fr; gap: 22px; }
-            .watermark { font-size: 56px; }
+            .watermark { width: 80%; }
             .grid th, .grid td { padding: 8px 9px; }
         }
 
@@ -147,6 +149,10 @@
     $category    = $b->sport->name ?? null;
     $d           = $b->booking_date;
     $money       = fn ($n) => '৳ ' . number_format($n, $n == floor($n) ? 0 : 2);
+    // Ei system e advance/partial payment nai: confirmed = pura taka paid, due nai.
+    $paidText = $status === 'confirmed' ? $money($total) : ($status === 'pending' ? 'Pending verification' : '—');
+    $dueText  = $status === 'confirmed' ? '৳ 0 (No due)' : '—';
+    $payLabel = ['confirmed' => 'Paid in full', 'pending' => 'Awaiting verification', 'cancelled' => 'Cancelled'][$status] ?? '—';
 @endphp
 
 <div class="toolbar">
@@ -165,7 +171,9 @@
 </div>
 
 <main class="sheet" id="voucher">
-    <div class="watermark" aria-hidden="true">{{ $statusLabel }}</div>
+    @if (!empty($site['logo']))
+        <div class="watermark" aria-hidden="true"><img src="{{ $site['logo'] }}" alt=""></div>
+    @endif
 
     <header class="head">
         <div class="brand">
@@ -239,6 +247,14 @@
                     <td colspan="2" class="r">Total amount</td>
                     <td class="r total">{{ $money($total) }}</td>
                 </tr>
+                <tr class="sub">
+                    <td colspan="2" class="r">Amount paid</td>
+                    <td class="r">{{ $paidText }}</td>
+                </tr>
+                <tr class="sub">
+                    <td colspan="2" class="r">Due</td>
+                    <td class="r">{{ $dueText }}</td>
+                </tr>
             </tfoot>
         </table>
         <div class="summary">
@@ -254,6 +270,7 @@
             <table class="kv">
                 <tr><td>Method</td><td>{{ $method ?: '—' }}</td></tr>
                 <tr><td>Transaction ID</td><td class="mono">{{ $b->transaction_id ?: '—' }}</td></tr>
+                <tr><td>Payment status</td><td>{{ $payLabel }}</td></tr>
             </table>
         </div>
         <div>
