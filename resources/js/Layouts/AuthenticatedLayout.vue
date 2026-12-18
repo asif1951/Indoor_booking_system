@@ -268,7 +268,7 @@ const groupedMenu = computed(() => [
     },
     {
         title: 'System',
-        items: menuItems.filter((i) => ['Website Settings'].includes(i.label)),
+        items: menuItems.filter((i) => ['SMS Alerts', 'Website Settings'].includes(i.label)),
     },
 ].filter((g) => g.items.length > 0))
 </script>
