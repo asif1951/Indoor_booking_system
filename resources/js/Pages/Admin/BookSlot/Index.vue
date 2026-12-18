@@ -23,6 +23,7 @@ const form = useForm({
   slot_ids: [],          // ✅ array
   ground_id: null,       // ✅ selected slots kon ground er
   date: props.date,
+  days: 1,               // ✅ koyta din ek sathe (1–14)
   name: '',
   phone: '',
   payment_method: 'cash',
@@ -147,6 +148,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(dayTimer)
   clearTimeout(pollTimer)
   document.removeEventListener('visibilitychange', onVisible)
   window.removeEventListener('focus', onVisible)
@@ -157,6 +159,63 @@ const selectedSlotIds = computed(() => form.slot_ids || [])
 
 const selectedSlots = computed(() =>
   props.slots.filter((s) => selectedSlotIds.value.includes(s.id))
+)
+
+// ---------- Multi-day (ek sathe onek din) ----------
+const MAX_DAYS = 14
+const dayChecks = ref([])      // [{ date, label, ok, reason }]
+const checkingDays = ref(false)
+let dayTimer = null
+let dayReq = 0
+
+const setDays = (n) => {
+  n = Math.max(1, Math.min(MAX_DAYS, parseInt(n, 10) || 1))
+  form.days = n
+}
+
+const okDayCount = computed(() => {
+  if (form.days <= 1) return 1
+  if (!dayChecks.value.length) return form.days
+  return dayChecks.value.filter((d) => d.ok).length
+})
+
+const reasonText = (r) => ({ closed: 'Closed', passed: 'Time passed', booked: 'Booked' }[r] || '')
+
+const runDayCheck = async () => {
+  if (form.days <= 1 || !form.slot_ids.length) {
+    dayChecks.value = []
+    return
+  }
+  const my = ++dayReq
+  checkingDays.value = true
+  try {
+    const q = new URLSearchParams()
+    form.slot_ids.forEach((id) => q.append('slot_ids[]', id))
+    q.set('date', form.date)
+    q.set('days', form.days)
+    const res = await fetch(route('admin.book-slot.check') + '?' + q.toString(), {
+      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+      credentials: 'same-origin',
+    })
+    if (my !== dayReq) return
+    dayChecks.value = res.ok ? (await res.json()).days || [] : []
+  } catch (e) {
+    if (my === dayReq) dayChecks.value = []
+  } finally {
+    if (my === dayReq) checkingDays.value = false
+  }
+}
+
+watch(
+  () => [form.slot_ids.join(','), form.date, form.days],
+  () => {
+    clearTimeout(dayTimer)
+    if (form.days <= 1) {
+      dayChecks.value = []
+      return
+    }
+    dayTimer = setTimeout(runDayCheck, 250)
+  }
 )
 
 const selectedGroundName = computed(() => selectedSlots.value[0]?.ground_name || '')
@@ -173,6 +232,13 @@ const rangeEnd = computed(() => {
 const totalPrice = computed(() =>
   selectedSlots.value.reduce((sum, s) => sum + Number(s.price || 0), 0)
 )
+
+// ek din er dam × koyta din book hobe
+const grandTotal = computed(() => totalPrice.value * okDayCount.value)
+
+watch(grandTotal, (v) => {
+  if (form.slot_ids.length) form.amount = v || ''
+})
 
 const toMin = (t) => {
   if (!t) return 0
@@ -220,7 +286,7 @@ const pickSlot = (slot) => {
   if (selectedSlotIds.value.includes(slot.id)) {
     form.slot_ids = selectedSlotIds.value.filter((id) => id !== slot.id)
     if (!form.slot_ids.length) form.ground_id = null
-    form.amount = totalPrice.value || ''
+    form.amount = grandTotal.value || ''
     return
   }
 
@@ -235,7 +301,7 @@ const pickSlot = (slot) => {
   notice.value = ''
   form.ground_id = slot.ground_id ?? null
   form.slot_ids = [...selectedSlotIds.value, slot.id]
-  form.amount = totalPrice.value || ''
+  form.amount = grandTotal.value || ''
   form.clearErrors('slot_ids')
 }
 
@@ -264,6 +330,9 @@ watch(
   }
 )
 
+const formEl = ref(null)
+const scrollToForm = () => formEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
 const fmt12 = (t) => {
   if (!t) return ''
   const m = String(t).match(/^(\d{1,2}):(\d{2})/)
@@ -280,6 +349,8 @@ const doPost = () => {
     preserveScroll: true,
     onSuccess: () => {
       form.reset('name', 'phone', 'transaction_id', 'amount')
+      form.days = 1
+      dayChecks.value = []
       form.slot_ids = []
       form.ground_id = null
       form.payment_method = 'cash'
@@ -331,7 +402,7 @@ const submit = () => {
         return
       }
 
-      form.amount = totalPrice.value
+      form.amount = grandTotal.value
       doPost()
     },
   })
@@ -356,7 +427,7 @@ const submit = () => {
           </p>
         </div>
 
-        <div class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <div class="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm sm:w-auto dark:border-slate-700 dark:bg-slate-800">
           <svg class="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
@@ -367,7 +438,7 @@ const submit = () => {
               :value="form.date"
               :min="today"
               @change="changeDate"
-              class="bg-transparent text-sm font-bold text-slate-800 outline-none dark:text-white"
+              class="w-full bg-transparent text-base font-bold text-slate-800 outline-none sm:w-auto sm:text-sm dark:text-white"
             />
           </div>
         </div>
@@ -389,11 +460,11 @@ const submit = () => {
       </div>
 
       <!-- Live status (click to filter — backend) -->
-      <div v-if="!closed" class="grid grid-cols-3 gap-3 sm:gap-4">
+      <div v-if="!closed" class="grid grid-cols-3 gap-2 sm:gap-4">
         <button
           type="button"
           @click="setStatus('all')"
-          class="flex items-center gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:p-5 dark:bg-slate-800"
+          class="flex items-center gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 max-sm:p-3 sm:p-5 dark:bg-slate-800"
           :class="statusFilter === 'all'
             ? 'border-slate-800 ring-2 ring-slate-800 dark:border-white dark:ring-white'
             : 'border-slate-200 dark:border-slate-700'"
@@ -402,8 +473,8 @@ const submit = () => {
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
           </span>
           <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total</p>
-            <p class="text-2xl font-extrabold tabular-nums text-slate-800 dark:text-white">{{ counts.total }}</p>
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px] dark:text-slate-400">Total</p>
+            <p class="text-xl font-extrabold tabular-nums sm:text-2xl text-slate-800 dark:text-white">{{ counts.total }}</p>
           </div>
         </button>
 
@@ -420,7 +491,7 @@ const submit = () => {
           </span>
           <div class="min-w-0">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/70">Available</p>
-            <p class="text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">{{ counts.available }}</p>
+            <p class="text-xl font-extrabold tabular-nums sm:text-2xl text-emerald-600 dark:text-emerald-400">{{ counts.available }}</p>
           </div>
         </button>
 
@@ -437,7 +508,7 @@ const submit = () => {
           </span>
           <div class="min-w-0">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-700/80 dark:text-rose-300/70">Booked</p>
-            <p class="text-2xl font-extrabold tabular-nums text-rose-600 dark:text-rose-400">
+            <p class="text-xl font-extrabold tabular-nums sm:text-2xl text-rose-600 dark:text-rose-400">
               {{ counts.booked }}
               <span v-if="counts.pending > 0" class="block text-[11px] font-bold text-amber-600 sm:inline dark:text-amber-400">({{ counts.pending }} pending)</span>
             </p>
@@ -445,7 +516,7 @@ const submit = () => {
         </button>
       </div>
 
-      <div class="grid items-start gap-5 lg:grid-cols-[1fr_380px] lg:gap-6">
+      <div class="grid items-start gap-5 pb-24 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6 xl:pb-0">
         <!-- ============ SLOTS ============ -->
         <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-800">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -461,11 +532,11 @@ const submit = () => {
           </div>
 
           <!-- Ground filter -->
-          <div v-if="grounds.length > 1" class="mb-4 flex flex-wrap gap-2">
+          <div v-if="grounds.length > 1" class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             <button
               type="button"
               @click="setGround('all')"
-              class="rounded-full border px-4 py-1.5 text-xs font-bold transition"
+              class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition sm:py-1.5"
               :class="selectedGround === 'all'
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
@@ -477,7 +548,7 @@ const submit = () => {
               :key="g.id"
               type="button"
               @click="setGround(g.id)"
-              class="rounded-full border px-4 py-1.5 text-xs font-bold transition"
+              class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition sm:py-1.5"
               :class="selectedGround === String(g.id)
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
@@ -486,11 +557,11 @@ const submit = () => {
             </button>
           </div>
 
-          <div v-if="sports.length > 1" class="mb-4 flex flex-wrap gap-2">
+          <div v-if="sports.length > 1" class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             <button
               type="button"
               @click="setSport('all')"
-              class="rounded-full border px-4 py-1.5 text-xs font-bold transition"
+              class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition sm:py-1.5"
               :class="selectedSport === 'all'
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
@@ -502,7 +573,7 @@ const submit = () => {
               :key="s.id"
               type="button"
               @click="setSport(s.id)"
-              class="rounded-full border px-4 py-1.5 text-xs font-bold transition"
+              class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition sm:py-1.5"
               :class="selectedSport === String(s.id)
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
@@ -521,7 +592,7 @@ const submit = () => {
 
           <div
             v-else
-            class="grid grid-cols-1 gap-3 transition-opacity min-[480px]:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+            class="grid grid-cols-1 gap-3 transition-opacity min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3"
             :class="filtering ? 'opacity-50' : ''"
           >
             <button
@@ -589,7 +660,7 @@ const submit = () => {
         </section>
 
         <!-- ============ FORM ============ -->
-        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 dark:border-slate-700 dark:bg-slate-800">
+        <section ref="formEl" class="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 xl:sticky xl:top-24 dark:border-slate-700 dark:bg-slate-800">
           <h2 class="text-sm font-bold text-slate-800 dark:text-white">Customer details</h2>
 
           <!-- Selected slots summary -->
@@ -610,14 +681,69 @@ const submit = () => {
                   </p>
                 </div>
                 <div class="flex flex-col items-end gap-1">
-                  <p class="shrink-0 text-lg font-extrabold text-blue-600 dark:text-blue-400">৳{{ totalPrice }}</p>
+                  <p class="shrink-0 text-lg font-extrabold text-blue-600 dark:text-blue-400">৳{{ grandTotal }}</p>
+                  <p v-if="form.days > 1" class="-mt-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">৳{{ totalPrice }} × {{ okDayCount }} day{{ okDayCount > 1 ? 's' : '' }}</p>
                   <button type="button" @click="clearSelection" class="text-[11px] font-semibold text-red-500 hover:underline">
                     Clear
                   </button>
                 </div>
               </div>
             </template>
-            <p v-else class="text-center text-slate-500 dark:text-slate-400">👈 Pick one or more continuous slots.</p>
+            <p v-else class="text-center text-slate-500 dark:text-slate-400">Pick one or more continuous slots.</p>
+          </div>
+
+          <!-- ✅ Ek sathe onek din book -->
+          <div v-if="selectedSlotIds.length" class="mt-3 rounded-xl border border-slate-200 p-3 dark:border-slate-600">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-200">Book for how many days?</label>
+              <div class="inline-flex items-center overflow-hidden rounded-lg border border-slate-200 dark:border-slate-600">
+                <button type="button" @click="setDays(form.days - 1)" :disabled="form.days <= 1" class="h-9 w-9 text-lg font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="Fewer days">−</button>
+                <input
+                  :value="form.days"
+                  @change="setDays($event.target.value); $event.target.value = form.days"
+                  type="number" min="1" :max="MAX_DAYS" inputmode="numeric"
+                  class="h-9 w-12 border-x border-slate-200 bg-transparent text-center text-base font-bold text-slate-800 outline-none sm:text-sm dark:border-slate-600 dark:text-white"
+                />
+                <button type="button" @click="setDays(form.days + 1)" :disabled="form.days >= MAX_DAYS" class="h-9 w-9 text-lg font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="More days">+</button>
+              </div>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <button
+                v-for="n in [1, 3, 7, 10, 14]"
+                :key="n"
+                type="button"
+                @click="setDays(n)"
+                class="rounded-full border px-3 py-1 text-[11px] font-bold transition"
+                :class="form.days === n
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
+              >
+                {{ n === 1 ? '1 day' : n + ' days' }}
+              </button>
+            </div>
+
+            <template v-if="form.days > 1">
+              <p class="mt-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                {{ checkingDays ? 'Checking availability…' : 'Starting ' + form.date + ' · same time every day' }}
+              </p>
+              <div v-if="dayChecks.length" class="mt-2 grid grid-cols-2 gap-1.5 min-[420px]:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3">
+                <div
+                  v-for="d in dayChecks"
+                  :key="d.date"
+                  class="rounded-lg border px-2 py-1.5 text-[11px] font-bold leading-tight"
+                  :class="d.ok
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+                    : 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'"
+                >
+                  {{ d.label }}
+                  <span class="block font-semibold opacity-80">{{ d.ok ? '✓ Free' : '✕ ' + reasonText(d.reason) }}</span>
+                </div>
+              </div>
+              <p v-if="dayChecks.length" class="mt-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                {{ okDayCount }} of {{ form.days }} day{{ form.days > 1 ? 's' : '' }} available — unavailable days will be skipped.
+              </p>
+              <p v-if="dayChecks.length && !okDayCount" class="mt-1 text-[11px] font-bold text-rose-600">These slots are not free on any of the selected days.</p>
+            </template>
           </div>
 
           <form class="mt-4 space-y-3.5" @submit.prevent="submit">
@@ -627,7 +753,7 @@ const submit = () => {
                 v-model="form.name"
                 type="text"
                 placeholder="Customer name"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.name" class="mt-1 text-xs text-red-500">{{ form.errors.name }}</p>
             </div>
@@ -640,14 +766,14 @@ const submit = () => {
                 inputmode="numeric"
                 maxlength="11"
                 placeholder="01XXXXXXXXX"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.phone" class="mt-1 text-xs text-red-500">{{ form.errors.phone }}</p>
             </div>
 
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Payment method</label>
-              <div class="grid grid-cols-4 gap-2">
+              <div class="grid grid-cols-2 gap-2 min-[380px]:grid-cols-4">
                 <button
                   v-for="p in paymentOptions"
                   :key="p.value"
@@ -669,7 +795,7 @@ const submit = () => {
               <input
                 v-model="form.transaction_id"
                 type="text"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm uppercase text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base uppercase text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.transaction_id" class="mt-1 text-xs text-red-500">{{ form.errors.transaction_id }}</p>
             </div>
@@ -681,7 +807,7 @@ const submit = () => {
                 type="number"
                 min="0"
                 step="1"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm font-bold text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base font-bold text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.amount" class="mt-1 text-xs text-red-500">{{ form.errors.amount }}</p>
             </div>
@@ -690,13 +816,33 @@ const submit = () => {
 
             <button
               type="submit"
-              :disabled="form.processing || checking || !form.slot_ids.length || closed"
+              :disabled="form.processing || checking || checkingDays || !form.slot_ids.length || closed || (form.days > 1 && dayChecks.length > 0 && !okDayCount)"
               class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
             >
-              {{ checking ? 'Checking…' : form.processing ? 'Booking…' : 'Confirm booking' }}
+              {{ checking ? 'Checking…' : form.processing ? 'Booking…' : form.days > 1 ? 'Confirm booking · ' + okDayCount + ' days' : 'Confirm booking' }}
             </button>
           </form>
         </section>
+      </div>
+
+      <!-- 📱 Phone/tablet: slot select korle niche bar — tap korle form e niye jay -->
+      <div
+        v-if="selectedSlotIds.length"
+        class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] backdrop-blur xl:hidden dark:border-slate-700 dark:bg-slate-900/95"
+        style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))"
+      >
+        <div class="mx-auto flex max-w-3xl items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="truncate text-xs font-bold text-slate-800 dark:text-white">
+              {{ fmt12(rangeStart.start_time) }} – {{ fmt12(rangeEnd.end_time) }}
+              <span v-if="form.days > 1" class="text-slate-500"> · {{ okDayCount }} days</span>
+            </p>
+            <p class="text-sm font-extrabold text-blue-600 dark:text-blue-400">৳{{ grandTotal }}</p>
+          </div>
+          <button type="button" @click="scrollToForm" class="shrink-0 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/30 active:scale-95">
+            Continue
+          </button>
+        </div>
       </div>
     </div>
   </AuthenticatedLayout>

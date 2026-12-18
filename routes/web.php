@@ -112,6 +112,7 @@ Route::prefix('admin')
 //Admin Booking Slot
 Route::get('/book-slot', [\App\Http\Controllers\Admin\BookingController::class, 'create'])->name('book-slot.create');
 Route::post('/book-slot', [\App\Http\Controllers\Admin\BookingController::class, 'storeManual'])->name('book-slot.store');
+Route::get('/book-slot/check', [\App\Http\Controllers\Admin\BookingController::class, 'checkDays'])->middleware('throttle:60,1')->name('book-slot.check');
 
         // Income
 Route::get('income', [IncomeController::class, 'index'])->name('income.index');

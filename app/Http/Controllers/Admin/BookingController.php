@@ -575,6 +575,7 @@ class BookingController extends Controller
             'slot_ids.*'     => ['integer', 'exists:recurring_slots,id'],
             'ground_id'      => ['nullable', 'integer'],
             'date'           => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'days'           => ['nullable', 'integer', 'min:1', 'max:14'],
             'name'           => ['required', 'string', 'max:150'],
             'phone'          => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'payment_method' => ['required', 'in:cash,bkash,nagad,other'],
@@ -582,10 +583,13 @@ class BookingController extends Controller
             'amount'         => ['required', 'numeric', 'min:0'],
         ], [
             'slot_ids.required' => 'Please pick at least one slot.',
+            'days.max'          => 'You can book up to 14 days at once.',
             'phone.regex'       => 'Enter a valid 11-digit mobile number (01XXXXXXXXX).',
         ]);
 
-        DB::transaction(function () use ($data) {
+        $result = ['booked' => [], 'skipped' => []];
+
+        DB::transaction(function () use ($data, &$result) {
             // ১. Selected slot গুলো lock
             $slots = RecurringSlot::whereIn('id', $data['slot_ids'])
                 ->orderBy('start_time')
@@ -605,13 +609,6 @@ class BookingController extends Controller
                 ]);
             }
 
-            // ❌ ২.২ Shomoy chole gese emon slot book kora jabe na (ajker date e)
-            if ($this->anySlotPassed($slots, $data['date'])) {
-                throw ValidationException::withMessages([
-                    'slot_ids' => 'The time for one or more selected slots has already passed. Please pick a later slot.',
-                ]);
-            }
-
             // ✅ ২.৫ সব slot একই ground-এর কিনা
             $groundIds = $slots->pluck('ground_id')->map(fn ($g) => $g ? (int) $g : null)->unique()->values();
             if ($groundIds->count() > 1) {
@@ -620,11 +617,6 @@ class BookingController extends Controller
                 ]);
             }
             $groundId = $groundIds->first();
-
-            // ৩. Closed date
-            if (ClosedDate::whereDate('closed_date', $data['date'])->exists()) {
-                throw ValidationException::withMessages(['date' => 'Booking is closed on this date.']);
-            }
 
             // ৪. Contiguous check — মাঝে ফাঁক নেই
             $sorted = $slots->sortBy(fn ($s) => $this->bsToMinutes($s->start_time))->values();
@@ -638,61 +630,168 @@ class BookingController extends Controller
                 }
             }
 
-            // ৫. Overlap check — শুধু এই ground-এর same time range-এ অন্য booking আছে কিনা
-            $first = $sorted->first();
-            $last  = $sorted->last();
-
-            $overlapIds = RecurringSlot::query()
-                ->when(
-                    $groundId,
-                    fn ($q) => $q->where('ground_id', $groundId),
-                    fn ($q) => $q->whereNull('ground_id')
-                )
-                ->where('start_time', '<', $last->end_time)
-                ->where('end_time', '>', $first->start_time)
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->pluck('id')
-                ->map(fn ($id) => (int) $id)
-                ->all();
-
-            $alreadyBooked = Booking::whereIn('recurring_slot_id', $overlapIds)
-                ->whereDate('booking_date', $data['date'])
-                ->whereIn('status', ['pending', 'confirmed'])
-                ->lockForUpdate()
-                ->exists();
-
-            if ($alreadyBooked) {
-                throw ValidationException::withMessages([
-                    'slot_ids' => 'One or more selected slots are already booked. Pick another range.',
-                ]);
+            // ৫. প্রতিটি date-এর জন্য: closed / time-passed / already-booked check (ek sathe, lock soho)
+            $days  = max(1, (int) ($data['days'] ?? 1));
+            $start = Carbon::createFromFormat('Y-m-d', $data['date'], 'Asia/Dhaka')->startOfDay();
+            $dates = [];
+            for ($i = 0; $i < $days; $i++) {
+                $dates[] = $start->copy()->addDays($i)->toDateString();
             }
 
-            // ৬. প্রতিটি slot-এর জন্য আলাদা booking
-            foreach ($sorted as $slot) {
-                do {
-                    $code = 'BK-' . strtoupper(Str::random(10));
-                } while (Booking::where('booking_code', $code)->exists());
+            $status = $this->manualDayStatuses($sorted, $groundId, $dates, true);
+            $okDates = array_keys(array_filter($status, fn ($r) => $r === null));
 
-                Booking::create([
-                    'ground_id'         => $slot->ground_id,
-                    'customer_name'     => $data['name'],
-                    'customer_phone'    => $data['phone'],
-                    'recurring_slot_id' => $slot->id,
-                    'sport_id'          => $slot->sport_id,
-                    'booking_date'      => $data['date'],
-                    'price'             => $slot->price,
-                    'payment_method'    => $data['payment_method'],
-                    'transaction_id'    => $data['transaction_id'] ?: null,
-                    'booking_code'      => $code,
-                    'status'            => 'confirmed',
-                ]);
+            if (! $okDates) {
+                // ekটাও date available na — prothom karon ta error hishebe
+                $reason = reset($status);
+                $msg = [
+                    'closed' => ['date', 'Booking is closed on this date.'],
+                    'passed' => ['slot_ids', 'The time for one or more selected slots has already passed. Please pick a later slot.'],
+                    'booked' => ['slot_ids', $days > 1
+                        ? 'The selected slots are not available on any of those days.'
+                        : 'One or more selected slots are already booked. Pick another range.'],
+                ][$reason];
+                throw ValidationException::withMessages([$msg[0] => $msg[1]]);
             }
+
+            // ৬. প্রতিটি available date-এর প্রতিটি slot-এর জন্য আলাদা booking
+            foreach ($okDates as $date) {
+                foreach ($sorted as $slot) {
+                    do {
+                        $code = 'BK-' . strtoupper(Str::random(10));
+                    } while (Booking::where('booking_code', $code)->exists());
+
+                    Booking::create([
+                        'ground_id'         => $slot->ground_id,
+                        'customer_name'     => $data['name'],
+                        'customer_phone'    => $data['phone'],
+                        'recurring_slot_id' => $slot->id,
+                        'sport_id'          => $slot->sport_id,
+                        'booking_date'      => $date,
+                        'price'             => $slot->price,
+                        'payment_method'    => $data['payment_method'],
+                        'transaction_id'    => ($data['transaction_id'] ?? null) ?: null,
+                        'booking_code'      => $code,
+                        'status'            => 'confirmed',
+                    ]);
+                }
+            }
+
+            $result['booked']  = $okDates;
+            $result['skipped'] = array_filter($status, fn ($r) => $r !== null);
         });
+
+        $label = fn ($d) => Carbon::parse($d)->format('D d M');
+        $nBook = count($result['booked']);
+
+        if ($nBook <= 1 && ! $result['skipped']) {
+            $msg = 'Booking confirmed.';
+        } else {
+            $msg = "Booking confirmed for {$nBook} day" . ($nBook > 1 ? 's' : '') . ' (' . implode(', ', array_map($label, $result['booked'])) . ').';
+            if ($result['skipped']) {
+                $why = ['closed' => 'closed', 'passed' => 'time passed', 'booked' => 'already booked'];
+                $msg .= ' Skipped: ' . implode(', ', array_map(
+                    fn ($d, $r) => $label($d) . ' (' . ($why[$r] ?? $r) . ')',
+                    array_keys($result['skipped']),
+                    $result['skipped']
+                )) . '.';
+            }
+        }
 
         return redirect()
             ->route('admin.book-slot.create', ['date' => $data['date']])
-            ->with('success', 'Booking confirmed.');
+            ->with('success', $msg);
+    }
+
+    /**
+     * Prottek date er jonno: null = book kora jabe, naile 'closed' | 'passed' | 'booked'.
+     *
+     * @param  \Illuminate\Support\Collection  $sorted   start_time onujayi sajano, same ground er slot
+     * @param  array<int,string>  $dates                   Y-m-d
+     * @return array<string,?string>
+     */
+    private function manualDayStatuses($sorted, ?int $groundId, array $dates, bool $lock): array
+    {
+        $first = $sorted->first();
+        $last  = $sorted->last();
+        $from  = $dates[0];
+        $to    = $dates[count($dates) - 1];
+
+        $overlapQ = RecurringSlot::query()
+            ->when(
+                $groundId,
+                fn ($q) => $q->where('ground_id', $groundId),
+                fn ($q) => $q->whereNull('ground_id')
+            )
+            ->where('start_time', '<', $last->end_time)
+            ->where('end_time', '>', $first->start_time)
+            ->orderBy('id');
+        if ($lock) {
+            $overlapQ->lockForUpdate();
+        }
+        $overlapIds = $overlapQ->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        $closed = ClosedDate::whereBetween('closed_date', [$from, $to])->get()
+            ->mapWithKeys(fn ($c) => [Carbon::parse($c->closed_date)->toDateString() => true])->all();
+
+        $bookedQ = Booking::whereIn('recurring_slot_id', $overlapIds)
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->whereBetween('booking_date', [$from, $to]);
+        if ($lock) {
+            $bookedQ->lockForUpdate();
+        }
+        $booked = $bookedQ->pluck('booking_date')
+            ->mapWithKeys(fn ($d) => [Carbon::parse($d)->toDateString() => true])->all();
+
+        $out = [];
+        foreach ($dates as $d) {
+            $out[$d] = isset($closed[$d]) ? 'closed'
+                : ($this->anySlotPassed($sorted, $d) ? 'passed'
+                : (isset($booked[$d]) ? 'booked' : null));
+        }
+
+        return $out;
+    }
+
+    /**
+     * Multi-day booking er age: kon kon date e slot gulo free ta dekhay (Book Slot page er preview).
+     */
+    public function checkDays(Request $request)
+    {
+        $data = $request->validate([
+            'slot_ids'   => ['required', 'array', 'min:1', 'max:24'],
+            'slot_ids.*' => ['integer'],
+            'date'       => ['required', 'date_format:Y-m-d'],
+            'days'       => ['required', 'integer', 'min:1', 'max:14'],
+        ]);
+
+        $slots = RecurringSlot::whereIn('id', $data['slot_ids'])->where('is_active', true)->get();
+        if ($slots->isEmpty() || $slots->count() !== count(array_unique($data['slot_ids']))) {
+            return response()->json(['days' => []]);
+        }
+
+        $groundIds = $slots->pluck('ground_id')->map(fn ($g) => $g ? (int) $g : null)->unique();
+        if ($groundIds->count() > 1) {
+            return response()->json(['days' => []]);
+        }
+
+        $sorted = $slots->sortBy(fn ($s) => $this->bsToMinutes($s->start_time))->values();
+        $start  = Carbon::createFromFormat('Y-m-d', $data['date'], 'Asia/Dhaka')->startOfDay();
+        $dates  = [];
+        for ($i = 0; $i < (int) $data['days']; $i++) {
+            $dates[] = $start->copy()->addDays($i)->toDateString();
+        }
+
+        $status = $this->manualDayStatuses($sorted, $groundIds->first(), $dates, false);
+
+        return response()->json([
+            'days' => collect($dates)->map(fn ($d) => [
+                'date'   => $d,
+                'label'  => Carbon::parse($d)->format('D, d M'),
+                'ok'     => $status[$d] === null,
+                'reason' => $status[$d],
+            ])->values(),
+        ]);
     }
 
     // ---------------- helpers for Book Slot page ----------------
