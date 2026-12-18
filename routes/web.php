@@ -116,13 +116,7 @@ Route::prefix('admin')
 Route::get('/book-slot', [\App\Http\Controllers\Admin\BookingController::class, 'create'])->name('book-slot.create');
 Route::post('/book-slot', [\App\Http\Controllers\Admin\BookingController::class, 'storeManual'])->name('book-slot.store');
 
-        // ✅ NEW — Income
-        Route::get('/income', [IncomeController::class, 'index'])->name('income.index');
-        Route::post('/income', [IncomeController::class, 'store'])->name('income.store');
-        Route::put('/income/{income}', [IncomeController::class, 'update'])->name('income.update');
-        Route::delete('/income/{income}', [IncomeController::class, 'destroy'])->name('income.destroy');
-
-
+        // Income
 Route::get('income', [IncomeController::class, 'index'])->name('income.index');
 Route::post('income', [IncomeController::class, 'store'])->name('income.store');
 Route::put('income/{income}', [IncomeController::class, 'update'])->name('income.update');
@@ -180,6 +174,5 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
     Route::put('manage-sports/{manageSport}', [ManageSportsController::class, 'update'])->name('manage-sports.update');
     Route::delete('manage-sports/{manageSport}', [ManageSportsController::class, 'destroy'])->name('manage-sports.destroy');
     });
-Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/slots', [HomeController::class, 'slots'])->name('slots.byDate');
 require __DIR__.'/auth.php';
