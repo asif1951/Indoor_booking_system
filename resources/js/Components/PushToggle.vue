@@ -114,7 +114,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
 
         <div
             v-if="open"
-            class="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-800"
+            class="fixed inset-x-3 top-16 z-50 mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain break-words rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-800 min-[420px]:inset-x-auto min-[420px]:right-3 min-[420px]:w-80 sm:absolute sm:right-0 sm:top-full sm:w-80 lg:w-96"
         >
             <p class="font-bold text-slate-800 dark:text-white">New booking alerts</p>
             <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
@@ -145,7 +145,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside))
                     <p class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                         <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Alerts are on for this device
                     </p>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                         <button type="button" :disabled="busy" @click="test" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">
                             Send test
                         </button>
