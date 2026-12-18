@@ -280,8 +280,9 @@ class BookingController extends Controller
             ->all();
 
         $voucherCode = null;
+        $pushInfo    = null;
 
-        DB::transaction(function () use ($data, $request, $slotIds, &$voucherCode) {
+        DB::transaction(function () use ($data, $request, $slotIds, &$voucherCode, &$pushInfo) {
             // 🔒 Selected slot gulo + tader same ground er overlapping slot lock
             $all      = RecurringSlot::get(['id', 'ground_id', 'start_time', 'end_time']);
             $selected = $all->whereIn('id', $slotIds);
@@ -410,7 +411,22 @@ class BookingController extends Controller
                 // 🧾 prothom booking er code — voucher page ei code diye sob slot (group) dekhabe
                 $voucherCode ??= $code;
             }
+
+            // 🔔 admin ke push notification pathanor tothyo (customer er naam/phone na)
+            $pushInfo = [
+                'ground_id' => $slots->first()->ground_id,
+                'date'      => $data['date'],
+                'start'     => (string) $slots->first()->start_time,
+                'end'       => (string) $slots->last()->end_time,
+                'count'     => $slots->count(),
+                'code'      => (string) $voucherCode,
+            ];
         });
+
+        // 🔔 Response pathanor PORE notification jabe — booking er speed e kono prabhab nai
+        if ($pushInfo) {
+            dispatch(fn () => app(\App\Services\BookingPushService::class)->newBooking($pushInfo))->afterResponse();
+        }
 
         return back()
             ->with('success', 'Booking submitted successfully! Please wait for admin confirmation.')

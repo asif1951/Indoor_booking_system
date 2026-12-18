@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Ground;
+use App\Models\PushSubscription;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
+use Minishlink\WebPush\Subscription;
+use Minishlink\WebPush\WebPush;
+
+/**
+ * Admin der phone / laptop e Web Push notification pathay (free — kono charge nai).
+ * Lock screen e customer er naam/phone dekhano hoy na, shudhu slot er somoy.
+ */
+class BookingPushService
+{
+    private function configured(): bool
+    {
+        return (bool) config('webpush.public_key') && (bool) config('webpush.private_key');
+    }
+
+    private function fmt(string $time): string
+    {
+        $p = explode(':', substr($time, 0, 5));
+        $h = (int) ($p[0] ?? 0);
+        $m = (int) ($p[1] ?? 0);
+
+        return (($h % 12) ?: 12) . ($m ? ':' . str_pad((string) $m, 2, '0', STR_PAD_LEFT) : '') . ' ' . ($h >= 12 && $h < 24 ? 'PM' : 'AM');
+    }
+
+    /**
+     * Notun booking hole sob admin device e pathay.
+     *
+     * @param  array{ground_id:?int,date:string,start:string,end:string,count:int,code:string}  $info
+     */
+    public function newBooking(array $info): void
+    {
+        if (! $this->configured()) {
+            return;
+        }
+
+        try {
+            $ground = ! empty($info['ground_id']) ? Ground::whereKey($info['ground_id'])->value('name') : null;
+
+            $when = Carbon::parse($info['date'])->format('D, d M');
+            $time = $this->fmt($info['start']) . ' – ' . $this->fmt($info['end']);
+
+            $this->send(PushSubscription::query()->get(), [
+                'title' => 'New booking request',
+                'body'  => trim(($ground ? $ground . ' · ' : '') . $time . ' · ' . $when),
+                'url'   => '/admin/bookings',
+                'tag'   => 'booking-' . $info['code'],
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Booking push failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, PushSubscription>  $subs
+     * @return int  koyta device e gelo
+     */
+    public function send($subs, array $payload): int
+    {
+        if (! $this->configured() || $subs->isEmpty()) {
+            return 0;
+        }
+
+        $webPush = new WebPush([
+            'VAPID' => [
+                'subject'    => config('webpush.subject'),
+                'publicKey'  => config('webpush.public_key'),
+                'privateKey' => config('webpush.private_key'),
+            ],
+        ], ['TTL' => 3600, 'urgency' => 'high'], new \GuzzleHttp\Client([
+            'timeout'         => 6,   // booking/server dhimi hobe na — beshi hole chere dibe
+            'connect_timeout' => 3,
+            'http_errors'     => false,
+        ]));
+
+        $json   = json_encode($payload + ['icon' => '/icons/icon-192.png'], JSON_UNESCAPED_UNICODE);
+        $byHash = [];
+
+        foreach ($subs as $s) {
+            $byHash[$s->endpoint_hash] = $s;
+            $webPush->queueNotification(
+                Subscription::create([
+                    'endpoint'        => $s->endpoint,
+                    'publicKey'       => $s->p256dh,
+                    'authToken'       => $s->auth,
+                    'contentEncoding' => 'aes128gcm',
+                ]),
+                $json
+            );
+        }
+
+        $ok = 0;
+        foreach ($webPush->flush() as $report) {
+            if ($report->isSuccess()) {
+                $ok++;
+                continue;
+            }
+            // 404 / 410 = subscription mora (app uninstall / permission off) — muche felo
+            if ($report->isSubscriptionExpired()) {
+                PushSubscription::where('endpoint_hash', PushSubscription::hashFor($report->getEndpoint()))->delete();
+            }
+        }
+
+        return $ok;
+    }
+}

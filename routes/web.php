@@ -94,6 +94,11 @@ Route::prefix('admin')
 
             Route::post('/slots/bulk-status', [\App\Http\Controllers\Admin\SlotController::class, 'bulkStatus'])->name('slots.bulk-status');
 
+        // 🔔 Push notification (admin phone / laptop e notun booking alert)
+        Route::post('/push/subscribe', [\App\Http\Controllers\Admin\PushController::class, 'subscribe'])->name('push.subscribe');
+        Route::post('/push/unsubscribe', [\App\Http\Controllers\Admin\PushController::class, 'unsubscribe'])->name('push.unsubscribe');
+        Route::post('/push/test', [\App\Http\Controllers\Admin\PushController::class, 'test'])->middleware('throttle:6,1')->name('push.test');
+
         // Bookings
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
 

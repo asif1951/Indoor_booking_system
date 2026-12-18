@@ -1,6 +1,8 @@
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount, computed } from 'vue'
 import { Head, Link, usePage, router } from '@inertiajs/vue3'
+import PushToggle from '@/Components/PushToggle.vue'
+import { playChime, installAudioUnlock } from '@/utils/bookingAlerts'
 
 const page = usePage()
 const sidebarOpen = ref(false)
@@ -82,6 +84,7 @@ const toggleTheme = () => {
 // ─── Pending bookings badge ───
 const pendingCount = ref(0)
 let pendingTimer = null
+let lastPending = null // 🔔 age koyta pending chhilo (barle sound bajbe)
 let removeFinishListener = null
 
 const fetchPendingCount = async () => {
@@ -92,7 +95,10 @@ const fetchPendingCount = async () => {
         })
         if (!res.ok) return
         const data = await res.json()
-        pendingCount.value = Number(data.pending) || 0
+        const next = Number(data.pending) || 0
+        if (lastPending !== null && next > lastPending) playChime() // 🔔 notun booking
+        lastPending = next
+        pendingCount.value = next
     } catch (e) {
         /* ignore */
     }
@@ -108,6 +114,9 @@ onMounted(() => {
     // restore sidebar scroll position
     restoreNavScroll()
 
+    installAudioUnlock()
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', onSwMessage)
+
     fetchPendingCount()
     pendingTimer = setInterval(() => {
         if (!document.hidden) fetchPendingCount()
@@ -118,7 +127,16 @@ onMounted(() => {
     document.addEventListener('click', onClickOutside)
 })
 
+// 🔔 Service worker push ashle (panel khola) sound baja
+const onSwMessage = (e) => {
+    if (e.data && e.data.type === 'new-booking') {
+        playChime()
+        fetchPendingCount()
+    }
+}
+
 onBeforeUnmount(() => {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.removeEventListener('message', onSwMessage)
     saveNavScroll()
     clearInterval(pendingTimer)
     if (typeof removeFinishListener === 'function') removeFinishListener()
@@ -242,6 +260,8 @@ const groupedMenu = computed(() => [
             <link head-key="favicon" rel="icon" :type="siteLogoType" :href="siteLogo" />
             <link head-key="favicon-shortcut" rel="shortcut icon" :href="siteLogo" />
         </template>
+        <link head-key="manifest" rel="manifest" href="/manifest.webmanifest" />
+        <link head-key="apple-icon" rel="apple-touch-icon" href="/icons/icon-192.png" />
     </Head>
 
     <div class="min-h-screen bg-slate-100 dark:bg-slate-950">
@@ -438,6 +458,9 @@ const groupedMenu = computed(() => [
                             </span>
                             {{ badgeLabel }} pending
                         </Link>
+
+                        <!-- 🔔 Booking alerts (phone / laptop notification) -->
+                        <PushToggle v-if="page.props.vapidPublicKey" :vapid-key="page.props.vapidPublicKey" />
 
                         <!-- Theme toggle -->
                         <button

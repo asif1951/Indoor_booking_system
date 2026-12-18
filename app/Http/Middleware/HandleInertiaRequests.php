@@ -39,6 +39,8 @@ class HandleInertiaRequests extends Middleware
             'settings' => fn () => Setting::allCached(),
             // 🧾 booking er por voucher link er jonno (ekbar-i dekha jay)
             'voucher'  => fn () => $request->session()->get('voucher_code'),
+            // 🔔 admin push notification er public key (shudhu login thakle)
+            'vapidPublicKey' => fn () => $request->user() ? config('webpush.public_key') : null,
         ];
     }
 }

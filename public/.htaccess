@@ -1,3 +1,8 @@
+# PWA manifest MIME type (admin notification / Add to Home Screen er jonno)
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
 # ⚡ Browser cache: /build/ er file er naam e hash thake (change hole naam bodlay), tai 1 bochhor safe.
 <IfModule mod_rewrite.c>
     RewriteEngine On
