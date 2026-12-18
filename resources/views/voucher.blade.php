@@ -6,24 +6,12 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Voucher {{ $b->booking_code }} — {{ $site['site_name'] }}</title>
     <style>
-        :root {
-            --navy: #0b1634;
-            --navy-2: #16275a;
-            --accent: #ff6b1a;
-            --ink: #0f172a;
-            --muted: #64748b;
-            --line: #e5e9f0;
-            --soft: #f6f8fb;
-            --ok: #047857;  --ok-bg: #ecfdf5;  --ok-line: #a7f3d0;
-            --warn: #b45309; --warn-bg: #fffbeb; --warn-line: #fde68a;
-            --bad: #b91c1c;  --bad-bg: #fef2f2;  --bad-line: #fecaca;
-        }
+        :root { --ink: #111827; --body: #1f2937; --muted: #6b7280; --line: #d1d5db; --soft: #f3f4f6; }
         * { box-sizing: border-box; }
         html, body { margin: 0; padding: 0; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Nirmala UI", "Noto Sans Bengali", sans-serif;
-            color: var(--ink); line-height: 1.45;
-            background: radial-gradient(1200px 500px at 50% -120px, #dfe6f5 0%, #eef1f7 55%, #eef1f7 100%);
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, "Nirmala UI", "Noto Sans Bengali", sans-serif;
+            color: var(--body); background: #e5e7eb; line-height: 1.5; font-size: 14px;
             -webkit-print-color-adjust: exact; print-color-adjust: exact;
         }
         a { color: inherit; }
@@ -31,205 +19,145 @@
 
         /* ---------- toolbar (print e hide) ---------- */
         .toolbar {
-            max-width: 800px; margin: 20px auto 0; padding: 0 16px;
+            max-width: 794px; margin: 20px auto 0; padding: 0 12px;
             display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between;
         }
         .toolbar .hint { font-size: 12.5px; color: var(--muted); }
-        .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btns { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn {
-            appearance: none; border: 0; cursor: pointer; text-decoration: none;
-            display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px;
-            font: 600 14px/1 inherit; font-family: inherit; transition: transform .08s ease, box-shadow .15s ease;
+            appearance: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+            padding: 9px 18px; border-radius: 4px; font: 600 13.5px/1 inherit; font-family: inherit;
+            border: 1px solid var(--ink); background: #fff; color: var(--ink);
         }
-        .btn:active { transform: translateY(1px); }
-        .btn svg { width: 16px; height: 16px; }
-        .btn-primary { background: var(--navy); color: #fff; box-shadow: 0 6px 16px rgba(11,22,52,.28); }
-        .btn-accent  { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(255,107,26,.32); }
-        .btn-ghost   { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+        .btn:hover { background: var(--soft); }
+        .btn-solid { background: var(--ink); color: #fff; }
+        .btn-solid:hover { background: #000; }
+        .btn svg { width: 15px; height: 15px; }
 
-        /* ---------- sheet ---------- */
+        /* ---------- document ---------- */
         .sheet {
-            position: relative; overflow: hidden;
-            max-width: 800px; margin: 16px auto 40px; background: #fff;
-            border-radius: 18px; box-shadow: 0 18px 50px rgba(15,23,42,.16), 0 2px 6px rgba(15,23,42,.06);
+            position: relative; overflow: hidden; max-width: 794px; margin: 14px auto 40px;
+            background: #fff; border: 1px solid #cfd4dc; box-shadow: 0 6px 24px rgba(0,0,0,.10);
+            padding: 40px 48px 28px;
         }
+        .watermark {
+            position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%) rotate(-24deg);
+            font-size: 110px; font-weight: 800; letter-spacing: 12px; text-transform: uppercase; white-space: nowrap;
+            color: #000; opacity: .035; pointer-events: none; user-select: none;
+        }
+        .sheet > *:not(.watermark) { position: relative; }
 
-        /* ---------- hero ---------- */
-        .hero {
-            position: relative; color: #fff; padding: 26px 34px 24px;
-            background:
-                radial-gradient(420px 220px at 105% -30%, rgba(255,107,26,.55), rgba(255,107,26,0) 70%),
-                radial-gradient(300px 200px at -5% 120%, rgba(255,255,255,.10), rgba(255,255,255,0) 70%),
-                linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
-        }
-        .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
-        .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
-        .logo-tile {
-            background: #fff; border-radius: 14px; padding: 8px; width: 62px; height: 62px; flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,.25);
-        }
-        .logo-tile img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-        .logo-tile b { font-size: 22px; color: var(--navy); }
-        .brand h1 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: .2px; }
-        .brand p { margin: 4px 0 0; font-size: 12.5px; color: rgba(255,255,255,.72); max-width: 330px; }
+        /* header */
+        .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
+        .brand { display: flex; gap: 14px; align-items: center; min-width: 0; }
+        .brand img { max-height: 60px; max-width: 120px; object-fit: contain; display: block; filter: grayscale(1); }
+        .brand h1 { margin: 0; font-size: 20px; line-height: 1.25; color: var(--ink); letter-spacing: .2px; }
+        .brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); max-width: 300px; }
         .doc { text-align: right; flex-shrink: 0; }
-        .kicker { font-size: 10.5px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,.7); font-weight: 700; }
-        .doc-title { font-size: 26px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; margin-top: 2px; }
+        .doc .title { font-size: 22px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--ink); }
+        .doc .sub { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
 
-        .hero-code {
-            margin-top: 22px; padding: 14px 18px; border-radius: 14px;
-            background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
-            display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+        /* reference strip */
+        .ref { display: grid; grid-template-columns: 1.4fr 1fr 1fr; border: 1px solid var(--ink); margin-top: 18px; }
+        .ref > div { padding: 10px 14px; border-right: 1px solid var(--line); }
+        .ref > div:last-child { border-right: 0; }
+        .lbl { font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+        .val { margin-top: 3px; font-weight: 700; color: var(--ink); font-size: 15px; word-break: break-word; }
+        .val.code { font-size: 17px; letter-spacing: 1.5px; }
+        .status {
+            display: inline-block; margin-top: 2px; padding: 3px 12px; border: 2px solid var(--ink);
+            font-weight: 800; font-size: 12.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink);
         }
-        .lbl { font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,.7); font-weight: 700; }
-        .code { font-size: 26px; font-weight: 800; letter-spacing: 3px; margin-top: 3px; }
+        .status.cancelled { text-decoration: line-through; border-style: dashed; }
+        .status.pending { border-style: dashed; }
 
-        .badge {
-            display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px;
-            font-size: 12px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; border: 1.5px solid; background: #fff;
+        /* sections */
+        .section { margin-top: 22px; }
+        .section h2 {
+            margin: 0 0 8px; font-size: 11.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink);
+            padding-bottom: 5px; border-bottom: 1px solid var(--ink);
         }
-        .badge i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
-        .badge.confirmed { color: var(--ok);   border-color: var(--ok-line); }
-        .badge.pending   { color: var(--warn); border-color: var(--warn-line); }
-        .badge.cancelled { color: var(--bad);  border-color: var(--bad-line); }
+        .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+        table { width: 100%; border-collapse: collapse; }
+        .kv td { padding: 7px 0; border-bottom: 1px solid var(--soft); vertical-align: top; }
+        .kv tr:last-child td { border-bottom: 0; }
+        .kv td:first-child { color: var(--muted); width: 38%; padding-right: 12px; }
+        .kv td:last-child { color: var(--ink); font-weight: 600; text-align: right; word-break: break-word; }
 
-        /* ---------- key tiles ---------- */
-        .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 22px 34px 0; }
-        .tile { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-        .tile .t-lbl { font-size: 10.5px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-        .tile .t-main { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 4px; line-height: 1.2; }
-        .tile .t-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+        /* slots table */
+        .grid th {
+            background: var(--soft); color: var(--ink); text-align: left; padding: 9px 12px; font-size: 11px;
+            letter-spacing: 1.5px; text-transform: uppercase; border: 1px solid var(--line);
+        }
+        .grid td { padding: 9px 12px; border: 1px solid var(--line); color: var(--ink); }
+        .grid th.r, .grid td.r { text-align: right; white-space: nowrap; }
+        .grid th.n, .grid td.n { width: 52px; text-align: center; }
+        .grid tfoot td { font-weight: 800; background: var(--soft); border-top: 2px solid var(--ink); }
+        .grid tfoot .total { font-size: 16px; }
+        .summary { margin-top: 8px; font-size: 12.5px; color: var(--muted); display: flex; gap: 20px; flex-wrap: wrap; }
+        .summary b { color: var(--ink); }
 
-        /* ---------- perforation ---------- */
-        .perf { position: relative; height: 26px; margin: 22px 0 0; }
-        .perf::before {
-            content: ""; position: absolute; left: 30px; right: 30px; top: 50%;
-            border-top: 2px dashed #d5dbe6;
-        }
-        .perf i, .perf b {
-            position: absolute; top: 50%; width: 26px; height: 26px; border-radius: 50%;
-            background: #eef1f7; transform: translateY(-50%); box-shadow: inset 0 2px 5px rgba(15,23,42,.10);
-        }
-        .perf i { left: -13px; }
-        .perf b { right: -13px; }
-
-        /* ---------- details ---------- */
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 18px 34px 0; }
-        .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
-        .card h3 {
-            margin: 0 0 8px; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase;
-            color: var(--accent); font-weight: 800; display: flex; align-items: center; gap: 8px;
-        }
-        .card h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-        .kv { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; font-size: 14px; border-bottom: 1px dashed var(--line); }
-        .kv:last-child { border-bottom: 0; }
-        .kv span:first-child { color: var(--muted); flex-shrink: 0; }
-        .kv span:last-child { font-weight: 600; text-align: right; word-break: break-word; }
-
-        /* ---------- table ---------- */
-        .table-wrap { padding: 18px 34px 0; }
-        .table-box { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        thead th {
-            background: var(--soft); color: var(--muted); text-align: left; padding: 11px 16px;
-            font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 800; border-bottom: 1px solid var(--line);
-        }
-        thead th:first-child { width: 56px; }
-        thead th:last-child, tbody td:last-child { text-align: right; }
-        tbody td { padding: 12px 16px; border-bottom: 1px solid var(--line); }
-        tbody tr:last-child td { border-bottom: 0; }
-        tbody td:first-child { color: var(--muted); font-weight: 700; }
-        tbody td:last-child { font-weight: 700; }
-        .total-bar {
-            display: flex; justify-content: space-between; align-items: center; gap: 12px;
-            padding: 16px 20px; color: #fff; background: linear-gradient(135deg, var(--navy), var(--navy-2));
-        }
-        .total-bar .lbl { color: rgba(255,255,255,.75); }
-        .total-bar .amt { font-size: 28px; font-weight: 800; letter-spacing: .3px; }
-
-        /* ---------- notes ---------- */
-        .note { margin: 18px 34px 0; padding: 14px 18px; border-radius: 14px; font-size: 13px; border: 1px solid; display: flex; gap: 12px; align-items: flex-start; }
-        .note .ic { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; margin-top: 1px; }
-        .note.ok   { background: var(--ok-bg);   border-color: var(--ok-line);   color: #065f46; } .note.ok .ic   { background: var(--ok); }
-        .note.warn { background: var(--warn-bg); border-color: var(--warn-line); color: #78350f; } .note.warn .ic { background: var(--warn); }
-        .note.bad  { background: var(--bad-bg);  border-color: var(--bad-line);  color: #7f1d1d; } .note.bad .ic  { background: var(--bad); }
-        .terms { padding: 18px 34px 0; font-size: 12.5px; color: var(--muted); }
-        .terms h4 { margin: 0 0 6px; font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink); }
-        .terms ul { margin: 0; padding-left: 18px; }
+        /* status text + terms */
+        .statement { margin-top: 20px; padding: 11px 14px; border: 1px solid var(--ink); font-size: 13px; color: var(--ink); }
+        .terms { margin-top: 18px; font-size: 12.5px; color: var(--muted); }
+        .terms h2 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink); padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+        .terms ol { margin: 0; padding-left: 18px; }
         .terms li { margin: 3px 0; }
 
-        /* ---------- footer ---------- */
-        .foot { margin-top: 24px; padding: 16px 34px 18px; border-top: 1px solid var(--line); background: var(--soft); }
-        .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+        /* footer */
+        .foot { margin-top: 24px; padding-top: 12px; border-top: 2px solid var(--ink); font-size: 12px; color: var(--muted); }
+        .foot-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .foot strong { color: var(--ink); }
-        .gen { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); text-align: center; font-size: 12px; color: var(--muted); }
-        .gen a { color: var(--accent); font-weight: 800; text-decoration: none; letter-spacing: .3px; }
-        .gen a:hover { text-decoration: underline; }
-        .bar { height: 6px; background: linear-gradient(90deg, var(--navy), var(--accent)); }
-
-        .watermark {
-            position: absolute; top: 56%; left: 50%; transform: translate(-50%, -50%) rotate(-22deg);
-            font-size: 104px; font-weight: 900; letter-spacing: 10px; text-transform: uppercase; white-space: nowrap;
-            pointer-events: none; user-select: none; opacity: .045;
-        }
-        .watermark.confirmed { color: var(--ok); }
-        .watermark.pending   { color: var(--warn); }
-        .watermark.cancelled { color: var(--bad); opacity: .09; }
+        .gen { margin-top: 8px; text-align: center; font-size: 12px; color: var(--muted); }
+        .gen a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
         /* ---------- mobile ---------- */
-        @media (max-width: 640px) {
-            .hero { padding: 22px 20px 20px; }
-            .hero-top { flex-direction: column; }
+        @media (max-width: 680px) {
+            .sheet { padding: 24px 18px 20px; margin-top: 10px; }
+            .head { flex-direction: column; gap: 14px; }
             .doc { text-align: left; }
-            .code { font-size: 20px; letter-spacing: 2px; }
-            .tiles { grid-template-columns: 1fr; padding: 18px 20px 0; gap: 10px; }
-            .grid { grid-template-columns: 1fr; padding: 14px 20px 0; }
-            .table-wrap, .terms { padding-left: 20px; padding-right: 20px; }
-            .note { margin-left: 20px; margin-right: 20px; }
-            .foot { padding: 14px 20px 16px; }
+            .ref { grid-template-columns: 1fr; }
+            .ref > div { border-right: 0; border-bottom: 1px solid var(--line); }
+            .ref > div:last-child { border-bottom: 0; }
+            .two { grid-template-columns: 1fr; gap: 22px; }
             .watermark { font-size: 56px; }
+            .grid th, .grid td { padding: 8px 9px; }
         }
 
         /* ---------- print / PDF (A4, 1 page) ---------- */
-        @page { size: A4; margin: 8mm; }
+        @page { size: A4; margin: 10mm; }
         @media print {
-            body { background: #fff; font-size: 12.5px; }
+            body { background: #fff; font-size: 13px; }
             .toolbar { display: none !important; }
-            .sheet { margin: 0; max-width: none; box-shadow: none; border-radius: 0; zoom: .8; }
-            .perf i, .perf b { background: #fff; box-shadow: none; }
-            .hero { padding: 20px 28px 18px; }
-            .hero-code { margin-top: 16px; }
-            .tiles { grid-template-columns: repeat(3, 1fr); padding: 16px 28px 0; }
-            .perf { margin-top: 16px; }
-            .grid { grid-template-columns: 1fr 1fr; padding: 14px 28px 0; }
-            .table-wrap, .terms { padding-left: 28px; padding-right: 28px; }
-            .note { margin: 14px 28px 0; }
-            .foot { padding: 12px 28px 14px; margin-top: 16px; }
-            .kv { padding: 5px 0; }
-            .card, tr, .note, .tile, .total-bar { break-inside: avoid; }
+            .sheet { margin: 0; max-width: none; border: 0; box-shadow: none; padding: 6px 4px 0; zoom: .92; }
+            .ref { grid-template-columns: 1.4fr 1fr 1fr; }
+            .ref > div { border-right: 1px solid var(--line); border-bottom: 0; }
+            .ref > div:last-child { border-right: 0; }
+            .two { grid-template-columns: 1fr 1fr; gap: 28px; }
+            .section, .statement, .terms tr, tr { break-inside: avoid; }
         }
     </style>
 </head>
 <body>
 
 @php
-    $statusLabel = ['confirmed' => 'Confirmed', 'pending' => 'Pending verification', 'cancelled' => 'Cancelled'][$status] ?? ucfirst($status);
+    $statusLabel = ['confirmed' => 'Confirmed', 'pending' => 'Pending', 'cancelled' => 'Cancelled'][$status] ?? ucfirst($status);
     $method      = ['bkash' => 'bKash', 'nagad' => 'Nagad'][strtolower((string) $b->payment_method)] ?? ucfirst((string) $b->payment_method);
     $phones      = collect($site['phones'] ?? [])->pluck('number')->filter()->implode(' · ');
     $category    = $b->sport->name ?? null;
     $d           = $b->booking_date;
-    $money       = fn ($n) => '৳' . number_format($n, $n == floor($n) ? 0 : 2);
+    $money       = fn ($n) => '৳ ' . number_format($n, $n == floor($n) ? 0 : 2);
 @endphp
 
 <div class="toolbar">
     <span class="hint">Tip: choose <strong>“Save as PDF”</strong> in the print window to download this voucher.</span>
     <div class="btns">
-        <button type="button" class="btn btn-ghost" onclick="window.history.length > 1 ? history.back() : (location.href='/')">← Back</button>
-        <button type="button" class="btn btn-accent" id="btn-download">
+        <button type="button" class="btn" onclick="window.history.length > 1 ? history.back() : (location.href='/')">← Back</button>
+        <button type="button" class="btn" id="btn-download">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
             Download PDF
         </button>
-        <button type="button" class="btn btn-primary" id="btn-print">
+        <button type="button" class="btn btn-solid" id="btn-print">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>
             Print
         </button>
@@ -237,135 +165,129 @@
 </div>
 
 <main class="sheet" id="voucher">
-    <div class="watermark {{ $status }}" aria-hidden="true">{{ $status }}</div>
+    <div class="watermark" aria-hidden="true">{{ $statusLabel }}</div>
 
-    <header class="hero">
-        <div class="hero-top">
-            <div class="brand">
-                <span class="logo-tile">
-                    @if (!empty($site['logo']))
-                        <img src="{{ $site['logo'] }}" alt="{{ $site['site_name'] }}">
-                    @else
-                        <b>{{ mb_strtoupper(mb_substr($site['site_name'], 0, 1)) }}</b>
-                    @endif
-                </span>
-                <div>
-                    <h1>{{ $site['site_name'] }}</h1>
-                    @if (!empty($site['address']))<p>{{ $site['address'] }}</p>@endif
-                </div>
-            </div>
-            <div class="doc">
-                <div class="kicker">Booking</div>
-                <div class="doc-title">Voucher</div>
+    <header class="head">
+        <div class="brand">
+            @if (!empty($site['logo']))
+                <img src="{{ $site['logo'] }}" alt="{{ $site['site_name'] }}">
+            @endif
+            <div>
+                <h1>{{ $site['site_name'] }}</h1>
+                @if (!empty($site['address']))<p>{{ $site['address'] }}</p>@endif
             </div>
         </div>
-
-        <div class="hero-code">
-            <div>
-                <div class="lbl">Booking code</div>
-                <div class="code mono">{{ $b->booking_code }}</div>
-            </div>
-            <span class="badge {{ $status }}"><i></i>{{ $statusLabel }}</span>
+        <div class="doc">
+            <div class="title">Booking Voucher</div>
+            <div class="sub">Issued: {{ $issued }}</div>
         </div>
     </header>
 
-    <section class="tiles">
-        <div class="tile">
-            <div class="t-lbl">Date</div>
-            <div class="t-main">{{ $d->format('d M Y') }}</div>
-            <div class="t-sub">{{ $d->format('l') }}</div>
+    <section class="ref">
+        <div>
+            <div class="lbl">Booking code</div>
+            <div class="val code mono">{{ $b->booking_code }}</div>
         </div>
-        <div class="tile">
-            <div class="t-lbl">Time</div>
-            <div class="t-main">{{ $range }}</div>
-            <div class="t-sub">{{ count($items) }} {{ count($items) === 1 ? 'slot' : 'slots' }}</div>
+        <div>
+            <div class="lbl">Booking date</div>
+            <div class="val">{{ $d->format('d M Y') }}</div>
         </div>
-        <div class="tile">
-            <div class="t-lbl">Duration</div>
-            <div class="t-main">{{ $duration }}</div>
-            <div class="t-sub">Total {{ $money($total) }}</div>
+        <div>
+            <div class="lbl">Status</div>
+            <span class="status {{ $status }}">{{ $statusLabel }}</span>
         </div>
     </section>
 
-    <div class="perf" aria-hidden="true"><i></i><b></b></div>
-
-    <section class="grid" style="padding-top:6px">
-        <div class="card">
-            <h3>Customer</h3>
-            <div class="kv"><span>Name</span><span>{{ $b->customer_name }}</span></div>
-            <div class="kv"><span>Phone</span><span>{{ $b->customer_phone }}</span></div>
-            <div class="kv"><span>Issued</span><span>{{ $issued }}</span></div>
-        </div>
-        <div class="card">
-            <h3>Venue</h3>
-            @if ($b->ground)
-                <div class="kv"><span>Ground</span><span>{{ $b->ground->name }}</span></div>
-                @if ($b->ground->location)
-                    <div class="kv"><span>Location</span><span>{{ $b->ground->location }}</span></div>
-                @endif
-            @endif
-            @if ($category)
-                <div class="kv"><span>Category</span><span>{{ $category }}</span></div>
-            @endif
-            <div class="kv"><span>Day</span><span>{{ $date }}</span></div>
-        </div>
-    </section>
-
-    <section class="table-wrap">
-        <div class="table-box">
-            <table>
-                <thead><tr><th>#</th><th>Time slot</th><th>Amount</th></tr></thead>
-                <tbody>
-                    @foreach ($items as $i => $it)
-                        <tr>
-                            <td>{{ $i + 1 }}</td>
-                            <td>{{ $it['time'] }}</td>
-                            <td>{{ $money($it['price']) }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
+    <section class="section two">
+        <div>
+            <h2>Customer</h2>
+            <table class="kv">
+                <tr><td>Name</td><td>{{ $b->customer_name }}</td></tr>
+                <tr><td>Phone</td><td>{{ $b->customer_phone }}</td></tr>
             </table>
-            <div class="total-bar">
-                <span class="lbl">Total amount</span>
-                <span class="amt">{{ $money($total) }}</span>
-            </div>
+        </div>
+        <div>
+            <h2>Venue</h2>
+            <table class="kv">
+                @if ($b->ground)
+                    <tr><td>Ground</td><td>{{ $b->ground->name }}</td></tr>
+                    @if ($b->ground->location)<tr><td>Location</td><td>{{ $b->ground->location }}</td></tr>@endif
+                @endif
+                @if ($category)<tr><td>Category</td><td>{{ $category }}</td></tr>@endif
+                <tr><td>Day</td><td>{{ $d->format('l') }}</td></tr>
+            </table>
         </div>
     </section>
 
-    <section class="grid">
-        <div class="card">
-            <h3>Payment</h3>
-            <div class="kv"><span>Method</span><span>{{ $method ?: '—' }}</span></div>
-            <div class="kv"><span>Transaction ID</span><span class="mono">{{ $b->transaction_id ?: '—' }}</span></div>
-        </div>
-        <div class="card">
-            <h3>{{ count($codes) > 1 ? 'Booking codes' : 'Reference' }}</h3>
-            @if (count($codes) > 1)
-                @foreach ($codes as $c)
-                    <div class="kv"><span>Slot {{ $loop->iteration }}</span><span class="mono">{{ $c }}</span></div>
+    <section class="section">
+        <h2>Booking details</h2>
+        <table class="grid">
+            <thead>
+                <tr><th class="n">#</th><th>Time slot</th><th class="r">Amount</th></tr>
+            </thead>
+            <tbody>
+                @foreach ($items as $i => $it)
+                    <tr>
+                        <td class="n">{{ $i + 1 }}</td>
+                        <td>{{ $it['time'] }}</td>
+                        <td class="r">{{ $money($it['price']) }}</td>
+                    </tr>
                 @endforeach
-            @else
-                <div class="kv"><span>Code</span><span class="mono">{{ $b->booking_code }}</span></div>
-                <div class="kv"><span>Slots</span><span>{{ count($items) }}</span></div>
-            @endif
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="2" class="r">Total amount</td>
+                    <td class="r total">{{ $money($total) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="summary">
+            <span>Time: <b>{{ $range }}</b></span>
+            <span>Duration: <b>{{ $duration }}</b></span>
+            <span>Slots: <b>{{ count($items) }}</b></span>
         </div>
     </section>
 
-    @if ($status === 'confirmed')
-        <div class="note ok"><span class="ic">✓</span><div><strong>Booking confirmed.</strong> Your payment has been verified. Please show this voucher or your booking code at the venue.</div></div>
-    @elseif ($status === 'pending')
-        <div class="note warn"><span class="ic">!</span><div><strong>Awaiting confirmation.</strong> Your booking will be confirmed once your payment is verified. Keep this voucher and open the same link again later to see the updated status.</div></div>
-    @else
-        <div class="note bad"><span class="ic">×</span><div><strong>This booking has been cancelled.</strong> This voucher is no longer valid for entry.</div></div>
-    @endif
+    <section class="section two">
+        <div>
+            <h2>Payment</h2>
+            <table class="kv">
+                <tr><td>Method</td><td>{{ $method ?: '—' }}</td></tr>
+                <tr><td>Transaction ID</td><td class="mono">{{ $b->transaction_id ?: '—' }}</td></tr>
+            </table>
+        </div>
+        <div>
+            <h2>{{ count($codes) > 1 ? 'Booking codes' : 'Reference' }}</h2>
+            <table class="kv">
+                @if (count($codes) > 1)
+                    @foreach ($codes as $c)
+                        <tr><td>Slot {{ $loop->iteration }}</td><td class="mono">{{ $c }}</td></tr>
+                    @endforeach
+                @else
+                    <tr><td>Code</td><td class="mono">{{ $b->booking_code }}</td></tr>
+                    <tr><td>Slots</td><td>{{ count($items) }}</td></tr>
+                @endif
+            </table>
+        </div>
+    </section>
+
+    <div class="statement">
+        @if ($status === 'confirmed')
+            <strong>Booking confirmed.</strong> Payment has been verified. Please present this voucher or the booking code at the venue.
+        @elseif ($status === 'pending')
+            <strong>Pending verification.</strong> This booking will be confirmed once the payment is verified. Please keep this voucher and open the same link later to check the updated status.
+        @else
+            <strong>Booking cancelled.</strong> This voucher is no longer valid for entry.
+        @endif
+    </div>
 
     <section class="terms">
-        <h4>Please note</h4>
-        <ul>
-            <li>Show this voucher or your booking code at the venue.</li>
-            <li>Please arrive a few minutes before your slot starts.</li>
+        <h2>Terms</h2>
+        <ol>
+            <li>Present this voucher or the booking code at the venue.</li>
+            <li>Please arrive a few minutes before the slot starts.</li>
             <li>Play time ends at the slot end time shown above.</li>
-        </ul>
+        </ol>
     </section>
 
     <footer class="foot">
@@ -379,7 +301,6 @@
         </div>
         <div class="gen">Generated by <a href="https://www.softniiq.com/" target="_blank" rel="noopener">SoftNiiq</a></div>
     </footer>
-    <div class="bar"></div>
 </main>
 
 <script>
