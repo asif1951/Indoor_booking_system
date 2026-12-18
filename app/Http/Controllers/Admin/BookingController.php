@@ -517,7 +517,10 @@ class BookingController extends Controller
         }
 
         // ✅ Ekbar-i shob ground er slot ana (ground pill er count ground filter er upor nirbhor kore na)
-        $full = collect($closed ? [] : $this->bookSlotList($date, null));
+        $holdToken = trim((string) $request->header('X-Hold-Token', ''));
+        $holdToken = $holdToken !== '' ? substr($holdToken, 0, 100) : null;
+
+        $full = collect($closed ? [] : $this->bookSlotList($date, null, $holdToken));
 
         $groundTotals = ['all' => $full->count()];
         foreach ($grounds as $g) {
@@ -538,13 +541,14 @@ class BookingController extends Controller
 
         $counts = [
             'total'     => $scoped->count(),
-            'available' => $scoped->where('booked', false)->count(),
+            'available' => $scoped->where('booked', false)->where('is_held', false)->count(),
+            'held'      => $scoped->where('is_held', true)->count(),
             'booked'    => $scoped->where('booked', true)->count(),
             'pending'   => $scoped->where('booked', true)->where('booking_status', 'pending')->count(),
         ];
 
         $slots = match ($status) {
-            'available' => $scoped->where('booked', false),
+            'available' => $scoped->where('booked', false)->where('is_held', false),
             'booked'    => $scoped->where('booked', true),
             default     => $scoped,
         };
@@ -556,6 +560,7 @@ class BookingController extends Controller
             'slots'       => $slots->values()->all(),
             'counts'      => $counts,
             'sportTotals' => $sportTotals,
+            'serverTime'  => time(),
             'groundTotals' => $groundTotals,
             'filters'     => ['status' => $status, 'sport' => $sport, 'ground' => $ground],
             'sports'      => $sportsWithSlots,
@@ -576,6 +581,7 @@ class BookingController extends Controller
             'ground_id'      => ['nullable', 'integer'],
             'date'           => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'days'           => ['nullable', 'integer', 'min:1', 'max:14'],
+            'hold_token'     => ['nullable', 'string', 'max:100'],
             'name'           => ['required', 'string', 'max:150'],
             'phone'          => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'payment_method' => ['required', 'in:cash,bkash,nagad,other'],
@@ -586,6 +592,16 @@ class BookingController extends Controller
             'days.max'          => 'You can book up to 14 days at once.',
             'phone.regex'       => 'Enter a valid 11-digit mobile number (01XXXXXXXXX).',
         ]);
+
+        $holdSvc   = app(\App\Services\SlotHoldService::class);
+        $holdToken = (string) ($data['hold_token'] ?? '');
+
+        // 🔒 Onno keu (public site e) ei slot e booking korche — block (home page er moto)
+        if ($holdSvc->isHeldByOther($data['date'], $data['slot_ids'], $holdToken)) {
+            throw ValidationException::withMessages([
+                'slot_ids' => 'Someone else is booking this slot right now. Please pick another time or try again in a few minutes.',
+            ]);
+        }
 
         $result = ['booked' => [], 'skipped' => []];
 
@@ -680,6 +696,10 @@ class BookingController extends Controller
             $result['booked']  = $okDates;
             $result['skipped'] = array_filter($status, fn ($r) => $r !== null);
         });
+
+        if ($holdToken !== '') {
+            $holdSvc->release($data['date'], $holdToken);
+        }
 
         $label = fn ($d) => Carbon::parse($d)->format('D d M');
         $nBook = count($result['booked']);
@@ -853,7 +873,7 @@ class BookingController extends Controller
      * ❌ Book na howa slot er shomoy chole gele list theke HIDE (ajker date e).
      * ✅ Book howa slot (pending/confirmed) list e thakbe.
      */
-    private function bookSlotList(string $date, ?int $groundFilter = null): array
+    private function bookSlotList(string $date, ?int $groundFilter = null, ?string $holdToken = null): array
     {
         $today      = Carbon::now('Asia/Dhaka')->toDateString();
         $isToday    = $date === $today;
@@ -904,7 +924,10 @@ class BookingController extends Controller
             $byGround[(int) $b->slot_ground_id][] = $item;
         }
 
-        return $slots->map(function ($slot) use ($bySlot, $byGround, $groundNames, $isToday, $isPastDate, $nowMin) {
+        // 🔒 Public site e kew book e click kore rakhle (hold) — admin page e-o "On hold" dekhabe (nijer hold bad)
+        $holds = $isPastDate ? [] : app(\App\Services\SlotHoldService::class)->othersHolds($date, $holdToken);
+
+        return $slots->map(function ($slot) use ($bySlot, $byGround, $groundNames, $isToday, $isPastDate, $nowMin, $holds) {
             $s          = $this->bsToMinutes($slot->start_time);
             $e          = $this->bsEndMinutes($slot->start_time, $slot->end_time);
             $slotGround = $slot->ground_id ? (int) $slot->ground_id : null;
@@ -926,10 +949,21 @@ class BookingController extends Controller
                 return null;
             }
 
+            $heldUntil = 0;
+            if (! $active) {
+                foreach ($holds as $h) {
+                    if ((int) $h['ground'] === (int) $slotGround && $s < (int) $h['end'] && $e > (int) $h['start']) {
+                        $heldUntil = max($heldUntil, (int) ($h['expires'] ?? 0));
+                    }
+                }
+            }
+
             return [
                 'id'                     => $slot->id,
                 'sport_id'               => $slot->sport_id,
                 'sport_name'             => $slot->sport?->name,
+                'is_held'                => $heldUntil > 0,
+                'held_until'             => $heldUntil > 0 ? $heldUntil : null,
                 'ground_id'              => $slotGround,
                 'ground_name'            => $slotGround ? ($groundNames[$slotGround] ?? null) : null,
                 'start_time'             => substr((string) $slot->start_time, 0, 5),

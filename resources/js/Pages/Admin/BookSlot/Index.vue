@@ -13,13 +13,23 @@ const props = defineProps({
   counts:      { type: Object,  default: () => ({ total: 0, available: 0, booked: 0, pending: 0 }) },
   sportTotals: { type: Object,  default: () => ({ all: 0 }) },
   groundTotals: { type: Object, default: () => ({ all: 0 }) },
+  serverTime:  { type: Number,  default: 0 },
   filters:     { type: Object,  default: () => ({ status: 'all', sport: 'all', ground: 'all' }) },
 })
 
 const page = usePage()
 const flashSuccess = computed(() => page.props.flash?.success || '')
 
+// 🔒 Hold token — home page er moto: slot select korle onno der kache "On hold" dekhay
+const genToken = () =>
+  (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)
+const holdToken = genToken()
+const HOLD_HEADERS = { 'X-Hold-Token': holdToken }
+
 const form = useForm({
+  hold_token: holdToken,
   slot_ids: [],          // ✅ array
   ground_id: null,       // ✅ selected slots kon ground er
   date: props.date,
@@ -44,7 +54,7 @@ const selectedSport  = computed(() => String(props.filters?.sport || 'all'))
 const selectedGround = computed(() => String(props.filters?.ground || 'all'))
 const filtering      = ref(false)
 
-const LIST_PROPS = ['slots', 'closed', 'date', 'counts', 'sportTotals', 'groundTotals', 'filters']
+const LIST_PROPS = ['slots', 'closed', 'date', 'counts', 'sportTotals', 'groundTotals', 'serverTime', 'filters']
 
 const applyFilter = (status, sport, date = form.date, ground = selectedGround.value) => {
   clearSelection()
@@ -61,6 +71,7 @@ const applyFilter = (status, sport, date = form.date, ground = selectedGround.va
       preserveState: true,
       preserveScroll: true,
       replace: true,
+      headers: HOLD_HEADERS,
       only: LIST_PROPS,
       onStart:   () => { filtering.value = true },
       onSuccess: () => { lastUpdated.value = new Date() },
@@ -107,10 +118,10 @@ const refreshSlots = (extra = {}) => {
   inFlight = true
 
   router.reload({
-    only: ['slots', 'closed', 'counts', 'sportTotals', 'groundTotals'],
+    only: ['slots', 'closed', 'counts', 'sportTotals', 'groundTotals', 'serverTime'],
     preserveScroll: true,
     preserveState: true,
-    headers: { 'Cache-Control': 'no-cache' },   // ✅ browser cache bypass
+    headers: { 'Cache-Control': 'no-cache', ...HOLD_HEADERS },   // ✅ browser cache bypass
     ...extra,
     onSuccess: (p) => {
       lastUpdated.value = new Date()
@@ -143,16 +154,133 @@ onMounted(() => {
   }
 
   pollTimer = setTimeout(tick, POLL_MS)
+  heldTimer = setInterval(() => { heldNow.value = Date.now() }, 1000)
+  window.addEventListener('pagehide', onPageHide)
+  window.addEventListener('keydown', onKey)
   document.addEventListener('visibilitychange', onVisible)
   window.addEventListener('focus', onVisible)
 })
 
 onBeforeUnmount(() => {
+  releaseHold(true)
+  clearInterval(heldTimer)
+  window.removeEventListener('pagehide', onPageHide)
+  window.removeEventListener('keydown', onKey)
+  document.body.style.overflow = ''
   clearTimeout(dayTimer)
   clearTimeout(pollTimer)
   document.removeEventListener('visibilitychange', onVisible)
   window.removeEventListener('focus', onVisible)
 })
+
+// ---------- 🔒 Slot hold (home page er moto) ----------
+const locked = (slot) => !!(slot.booked || slot.is_held)
+
+const xsrfToken = () => {
+  const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)
+  return m ? decodeURIComponent(m[1]) : ''
+}
+let heldDate = null
+let holdBeat = null
+
+const holdRequest = async (url, date, ids = [], keepalive = false) => {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      keepalive,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-XSRF-TOKEN': xsrfToken(),
+        'X-Hold-Token': holdToken,
+      },
+      body: JSON.stringify({ date, token: holdToken, slot_ids: ids }),
+    })
+    let data = {}
+    try { data = await res.json() } catch (e) { data = {} }
+    if (res.ok && data.ok !== false) return { ok: true, message: '' }
+    return { ok: false, message: data.message || 'Could not reserve this slot. Please try again.' }
+  } catch (e) {
+    return { ok: false, message: 'Network problem. Please try again.' }
+  }
+}
+
+const releaseHold = (keepalive = false) => {
+  if (!heldDate) return
+  const d = heldDate
+  heldDate = null
+  stopBeat()
+  holdRequest('/slots/release', d, [], keepalive)
+}
+
+const stopBeat = () => {
+  if (holdBeat) { clearInterval(holdBeat); holdBeat = null }
+}
+
+const syncHold = async () => {
+  const ids = [...form.slot_ids]
+  if (!ids.length) return
+  const date = form.date
+  heldDate = date
+  const r = await holdRequest('/slots/hold', date, ids)
+  if (!r.ok) {
+    notice.value = r.message
+    heldDate = null
+    clearSelection()
+    refreshSlots()
+    return
+  }
+  if (!holdBeat) {
+    // 30 second por por hold renew (5 min e expire hoy)
+    holdBeat = setInterval(async () => {
+      if (!form.slot_ids.length) return
+      const rr = await holdRequest('/slots/hold', heldDate || form.date, [...form.slot_ids])
+      if (!rr.ok) {
+        notice.value = rr.message
+        clearSelection()
+        refreshSlots()
+      }
+    }, 30000)
+  }
+}
+
+watch(
+  () => form.slot_ids.join(','),
+  (v, old) => {
+    if (v) syncHold()
+    else if (old) releaseHold()
+  }
+)
+
+// "On hold" countdown (server clock er sathe milano)
+const heldNow = ref(Date.now())
+let heldTimer = null
+const serverOffsetMs = ref(0)
+watch(
+  () => props.serverTime,
+  (t) => { if (t) serverOffsetMs.value = t * 1000 - Date.now() },
+  { immediate: true }
+)
+const heldRemaining = (slot) => {
+  if (!slot.is_held || !slot.held_until) return 0
+  return Math.max(0, Math.ceil(Number(slot.held_until) - (heldNow.value + serverOffsetMs.value) / 1000))
+}
+const fmtWait = (sec) => {
+  const s = Math.max(0, Number(sec) || 0)
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
+}
+
+// ---------- Booking popup (scroll korte hobe na) ----------
+const showForm = ref(false)
+const openForm = () => { if (form.slot_ids.length) showForm.value = true }
+const closeForm = () => { showForm.value = false }
+const onKey = (e) => { if (e.key === 'Escape') closeForm() }
+watch(showForm, (v) => { document.body.style.overflow = v ? 'hidden' : '' })
+watch(() => form.slot_ids.length, (n) => { if (!n) showForm.value = false })
+
+const onPageHide = () => releaseHold(true)
 
 // ---------- Multi-slot selection ----------
 const selectedSlotIds = computed(() => form.slot_ids || [])
@@ -255,7 +383,7 @@ const sameGround = (a, b) => (a.ground_id ?? null) === (b.ground_id ?? null)
 
 // Slot select করা যাবে কিনা (same ground + contiguous)
 const isSelectable = (slot) => {
-  if (slot.booked) return false
+  if (locked(slot)) return false
   if (!selectedSlots.value.length) return true
 
   // ❌ onno ground er slot mix kora jabe na
@@ -277,11 +405,11 @@ const isSelectable = (slot) => {
       const xe = normEnd(x.start_time, x.end_time)
       return xs >= newStart && xe <= newEnd
     })
-    .every((x) => !x.booked)
+    .every((x) => !locked(x))
 }
 
 const pickSlot = (slot) => {
-  if (slot.booked) return
+  if (locked(slot)) return
 
   if (selectedSlotIds.value.includes(slot.id)) {
     form.slot_ids = selectedSlotIds.value.filter((id) => id !== slot.id)
@@ -330,9 +458,6 @@ watch(
   }
 )
 
-const formEl = ref(null)
-const scrollToForm = () => formEl.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-
 const fmt12 = (t) => {
   if (!t) return ''
   const m = String(t).match(/^(\d{1,2}):(\d{2})/)
@@ -351,6 +476,7 @@ const doPost = () => {
       form.reset('name', 'phone', 'transaction_id', 'amount')
       form.days = 1
       dayChecks.value = []
+      showForm.value = false
       form.slot_ids = []
       form.ground_id = null
       form.payment_method = 'cash'
@@ -359,6 +485,8 @@ const doPost = () => {
     },
     onError: (errs) => {
       if (errs && (errs.slot_ids || errs.date)) {
+        notice.value = errs.slot_ids || errs.date
+        showForm.value = false
         form.slot_ids = []
         form.ground_id = null
         form.amount = ''
@@ -373,10 +501,10 @@ const submit = () => {
   checking.value = true
 
   router.reload({
-    only: ['slots', 'closed', 'counts', 'sportTotals', 'groundTotals'],
+    only: ['slots', 'closed', 'counts', 'sportTotals', 'groundTotals', 'serverTime'],
     preserveScroll: true,
     preserveState: true,
-    headers: { 'Cache-Control': 'no-cache' },
+    headers: { 'Cache-Control': 'no-cache', ...HOLD_HEADERS },
     onSuccess: () => {
       lastUpdated.value = new Date()
     },
@@ -516,7 +644,7 @@ const submit = () => {
         </button>
       </div>
 
-      <div class="grid items-start gap-5 pb-24 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6 xl:pb-0">
+      <div class="grid items-start gap-5" :class="selectedSlotIds.length ? 'pb-24' : ''">
         <!-- ============ SLOTS ============ -->
         <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-800">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -526,7 +654,7 @@ const submit = () => {
             </h2>
             <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
               <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Available</span>
-              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Pending</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Pending / On hold</span>
               <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Booked</span>
             </div>
           </div>
@@ -592,18 +720,18 @@ const submit = () => {
 
           <div
             v-else
-            class="grid grid-cols-1 gap-3 transition-opacity min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3"
+            class="grid grid-cols-1 gap-3 transition-opacity min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
             :class="filtering ? 'opacity-50' : ''"
           >
             <button
               v-for="slot in slots"
               :key="slot.id"
               type="button"
-              :disabled="slot.booked"
+              :disabled="locked(slot)"
               @click="pickSlot(slot)"
               class="group relative overflow-hidden rounded-xl border p-4 pl-5 text-left transition"
               :class="[
-                slot.booked
+                locked(slot)
                   ? 'cursor-not-allowed border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40'
                   : selectedSlotIds.includes(slot.id)
                     ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-600 dark:bg-blue-500/10'
@@ -617,6 +745,7 @@ const submit = () => {
                 class="absolute inset-y-0 left-0 w-1.5"
                 :class="slot.booked
                   ? (slot.booking_status === 'pending' ? 'bg-amber-500' : 'bg-rose-500')
+                  : slot.is_held ? 'bg-amber-500'
                   : selectedSlotIds.includes(slot.id) ? 'bg-blue-600' : 'bg-emerald-500'"
               ></span>
 
@@ -637,18 +766,22 @@ const submit = () => {
                     ? (slot.booking_status === 'pending'
                         ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
                         : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300')
-                    : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'"
+                    : slot.is_held
+                      ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
+                      : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'"
                 >
-                  {{ slot.booked ? (slot.booking_status === 'pending' ? 'Pending' : 'Booked') : 'Available' }}
+                  {{ slot.booked ? (slot.booking_status === 'pending' ? 'Pending' : 'Booked') : slot.is_held ? 'On hold · ' + fmtWait(heldRemaining(slot)) : 'Available' }}
                 </span>
               </div>
 
-              <p class="mt-2.5 text-[17px] font-extrabold leading-tight text-slate-800 dark:text-white" :class="slot.booked ? 'opacity-60' : ''">
+              <p class="mt-2.5 text-[17px] font-extrabold leading-tight text-slate-800 dark:text-white" :class="locked(slot) ? 'opacity-60' : ''">
                 {{ fmt12(slot.start_time) }} – {{ fmt12(slot.end_time) }}
               </p>
 
+              <p v-if="slot.is_held" class="mt-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">Someone is booking this now</p>
+
               <div class="mt-2 flex items-center justify-between gap-2">
-                <p class="text-sm font-extrabold text-blue-600 dark:text-blue-400" :class="slot.booked ? 'opacity-60' : ''">৳{{ slot.price }}</p>
+                <p class="text-sm font-extrabold text-blue-600 dark:text-blue-400" :class="locked(slot) ? 'opacity-60' : ''">৳{{ slot.price }}</p>
                 <p v-if="slot.booked && slot.booked_by_name" class="min-w-0 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   👤 {{ slot.booked_by_name }}<span v-if="slot.blocked_by_other_sport"> · other sport</span>
                 </p>
@@ -660,8 +793,22 @@ const submit = () => {
         </section>
 
         <!-- ============ FORM ============ -->
-        <section ref="formEl" class="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 xl:sticky xl:top-24 dark:border-slate-700 dark:bg-slate-800">
-          <h2 class="text-sm font-bold text-slate-800 dark:text-white">Customer details</h2>
+        <Teleport to="body">
+        <div
+          v-if="showForm"
+          class="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/60 backdrop-blur-[2px] sm:items-center sm:p-4"
+          @click.self="closeForm"
+        >
+        <section
+          role="dialog"
+          aria-modal="true"
+          class="max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border border-slate-200 bg-white p-4 shadow-2xl sm:max-w-lg sm:rounded-2xl sm:p-6 dark:border-slate-700 dark:bg-slate-800"
+          style="padding-bottom: max(1rem, env(safe-area-inset-bottom))"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-base font-bold text-slate-800 dark:text-white">Customer details</h2>
+            <button type="button" @click="closeForm" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700" aria-label="Close">✕</button>
+          </div>
 
           <!-- Selected slots summary -->
           <div
@@ -702,7 +849,7 @@ const submit = () => {
                   :value="form.days"
                   @change="setDays($event.target.value); $event.target.value = form.days"
                   type="number" min="1" :max="MAX_DAYS" inputmode="numeric"
-                  class="h-9 w-12 border-x border-slate-200 bg-transparent text-center text-base font-bold text-slate-800 outline-none sm:text-sm dark:border-slate-600 dark:text-white"
+                  class="h-9 w-14 border-x border-slate-200 bg-transparent px-0 text-center text-base font-bold tabular-nums text-slate-800 outline-none [appearance:textfield] sm:text-sm dark:border-slate-600 dark:text-white [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
                 />
                 <button type="button" @click="setDays(form.days + 1)" :disabled="form.days >= MAX_DAYS" class="h-9 w-9 text-lg font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:text-slate-200 dark:hover:bg-slate-700" aria-label="More days">+</button>
               </div>
@@ -823,25 +970,28 @@ const submit = () => {
             </button>
           </form>
         </section>
+        </div>
+        </Teleport>
       </div>
 
-      <!-- 📱 Phone/tablet: slot select korle niche bar — tap korle form e niye jay -->
+      <!-- ✅ Slot select korle niche bar — "Book now" chaple popup khole, scroll korte hobe na -->
       <div
-        v-if="selectedSlotIds.length"
-        class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] backdrop-blur xl:hidden dark:border-slate-700 dark:bg-slate-900/95"
+        v-if="selectedSlotIds.length && !showForm"
+        class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] backdrop-blur lg:left-64 dark:border-slate-700 dark:bg-slate-900/95"
         style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))"
       >
-        <div class="mx-auto flex max-w-3xl items-center justify-between gap-3">
+        <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="truncate text-xs font-bold text-slate-800 dark:text-white">
-              {{ fmt12(rangeStart.start_time) }} – {{ fmt12(rangeEnd.end_time) }}
-              <span v-if="form.days > 1" class="text-slate-500"> · {{ okDayCount }} days</span>
+              {{ selectedSlotIds.length }} slot{{ selectedSlotIds.length > 1 ? 's' : '' }} · {{ fmt12(rangeStart.start_time) }} – {{ fmt12(rangeEnd.end_time) }}
+              <span v-if="selectedGroundName" class="font-semibold text-slate-500"> · {{ selectedGroundName }}</span>
             </p>
-            <p class="text-sm font-extrabold text-blue-600 dark:text-blue-400">৳{{ grandTotal }}</p>
+            <p class="text-base font-extrabold text-blue-600 dark:text-blue-400">৳{{ grandTotal }}</p>
           </div>
-          <button type="button" @click="scrollToForm" class="shrink-0 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/30 active:scale-95">
-            Continue
-          </button>
+          <div class="flex shrink-0 items-center gap-2">
+            <button type="button" @click="clearSelection" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Clear</button>
+            <button type="button" @click="openForm" class="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 active:scale-95">Book now</button>
+          </div>
         </div>
       </div>
     </div>
