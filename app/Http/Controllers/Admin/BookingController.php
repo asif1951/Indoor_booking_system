@@ -516,14 +516,22 @@ class BookingController extends Controller
             $ground = 'all';
         }
 
-        // ✅ Ground filter query level e (fast) — sport chip count ও ground onujayi hobe
-        $all = collect($closed ? [] : $this->bookSlotList($date, $ground !== 'all' ? (int) $ground : null));
+        // ✅ Ekbar-i shob ground er slot ana (ground pill er count ground filter er upor nirbhor kore na)
+        $full = collect($closed ? [] : $this->bookSlotList($date, null));
 
-        // Sport chip er count (shob sport er slot sonkha)
+        $groundTotals = ['all' => $full->count()];
+        foreach ($grounds as $g) {
+            $groundTotals[$g->id] = $full->where('ground_id', $g->id)->count();
+        }
+
+        $all = $ground !== 'all' ? $full->where('ground_id', (int) $ground)->values() : $full;
+
+        // Sport chip er count — slot e sport_id thakle-i sport pill dekhabe (slot gulo ground er, tai prai khali)
         $sportTotals = ['all' => $all->count()];
         foreach ($sports as $s) {
             $sportTotals[$s->id] = $all->where('sport_id', $s->id)->count();
         }
+        $sportsWithSlots = $sports->filter(fn ($s) => $full->where('sport_id', $s->id)->isNotEmpty())->values();
 
         // Selected sport er slot (status filter er age) — count ekhan theke
         $scoped = $sport === 'all' ? $all : $all->where('sport_id', (int) $sport);
@@ -548,8 +556,9 @@ class BookingController extends Controller
             'slots'       => $slots->values()->all(),
             'counts'      => $counts,
             'sportTotals' => $sportTotals,
+            'groundTotals' => $groundTotals,
             'filters'     => ['status' => $status, 'sport' => $sport, 'ground' => $ground],
-            'sports'      => $sports,
+            'sports'      => $sportsWithSlots,
             'grounds'     => $grounds,
         ]);
     }

@@ -12,6 +12,7 @@ const props = defineProps({
   grounds:     { type: Array,   default: () => [] },   // ✅ [{ id, name }]
   counts:      { type: Object,  default: () => ({ total: 0, available: 0, booked: 0, pending: 0 }) },
   sportTotals: { type: Object,  default: () => ({ all: 0 }) },
+  groundTotals: { type: Object, default: () => ({ all: 0 }) },
   filters:     { type: Object,  default: () => ({ status: 'all', sport: 'all', ground: 'all' }) },
 })
 
@@ -42,7 +43,7 @@ const selectedSport  = computed(() => String(props.filters?.sport || 'all'))
 const selectedGround = computed(() => String(props.filters?.ground || 'all'))
 const filtering      = ref(false)
 
-const LIST_PROPS = ['slots', 'closed', 'date', 'counts', 'sportTotals', 'filters']
+const LIST_PROPS = ['slots', 'closed', 'date', 'counts', 'sportTotals', 'groundTotals', 'filters']
 
 const applyFilter = (status, sport, date = form.date, ground = selectedGround.value) => {
   clearSelection()
@@ -79,6 +80,7 @@ const changeDate = (e) => {
 }
 
 const sportTotal = (id) => Number(props.sportTotals?.[id] ?? 0)
+const groundTotal = (id) => Number(props.groundTotals?.[id] ?? 0)
 
 const emptyText = computed(() => {
   if (statusFilter.value === 'available') return 'No available slots for this date.'
@@ -104,7 +106,7 @@ const refreshSlots = (extra = {}) => {
   inFlight = true
 
   router.reload({
-    only: ['slots', 'closed', 'counts', 'sportTotals'],
+    only: ['slots', 'closed', 'counts', 'sportTotals', 'groundTotals'],
     preserveScroll: true,
     preserveState: true,
     headers: { 'Cache-Control': 'no-cache' },   // ✅ browser cache bypass
@@ -300,7 +302,7 @@ const submit = () => {
   checking.value = true
 
   router.reload({
-    only: ['slots', 'closed', 'counts', 'sportTotals'],
+    only: ['slots', 'closed', 'counts', 'sportTotals', 'groundTotals'],
     preserveScroll: true,
     preserveState: true,
     headers: { 'Cache-Control': 'no-cache' },
@@ -468,7 +470,7 @@ const submit = () => {
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
             >
-              All grounds
+              All ({{ groundTotal('all') }})
             </button>
             <button
               v-for="g in grounds"
@@ -480,7 +482,7 @@ const submit = () => {
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
             >
-              {{ g.name }}
+              {{ g.name }} ({{ groundTotal(g.id) }})
             </button>
           </div>
 
