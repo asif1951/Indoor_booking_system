@@ -279,7 +279,9 @@ class BookingController extends Controller
             ->values()
             ->all();
 
-        DB::transaction(function () use ($data, $request, $slotIds) {
+        $voucherCode = null;
+
+        DB::transaction(function () use ($data, $request, $slotIds, &$voucherCode) {
             // 🔒 Selected slot gulo + tader same ground er overlapping slot lock
             $all      = RecurringSlot::get(['id', 'ground_id', 'start_time', 'end_time']);
             $selected = $all->whereIn('id', $slotIds);
@@ -404,10 +406,15 @@ class BookingController extends Controller
                     'transaction_id'    => $data['transaction_id'],
                     'screenshot_path'   => $screenshotPath,
                 ]);
+
+                // 🧾 prothom booking er code — voucher page ei code diye sob slot (group) dekhabe
+                $voucherCode ??= $code;
             }
         });
 
-        return back()->with('success', 'Booking submitted successfully! Please wait for admin confirmation.');
+        return back()
+            ->with('success', 'Booking submitted successfully! Please wait for admin confirmation.')
+            ->with('voucher_code', $voucherCode);
     }
 
     public function updateStatus(Request $request, Booking $booking)

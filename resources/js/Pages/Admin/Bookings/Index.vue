@@ -531,6 +531,7 @@ function statTone(card, active) {
                                     <dt class="text-[11px] uppercase tracking-wider text-stone-500 sm:text-xs dark:text-slate-400">Booking code</dt>
                                     <dd class="mt-1 flex items-center gap-1.5">
                                         <span class="font-mono text-stone-800 dark:text-white">{{ booking.booking_code }}</span>
+                                        <a :href="`/voucher/${booking.booking_code}`" target="_blank" rel="noopener" class="rounded-md px-1.5 py-0.5 text-xs font-medium text-sky-600 transition hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-slate-700">Voucher</a>
                                         <button
                                             type="button"
                                             @click="copy(booking.booking_code, `code-${booking.id}`)"

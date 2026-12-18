@@ -36,6 +36,12 @@ Route::post('/booking/quick', [AdminBookingController::class, 'store'])
 Route::post('/slots/hold', [HomeController::class, 'holdSlots'])->name('slots.hold')->middleware('throttle:60,1');
 Route::post('/slots/release', [HomeController::class, 'releaseSlots'])->name('slots.release')->middleware('throttle:60,1');
 
+// 🧾 Booking voucher (print / PDF) — halka server-rendered page, Vue lage na
+Route::get('/voucher/{code}', [\App\Http\Controllers\VoucherController::class, 'show'])
+    ->where('code', 'BK-[A-Za-z0-9]{10}')
+    ->middleware('throttle:30,1')
+    ->name('voucher.show');
+
 Route::get('/booking-slots', [BookingController::class, 'index'])
     ->name('booking.index');
 

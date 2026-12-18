@@ -606,6 +606,7 @@ const paymentMethod  = ref('')
 const copied         = ref(false)
 const submitting     = ref(false)
 const bookingDone    = ref(false)
+const voucherCode    = ref('')   // 🧾 booking er por voucher page er jonno
 const errors         = ref({})
 const screenshotFile = ref(null)
 const form = ref({ name: '', phone: '', transaction_id: '' })
@@ -817,6 +818,7 @@ const resetForm = () => {
   selectedSportId.value = ''
   copied.value = false
   bookingDone.value = false
+  voucherCode.value = ''
 }
 
 // 🔒 Book e click korle age server e slot hold hobe. Hold na pele drawer khulbe na.
@@ -968,7 +970,8 @@ const submitBooking = () => {
     forceFormData: true,
     preserveScroll: true,
     preserveState: true,
-    onSuccess: () => {
+    onSuccess: (pg) => {
+      voucherCode.value = String(pg?.props?.voucher || '')
       bookingDone.value = true
       fetchSlots(currentDate.value)
     },
@@ -1765,6 +1768,30 @@ const submitBooking = () => {
             <p class="cf-pop cf-t-70 mt-2 text-sm leading-relaxed">
               Your booking will be confirmed after your payment is verified.
             </p>
+            <!-- 🧾 Voucher: print / PDF download -->
+            <div v-if="voucherCode" class="cf-pop mt-5 w-full max-w-sm rounded-md border border-dashed border-current/30 p-4">
+              <p class="cf-t-60 text-xs font-semibold uppercase tracking-wider">Booking code</p>
+              <p class="cf-t mt-1 font-mono text-lg font-extrabold tracking-widest">{{ voucherCode }}</p>
+              <div class="mt-4 grid grid-cols-2 gap-2">
+                <a
+                  :href="'/voucher/' + voucherCode + '?print=1'"
+                  target="_blank"
+                  rel="noopener"
+                  class="cf-btn cf-btn-ink rounded-full px-3 py-2.5 text-center text-sm"
+                >
+                  Print Voucher
+                </a>
+                <a
+                  :href="'/voucher/' + voucherCode + '?download=1'"
+                  target="_blank"
+                  rel="noopener"
+                  class="cf-btn cf-btn-ink rounded-full px-3 py-2.5 text-center text-sm"
+                >
+                  Download PDF
+                </a>
+              </div>
+              <p class="cf-t-60 mt-3 text-[11px] leading-snug">Keep your booking code. Open the voucher link anytime to see your booking status.</p>
+            </div>
             <button
               type="button"
               @click="closeDrawer"

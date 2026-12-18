@@ -37,6 +37,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'footer' => fn () => Setting::footerData(),
             'settings' => fn () => Setting::allCached(),
+            // 🧾 booking er por voucher link er jonno (ekbar-i dekha jay)
+            'voucher'  => fn () => $request->session()->get('voucher_code'),
         ];
     }
 }
