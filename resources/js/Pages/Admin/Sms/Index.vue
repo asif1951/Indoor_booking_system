@@ -56,7 +56,7 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month:
 <template>
     <Head title="SMS Alerts" />
     <AuthenticatedLayout>
-        <div class="mx-auto max-w-3xl space-y-5 p-4 sm:p-6">
+        <div class="max-w-4xl space-y-5">
             <div>
                 <h1 class="text-2xl font-extrabold text-stone-900 dark:text-white">SMS Alerts</h1>
                 <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
