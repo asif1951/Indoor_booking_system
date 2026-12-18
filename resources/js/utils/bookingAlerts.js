@@ -88,25 +88,38 @@ export async function currentSubscription() {
     return reg ? reg.pushManager.getSubscription() : null
 }
 
-/** Permission chay, subscribe kore, server e save kore. */
+/**
+ * Permission chay, subscribe kore, server e save kore.
+ * Fail hole { ok:false, reason, step, detail } ferot dey — kon dhaape atkeche bojha jabe.
+ */
 export async function enablePush(vapidKey) {
-    const permission = await Notification.requestPermission()
-    if (permission !== 'granted') return { ok: false, reason: permission }
+    let step = 'permission'
+    try {
+        let permission = Notification.permission
+        if (permission === 'default') permission = await Notification.requestPermission()
+        if (permission === 'denied') return { ok: false, reason: 'denied', step }
+        if (permission !== 'granted') return { ok: false, reason: 'dismissed', step }
 
-    const reg = await navigator.serviceWorker.register('/sw.js')
-    await navigator.serviceWorker.ready
+        step = 'service-worker'
+        const reg = await navigator.serviceWorker.register('/sw.js')
+        await navigator.serviceWorker.ready
 
-    let sub = await reg.pushManager.getSubscription()
-    if (!sub) {
-        sub = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(vapidKey),
-        })
+        step = 'subscribe'
+        let sub = await reg.pushManager.getSubscription()
+        if (!sub) {
+            sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidKey),
+            })
+        }
+
+        step = 'save'
+        const res = await post('/admin/push/subscribe', sub.toJSON())
+        if (!res.ok) return { ok: false, reason: 'server', step, detail: 'HTTP ' + res.status }
+        return { ok: true }
+    } catch (e) {
+        return { ok: false, reason: 'error', step, detail: (e && e.name ? e.name : 'Error') + (e && e.message ? ': ' + String(e.message).slice(0, 80) : '') }
     }
-
-    const res = await post('/admin/push/subscribe', sub.toJSON())
-    if (!res.ok) return { ok: false, reason: 'server' }
-    return { ok: true }
 }
 
 export async function disablePush() {

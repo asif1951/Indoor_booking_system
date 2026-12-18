@@ -41,21 +41,22 @@ const detect = async () => {
 const turnOn = async () => {
     busy.value = true
     message.value = ''
-    try {
-        const r = await enablePush(props.vapidKey)
-        if (r.ok) {
-            state.value = 'on'
-            message.value = 'Alerts are on for this device.'
-        } else if (r.reason === 'denied') {
-            state.value = 'blocked'
-        } else {
-            message.value = 'Could not turn on alerts. Please try again.'
-        }
-    } catch (e) {
-        message.value = 'Could not turn on alerts on this browser.'
-    } finally {
-        busy.value = false
+    // user-gesture er moddhei permission chaite hobe, tai age unlock/permission, tarpor baki
+    const r = await enablePush(props.vapidKey)
+    if (r.ok) {
+        state.value = 'on'
+        message.value = 'Alerts are on for this device.'
+    } else if (r.reason === 'denied') {
+        state.value = 'blocked'
+    } else if (r.reason === 'dismissed') {
+        message.value =
+            'The permission popup was closed. Tap “Turn on alerts” again and choose Allow. If no popup appears, click the lock / bell icon next to the address bar → Notifications → Allow, then try again.'
+    } else if (r.reason === 'server') {
+        message.value = `Could not save this device (${r.detail}). Please reload the page and try again.`
+    } else {
+        message.value = `Could not turn on alerts [${r.step}: ${r.detail}]. On Brave, enable “Use Google services for push messaging” in Settings → Privacy.`
     }
+    busy.value = false
 }
 
 const turnOff = async () => {
