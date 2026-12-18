@@ -43,6 +43,7 @@ class IncomeController extends Controller
                 ->orderByDesc('income_date')->orderByDesc('id')
                 ->paginate($perPage)->withQueryString(),
 
+            'periods'   => fn () => $this->periods($request->input('day')),
             'summary'   => fn () => $this->summary($from, $to),
             'breakdown' => fn () => $this->breakdown($from, $to),
             'payments'  => fn () => $this->bookingStats($from, $to)['payments'],
@@ -86,6 +87,25 @@ class IncomeController extends Controller
         $data['source'] = IncomeCategory::whereKey($data['income_category_id'])->value('name');
 
         return $data;
+    }
+
+    /** Today / This Week / This Month / picked date: booking (confirmed) + other income */
+    private function periods(?string $day): array
+    {
+        $r = \App\Services\PeriodRanges::make($day);
+        $b = \App\Services\PeriodRanges::totals(Booking::where('status', 'confirmed'), 'booking_date', 'price', $r);
+        $o = \App\Services\PeriodRanges::totals(Income::query(), 'income_date', 'amount', $r);
+
+        $out = [];
+        foreach ($r as $k => [$from, $to]) {
+            $out[$k] = [
+                'from' => $from, 'to' => $to,
+                'total' => $b[$k]['total'] + $o[$k]['total'],
+                'count' => $b[$k]['count'] + $o[$k]['count'],
+            ];
+        }
+
+        return $out;
     }
 
     private function summary(string $from, string $to): array

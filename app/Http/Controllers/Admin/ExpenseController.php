@@ -90,6 +90,7 @@ class ExpenseController extends Controller
             'categories'    => $categories,
             'staff'         => $staff,
             'stats'         => $stats,
+            'periods'       => $this->periods($request->query('day')),
             'categoryStats' => $categoryStats,
             'filters'       => [
                 'search'      => $search,
@@ -99,6 +100,20 @@ class ExpenseController extends Controller
                 'per_page'    => $perPage,
             ],
         ]);
+    }
+
+    /** Today / This Week / This Month / picked date totals (backend) */
+    private function periods(?string $day): array
+    {
+        $r = \App\Services\PeriodRanges::make($day);
+        $t = \App\Services\PeriodRanges::totals(Expense::query(), 'expense_date', 'amount', $r);
+
+        $out = [];
+        foreach ($r as $k => [$from, $to]) {
+            $out[$k] = ['from' => $from, 'to' => $to] + $t[$k];
+        }
+
+        return $out;
     }
 
     public function store(Request $request)

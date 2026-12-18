@@ -2,10 +2,12 @@
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import PeriodTotals from '@/Components/PeriodTotals.vue'
 
 const props = defineProps({
     today:      { type: String, default: '' },
     filters:    { type: Object, default: () => ({ from: '', to: '', search: '', category_id: '', per_page: 15 }) },
+    periods:    { type: Object, default: () => ({}) },
     summary:    { type: Object, default: () => ({ total: 0, booking_total: 0, booking_count: 0, other_total: 0, other_count: 0 }) },
     breakdown:  { type: Array,  default: () => [] },
     payments:   { type: Array,  default: () => [] },
@@ -16,7 +18,7 @@ const props = defineProps({
 const page = usePage()
 
 // ⚡ Partial reload: shudhu dorkari prop gulo server theke ase (pura page na)
-const REFRESH = ['incomes', 'categories', 'summary', 'breakdown', 'payments', 'filters', 'flash']
+const REFRESH = ['incomes', 'categories', 'summary', 'periods', 'breakdown', 'payments', 'filters', 'flash']
 
 /* ---------- Tabs ---------- */
 const activeTab = ref('income')
@@ -417,6 +419,9 @@ function goToPage(url) {
 
                 <!-- ============ INCOME TAB ============ -->
                 <div v-if="activeTab === 'income'" class="space-y-5">
+
+                    <!-- Today / Week / Month / Pick a date (backend) -->
+                    <PeriodTotals :periods="periods" tone="emerald" />
 
                     <!-- Stats -->
                     <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3">

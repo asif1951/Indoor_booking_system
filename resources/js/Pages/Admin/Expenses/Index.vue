@@ -2,11 +2,13 @@
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import PeriodTotals from '@/Components/PeriodTotals.vue'
 
 const props = defineProps({
     expenses: Object,
     categories: Array,
     stats: Object,
+    periods: { type: Object, default: () => ({}) },
     categoryStats: Array,
     filters: Object,
     staff: { type: Array, default: () => [] },
@@ -435,6 +437,9 @@ function onReceiptChange(e) {
 
                 <!-- ============ EXPENSES TAB ============ -->
                 <div v-if="activeTab === 'expenses'" class="space-y-5">
+
+                    <!-- Today / Week / Month / Pick a date (backend) -->
+                    <PeriodTotals :periods="periods" tone="rose" noun="expense" />
 
                     <!-- Stats -->
                     <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3">
