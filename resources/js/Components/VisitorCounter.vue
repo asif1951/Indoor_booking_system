@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
     stats: { type: Object, default: () => ({ today: 0, week: 0, month: 0, year: 0, total: 0 }) },
@@ -70,46 +70,41 @@ onBeforeUnmount(() => {
 })
 
 const fmt = (n) => Number(n).toLocaleString('en-US')
-const live = computed(() => target('today') > 0)
 </script>
 
 <template>
-    <section id="visitors" ref="root" class="vc-wrap relative isolate overflow-hidden text-white" aria-label="Visitor counter">
-        <svg class="pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/[0.07]" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <line x1="600" y1="0" x2="600" y2="260" />
-            <circle cx="600" cy="130" r="80" />
-        </svg>
+    <section id="visitors" ref="root" class="vc-section" aria-label="Visitor counter">
+        <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+            <div class="vc-card mx-auto w-full max-w-md overflow-hidden rounded-lg">
+                <h2 class="vc-title px-5 py-4 text-center text-lg font-bold sm:text-xl">Visitor Counter</h2>
 
-        <div class="mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-12">
-            <div class="flex items-center justify-center gap-2.5 text-center sm:justify-start sm:text-left">
-                <span class="relative flex h-2.5 w-2.5">
-                    <span v-if="live" class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF6B1A] opacity-70"></span>
-                    <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#FF6B1A]"></span>
-                </span>
-                <h2 class="vc-display text-2xl font-black uppercase tracking-wide sm:text-3xl">Visitor Counter</h2>
-            </div>
-
-            <div class="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-                <div
-                    v-for="t in tiles"
-                    :key="t.key"
-                    class="vc-tile rounded-md px-4 py-4 sm:py-5"
-                    :class="[t.key === 'total' ? 'vc-tile-hot col-span-2 sm:col-span-1' : '']"
-                >
-                    <p class="text-[11px] font-bold uppercase tracking-[0.18em]" :class="t.key === 'total' ? 'text-[#0B1634]/70' : 'text-[#FF8A46]'">{{ t.label }}</p>
-                    <p class="vc-display mt-1.5 text-4xl font-black tabular-nums leading-none sm:text-5xl" :class="t.key === 'total' ? 'text-[#0B1634]' : 'text-white'">
-                        {{ fmt(shown[t.key]) }}
-                    </p>
-                </div>
+                <ul>
+                    <li
+                        v-for="t in tiles"
+                        :key="t.key"
+                        class="vc-row flex items-center justify-between gap-4 px-5 py-3.5 text-[15px] sm:py-4"
+                    >
+                        <span class="vc-label">{{ t.label }}</span>
+                        <span class="vc-num font-bold tabular-nums">{{ fmt(shown[t.key]) }}</span>
+                    </li>
+                </ul>
             </div>
         </div>
     </section>
 </template>
 
 <style scoped>
-.vc-wrap { background: #0b1634; border-top: 4px solid #ff6b1a; }
-.vc-display { font-family: 'Big Shoulders Display', 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.01em; }
-.vc-tile { background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.14); transition: transform 0.2s ease, border-color 0.2s ease; }
-.vc-tile:hover { transform: translateY(-2px); border-color: rgb(255 107 26 / 0.7); }
-.vc-tile-hot { background: #ff6b1a; border-color: #ff6b1a; }
+/* Simple + professional: safed card, majhe title, ek line e naam ar number (home page er palette) */
+.vc-section { background: rgb(var(--cf-bg, 238 241 248)); }
+.vc-card {
+    background: rgb(var(--cf-card, 255 255 255));
+    color: rgb(var(--cf-t, 11 22 52));
+    border: 1px solid rgb(var(--cf-line, 11 22 52) / 0.12);
+    border-top: 4px solid rgb(var(--cf-or, 255 107 26));
+    box-shadow: 0 10px 28px -18px rgb(11 22 52 / 0.4);
+}
+.vc-title { border-bottom: 1px solid rgb(var(--cf-line, 11 22 52) / 0.12); }
+.vc-row + .vc-row { border-top: 1px solid rgb(var(--cf-line, 11 22 52) / 0.1); }
+.vc-label { color: rgb(var(--cf-t, 11 22 52) / 0.75); }
+.vc-num { color: rgb(var(--cf-t, 11 22 52)); }
 </style>
