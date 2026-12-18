@@ -15,8 +15,25 @@ class Setting extends Model
      */
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget('footer_settings'));
-        static::deleted(fn () => Cache::forget('footer_settings'));
+        static::saved(fn () => self::flushCache());
+        static::deleted(fn () => self::flushCache());
+    }
+
+    /**
+     * Setting cache (footer + all settings) clear kore.
+     */
+    public static function flushCache(): void
+    {
+        Cache::forget('footer_settings');
+        Cache::forget('all_settings');
+    }
+
+    /**
+     * ⚡ Sob setting key => value (proti request e DB hit na kore 1 ghonta cache).
+     */
+    public static function allCached(): array
+    {
+        return Cache::remember('all_settings', 3600, fn () => static::pluck('value', 'key')->toArray());
     }
 
     /**

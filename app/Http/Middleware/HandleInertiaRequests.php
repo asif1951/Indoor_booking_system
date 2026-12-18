@@ -36,7 +36,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'footer' => fn () => Setting::footerData(),
-            'settings' => fn () => Setting::pluck('value', 'key')->toArray(),
+            'settings' => fn () => Setting::allCached(),
         ];
     }
 }

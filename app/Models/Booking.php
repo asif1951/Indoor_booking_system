@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class Booking extends Model
 {
@@ -21,6 +22,18 @@ class Booking extends Model
         'transaction_id',
         'screenshot_path',
     ];
+
+    protected static function booted(): void
+    {
+        $forget = function (Booking $b) {
+            $date = $b->booking_date?->toDateString();
+            if ($date) {
+                Cache::forget('home.bookings.v1:' . $date);
+            }
+        };
+        static::saved($forget);
+        static::deleted($forget);
+    }
 
     protected function casts(): array
     {

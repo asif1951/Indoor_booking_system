@@ -158,6 +158,9 @@ class SettingController extends Controller
             $put($r['key'], $r['value'] ?? '');
         }
 
+        // query-builder delete() model event fire kore na, tai cache nije clear kori
+        Setting::flushCache();
+
         return back()->with('success', 'Settings saved.');
     }
 }

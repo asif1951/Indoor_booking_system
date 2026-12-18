@@ -359,7 +359,7 @@ class BookingController extends Controller
             }
 
             // 3) Closed date kina
-            if (ClosedDate::whereDate('closed_date', $data['date'])->exists()) {
+            if (ClosedDate::where('closed_date', $data['date'])->exists()) {
                 throw ValidationException::withMessages([
                     'date' => 'এই তারিখে booking বন্ধ।',
                 ]);
@@ -367,7 +367,7 @@ class BookingController extends Controller
 
             // 4) Already booked kina (nijer slot + SAME ground er overlapping slot)
             $alreadyBooked = Booking::whereIn('recurring_slot_id', $overlapIds)
-                ->whereDate('booking_date', $data['date'])
+                ->where('booking_date', $data['date'])
                 ->whereIn('status', ['pending', 'confirmed'])
                 ->lockForUpdate()
                 ->exists();

@@ -268,30 +268,37 @@ class HomeController extends Controller
             ->get();
 
         // 🔒 Ei date er sob active booking (pending/confirmed) — MAATRO 1 ta query
-        $bookings = Booking::query()
-            ->join('recurring_slots', 'recurring_slots.id', '=', 'bookings.recurring_slot_id')
-            ->whereDate('bookings.booking_date', $date)
-            ->whereIn('bookings.status', ['pending', 'confirmed'])
-            // ⚡ location dile shudhu oi location er ground er booking dekhlei hobe
-            ->when($location !== '', fn ($q) => $q->whereIn('recurring_slots.ground_id', $groundIds))
-            ->orderByDesc('bookings.id')
-            ->get([
-                'bookings.recurring_slot_id',
-                'bookings.status',
-                'bookings.customer_name',
-                'recurring_slots.ground_id as slot_ground_id', // GROUND
-                'recurring_slots.start_time as slot_start',
-                'recurring_slots.end_time as slot_end',
-            ])
-            ->map(fn ($b) => [
-                'slot_id'   => (int) $b->recurring_slot_id,
-                'ground_id' => (int) $b->slot_ground_id, // GROUND
-                'start'     => $this->toMinutes($b->slot_start),
-                'end'       => $this->endMinutes($b->slot_start, $b->slot_end),
-                'status'    => $b->status,
-                'name'      => $b->customer_name,
-            ])
-            ->all();
+        // ⚡ Ei date er booking list 3 second cache (hajar user ekshathe dhukleo DB te 1 bar-i query jabe).
+        //    Booking hole/change hole Booking model nije ei cache muche dey. Final check booking er shomoy DB te-i hoy.
+        $allBookings = Cache::remember('home.bookings.v1:' . $date, 3, function () use ($date) {
+            return Booking::query()
+                ->join('recurring_slots', 'recurring_slots.id', '=', 'bookings.recurring_slot_id')
+                ->where('bookings.booking_date', $date)
+                ->whereIn('bookings.status', ['pending', 'confirmed'])
+                ->orderByDesc('bookings.id')
+                ->get([
+                    'bookings.recurring_slot_id',
+                    'bookings.status',
+                    'bookings.customer_name',
+                    'recurring_slots.ground_id as slot_ground_id', // GROUND
+                    'recurring_slots.start_time as slot_start',
+                    'recurring_slots.end_time as slot_end',
+                ])
+                ->map(fn ($b) => [
+                    'slot_id'   => (int) $b->recurring_slot_id,
+                    'ground_id' => (int) $b->slot_ground_id, // GROUND
+                    'start'     => $this->toMinutes($b->slot_start),
+                    'end'       => $this->endMinutes($b->slot_start, $b->slot_end),
+                    'status'    => $b->status,
+                    'name'      => $b->customer_name,
+                ])
+                ->all();
+        });
+
+        // LOCATION dile shudhu oi location er ground er booking
+        $bookings = $location !== ''
+            ? array_values(array_filter($allBookings, fn ($b) => in_array($b['ground_id'], array_map('intval', $groundIds), true)))
+            : $allBookings;
 
         return $slots
             ->map(function ($slot) use ($bookings, $isToday, $nowMin, $groundMap, $holds) {
@@ -422,7 +429,7 @@ class HomeController extends Controller
         $locations = $this->locationList($grounds);
         $location  = $this->resolveLocation($request->query('location', ''), $locations);
 
-        $closed = ClosedDate::whereDate('closed_date', $date)->exists();
+        $closed = ClosedDate::where('closed_date', $date)->exists();
 
         // ⚡ ekbar-i build, closed hole build-i kori na
         $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location, $this->holdToken($request));
@@ -473,7 +480,7 @@ class HomeController extends Controller
 
         $now    = Carbon::now('Asia/Dhaka');
         $date   = $request->query('date');
-        $closed = ClosedDate::whereDate('closed_date', $date)->exists();
+        $closed = ClosedDate::where('closed_date', $date)->exists();
 
         $grounds   = $this->activeGrounds();
         $locations = $this->locationList($grounds);

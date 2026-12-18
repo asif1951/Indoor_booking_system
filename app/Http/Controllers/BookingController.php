@@ -78,14 +78,14 @@ class BookingController extends Controller
 
         $date = $data['date'];
 
-        if (ClosedDate::whereDate('closed_date', $date)->exists()) {
+        if (ClosedDate::where('closed_date', $date)->exists()) {
             return response()->json(['closed' => true, 'slots' => []]);
         }
 
         // Booked slot gulor time range (sob sport) — 1 query
         $bookedRanges = Booking::query()
             ->join('recurring_slots', 'recurring_slots.id', '=', 'bookings.recurring_slot_id')
-            ->whereDate('bookings.booking_date', $date)
+            ->where('bookings.booking_date', $date)
             ->whereIn('bookings.status', ['pending', 'confirmed'])
             ->get(['recurring_slots.start_time as s', 'recurring_slots.end_time as e'])
             ->map(fn ($r) => [substr($r->s, 0, 8), substr($r->e, 0, 8)])
@@ -144,7 +144,7 @@ class BookingController extends Controller
                 ]);
             }
 
-            if (ClosedDate::whereDate('closed_date', $data['booking_date'])->exists()) {
+            if (ClosedDate::where('closed_date', $data['booking_date'])->exists()) {
                 throw ValidationException::withMessages([
                     'booking_date' => 'এই তারিখে booking বন্ধ।',
                 ]);
@@ -160,7 +160,7 @@ class BookingController extends Controller
             }
 
             $alreadyBooked = Booking::whereIn('recurring_slot_id', $overlapIds)
-                ->whereDate('booking_date', $data['booking_date'])
+                ->where('booking_date', $data['booking_date'])
                 ->whereIn('status', ['pending', 'confirmed'])
                 ->lockForUpdate()
                 ->exists();

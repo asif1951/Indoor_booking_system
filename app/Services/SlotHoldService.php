@@ -99,7 +99,7 @@ class SlotHoldService
             return $this->fail('You can only book slots from one ground at a time.');
         }
 
-        if (ClosedDate::whereDate('closed_date', $date)->exists()) {
+        if (ClosedDate::where('closed_date', $date)->exists()) {
             return $this->fail('Booking is closed on this date.');
         }
 
@@ -142,7 +142,7 @@ class SlotHoldService
 
         if (
             Booking::whereIn('recurring_slot_id', $overlapIds)
-                ->whereDate('booking_date', $date)
+                ->where('booking_date', $date)
                 ->whereIn('status', ['pending', 'confirmed'])
                 ->exists()
         ) {
