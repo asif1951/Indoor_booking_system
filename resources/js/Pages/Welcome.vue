@@ -3,8 +3,11 @@ import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vu
 import { Link, Head, router, usePage } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import PublicFooter from '@/Layouts/PublicFooter.vue'
+import VisitorCounter from '@/Components/VisitorCounter.vue'
 
 const props = defineProps({
+  visitorStats: { type: Object, default: () => ({ today: 0, week: 0, month: 0, year: 0, total: 0 }) },
+  hasLateSlots: { type: Boolean, default: false },
   today:          { type: String,  default: '' },
   selectedDate:   { type: String,  default: '' },
   closed:         { type: Boolean, default: false },
@@ -525,6 +528,15 @@ const resetToCurrentDate = () => {
   )
 }
 // ---------- /RELOAD ----------
+
+// 🌙 Late-night slot (12 AM – 6 AM) porer din er tarikhe thake — next day select korar hint
+const nextDateIso = computed(() => {
+  const [y, m, d] = String(currentDate.value || '').split('-').map(Number)
+  if (!y || !m || !d) return ''
+  const dt = new Date(y, m - 1, d + 1)
+  return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0')
+})
+const nextDateLabel = computed(() => (nextDateIso.value ? formatLabel(nextDateIso.value) : ''))
 
 const changeDate = (dateStr) => {
   if (!dateStr) return
@@ -1439,6 +1451,33 @@ const submitBooking = () => {
             </div>
           </div>
 
+          <!-- 🌙 Late-night slot note -->
+          <div
+            v-if="hasLateSlots && nextDateIso"
+            class="mb-6 flex flex-col gap-3 rounded-lg border-l-4 border-[#FF6B1A] bg-white/10 p-4 text-white sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5"
+            role="note"
+          >
+            <div class="flex min-w-0 items-start gap-3">
+              <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-2 border-[#FF6B1A] text-[#FF8A46]">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+              </span>
+              <p class="min-w-0 text-[13px] leading-relaxed text-white/90 sm:text-sm">
+                <strong class="font-extrabold text-white">Want 12 AM – 1 AM or 1 AM – 2 AM?</strong>
+                Late-night slots belong to the <strong class="font-bold text-[#FF8A46]">next day's date</strong>.
+                For example, to play 12 AM – 1 AM after your evening visit on {{ displayLabel || today }}, select
+                <strong class="font-bold text-white">{{ nextDateLabel }}</strong>.
+              </p>
+            </div>
+            <button
+              type="button"
+              @click="changeDate(nextDateIso)"
+              class="cf-btn cf-btn-or inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full px-5 py-2.5 text-[13px] sm:self-auto"
+            >
+              Select {{ nextDateLabel }}
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+            </button>
+          </div>
+
           <div v-if="loadingSlots" class="cf-state cf-loading rounded-2xl p-6 text-center text-sm text-white/80 min-[425px]:p-8 sm:p-10">
             Loading slots…
           </div>
@@ -1721,6 +1760,9 @@ const submitBooking = () => {
           </div>
         </div>
       </section>
+
+      <!-- ================= VISITOR COUNTER ================= -->
+      <VisitorCounter :stats="visitorStats" />
 
       <!-- ================= FOOTER ================= -->
       <PublicFooter />

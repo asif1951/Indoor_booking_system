@@ -1,0 +1,100 @@
+<?php
+
+namespace App\Services;
+
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Website visitor counter.
+ *  - ekta browser ekdin e ekbar gona hoy (cookie 'vd' = ajker date)
+ *  - bot / crawler gona hoy na
+ *  - DB write response pathanor PORE hoy, tai page speed e kono prabhab nai
+ *  - stats 30 second cache kora, table chhoto (din-e 1 row)
+ */
+class VisitorCounter
+{
+    private const COOKIE = 'vd';
+    private const BOT    = '/bot|crawl|spider|slurp|bing|facebookexternalhit|preview|monitor|uptime|curl|wget|python|httpclient|headless|lighthouse|pingdom/i';
+
+    public function record(Request $request): void
+    {
+        try {
+            if (! $request->isMethod('GET') || preg_match(self::BOT, (string) $request->userAgent())) {
+                return;
+            }
+
+            $now   = Carbon::now('Asia/Dhaka');
+            $today = $now->toDateString();
+
+            if ($request->cookie(self::COOKIE) === $today) {
+                return; // ajke already gona hoyeche
+            }
+
+            // aj raat 12 ta porjonto cookie thakbe
+            Cookie::queue(self::COOKIE, $today, max(1, $now->diffInMinutes($now->copy()->endOfDay())));
+
+            dispatch(function () use ($today) {
+                $ts = now();
+                DB::statement(
+                    'INSERT INTO visitor_days (visit_date, visits, created_at, updated_at) VALUES (?, 1, ?, ?)
+                     ON DUPLICATE KEY UPDATE visits = visits + 1, updated_at = VALUES(updated_at)',
+                    [$today, $ts, $ts]
+                );
+            })->afterResponse();
+        } catch (\Throwable $e) {
+            Log::warning('Visitor count failed: ' . $e->getMessage());
+        }
+    }
+
+    /** @return array{today:int,week:int,month:int,year:int,total:int,days:array<int,array{date:string,label:string,visits:int}>} */
+    public function stats(): array
+    {
+        return Cache::remember('visitor.stats.v1:' . Carbon::now('Asia/Dhaka')->toDateString(), 30, function () {
+            $now   = Carbon::now('Asia/Dhaka');
+            $today = $now->toDateString();
+
+            $r = DB::selectOne(
+                'SELECT
+                    COALESCE(SUM(CASE WHEN visit_date = ? THEN visits END), 0) AS today,
+                    COALESCE(SUM(CASE WHEN visit_date >= ? THEN visits END), 0) AS week,
+                    COALESCE(SUM(CASE WHEN visit_date >= ? THEN visits END), 0) AS month,
+                    COALESCE(SUM(CASE WHEN visit_date >= ? THEN visits END), 0) AS year,
+                    COALESCE(SUM(visits), 0) AS total
+                 FROM visitor_days',
+                [
+                    $today,
+                    $now->copy()->startOfWeek()->toDateString(),
+                    $now->copy()->startOfMonth()->toDateString(),
+                    $now->copy()->startOfYear()->toDateString(),
+                ]
+            );
+
+            // last 7 din (admin chart er jonno)
+            $from = $now->copy()->subDays(6)->toDateString();
+            $rows = DB::table('visitor_days')->where('visit_date', '>=', $from)->pluck('visits', 'visit_date');
+            $days = [];
+            for ($i = 6; $i >= 0; $i--) {
+                $d      = $now->copy()->subDays($i);
+                $days[] = [
+                    'date'   => $d->toDateString(),
+                    'label'  => $d->format('D'),
+                    'visits' => (int) ($rows[$d->toDateString()] ?? 0),
+                ];
+            }
+
+            return [
+                'today' => (int) $r->today,
+                'week'  => (int) $r->week,
+                'month' => (int) $r->month,
+                'year'  => (int) $r->year,
+                'total' => (int) $r->total,
+                'days'  => $days,
+            ];
+        });
+    }
+}

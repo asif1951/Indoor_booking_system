@@ -189,6 +189,9 @@ class DashboardController extends Controller
 
             'chart' => $chart,
 
+            // 👥 Website visitor counter (home page er footer er number gulo)
+            'visitors' => app(\App\Services\VisitorCounter::class)->stats(),
+
             'sportCounts' => $sportCounts,
 
             // ✅ NEW: Ground-wise bookings (Bookings by ground chart)

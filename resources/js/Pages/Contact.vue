@@ -158,152 +158,193 @@ const contacts = computed(() => {
   // Jar value nai, oi card dekhabe na
   return cards.filter((c) => c.value || c.lines.length)
 })
+
+// ---------- Hero image (settings), phone link, map ----------
+const heroUrl = computed(() => {
+  const raw = settings.value.hero_image || settings.value.hero_bg || ''
+  if (!raw) return ''
+  const str = String(raw)
+  if (/^(https?:)?\/\//.test(str) || str.startsWith('/') || str.startsWith('data:')) return str
+  return '/storage/' + str.replace(/^storage\//, '')
+})
+
+const firstPhone = computed(() => {
+  const list = parseJson(settings.value.contact_phones, [])
+  const first = (Array.isArray(list) ? list : []).find((p) => p && p.number)
+  const num = first ? first.number : settings.value.contact_phone || ''
+  return String(num).replace(/[^\d+]/g, '')
+})
+
+const mapUrl = computed(() => {
+  const u = String(settings.value.map_embed || '')
+  return /^https:\/\/(www\.google\.com\/maps|maps\.google\.com)\//.test(u) ? u : ''
+})
+
+// Phone -> tel:, Email -> mailto:
+const linkFor = (item, text) => {
+  if (item.title === 'Phone') {
+    const num = String(text).split(':').pop().replace(/[^\d+]/g, '')
+    return num ? 'tel:' + num : ''
+  }
+  if (item.title === 'Email' && text) return 'mailto:' + text
+  return ''
+}
 </script>
 
 <template>
   <PublicLayout title="Contact — Indoor Booking">
     <!-- Browser tab icon (favicon) = settings table er logo -->
-    <Head v-if="logoUrl">
-      <link head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
-      <link head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
+    <Head>
+      <link head-key="ct-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" />
+      <link v-if="logoUrl" head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
+      <link v-if="logoUrl" head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
     </Head>
 
-    <div class="relative overflow-hidden">
-      <!-- Ambient background glow -->
-      <div class="ct-glow pointer-events-none absolute left-1/2 top-0 h-56 w-72 -translate-x-1/2 rounded-full blur-3xl sm:h-72 sm:w-[36rem]"></div>
-      <div class="ct-glow pointer-events-none absolute -right-24 top-96 hidden h-64 w-64 rounded-full blur-3xl lg:block"></div>
+    <div class="ct-root ct-page">
+      <!-- ================= HERO ================= -->
+      <section class="ct-hero relative isolate overflow-hidden text-white">
+        <img
+          v-if="heroUrl"
+          :src="heroUrl"
+          alt=""
+          decoding="async"
+          fetchpriority="high"
+          class="absolute inset-0 -z-30 h-full w-full object-cover object-center"
+        />
+        <div class="ct-hero-tint absolute inset-0 -z-20"></div>
+        <div class="ct-blob ct-blob-a pointer-events-none absolute -left-24 top-1/3 -z-10 h-64 w-64 rounded-full"></div>
+        <div class="ct-blob ct-blob-b pointer-events-none absolute -right-20 bottom-0 -z-10 h-72 w-72 rounded-full"></div>
 
-      <div class="relative mx-auto max-w-4xl px-4 py-10 min-[425px]:px-5 sm:px-6 sm:py-16 min-[1440px]:max-w-5xl">
-        <!-- Page Header -->
-        <div class="ct-fade mb-9 text-center sm:mb-14">
-          <span class="ct-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] sm:px-4 sm:text-[11px] sm:tracking-[0.24em]">
-            <span class="relative flex h-2 w-2">
-              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
-              <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-            </span>
+        <!-- pitch markings -->
+        <svg class="pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/15" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="16" y="16" width="1168" height="368" />
+          <line x1="600" y1="16" x2="600" y2="384" />
+          <circle cx="600" cy="200" r="70" />
+          <circle cx="600" cy="200" r="5" fill="currentColor" />
+        </svg>
+
+        <div class="mx-auto max-w-6xl px-4 py-14 min-[425px]:px-5 sm:px-6 sm:py-20 lg:py-24">
+          <div class="ct-rise inline-flex items-center gap-2 rounded-full border border-white/40 px-3.5 py-1.5 text-[11px] font-semibold sm:text-[13px]">
+            <span class="h-2 w-2 rounded-full bg-[#FF6B1A]"></span>
             We're here to help
-          </span>
+          </div>
 
-          <h1 class="ct-title mt-4 text-3xl font-extrabold tracking-tight min-[425px]:text-4xl sm:mt-5 sm:text-5xl">
-            Contact
-            <span class="ct-grad-text">Us</span>
+          <h1 class="ct-rise ct-d1 ct-display mt-5 text-[2.6rem] font-black uppercase min-[375px]:text-5xl sm:mt-6 sm:text-7xl lg:text-8xl">
+            Get in
+            <span class="block text-[#FF6B1A]">Touch</span>
           </h1>
 
-          <div class="ct-rule mx-auto mt-4 h-[3px] w-14 rounded-full sm:mt-5 sm:w-16"></div>
-
-          <p class="ct-text mx-auto mt-4 max-w-xl text-sm leading-relaxed min-[425px]:text-base sm:mt-5 sm:text-lg">
-            Get in touch with us for any questions or support
+          <p class="ct-rise ct-d2 mt-5 max-w-xl text-sm leading-relaxed text-white/80 min-[425px]:text-[15px] sm:mt-6 sm:text-base">
+            Questions about a booking, pricing or the venue? Call us or drop a message — we're happy to help.
           </p>
+
+          <div class="ct-rise ct-d3 mt-7 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap sm:mt-9 sm:gap-4">
+            <a
+              v-if="firstPhone"
+              :href="'tel:' + firstPhone"
+              class="ct-btn ct-btn-or inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3 text-sm min-[480px]:w-auto sm:px-8 sm:py-3.5 sm:text-[15px]"
+            >
+              <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>
+              Call Now
+            </a>
+            <a
+              :href="slotsHref"
+              @click.prevent="goToSlots"
+              class="ct-btn ct-btn-glass inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3 text-sm min-[480px]:w-auto sm:px-8 sm:py-3.5 sm:text-[15px]"
+            >
+              Book a Slot
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+            </a>
+          </div>
+        </div>
+        <div class="ct-hero-edge"></div>
+      </section>
+
+      <!-- ================= CONTACT CARDS ================= -->
+      <section class="mx-auto max-w-6xl px-4 py-10 min-[425px]:px-5 sm:px-6 sm:py-16">
+        <div class="mb-6 sm:mb-9">
+          <p class="ct-or-text text-xs font-bold uppercase tracking-[0.2em]">Reach us</p>
+          <h2 class="ct-display mt-2 text-3xl font-black uppercase sm:text-5xl">Contact details</h2>
         </div>
 
-        <!-- Contact Cards -->
-        <div class="grid gap-3.5 sm:gap-5 md:grid-cols-2">
+        <div class="grid gap-4 sm:grid-cols-2 sm:gap-5">
           <div
             v-for="(item, i) in contacts"
             :key="item.title"
-            class="ct-card ct-fade group relative overflow-hidden rounded-2xl p-4 min-[425px]:p-5 sm:p-7"
-            :style="{ animationDelay: `${120 + i * 90}ms` }"
+            class="ct-card ct-rise group relative rounded-md p-5 sm:p-7"
+            :style="{ animationDelay: `${80 + i * 80}ms` }"
           >
-            <!-- top accent line -->
-            <div class="ct-card-line pointer-events-none absolute inset-x-0 top-0 h-[2px]"></div>
-
-            <div class="flex items-start gap-3 sm:gap-4">
-              <div
-                class="ct-chip flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-14 sm:w-14 sm:rounded-2xl"
-              >
-                <svg
-                  class="h-6 w-6 sm:h-7 sm:w-7"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke-width="1.7"
-                  stroke="currentColor"
-                >
-                  <path
-                    v-for="d in item.paths"
-                    :key="d"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    :d="d"
-                  />
+            <div class="flex items-start gap-4">
+              <div class="ct-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-md sm:h-14 sm:w-14">
+                <svg class="h-6 w-6 sm:h-7 sm:w-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                  <path v-for="d in item.paths" :key="d" stroke-linecap="round" stroke-linejoin="round" :d="d" />
                 </svg>
               </div>
 
               <div class="min-w-0 flex-1">
-                <h3 class="ct-muted text-[10px] font-bold uppercase tracking-[0.2em] sm:text-[11px] sm:tracking-[0.22em]">
-                  {{ item.title }}
-                </h3>
-                <p v-if="item.value" class="ct-title mt-1 break-words text-base font-semibold sm:mt-1.5 sm:text-lg">
-                  {{ item.value }}
-                </p>
-                <p
-                  v-for="(line, li) in item.lines"
-                  :key="li"
-                  class="ct-title break-words text-base font-semibold sm:text-lg"
-                  :class="li === 0 && !item.value ? 'mt-1 sm:mt-1.5' : 'mt-0.5'"
-                >
-                  {{ line }}
-                </p>
-                <p v-if="item.note" class="ct-muted mt-1.5 flex items-center gap-1.5 text-[11px] sm:text-xs">
-                  <span class="ct-dot h-1 w-1 shrink-0 rounded-full"></span>
-                  {{ item.note }}
-                </p>
+                <h3 class="ct-or-text text-[11px] font-bold uppercase tracking-[0.2em]">{{ item.title }}</h3>
+
+                <template v-if="item.value">
+                  <a v-if="linkFor(item, item.value)" :href="linkFor(item, item.value)" class="ct-link mt-1.5 block break-words text-lg font-bold sm:text-xl">{{ item.value }}</a>
+                  <p v-else class="mt-1.5 break-words text-lg font-bold sm:text-xl">{{ item.value }}</p>
+                </template>
+
+                <template v-for="(line, li) in item.lines" :key="li">
+                  <a v-if="linkFor(item, line)" :href="linkFor(item, line)" class="ct-link block break-words text-lg font-bold sm:text-xl" :class="li === 0 && !item.value ? 'mt-1.5' : 'mt-0.5'">{{ line }}</a>
+                  <p v-else class="break-words text-base font-bold sm:text-lg" :class="li === 0 && !item.value ? 'mt-1.5' : 'mt-0.5'">{{ line }}</p>
+                </template>
+
+                <p v-if="item.note" class="ct-muted mt-2 text-xs">{{ item.note }}</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Info Note -->
-        <div
-          class="ct-note ct-fade relative mt-6 flex gap-3 overflow-hidden rounded-2xl p-4 sm:mt-8 sm:gap-4 sm:p-6"
-          style="animation-delay: 520ms"
-        >
-          <div class="ct-note-bar absolute inset-y-0 left-0 w-1"></div>
-          <div class="ct-note-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10">
-            <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
-            </svg>
+        <!-- Quick help -->
+        <div class="ct-note mt-5 flex gap-3 rounded-md p-4 sm:mt-6 sm:gap-4 sm:p-6">
+          <div class="ct-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
+            <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" /></svg>
           </div>
-          <p class="ct-note-text min-w-0 text-[13px] leading-relaxed sm:text-sm">
-            <strong class="font-bold">Quick help:</strong>
-            For any booking-related issue, please call us directly.
-            Keep your booking code handy.
+          <p class="min-w-0 text-[13px] leading-relaxed sm:text-sm">
+            <strong class="font-extrabold">Quick help:</strong>
+            For any booking-related issue, please call us directly. Keep your booking code handy.
           </p>
         </div>
 
-        <!-- CTA Banner -->
-        <div
-          class="ct-banner ct-fade relative mt-6 overflow-hidden rounded-2xl px-5 py-8 text-center sm:mt-8 sm:rounded-3xl sm:px-10 sm:py-12"
-          style="animation-delay: 620ms"
-        >
-          <div class="ct-banner-orb pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full blur-2xl"></div>
-          <div class="ct-banner-orb pointer-events-none absolute -bottom-12 -right-8 h-44 w-44 rounded-full blur-2xl"></div>
-
-          <div class="relative">
-            <p class="ct-banner-text mb-4 text-sm font-medium min-[425px]:text-base sm:mb-5 sm:text-lg">
-              Or book directly:
-            </p>
-            <!-- Book a Slot → Home page er Available Time Slots section -->
-            <a
-              :href="slotsHref"
-              @click.prevent="goToSlots"
-              class="ct-btn group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 sm:gap-2.5 sm:px-7 sm:py-3.5"
-            >
-              Book a Slot
-              <svg
-                class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="2.5"
-                stroke="currentColor"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
-            </a>
-          </div>
+        <!-- Map (settings -> map_embed) -->
+        <div v-if="mapUrl" class="ct-card mt-5 overflow-hidden rounded-md sm:mt-6">
+          <iframe
+            :src="mapUrl"
+            title="Location map"
+            class="block h-64 w-full border-0 sm:h-80"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
         </div>
-      </div>
+      </section>
+
+      <!-- ================= CTA ================= -->
+      <section class="ct-cta relative isolate overflow-hidden text-white">
+        <svg class="pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/10" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="600" y1="0" x2="600" y2="300" />
+          <circle cx="600" cy="150" r="90" />
+        </svg>
+        <div class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-12 min-[425px]:px-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-16">
+          <div>
+            <h2 class="ct-display text-4xl font-black uppercase sm:text-6xl">Ready to <span class="text-[#FF6B1A]">play?</span></h2>
+            <p class="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">Pick a time and book instantly. Your slot is confirmed in seconds.</p>
+          </div>
+          <a
+            :href="slotsHref"
+            @click.prevent="goToSlots"
+            class="ct-btn ct-btn-or group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-8 py-3.5 text-[15px] sm:w-auto"
+          >
+            Book a Slot
+            <svg class="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+          </a>
+        </div>
+      </section>
     </div>
 
     <!-- Public Footer -->
@@ -312,220 +353,88 @@ const contacts = computed(() => {
 </template>
 
 <style>
-/* =========================================================
-   CONTACT PAGE THEME TOKENS
-   Light = default | Dark = html.dark OR system dark (html e .light na thakle)
-   ========================================================= */
+/* Contact page — home page er same palette (navy + orange) */
 :root {
-  --ct-title: #0f172a;
-  --ct-text: #475569;
-  --ct-muted: #64748b;
-  --ct-accent: #2563eb;
-  --ct-accent-grad: linear-gradient(90deg, #2563eb, #4f46e5);
-  --ct-glow: rgb(59 130 246 / 0.16);
-  --ct-pill-bg: rgb(37 99 235 / 0.08);
-  --ct-pill-fg: #1d4ed8;
-  --ct-pill-line: rgb(37 99 235 / 0.2);
-  --ct-card-bg: rgb(255 255 255 / 0.85);
-  --ct-card-line: rgb(226 232 240);
-  --ct-card-hover-line: rgb(59 130 246 / 0.45);
-  --ct-card-shadow: 0 10px 30px -18px rgb(15 23 42 / 0.25);
-  --ct-card-hover-shadow: 0 22px 45px -20px rgb(37 99 235 / 0.4);
-  --ct-chip-bg: linear-gradient(135deg, #2563eb, #4f46e5);
-  --ct-chip-fg: #ffffff;
-  --ct-chip-shadow: 0 10px 22px -8px rgb(37 99 235 / 0.55);
-  --ct-note-bg: rgb(239 246 255 / 0.9);
-  --ct-note-line: rgb(191 219 254);
-  --ct-note-fg: #1e40af;
-  --ct-note-icon-bg: rgb(37 99 235 / 0.12);
-  --ct-banner-bg: linear-gradient(135deg, #2563eb, #4f46e5 60%, #4338ca);
-  --ct-banner-line: transparent;
-  --ct-banner-shadow: 0 25px 50px -20px rgb(37 99 235 / 0.6);
-  --ct-banner-text: rgb(255 255 255 / 0.9);
-  --ct-banner-orb: rgb(255 255 255 / 0.22);
-  --ct-btn-bg: #ffffff;
-  --ct-btn-fg: #1d4ed8;
-  --ct-btn-shadow: 0 12px 25px -10px rgb(15 23 42 / 0.5);
+  color-scheme: light;
+  --ct-bg: 238 241 248;
+  --ct-court: 29 63 143;
+  --ct-t: 11 22 52;
+  --ct-card: 255 255 255;
+  --ct-line: 11 22 52;
+  --ct-or: 255 107 26;
+  --ct-or-text: 196 62 0;
 }
-
 :root.dark {
-  --ct-title: #f2efe6;
-  --ct-text: rgb(242 239 230 / 0.78);
-  --ct-muted: rgb(242 239 230 / 0.5);
-  --ct-accent: #f4c95d;
-  --ct-accent-grad: linear-gradient(90deg, #f4c95d, #e6b23a);
-  --ct-glow: rgb(244 201 93 / 0.1);
-  --ct-pill-bg: rgb(244 201 93 / 0.1);
-  --ct-pill-fg: #f4c95d;
-  --ct-pill-line: rgb(244 201 93 / 0.25);
-  --ct-card-bg: rgb(255 255 255 / 0.04);
-  --ct-card-line: rgb(255 255 255 / 0.1);
-  --ct-card-hover-line: rgb(244 201 93 / 0.45);
-  --ct-card-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.7);
-  --ct-card-hover-shadow: 0 22px 50px -20px rgb(244 201 93 / 0.25);
-  --ct-chip-bg: linear-gradient(135deg, #f4c95d, #e6b23a);
-  --ct-chip-fg: #04170f;
-  --ct-chip-shadow: 0 10px 22px -8px rgb(244 201 93 / 0.4);
-  --ct-note-bg: rgb(244 201 93 / 0.07);
-  --ct-note-line: rgb(244 201 93 / 0.25);
-  --ct-note-fg: rgb(242 239 230 / 0.88);
-  --ct-note-icon-bg: rgb(244 201 93 / 0.14);
-  --ct-banner-bg: linear-gradient(135deg, #062a20, #0a3a2c 60%, #062a20);
-  --ct-banner-line: rgb(244 201 93 / 0.3);
-  --ct-banner-shadow: 0 25px 60px -25px rgb(0 0 0 / 0.8), 0 0 40px -15px rgb(244 201 93 / 0.2);
-  --ct-banner-text: rgb(242 239 230 / 0.85);
-  --ct-banner-orb: rgb(244 201 93 / 0.16);
-  --ct-btn-bg: linear-gradient(to right, #f4c95d, #e6b23a);
-  --ct-btn-fg: #04170f;
-  --ct-btn-shadow: 0 12px 25px -10px rgb(244 201 93 / 0.5);
+  color-scheme: dark;
+  --ct-bg: 9 16 38;
+  --ct-court: 22 48 120;
+  --ct-t: 236 241 255;
+  --ct-card: 18 31 72;
+  --ct-line: 236 241 255;
+  --ct-or: 255 107 26;
+  --ct-or-text: 255 138 70;
 }
-
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-    --ct-title: #f2efe6;
-    --ct-text: rgb(242 239 230 / 0.78);
-    --ct-muted: rgb(242 239 230 / 0.5);
-    --ct-accent: #f4c95d;
-    --ct-accent-grad: linear-gradient(90deg, #f4c95d, #e6b23a);
-    --ct-glow: rgb(244 201 93 / 0.1);
-    --ct-pill-bg: rgb(244 201 93 / 0.1);
-    --ct-pill-fg: #f4c95d;
-    --ct-pill-line: rgb(244 201 93 / 0.25);
-    --ct-card-bg: rgb(255 255 255 / 0.04);
-    --ct-card-line: rgb(255 255 255 / 0.1);
-    --ct-card-hover-line: rgb(244 201 93 / 0.45);
-    --ct-card-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.7);
-    --ct-card-hover-shadow: 0 22px 50px -20px rgb(244 201 93 / 0.25);
-    --ct-chip-bg: linear-gradient(135deg, #f4c95d, #e6b23a);
-    --ct-chip-fg: #04170f;
-    --ct-chip-shadow: 0 10px 22px -8px rgb(244 201 93 / 0.4);
-    --ct-note-bg: rgb(244 201 93 / 0.07);
-    --ct-note-line: rgb(244 201 93 / 0.25);
-    --ct-note-fg: rgb(242 239 230 / 0.88);
-    --ct-note-icon-bg: rgb(244 201 93 / 0.14);
-    --ct-banner-bg: linear-gradient(135deg, #062a20, #0a3a2c 60%, #062a20);
-    --ct-banner-line: rgb(244 201 93 / 0.3);
-    --ct-banner-shadow: 0 25px 60px -25px rgb(0 0 0 / 0.8), 0 0 40px -15px rgb(244 201 93 / 0.2);
-    --ct-banner-text: rgb(242 239 230 / 0.85);
-    --ct-banner-orb: rgb(244 201 93 / 0.16);
-    --ct-btn-bg: linear-gradient(to right, #f4c95d, #e6b23a);
-    --ct-btn-fg: #04170f;
-    --ct-btn-shadow: 0 12px 25px -10px rgb(244 201 93 / 0.5);
+    color-scheme: dark;
+    --ct-bg: 9 16 38;
+    --ct-court: 22 48 120;
+    --ct-t: 236 241 255;
+    --ct-card: 18 31 72;
+    --ct-line: 236 241 255;
+    --ct-or: 255 107 26;
+    --ct-or-text: 255 138 70;
   }
 }
 
-/* =========================================================
-   CONTACT PAGE STYLES
-   ========================================================= */
-html .ct-title { color: var(--ct-title); }
-html .ct-text { color: var(--ct-text); }
-html .ct-muted { color: var(--ct-muted); }
-html .ct-glow { background: var(--ct-glow); }
+.ct-root { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; overflow-x: hidden; }
+.ct-display { font-family: 'Big Shoulders Display', 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; line-height: 0.95; letter-spacing: 0.005em; }
+.ct-page { background: rgb(var(--ct-bg)); color: rgb(var(--ct-t)); }
+.ct-or-text { color: rgb(var(--ct-or-text)); }
+.ct-muted { color: rgb(var(--ct-t) / 0.6); }
 
-html .ct-grad-text {
-  background-image: var(--ct-accent-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.ct-hero { background: rgb(29 63 143); }
+.ct-hero-tint { background: linear-gradient(100deg, rgb(20 46 118 / 0.86) 0%, rgb(29 63 143 / 0.62) 60%, rgb(29 63 143 / 0.4) 100%); }
+:root.dark .ct-hero-tint { background: linear-gradient(100deg, rgb(9 20 56 / 0.9) 0%, rgb(14 34 92 / 0.7) 60%, rgb(14 34 92 / 0.5) 100%); }
+.ct-hero-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, rgb(255 107 26 / 0.2), rgb(255 107 26), rgb(255 107 26 / 0.9)); }
+.ct-blob { background: radial-gradient(circle, rgb(255 107 26 / 0.35), transparent 70%); animation: ct-drift 9s ease-in-out infinite alternate; }
+.ct-blob-b { background: radial-gradient(circle, rgb(120 170 255 / 0.3), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
+@keyframes ct-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(24px, -18px, 0) scale(1.12); } }
+
+.ct-card {
+  background: rgb(var(--ct-card));
+  border: 1px solid rgb(var(--ct-line) / 0.12);
+  border-top: 4px solid rgb(var(--ct-or));
+  box-shadow: 0 10px 30px -18px rgb(11 22 52 / 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
+.ct-card:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -16px rgb(11 22 52 / 0.45); }
+.ct-icon { color: rgb(var(--ct-or-text)); border: 2px solid rgb(var(--ct-or)); transition: background-color 0.25s ease, color 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ct-card:hover .ct-icon { background: rgb(var(--ct-or)); color: #0B1634; transform: rotate(-6deg) scale(1.06); }
+.ct-link { color: inherit; text-decoration: none; transition: color 0.2s ease; }
+.ct-link:hover { color: rgb(var(--ct-or-text)); }
 
-html .ct-rule { background: var(--ct-accent-grad); }
-html .ct-dot { background: var(--ct-accent); }
+.ct-note { background: rgb(var(--ct-or) / 0.12); border-left: 4px solid rgb(var(--ct-or)); }
 
-html .ct-pill {
-  background: var(--ct-pill-bg);
-  color: var(--ct-pill-fg);
-  box-shadow: inset 0 0 0 1px var(--ct-pill-line);
-}
+.ct-cta { background: rgb(var(--ct-court)); }
 
-/* Cards */
-html .ct-card {
-  background: var(--ct-card-bg);
-  border: 1px solid var(--ct-card-line);
-  box-shadow: var(--ct-card-shadow);
-  backdrop-filter: blur(10px);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-}
+.ct-btn { font-weight: 800; transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease; }
+.ct-btn:hover { transform: translateY(-2px); }
+.ct-btn:active { transform: translateY(0); }
+.ct-btn:focus-visible { outline: 3px solid rgb(var(--ct-or)); outline-offset: 3px; }
+.ct-btn-or { background: rgb(var(--ct-or)); color: #0B1634; }
+.ct-btn-or:hover { background: #FF8240; }
+.ct-btn-glass { border: 2px solid rgb(255 255 255 / 0.55); color: #fff; background: rgb(255 255 255 / 0.12); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.ct-btn-glass:hover { background: #fff; color: #0B1634; }
 
-html .ct-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--ct-card-hover-line);
-  box-shadow: var(--ct-card-hover-shadow);
-}
-
-html .ct-card-line {
-  background: linear-gradient(90deg, transparent, var(--ct-accent), transparent);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-html .ct-card:hover .ct-card-line { opacity: 0.9; }
-
-html .ct-chip {
-  background: var(--ct-chip-bg);
-  color: var(--ct-chip-fg);
-  box-shadow: var(--ct-chip-shadow);
-}
-
-/* Note */
-html .ct-note {
-  background: var(--ct-note-bg);
-  border: 1px solid var(--ct-note-line);
-}
-
-html .ct-note-bar { background: var(--ct-accent-grad); }
-html .ct-note-text { color: var(--ct-note-fg); }
-
-html .ct-note-icon {
-  background: var(--ct-note-icon-bg);
-  color: var(--ct-accent);
-}
-
-/* CTA banner */
-html .ct-banner {
-  background: var(--ct-banner-bg);
-  border: 1px solid var(--ct-banner-line);
-  box-shadow: var(--ct-banner-shadow);
-}
-
-html .ct-banner-orb { background: var(--ct-banner-orb); }
-html .ct-banner-text { color: var(--ct-banner-text); }
-
-html .ct-btn {
-  background: var(--ct-btn-bg);
-  color: var(--ct-btn-fg);
-  box-shadow: var(--ct-btn-shadow);
-}
-
-html .ct-btn:hover { filter: brightness(1.05); }
-
-/* Entrance animation */
-@keyframes ct-fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-html .ct-fade {
-  opacity: 0;
-  animation: ct-fade-up 0.6s ease-out forwards;
-}
-
-/* Speed: mobile e backdrop-filter off (scroll smooth hoy), glow GPU te */
-html .ct-glow { will-change: transform; }
-
-@media (max-width: 767px) {
-  html .ct-card { backdrop-filter: none; }
-}
+@keyframes ct-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.ct-rise { animation: ct-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ct-d1 { animation-delay: 0.08s; }
+.ct-d2 { animation-delay: 0.2s; }
+.ct-d3 { animation-delay: 0.32s; }
 
 @media (prefers-reduced-motion: reduce) {
-  html .ct-fade {
-    animation: none;
-    opacity: 1;
-  }
-
-  html .ct-card,
-  html .ct-card-line {
-    transition: none;
-  }
+  .ct-rise, .ct-blob { animation: none !important; }
+  .ct-card, .ct-btn, .ct-icon { transition: none !important; }
 }
 </style>

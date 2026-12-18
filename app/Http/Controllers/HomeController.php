@@ -414,6 +414,10 @@ class HomeController extends Controller
      */
     public function index(Request $request)
     {
+        // 👥 visitor counter (response er pore DB write, tai speed e prabhab nai)
+        $visitors = app(\App\Services\VisitorCounter::class);
+        $visitors->record($request);
+
         $now   = Carbon::now('Asia/Dhaka');
         $today = $now->toDateString();
 
@@ -465,6 +469,13 @@ class HomeController extends Controller
                                     ->get(['id', 'name'])),
             // GROUND: active ground list (sort order onujayi) + location + players
             'grounds'        => $grounds,
+
+            // 👥 footer er visitor counter (30s cache)
+            'visitorStats'   => fn () => $visitors->stats(),
+
+            // 🌙 Raat 12 ta – bhor 6 ta er slot ache kina (next-day note dekhanor jonno)
+            'hasLateSlots'   => $this->remember('home.late.v1', fn () => \App\Models\RecurringSlot::where('is_active', true)
+                                    ->where('start_time', '<', '06:00:00')->exists()),
         ]);
     }
 

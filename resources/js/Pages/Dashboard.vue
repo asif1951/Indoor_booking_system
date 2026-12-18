@@ -15,7 +15,17 @@ const props = defineProps({
     sportCounts:       { type: Array, default: () => [] },
     groundCounts:      { type: Array, default: () => [] },   // ✅ NEW: [{ ground_id, name, total, pending, confirmed }]
     expenseByCategory: { type: Array, default: () => [] },
+    visitors:          { type: Object, default: () => ({ today: 0, week: 0, month: 0, year: 0, total: 0, days: [] }) },
 });
+
+const visitorTiles = [
+    { key: 'today', label: 'Today' },
+    { key: 'week', label: 'This Week' },
+    { key: 'month', label: 'This Month' },
+    { key: 'year', label: 'This Year' },
+    { key: 'total', label: 'Total' },
+];
+const visitorMax = computed(() => Math.max(1, ...(props.visitors?.days || []).map((d) => d.visits)));
 
 const ranges = [
     { key: 'today', label: 'Today' },
@@ -387,6 +397,46 @@ const payTotal = computed(
                             <p class="mt-1 break-words text-2xl font-bold" :class="periodStats.allTimeProfit >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-red-600 dark:text-red-400'">
                                 {{ taka(periodStats.allTimeProfit) }}
                             </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ WEBSITE VISITORS ============ -->
+                <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 sm:text-lg dark:text-white">Website visitors</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Home page visitors (one count per person per day)</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Live
+                        </span>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                        <div
+                            v-for="t in visitorTiles"
+                            :key="t.key"
+                            class="rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4 dark:border-slate-700 dark:bg-slate-900/40"
+                            :class="t.key === 'total' ? 'col-span-2 sm:col-span-1' : ''"
+                        >
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ t.label }}</p>
+                            <p class="mt-1 text-2xl font-extrabold tabular-nums text-slate-800 sm:text-3xl dark:text-white">{{ (visitors[t.key] || 0).toLocaleString('en-US') }}</p>
+                        </div>
+                    </div>
+
+                    <div v-if="visitors.days && visitors.days.length" class="mt-5">
+                        <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Last 7 days</p>
+                        <div class="flex h-24 items-end gap-2 sm:h-28 sm:gap-3">
+                            <div v-for="d in visitors.days" :key="d.date" class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                                <span class="text-[10px] font-bold tabular-nums text-slate-600 dark:text-slate-300">{{ d.visits }}</span>
+                                <div
+                                    class="w-full rounded-t-md bg-gradient-to-t from-blue-600 to-blue-400"
+                                    :style="{ height: Math.max(4, (d.visits / visitorMax) * 100) + '%' }"
+                                    :title="d.date + ': ' + d.visits"
+                                ></div>
+                                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{{ d.label }}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
