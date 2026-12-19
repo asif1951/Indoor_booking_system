@@ -499,20 +499,6 @@ function statTone(card, active) {
                                 </div>
 
                                 <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
-                                    <span
-                                        v-if="groundName(booking)"
-                                        class="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
-                                    >
-                                        <span aria-hidden="true">📍</span>
-                                        {{ groundName(booking) }}
-                                    </span>
-                                    <span
-                                        v-if="sportName(booking)"
-                                        class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
-                                    >
-                                        <span aria-hidden="true">{{ sportIcon(sportName(booking)) }}</span>
-                                        {{ sportName(booking) }}
-                                    </span>
                                     <p
                                         class="text-[15px] font-bold tabular-nums"
                                         :class="booking.status === 'cancelled'
@@ -527,171 +513,109 @@ function statTone(card, active) {
                                 </div>
                             </div>
 
-                            <!-- Details -->
-                            <dl class="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-3 text-[12.5px] sm:grid-cols-3 lg:grid-cols-6">
-                                <div>
-                                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Booking code</dt>
-                                    <dd class="mt-1 flex items-center gap-1.5">
-                                        <span class="font-mono text-stone-800 dark:text-white">{{ booking.booking_code }}</span>
-                                        <a :href="`/voucher/${booking.booking_code}`" target="_blank" rel="noopener" class="rounded-md px-1.5 py-0.5 text-[11px] font-medium text-sky-600 transition hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-slate-700">Voucher</a>
-                                        <button
-                                            type="button"
-                                            @click="copy(booking.booking_code, `code-${booking.id}`)"
-                                            class="rounded-md px-1.5 py-0.5 text-[11px] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                                            :class="copiedKey === `code-${booking.id}`
-                                                ? 'text-emerald-600 dark:text-emerald-400'
-                                                : 'text-stone-500 hover:bg-amber-50 dark:text-slate-400 dark:hover:bg-slate-700'"
-                                        >
-                                            {{ copiedKey === `code-${booking.id}` ? 'Copied' : 'Copy' }}
-                                        </button>
-                                    </dd>
-                                </div>
+                            <!-- Meta: ground · sport · date · time -->
+                            <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-stone-600 dark:text-slate-300">
+                                <span v-if="groundName(booking)" class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+                                    <span aria-hidden="true">📍</span>{{ groundName(booking) }}
+                                </span>
+                                <span v-if="sportName(booking)" class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
+                                    <span aria-hidden="true">{{ sportIcon(sportName(booking)) }}</span>{{ sportName(booking) }}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 font-medium">
+                                    <svg class="h-3.5 w-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>
+                                    {{ formatDate(booking.booking_date) }}
+                                </span>
+                                <span v-if="booking.slot" class="inline-flex items-center gap-1.5 font-medium">
+                                    <svg class="h-3.5 w-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" /></svg>
+                                    {{ formatTime(rangeStart(booking)) }} – {{ formatTime(rangeEnd(booking)) }}
+                                    <span v-if="hoursLabel(booking)" class="rounded-full bg-stone-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-stone-600 dark:bg-slate-700 dark:text-slate-300">{{ hoursLabel(booking) }}</span>
+                                </span>
+                            </div>
 
-                                <div>
-                                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Ground</dt>
-                                    <dd class="mt-1 font-medium text-stone-800 dark:text-white">
-                                        <template v-if="groundName(booking)">
-                                            <span aria-hidden="true">📍</span>
-                                            {{ groundName(booking) }}
-                                        </template>
-                                        <span v-else class="text-stone-400 dark:text-slate-500">—</span>
-                                    </dd>
-                                </div>
-
-                                <div>
-                                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Sport</dt>
-                                    <dd class="mt-1 font-medium text-stone-800 dark:text-white">
-                                        <template v-if="sportName(booking)">
-                                            <span aria-hidden="true">{{ sportIcon(sportName(booking)) }}</span>
-                                            {{ sportName(booking) }}
-                                        </template>
-                                        <span v-else class="text-stone-400 dark:text-slate-500">—</span>
-                                    </dd>
-                                </div>
-
-                                <div>
-                                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Date</dt>
-                                    <dd class="mt-1 font-medium text-stone-800 dark:text-white">{{ formatDate(booking.booking_date) }}</dd>
-                                </div>
-
-                                <div v-if="booking.slot">
-                                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Time slot</dt>
-                                    <dd class="mt-1 font-medium text-stone-800 dark:text-white">
-                                        {{ formatTime(rangeStart(booking)) }} – {{ formatTime(rangeEnd(booking)) }}
-                                        <span
-                                            v-if="hoursLabel(booking)"
-                                            class="ml-1 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
-                                        >
-                                            {{ hoursLabel(booking) }}
+                            <!-- Info strip -->
+                            <div class="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-stone-200 bg-stone-200 text-[12.5px] lg:grid-cols-4 dark:border-slate-700 dark:bg-slate-700">
+                                <div class="min-w-0 bg-white px-3 py-2 dark:bg-slate-800">
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Booking code</p>
+                                    <p class="mt-0.5 flex flex-wrap items-center gap-x-2">
+                                        <span class="font-mono font-semibold text-stone-800 dark:text-white">{{ booking.booking_code }}</span>
+                                        <span class="flex items-center gap-1 text-[11px] font-medium">
+                                            <a :href="`/voucher/${booking.booking_code}`" target="_blank" rel="noopener" class="text-sky-600 hover:underline dark:text-sky-400">Voucher</a>
+                                            <span class="text-stone-300">·</span>
+                                            <button type="button" @click="copy(booking.booking_code, `code-${booking.id}`)" class="hover:underline" :class="copiedKey === `code-${booking.id}` ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-500 dark:text-slate-400'">{{ copiedKey === `code-${booking.id}` ? 'Copied' : 'Copy' }}</button>
                                         </span>
-                                    </dd>
+                                    </p>
                                 </div>
 
-                                <div v-if="dueOf(booking) > 0 && booking.status !== 'cancelled'">
-                                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Paid / Due</dt>
-                                    <dd class="mt-1 font-semibold">
-                                        <span class="text-emerald-600 dark:text-emerald-400">৳{{ formatPrice(paidOf(booking)) }}</span>
-                                        <span class="text-stone-400"> / </span>
-                                        <span class="text-rose-600 dark:text-rose-400">৳{{ formatPrice(dueOf(booking)) }} due</span>
-                                    </dd>
-                                </div>
-
-                                <div>
-                                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Payment method</dt>
-                                    <dd class="mt-1">
-                                        <span
-                                            v-if="booking.payment_method"
-                                            class="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize"
-                                            :class="paymentBadge(booking.payment_method)"
-                                        >
-                                            {{ booking.payment_method }}
-                                        </span>
-                                        <span v-else class="text-stone-400 dark:text-slate-500">—</span>
-                                    </dd>
-                                </div>
-                            </dl>
-
-                            <!-- Payment proof panel -->
-                            <div class="mt-3.5 flex flex-col gap-3 rounded-xl border border-amber-100 bg-amber-50/60 p-3 sm:flex-row sm:items-center dark:border-slate-700 dark:bg-slate-900/40">
-                                <button
-                                    v-if="booking.screenshot_path"
-                                    type="button"
-                                    @click="previewImage = `/storage/${booking.screenshot_path}`"
-                                    class="group relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-600"
-                                    aria-label="View payment screenshot"
-                                >
-                                    <img
-                                        :src="`/storage/${booking.screenshot_path}`"
-                                        alt="Payment screenshot"
-                                        class="h-full w-full object-cover transition group-hover:scale-105 motion-reduce:transition-none"
-                                        loading="lazy"
-                                    />
-                                    <span class="absolute inset-0 flex items-center justify-center bg-stone-900/0 text-xs font-medium text-white opacity-0 transition group-hover:bg-stone-900/50 group-hover:opacity-100">
-                                        View
-                                    </span>
-                                </button>
-                                <div
-                                    v-else
-                                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-amber-300 text-center text-[11px] leading-tight text-stone-400 dark:border-slate-600 dark:text-slate-500"
-                                >
-                                    No<br />proof
-                                </div>
-
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Transaction ID</p>
-                                    <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                                        <template v-if="booking.transaction_id">
-                                            <span class="break-all rounded-md bg-white px-2 py-1 font-mono text-[12.5px] font-semibold text-stone-800 ring-1 ring-amber-200 dark:bg-slate-800 dark:text-sky-200 dark:ring-slate-600">
-                                                {{ booking.transaction_id }}
+                                <div class="min-w-0 bg-white px-3 py-2 dark:bg-slate-800">
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Payment</p>
+                                    <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                        <span v-if="booking.payment_method" class="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize" :class="paymentBadge(booking.payment_method)">{{ booking.payment_method }}</span>
+                                        <span v-else class="text-stone-400">—</span>
+                                        <template v-if="booking.status !== 'cancelled'">
+                                            <span v-if="dueOf(booking) > 0" class="font-semibold">
+                                                <span class="text-emerald-600 dark:text-emerald-400">৳{{ formatPrice(paidOf(booking)) }}</span>
+                                                <span class="text-stone-400"> / </span>
+                                                <span class="text-rose-600 dark:text-rose-400">৳{{ formatPrice(dueOf(booking)) }} due</span>
                                             </span>
-                                            <button
-                                                type="button"
-                                                @click="copy(booking.transaction_id, `trx-${booking.id}`)"
-                                                class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                                                :class="copiedKey === `trx-${booking.id}`
-                                                    ? 'text-emerald-600 dark:text-emerald-400'
-                                                    : 'text-stone-500 hover:bg-amber-100 dark:text-slate-400 dark:hover:bg-slate-700'"
-                                            >
-                                                {{ copiedKey === `trx-${booking.id}` ? 'Copied' : 'Copy' }}
-                                            </button>
+                                            <span v-else class="font-semibold text-emerald-600 dark:text-emerald-400">Paid in full</span>
                                         </template>
-                                        <span v-else class="text-[12.5px] text-stone-400 dark:text-slate-500">Not provided</span>
-                                    </div>
+                                    </p>
+                                </div>
+
+                                <div class="min-w-0 bg-white px-3 py-2 dark:bg-slate-800">
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Transaction ID</p>
+                                    <p class="mt-0.5 flex items-center gap-2">
+                                        <template v-if="booking.transaction_id">
+                                            <span class="min-w-0 break-all font-mono font-semibold text-stone-800 dark:text-sky-200">{{ booking.transaction_id }}</span>
+                                            <button type="button" @click="copy(booking.transaction_id, `trx-${booking.id}`)" class="shrink-0 text-[11px] font-medium hover:underline" :class="copiedKey === `trx-${booking.id}` ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-500 dark:text-slate-400'">{{ copiedKey === `trx-${booking.id}` ? 'Copied' : 'Copy' }}</button>
+                                        </template>
+                                        <span v-else class="text-stone-400 dark:text-slate-500">Not provided</span>
+                                    </p>
+                                </div>
+
+                                <div class="min-w-0 bg-white px-3 py-2 dark:bg-slate-800">
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Payment proof</p>
+                                    <p class="mt-0.5">
+                                        <button v-if="booking.screenshot_path" type="button" @click="previewImage = `/storage/${booking.screenshot_path}`" class="inline-flex items-center gap-2 text-sky-600 hover:underline dark:text-sky-400" aria-label="View payment screenshot">
+                                            <img :src="`/storage/${booking.screenshot_path}`" alt="" class="h-7 w-7 rounded object-cover ring-1 ring-stone-200 dark:ring-slate-600" loading="lazy" />
+                                            <span class="font-medium">View</span>
+                                        </button>
+                                        <span v-else class="text-stone-400 dark:text-slate-500">No proof</span>
+                                    </p>
                                 </div>
                             </div>
 
                             <!-- Actions -->
                             <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
-                                <button
-                                    v-if="booking.status === 'pending'"
-                                    type="button"
-                                    :disabled="updatingId === booking.id"
-                                    @click="updateStatus(booking, 'confirmed')"
-                                    class="rounded-lg bg-emerald-600 px-3 py-1.5 text-[13px] font-medium text-white shadow-md shadow-emerald-600/30 transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-800"
-                                >
-                                    Confirm
-                                </button>
-                                <button
-                                    v-if="booking.status !== 'cancelled'"
-                                    type="button"
-                                    :disabled="updatingId === booking.id"
-                                    @click="updateStatus(booking, 'cancelled')"
-                                    class="rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/30 dark:bg-transparent dark:text-rose-400 dark:hover:bg-rose-500/10"
-                                >
-                                    Cancel
-                                </button>
-
                                 <select
                                     :value="booking.status"
                                     :disabled="updatingId === booking.id"
                                     @change="changeStatus(booking, $event)"
                                     aria-label="Change status"
-                                    class="rounded-lg border-amber-200 bg-white py-2 pl-3 pr-8 text-sm text-stone-700 focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                                    class="rounded-lg border-stone-200 bg-white py-1.5 pl-3 pr-8 text-[13px] text-stone-700 focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200"
                                 >
                                     <option value="pending">Pending</option>
                                     <option value="confirmed">Confirmed</option>
                                     <option value="cancelled">Cancelled</option>
                                 </select>
+                                <button
+                                    v-if="booking.status !== 'cancelled'"
+                                    type="button"
+                                    :disabled="updatingId === booking.id"
+                                    @click="updateStatus(booking, 'cancelled')"
+                                    class="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-[13px] font-medium text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/30 dark:bg-transparent dark:text-rose-400 dark:hover:bg-rose-500/10"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    v-if="booking.status === 'pending'"
+                                    type="button"
+                                    :disabled="updatingId === booking.id"
+                                    @click="updateStatus(booking, 'confirmed')"
+                                    class="rounded-lg bg-emerald-600 px-4 py-1.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-800"
+                                >
+                                    Confirm
+                                </button>
                             </div>
                         </div>
                     </article>
