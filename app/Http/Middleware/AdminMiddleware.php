@@ -14,6 +14,7 @@ class AdminMiddleware
      */
     public const MANAGER_ROUTES = [
         'admin.dashboard',
+        'admin.account.password.edit', 'admin.account.password.update',
         'admin.bookings.index', 'admin.bookings.pending-count', 'admin.bookings.status',
         'admin.book-slot.create', 'admin.book-slot.store', 'admin.book-slot.check',
         'admin.dues.index', 'admin.dues.collect',

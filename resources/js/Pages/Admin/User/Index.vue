@@ -152,6 +152,14 @@ function remove(user) {
                                         Edit
                                     </button>
                                     <button
+                                        v-if="u.can_edit && !u.is_me"
+                                        type="button"
+                                        @click="openEdit(u)"
+                                        class="rounded-md px-2 py-1 text-xs font-semibold text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-slate-700"
+                                    >
+                                        Reset password
+                                    </button>
+                                    <button
                                         v-if="u.can_delete"
                                         type="button"
                                         @click="remove(u)"
@@ -217,7 +225,7 @@ function remove(user) {
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                             Password
-                            <span v-if="editingId" class="font-normal">(leave empty to keep the current one)</span>
+                            <span v-if="editingId" class="font-normal">— type a new password to reset it, or leave empty to keep the current one</span>
                         </label>
                         <input
                             v-model="form.password"

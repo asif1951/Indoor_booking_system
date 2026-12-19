@@ -87,6 +87,11 @@ Route::prefix('admin')
             ->name('dashboard');
 
         // Slots
+        // 🔑 Nijer password change (admin + manager)
+        Route::get('/account/password', [\App\Http\Controllers\Admin\AccountController::class, 'edit'])->name('account.password.edit');
+        Route::put('/account/password', [\App\Http\Controllers\Admin\AccountController::class, 'update'])
+            ->middleware('throttle:6,1')->name('account.password.update');
+
         Route::get('/slots', [SlotController::class, 'index'])->name('slots.index');
         Route::post('/slots', [SlotController::class, 'store'])->name('slots.store');
         Route::patch('/slots/{slot}', [SlotController::class, 'update'])->name('slots.update');
