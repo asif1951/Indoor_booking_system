@@ -635,6 +635,14 @@ const selectedSportName = computed(() => {
 const selectSport = (id) => {
   selectedSportId.value = String(selectedSportId.value) === String(id) ? '' : String(id)
 }
+// Category shudhu SELECTED slot er ground er (Football Court e Badminton dekhabe na). ground_id na thakle shobar jonno.
+const visibleSports = computed(() => {
+  const gid = sortedSelected.value[0]?.ground_id
+  return (props.sports || []).filter((s) => !s.ground_id || !gid || String(s.ground_id) === String(gid))
+})
+watch(visibleSports, (list) => {
+  if (selectedSportId.value && !list.some((s) => String(s.id) === String(selectedSportId.value))) selectedSportId.value = ''
+})
 
 const selectedMethod = computed(
   () => paymentMethodList.value.find((m) => m.id === paymentMethod.value) || null
@@ -1957,7 +1965,7 @@ const submitBooking = () => {
             </div>
 
             <!-- Category select (optional) -->
-            <div v-if="sports.length" class="mt-3">
+            <div v-if="visibleSports.length" class="mt-3">
               <p class="cf-t mb-1.5 text-[13px] font-bold">
                 Category
                 <span class="cf-t-60 text-[11px] font-semibold">(Optional — play any game you like)</span>
@@ -1972,7 +1980,7 @@ const submitBooking = () => {
                   Any / Not sure
                 </button>
                 <button
-                  v-for="s in sports"
+                  v-for="s in visibleSports"
                   :key="s.id"
                   type="button"
                   class="cf-cat"

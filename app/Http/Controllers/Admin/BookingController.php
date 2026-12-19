@@ -389,6 +389,16 @@ class BookingController extends Controller
                 ]);
             }
 
+            // 4.5) Category (sport) shudhu oi slot er ground er hote hobe (Football Court e Badminton na)
+            if (! empty($data['sport_id'])) {
+                $sportGround = ManageSports::whereKey($data['sport_id'])->value('ground_id');
+                if ($sportGround && (int) $sportGround !== (int) $slots->first()->ground_id) {
+                    throw ValidationException::withMessages([
+                        'sport_id' => 'এই category এই ground-এর জন্য নয়।',
+                    ]);
+                }
+            }
+
             // 5) Screenshot ager-i compress hoye geche, shob row te same path
 
             // 5.5) 💰 Advance payment: backend rule onujayi minimum koto dite hobe (customer beshi / pura dite pare)

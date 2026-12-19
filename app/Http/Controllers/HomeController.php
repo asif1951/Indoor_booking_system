@@ -464,10 +464,10 @@ class HomeController extends Controller
             // ⚡ gallery te limit + cache (page halka hoy)
             'galleryImages'  => $this->remember('home.gallery', fn () => Gallery::latest()->limit(30)->get()),
             // ✅ booking drawer er optional category list (manage_sports table theke)
-            'sports'         => $this->remember('home.sports', fn () => DB::table('manage_sports')
+            'sports'         => $this->remember('home.sports.v2', fn () => DB::table('manage_sports')
                                     ->where('is_active', 1)
                                     ->orderBy('name')
-                                    ->get(['id', 'name'])),
+                                    ->get(['id', 'name', 'ground_id'])),
             // GROUND: active ground list (sort order onujayi) + location + players
             'grounds'        => $grounds,
 
