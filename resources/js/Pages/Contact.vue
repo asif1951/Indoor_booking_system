@@ -234,7 +234,7 @@ const linkFor = (item, text) => {
               We're here to help
             </p>
 
-            <h1 class="ct-rise ct-d1 ct-display mt-4 text-[2.6rem] font-black uppercase min-[375px]:text-5xl sm:mt-5 sm:text-6xl lg:text-7xl xl:text-8xl">
+            <h1 class="ct-rise ct-d1 ct-display mt-3 text-[2.1rem] font-extrabold uppercase min-[375px]:text-[2.4rem] sm:mt-4 sm:text-5xl lg:text-[3.4rem]">
               Get in <span class="text-[#FF6B1A]">touch</span>
             </h1>
 
