@@ -219,6 +219,7 @@ class BookingController extends Controller
                 $b->setAttribute('range_start', $first->start_time);
                 $b->setAttribute('range_end', $last->end_time);
                 $b->setAttribute('group_price', (float) $g->sum(fn ($x) => (float) $x->price));
+                $b->setAttribute('group_paid', (float) $g->sum(fn ($x) => (float) $x->paid_amount));
                 $b->setAttribute('slot_count', $sorted->count());
                 $b->setAttribute('total_minutes', max(0, $end - $start));
                 $b->setAttribute('group_ids', $g->pluck('id')->values()->all());
