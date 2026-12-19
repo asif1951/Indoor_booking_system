@@ -246,6 +246,18 @@ const isCurrent = (url) => {
     return path === url || path.startsWith(url + '/')
 }
 
+// Reports sub-menu
+const reportLinks = [
+    { type: 'bookings', label: 'Booking Report' },
+    { type: 'income', label: 'Income Report' },
+    { type: 'expenses', label: 'Expense Report' },
+    { type: 'daily', label: 'Daily Statement' },
+    { type: 'monthly', label: 'Profit & Loss' },
+    { type: 'grounds', label: 'Ground & Sport' },
+    { type: 'staff', label: 'Staff Report' },
+]
+const currentReport = computed(() => new URLSearchParams((page.url || '').split('?')[1] || '').get('type') || '')
+
 // group menu items into the right sections
 const groupedMenu = computed(() => [
     {
@@ -419,6 +431,25 @@ const groupedMenu = computed(() => [
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                                 </svg>
                             </Link>
+
+                            <!-- Reports sub-menu -->
+                            <div
+                                v-if="item.label === 'Reports' && isCurrent(item.url)"
+                                class="ml-[22px] mt-1 space-y-0.5 border-l border-white/10 pl-3"
+                            >
+                                <Link
+                                    v-for="sub in reportLinks"
+                                    :key="sub.type"
+                                    :href="route('admin.reports.index', { type: sub.type })"
+                                    @click="sidebarOpen = false"
+                                    class="block truncate rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-colors"
+                                    :class="currentReport === sub.type
+                                        ? 'bg-blue-500/15 text-blue-200'
+                                        : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'"
+                                >
+                                    {{ sub.label }}
+                                </Link>
+                            </div>
                         </template>
                     </div>
                 </div>

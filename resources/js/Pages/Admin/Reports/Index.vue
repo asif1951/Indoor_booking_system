@@ -5,6 +5,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
     today: String,
+    type: { type: String, default: '' },
     grounds: { type: Array, default: () => [] },
     sports: { type: Array, default: () => [] },
     incomeCats: { type: Array, default: () => [] },
@@ -21,6 +22,9 @@ const reports = [
     { type: 'staff', title: 'Staff Report', desc: 'Staff list with salary totals (no date needed).', icon: '👔', f: ['staffStatus'], noDate: true },
 ]
 
+const shown = computed(() => (props.type ? reports.filter((r) => r.type === props.type) : reports))
+const has = (k) => shown.value.some((r) => r.f.includes(k))
+const showDates = computed(() => shown.value.some((r) => !r.noDate))
 const fmt = (d) => d.toISOString().slice(0, 10)
 const base = () => new Date(props.today + 'T00:00:00Z')
 
@@ -75,13 +79,13 @@ const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-
             </div>
 
             <section class="space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-700">
-                <div class="flex flex-wrap gap-2">
+                <div v-if="showDates" class="flex flex-wrap gap-2">
                     <button v-for="p in presets" :key="p[0]" type="button" @click="setPreset(p[1])"
                         class="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-emerald-100 hover:text-emerald-800 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-emerald-500/20">
                         {{ p[0] }}
                     </button>
                 </div>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div v-if="showDates" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div><label :class="lbl">From</label><input v-model="q.from" type="date" :class="input" /></div>
                     <div><label :class="lbl">To</label><input v-model="q.to" type="date" :class="input" /></div>
                     <div>
@@ -90,31 +94,31 @@ const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-
                     </div>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
+                    <div v-if="has('status')">
                         <label :class="lbl">Booking status</label>
                         <select v-model="q.status" :class="input"><option value="">All</option><option value="confirmed">Confirmed</option><option value="pending">Pending</option><option value="cancelled">Cancelled</option></select>
                     </div>
-                    <div>
+                    <div v-if="has('ground')">
                         <label :class="lbl">Ground</label>
                         <select v-model="q.ground_id" :class="input" @change="q.sport_id = ''"><option value="">All</option><option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }}</option></select>
                     </div>
-                    <div>
+                    <div v-if="has('sport')">
                         <label :class="lbl">Sport</label>
                         <select v-model="q.sport_id" :class="input"><option value="">All</option><option v-for="s in visibleSports" :key="s.id" :value="s.id">{{ s.name }}</option></select>
                     </div>
-                    <div>
+                    <div v-if="has('payment')">
                         <label :class="lbl">Payment</label>
                         <select v-model="q.payment_method" :class="input"><option value="">All</option><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option></select>
                     </div>
-                    <div>
+                    <div v-if="has('incomeCat')">
                         <label :class="lbl">Income category</label>
                         <select v-model="q.inc_cat" :class="input"><option value="">All</option><option v-for="c in incomeCats" :key="c.id" :value="c.id">{{ c.name }}</option></select>
                     </div>
-                    <div>
+                    <div v-if="has('expenseCat')">
                         <label :class="lbl">Expense category</label>
                         <select v-model="q.exp_cat" :class="input"><option value="">All</option><option v-for="c in expenseCats" :key="c.id" :value="c.id">{{ c.name }}</option></select>
                     </div>
-                    <div>
+                    <div v-if="has('staffStatus')">
                         <label :class="lbl">Staff status</label>
                         <select v-model="q.staff_status" :class="input"><option value="">All</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
                     </div>
@@ -123,7 +127,7 @@ const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-
             </section>
 
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                <article v-for="r in reports" :key="r.type"
+                <article v-for="r in shown" :key="r.type"
                     class="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200 dark:bg-slate-900 dark:ring-slate-700">
                     <div class="text-3xl">{{ r.icon }}</div>
                     <h2 class="mt-2 text-base font-bold text-stone-900 dark:text-white">{{ r.title }}</h2>

@@ -40,6 +40,7 @@ class ReportController extends Controller
     {
         return Inertia::render('Admin/Reports/Index', [
             'today'      => now()->toDateString(),
+            'type'       => in_array(request('type'), array_keys(self::TYPES), true) ? request('type') : '',
             'grounds'    => Ground::orderBy('name')->get(['id', 'name']),
             'sports'     => ManageSports::orderBy('name')->get(['id', 'name', 'ground_id']),
             'incomeCats' => IncomeCategory::orderBy('name')->get(['id', 'name']),
