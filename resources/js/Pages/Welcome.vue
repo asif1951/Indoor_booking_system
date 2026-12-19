@@ -635,14 +635,6 @@ const selectedSportName = computed(() => {
 const selectSport = (id) => {
   selectedSportId.value = String(selectedSportId.value) === String(id) ? '' : String(id)
 }
-// Category shudhu SELECTED slot er ground er (Football Court e Badminton dekhabe na). ground_id na thakle shobar jonno.
-const visibleSports = computed(() => {
-  const gid = sortedSelected.value[0]?.ground_id
-  return (props.sports || []).filter((s) => !s.ground_id || !gid || String(s.ground_id) === String(gid))
-})
-watch(visibleSports, (list) => {
-  if (selectedSportId.value && !list.some((s) => String(s.id) === String(selectedSportId.value))) selectedSportId.value = ''
-})
 
 const selectedMethod = computed(
   () => paymentMethodList.value.find((m) => m.id === paymentMethod.value) || null
@@ -762,6 +754,14 @@ const slotEndMin = (slot) => {
 const sortedSelected = computed(() =>
   [...selectedSlots.value].sort((a, b) => (slotStartMin(a) ?? 0) - (slotStartMin(b) ?? 0))
 )
+// Category shudhu SELECTED slot er ground er (Football Court e Badminton dekhabe na). ground_id na thakle shobar jonno.
+const visibleSports = computed(() => {
+  const gid = sortedSelected.value[0]?.ground_id
+  return (props.sports || []).filter((s) => !s.ground_id || !gid || String(s.ground_id) === String(gid))
+})
+watch(visibleSports, (list) => {
+  if (selectedSportId.value && !list.some((s) => String(s.id) === String(selectedSportId.value))) selectedSportId.value = ''
+})
 const rangeStart = computed(() => sortedSelected.value[0]?.start_time || '')
 const rangeEnd = computed(() => {
   const arr = sortedSelected.value
