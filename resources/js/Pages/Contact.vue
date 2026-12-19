@@ -159,6 +159,18 @@ const contacts = computed(() => {
   return cards.filter((c) => c.value || c.lines.length)
 })
 
+// Hero er daan pashe "Quick contact" card (Phone / Email / Address)
+const quickRows = computed(() =>
+  contacts.value
+    .filter((c) => c.title !== 'Working Hours')
+    .map((c) => {
+      const text = c.value || c.lines[0] || ''
+      return { title: c.title, text, paths: c.paths, href: linkFor(c, text) }
+    })
+    .filter((r) => r.text)
+)
+const todayHours = computed(() => (contacts.value.find((c) => c.title === 'Working Hours')?.lines || [])[0] || '')
+
 // ---------- Hero image (settings), phone link, map ----------
 const heroUrl = computed(() => {
   const raw = settings.value.hero_image || settings.value.hero_bg || ''
@@ -212,49 +224,66 @@ const linkFor = (item, text) => {
           class="absolute inset-0 -z-30 h-full w-full object-cover object-center"
         />
         <div class="ct-hero-tint absolute inset-0 -z-20"></div>
-        <div class="ct-blob ct-blob-a pointer-events-none absolute -left-24 top-1/3 -z-10 h-64 w-64 rounded-full"></div>
-        <div class="ct-blob ct-blob-b pointer-events-none absolute -right-20 bottom-0 -z-10 h-72 w-72 rounded-full"></div>
+        <div class="ct-hero-dots pointer-events-none absolute inset-0 -z-10"></div>
 
-        <!-- pitch markings -->
-        <svg class="pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/15" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <rect x="16" y="16" width="1168" height="368" />
-          <line x1="600" y1="16" x2="600" y2="384" />
-          <circle cx="600" cy="200" r="70" />
-          <circle cx="600" cy="200" r="5" fill="currentColor" />
-        </svg>
+        <div class="mx-auto grid w-full items-center gap-8 px-4 py-14 min-[425px]:px-5 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:px-[50px] lg:py-24">
+          <!-- left: heading + CTA -->
+          <div class="min-w-0">
+            <p class="ct-rise inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#FF8A46] sm:text-xs">
+              <span class="h-px w-8 bg-[#FF6B1A] sm:w-10"></span>
+              We're here to help
+            </p>
 
-        <div class="mx-auto w-full px-4 py-14 min-[425px]:px-5 sm:px-6 lg:px-[50px] sm:py-20 lg:py-24">
-          <div class="ct-rise inline-flex items-center gap-2 rounded-full border border-white/40 px-3.5 py-1.5 text-[11px] font-semibold sm:text-[13px]">
-            <span class="h-2 w-2 rounded-full bg-[#FF6B1A]"></span>
-            We're here to help
+            <h1 class="ct-rise ct-d1 ct-display mt-4 text-[2.6rem] font-black uppercase min-[375px]:text-5xl sm:mt-5 sm:text-6xl lg:text-7xl xl:text-8xl">
+              Get in <span class="text-[#FF6B1A]">touch</span>
+            </h1>
+
+            <p class="ct-rise ct-d2 mt-4 max-w-xl text-sm leading-relaxed text-white/80 min-[425px]:text-[15px] sm:mt-5 sm:text-base">
+              Questions about a booking, pricing or the venue? Call us or drop a message — we're happy to help.
+            </p>
+
+            <div class="ct-rise ct-d3 mt-7 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap sm:mt-8 sm:gap-4">
+              <a
+                v-if="firstPhone"
+                :href="'tel:' + firstPhone"
+                class="ct-btn ct-btn-or inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3 text-sm min-[480px]:w-auto sm:px-8 sm:py-3.5 sm:text-[15px]"
+              >
+                <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>
+                Call Now
+              </a>
+              <a
+                :href="slotsHref"
+                @click.prevent="goToSlots"
+                class="ct-btn ct-btn-glass inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3 text-sm min-[480px]:w-auto sm:px-8 sm:py-3.5 sm:text-[15px]"
+              >
+                Book a Slot
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+              </a>
+            </div>
           </div>
 
-          <h1 class="ct-rise ct-d1 ct-display mt-5 text-[2.6rem] font-black uppercase min-[375px]:text-5xl sm:mt-6 sm:text-7xl lg:text-8xl">
-            Get in
-            <span class="block text-[#FF6B1A]">Touch</span>
-          </h1>
-
-          <p class="ct-rise ct-d2 mt-5 max-w-xl text-sm leading-relaxed text-white/80 min-[425px]:text-[15px] sm:mt-6 sm:text-base">
-            Questions about a booking, pricing or the venue? Call us or drop a message — we're happy to help.
-          </p>
-
-          <div class="ct-rise ct-d3 mt-7 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap sm:mt-9 sm:gap-4">
-            <a
-              v-if="firstPhone"
-              :href="'tel:' + firstPhone"
-              class="ct-btn ct-btn-or inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3 text-sm min-[480px]:w-auto sm:px-8 sm:py-3.5 sm:text-[15px]"
-            >
-              <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>
-              Call Now
-            </a>
-            <a
-              :href="slotsHref"
-              @click.prevent="goToSlots"
-              class="ct-btn ct-btn-glass inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-3 text-sm min-[480px]:w-auto sm:px-8 sm:py-3.5 sm:text-[15px]"
-            >
-              Book a Slot
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
-            </a>
+          <!-- right: quick contact card -->
+          <div v-if="quickRows.length" class="ct-rise ct-d2 ct-glass rounded-2xl p-5 sm:p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/60">Quick contact</p>
+            <ul class="mt-4 divide-y divide-white/10">
+              <li v-for="r in quickRows" :key="r.title" class="py-3.5 first:pt-0 last:pb-0">
+                <component :is="r.href ? 'a' : 'div'" :href="r.href || undefined" class="group flex items-start gap-3.5">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FF6B1A]/15 text-[#FF8A46] ring-1 ring-[#FF6B1A]/30">
+                    <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                      <path v-for="(d, i) in r.paths" :key="i" stroke-linecap="round" stroke-linejoin="round" :d="d" />
+                    </svg>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-white/55">{{ r.title }}</span>
+                    <span class="mt-0.5 block text-[15px] font-semibold leading-snug text-white [overflow-wrap:anywhere] group-hover:text-[#FF8A46]">{{ r.text }}</span>
+                  </span>
+                </component>
+              </li>
+            </ul>
+            <p v-if="todayHours" class="mt-4 flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-xs font-medium text-white/80">
+              <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"></span>
+              Open: {{ todayHours }}
+            </p>
           </div>
         </div>
         <div class="ct-hero-edge"></div>
@@ -397,6 +426,8 @@ const linkFor = (item, text) => {
 .ct-hero-tint { background: linear-gradient(100deg, rgb(20 46 118 / 0.86) 0%, rgb(29 63 143 / 0.62) 60%, rgb(29 63 143 / 0.4) 100%); }
 :root.dark .ct-hero-tint { background: linear-gradient(100deg, rgb(9 20 56 / 0.9) 0%, rgb(14 34 92 / 0.7) 60%, rgb(14 34 92 / 0.5) 100%); }
 .ct-hero-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, rgb(255 107 26 / 0.2), rgb(255 107 26), rgb(255 107 26 / 0.9)); }
+.ct-hero-dots { background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); }
+.ct-glass { background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.6); }
 .ct-blob { background: radial-gradient(circle, rgb(255 107 26 / 0.35), transparent 70%); animation: ct-drift 9s ease-in-out infinite alternate; }
 .ct-blob-b { background: radial-gradient(circle, rgb(120 170 255 / 0.3), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
 @keyframes ct-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(24px, -18px, 0) scale(1.12); } }

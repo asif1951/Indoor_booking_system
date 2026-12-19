@@ -2223,7 +2223,7 @@ const submitBooking = () => {
   }
 }
 
-.cf-root { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.cf-root { font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .cf-display { font-family: 'Big Shoulders Display', 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif; line-height: 0.95; letter-spacing: 0.005em; }
 .cf-page { background: rgb(var(--cf-bg)); color: rgb(var(--cf-t)); transition: background-color 0.3s ease, color 0.3s ease; }
 .cf-bg2 { background: rgb(var(--cf-bg2)); }
