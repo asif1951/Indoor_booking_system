@@ -56,7 +56,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'confirmed', Password::min(8)],
+            'password' => ['required', 'string', 'confirmed', Password::min(10)->mixedCase()->numbers()],
             'role'     => ['required', Rule::in(['admin', 'manager'])],
         ]);
 
@@ -81,7 +81,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'password' => ['nullable', 'string', 'confirmed', Password::min(8)],
+            'password' => ['nullable', 'string', 'confirmed', Password::min(10)->mixedCase()->numbers()],
             'role'     => ['required', Rule::in(['admin', 'manager'])],
         ]);
 

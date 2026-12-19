@@ -29,7 +29,7 @@ Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
 
 // ✅ EXISTING route e shudhu ->middleware(...) add kora hoyeche (slot hold check)
 Route::post('/booking/quick', [AdminBookingController::class, 'store'])
-    ->middleware(\App\Http\Middleware\EnsureSlotHold::class)
+    ->middleware(['throttle:20,1', \App\Http\Middleware\EnsureSlotHold::class])
     ->name('booking.quick');
 
 // ✅ NOTUN — slot hold / release
@@ -46,9 +46,11 @@ Route::get('/booking-slots', [BookingController::class, 'index'])
     ->name('booking.index');
 
 Route::get('/booking-slots/available', [BookingController::class, 'available'])
+    ->middleware('throttle:120,1')
     ->name('booking.available');
 
 Route::post('/booking-slots/{slot}/book', [BookingController::class, 'store'])
+    ->middleware('throttle:20,1')
     ->name('booking.store');
 
 Route::get('/booking-confirmation/{code}', function ($code) {

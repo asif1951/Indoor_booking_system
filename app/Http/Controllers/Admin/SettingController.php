@@ -99,7 +99,7 @@ class SettingController extends Controller
 
         // Map (shudhu Google Maps embed URL allow)
         $map = $data['map_embed'] ?? '';
-        if ($map && !preg_match('#^https://(www\.google\.com/maps|maps\.google\.com)/#', $map)) {
+        if ($map && (!preg_match('#^https://(www\.google\.com/maps|maps\.google\.com)/[^\s<>"\']*$#', $map))) {
             $map = '';
         }
         $put('map_embed', $map);
