@@ -120,7 +120,12 @@ class SettingController extends Controller
                     'hero_image' => [1920, 400],
                     default      => [1400, 300],
                 };
-                $put($key, ImageStore::store($request->file($key), 'settings', $w, $kb));
+                $upload = $request->file($key);
+                if ($key === 'logo') {
+                    // solid kalo background thakle transparent kore dey (light + dark navbar e clean dekhabe)
+                    $upload = \App\Services\LogoCleaner::clean($upload);
+                }
+                $put($key, ImageStore::store($upload, 'settings', $w, $kb));
                 ImageStore::delete($old);
             } elseif ($request->boolean($flag) && $old) {
                 ImageStore::delete($old);

@@ -267,24 +267,23 @@ onMounted(() => {
                         :href="route('home')"
                         class="group flex min-w-0 items-center gap-2 justify-self-center sm:gap-3"
                     >
-                        <span
-                            class="pl-emblem relative grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full transition duration-500 group-hover:rotate-[360deg] sm:h-10 sm:w-10"
-                        >
-                            <!-- Backend logo image -->
+                        <!-- Backend logo image (puro logo dekhay, circle e kete na) -->
+                        <span v-if="logoUrl && !logoFailed" class="pl-logo-chip flex shrink-0 items-center rounded-lg">
                             <img
-                                v-if="logoUrl && !logoFailed"
                                 :src="logoUrl"
                                 :alt="siteName"
                                 decoding="async"
-                                class="h-full w-full object-cover"
+                                class="h-10 w-auto max-w-[96px] object-contain transition duration-300 group-hover:scale-105 sm:h-14 sm:max-w-[150px]"
                                 @error="logoFailed = true"
                             />
-                            <!-- Fallback: initials -->
-                            <template v-else>
-                                <!-- inner ring -->
-                                <span class="pointer-events-none absolute inset-[3px] rounded-full border border-current opacity-40"></span>
-                                <span class="font-serif text-[10px] font-bold italic tracking-tight sm:text-sm">{{ brandInitials }}</span>
-                            </template>
+                        </span>
+                        <!-- Fallback: initials -->
+                        <span
+                            v-else
+                            class="pl-emblem relative grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full transition duration-500 group-hover:rotate-[360deg] sm:h-10 sm:w-10"
+                        >
+                            <span class="pointer-events-none absolute inset-[3px] rounded-full border border-current opacity-40"></span>
+                            <span class="font-serif text-[10px] font-bold italic tracking-tight sm:text-sm">{{ brandInitials }}</span>
                         </span>
 
                         <span class="flex min-w-0 flex-col items-start leading-none">
@@ -729,6 +728,100 @@ html .pl-root .pl-footer {
     html .pl-root .pl-cta::after,
     html .pl-root .pl-ul::after {
         transition: none;
+    }
+}
+
+/* =========================================================
+   NAVBAR BRAND THEME — logo er rong (navy + red)
+   Sudhu navbar e lage (.pl-nav), baki page e noy.
+   ========================================================= */
+html .pl-root .pl-nav {
+    --pl-nav-bg: rgb(255 255 255 / 0.92);
+    --pl-nav-line: rgb(11 42 102 / 0.12);
+    --pl-logo: #0b2a66;
+    --pl-link: #1e3a6e;
+    --pl-link-hover-bg: rgb(225 29 29 / 0.08);
+    --pl-link-hover-fg: #e11d1d;
+    --pl-active-bg: rgb(225 29 29 / 0.08);
+    --pl-active-fg: #e11d1d;
+    --pl-icon: #0b2a66;
+    --pl-icon-hover-bg: rgb(11 42 102 / 0.07);
+    --pl-icon-hover-fg: #e11d1d;
+    --pl-cta-bg: linear-gradient(135deg, #e11d1d, #b91c1c);
+    --pl-cta-fg: #ffffff;
+    --pl-cta-shadow: 0 10px 24px -8px rgb(225 29 29 / 0.55);
+    --pl-shadow: 0 18px 45px -18px rgb(11 42 102 / 0.35);
+    --pl-emblem-bg: linear-gradient(135deg, #0b2a66, #e11d1d);
+    --pl-emblem-fg: #ffffff;
+    --pl-brand-grad: linear-gradient(to right, #0b2a66, #e11d1d);
+    --pl-tag: #64748b;
+    --pl-strip-bg: linear-gradient(90deg, #0b2a66, #14377f, #0b2a66);
+    --pl-strip-fg: #dbe4f5;
+    --pl-accent: #e11d1d;
+    --pl-panel-bg: rgb(255 255 255 / 0.98);
+}
+
+html .pl-root .pl-logo-chip {
+    padding: 0;
+    background: transparent;
+}
+
+/* dark mode: navy logo dark bg te haray na — logo ekta halka chip er upor boshe */
+:root.dark .pl-nav {
+    --pl-nav-bg: rgb(7 18 48 / 0.9);
+    --pl-nav-line: rgb(255 255 255 / 0.1);
+    --pl-logo: #ffffff;
+    --pl-link: rgb(255 255 255 / 0.8);
+    --pl-link-hover-bg: rgb(255 255 255 / 0.08);
+    --pl-link-hover-fg: #ff6b6b;
+    --pl-active-bg: rgb(255 255 255 / 0.08);
+    --pl-active-fg: #ff6b6b;
+    --pl-icon: rgb(255 255 255 / 0.85);
+    --pl-icon-hover-bg: rgb(255 255 255 / 0.1);
+    --pl-icon-hover-fg: #ff6b6b;
+    --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75);
+    --pl-emblem-bg: linear-gradient(135deg, #14377f, #e11d1d);
+    --pl-brand-grad: linear-gradient(to right, #ffffff, #ff7b7b);
+    --pl-tag: rgb(255 255 255 / 0.55);
+    --pl-strip-bg: linear-gradient(90deg, #050d24, #0b2a66, #050d24);
+    --pl-strip-fg: rgb(255 255 255 / 0.75);
+    --pl-accent: #ff4d4d;
+    --pl-panel-bg: rgb(7 18 48 / 0.98);
+}
+
+:root.dark html .pl-root .pl-logo-chip,
+:root.dark .pl-nav .pl-logo-chip {
+    background: #ffffff;
+    padding: 3px 7px;
+    box-shadow: 0 2px 10px -2px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(.light) .pl-nav {
+        --pl-nav-bg: rgb(7 18 48 / 0.9);
+        --pl-nav-line: rgb(255 255 255 / 0.1);
+        --pl-logo: #ffffff;
+        --pl-link: rgb(255 255 255 / 0.8);
+        --pl-link-hover-bg: rgb(255 255 255 / 0.08);
+        --pl-link-hover-fg: #ff6b6b;
+        --pl-active-bg: rgb(255 255 255 / 0.08);
+        --pl-active-fg: #ff6b6b;
+        --pl-icon: rgb(255 255 255 / 0.85);
+        --pl-icon-hover-bg: rgb(255 255 255 / 0.1);
+        --pl-icon-hover-fg: #ff6b6b;
+        --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75);
+        --pl-emblem-bg: linear-gradient(135deg, #14377f, #e11d1d);
+        --pl-brand-grad: linear-gradient(to right, #ffffff, #ff7b7b);
+        --pl-tag: rgb(255 255 255 / 0.55);
+        --pl-strip-bg: linear-gradient(90deg, #050d24, #0b2a66, #050d24);
+        --pl-strip-fg: rgb(255 255 255 / 0.75);
+        --pl-accent: #ff4d4d;
+        --pl-panel-bg: rgb(7 18 48 / 0.98);
+    }
+    :root:not(.light) .pl-nav .pl-logo-chip {
+        background: #ffffff;
+        padding: 3px 7px;
+        box-shadow: 0 2px 10px -2px rgb(0 0 0 / 0.45);
     }
 }
 </style>
