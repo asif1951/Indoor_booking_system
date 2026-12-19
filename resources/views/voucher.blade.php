@@ -42,7 +42,7 @@
         }
         .watermark {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 58%; max-width: 440px; opacity: .07; filter: grayscale(1);
+            width: 74%; max-width: 560px; opacity: .17; filter: grayscale(1) contrast(1.15);
             pointer-events: none; user-select: none; z-index: 0;
         }
         .watermark img { width: 100%; height: auto; display: block; }
@@ -87,15 +87,15 @@
 
         /* slots table */
         .grid th {
-            background: var(--soft); color: var(--ink); text-align: left; padding: 9px 12px; font-size: 11px;
+            background: rgba(229,231,235,.75); color: var(--ink); text-align: left; padding: 9px 12px; font-size: 11px;
             letter-spacing: 1.5px; text-transform: uppercase; border: 1px solid var(--line);
         }
         .grid td { padding: 9px 12px; border: 1px solid var(--line); color: var(--ink); }
         .grid th.r, .grid td.r { text-align: right; white-space: nowrap; }
         .grid th.n, .grid td.n { width: 52px; text-align: center; }
-        .grid tfoot td { font-weight: 800; background: var(--soft); border-top: 2px solid var(--ink); }
+        .grid tfoot td { font-weight: 800; background: rgba(229,231,235,.75); border-top: 2px solid var(--ink); }
         .grid tfoot .total { font-size: 16px; }
-        .grid tfoot tr.sub td { font-weight: 600; background: #fff; border-top: 1px solid var(--line); }
+        .grid tfoot tr.sub td { font-weight: 600; background: transparent; border-top: 1px solid var(--line); }
         .summary { margin-top: 8px; font-size: 12.5px; color: var(--muted); display: flex; gap: 20px; flex-wrap: wrap; }
         .summary b { color: var(--ink); }
 
@@ -136,6 +136,7 @@
             .ref > div { border-right: 1px solid var(--line); border-bottom: 0; }
             .ref > div:last-child { border-right: 0; }
             .two { grid-template-columns: 1fr 1fr; gap: 28px; }
+            .watermark { opacity: .16; }
             .section, .statement, .terms tr, tr { break-inside: avoid; }
         }
     </style>
