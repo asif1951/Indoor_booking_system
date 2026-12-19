@@ -176,10 +176,10 @@ const gridStyle = {
       </div>
 
       <!-- Main grid -->
-      <div class="mt-10 grid grid-cols-1 gap-9 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-12 lg:gap-x-8 xl:gap-x-12">
+      <div class="mt-10 grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-12 lg:gap-x-8 xl:gap-x-12">
 
         <!-- Brand -->
-        <div class="min-w-0 sm:col-span-2 lg:col-span-4">
+        <div class="col-span-2 min-w-0 sm:col-span-3 lg:col-span-4">
           <Link href="/" class="inline-flex max-w-full items-center gap-3">
             <img v-if="footer.logo" :src="footer.logo" :alt="footer.site_name" class="h-11 w-auto shrink-0" />
             <span class="min-w-0 text-lg font-bold tracking-tight text-white [overflow-wrap:anywhere] sm:text-xl">{{ footer.site_name }}</span>
@@ -233,9 +233,9 @@ const gridStyle = {
         </div>
 
         <!-- Contact -->
-        <div class="min-w-0 lg:col-span-3">
+        <div class="order-last col-span-2 min-w-0 sm:order-none sm:col-span-1 lg:col-span-3">
           <h3 :class="h3Class">Contact</h3>
-          <ul class="mt-4 space-y-3.5 text-sm">
+          <ul class="mt-4 grid grid-cols-1 gap-3.5 text-sm min-[480px]:grid-cols-2 sm:grid-cols-1">
             <li v-for="(p, i) in phones" :key="i" class="flex items-start gap-3">
               <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
@@ -258,7 +258,7 @@ const gridStyle = {
         </div>
 
         <!-- Working hours -->
-        <div class="min-w-0 sm:col-span-2 lg:col-span-3">
+        <div class="min-w-0 lg:col-span-3">
           <h3 :class="h3Class">Working Hours</h3>
           <div class="mt-4 text-sm">
             <p v-if="isSame && sameHours" class="inline-flex items-center gap-2 font-medium text-slate-200">
