@@ -246,7 +246,8 @@ const isCurrent = (url) => {
     return path === url || path.startsWith(url + '/')
 }
 
-// Reports sub-menu
+// Reports sub-menu (Reports e click korle open/close; report page e thakle auto open)
+const reportsOpen = ref((page.url || '').startsWith('/admin/reports'))
 const reportLinks = [
     { type: 'bookings', label: 'Booking Report' },
     { type: 'income', label: 'Income Report' },
@@ -371,8 +372,29 @@ const groupedMenu = computed(() => [
 
                     <div class="space-y-1">
                         <template v-for="item in group.items" :key="item.label">
+                            <!-- Reports: click = sub-menu open/close -->
+                            <button
+                                v-if="item.label === 'Reports'"
+                                type="button"
+                                @click="reportsOpen = !reportsOpen"
+                                class="group relative flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13px] font-semibold transition-all duration-200"
+                                :class="isCurrent(item.url)
+                                    ? 'bg-gradient-to-r from-blue-600/30 via-blue-600/10 to-transparent text-white ring-1 ring-inset ring-blue-400/25'
+                                    : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'"
+                            >
+                                <span
+                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 transition-all duration-200"
+                                    :class="isCurrent(item.url)
+                                        ? 'bg-blue-500/20 text-blue-300 ring-blue-400/30'
+                                        : 'bg-white/[0.03] text-slate-500 ring-white/[0.05] group-hover:bg-blue-500/10 group-hover:text-blue-300'"
+                                >
+                                    <svg class="h-[16px] w-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="item.icon" /></svg>
+                                </span>
+                                <span class="truncate">{{ item.label }}</span>
+                                <svg class="ml-auto h-3.5 w-3.5 text-slate-400 transition-transform duration-200" :class="reportsOpen ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                            </button>
                             <Link
-                                v-if="route().has(item.route)"
+                                v-else-if="route().has(item.route)"
                                 :href="route(item.route)"
                                 prefetch="hover"
                                 :cache-for="8000"
@@ -434,7 +456,7 @@ const groupedMenu = computed(() => [
 
                             <!-- Reports sub-menu -->
                             <div
-                                v-if="item.label === 'Reports' && isCurrent(item.url)"
+                                v-if="item.label === 'Reports' && reportsOpen"
                                 class="ml-[22px] mt-1 space-y-0.5 border-l border-white/10 pl-3"
                             >
                                 <Link
