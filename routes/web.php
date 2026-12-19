@@ -88,7 +88,10 @@ Route::prefix('admin')
 
         // Slots
         // 🔑 Nijer password change (admin + manager)
-        Route::get('/account/password', [\App\Http\Controllers\Admin\AccountController::class, 'edit'])->name('account.password.edit');
+        Route::get('/account', [\App\Http\Controllers\Admin\AccountController::class, 'edit'])->name('account.edit');
+        Route::put('/account/profile', [\App\Http\Controllers\Admin\AccountController::class, 'updateProfile'])->middleware('throttle:10,1')->name('account.profile.update');
+        Route::post('/account/avatar', [\App\Http\Controllers\Admin\AccountController::class, 'updateAvatar'])->middleware('throttle:10,1')->name('account.avatar.update');
+        Route::delete('/account/avatar', [\App\Http\Controllers\Admin\AccountController::class, 'removeAvatar'])->name('account.avatar.destroy');
         Route::put('/account/password', [\App\Http\Controllers\Admin\AccountController::class, 'update'])
             ->middleware('throttle:6,1')->name('account.password.update');
 

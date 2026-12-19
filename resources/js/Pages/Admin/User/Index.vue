@@ -122,7 +122,8 @@ function remove(user) {
                             <tr v-for="u in users" :key="u.id">
                                 <td class="px-5 py-3">
                                     <div class="flex items-center gap-3">
-                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-white">
+                                        <img v-if="u.avatar" :src="u.avatar" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover" loading="lazy" />
+                                        <div v-else class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-white">
                                             {{ initials(u.name) }}
                                         </div>
                                         <div class="min-w-0">

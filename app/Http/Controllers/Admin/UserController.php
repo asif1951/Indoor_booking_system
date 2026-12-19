@@ -27,7 +27,7 @@ class UserController extends Controller
         $meId    = (int) $request->user()->id;
 
         $users = User::orderBy('id')
-            ->get(['id', 'name', 'email', 'role', 'created_at'])
+            ->get(['id', 'name', 'email', 'avatar', 'role', 'created_at'])
             ->map(function ($u) use ($firstId, $meId) {
                 $isFirst = (int) $u->id === $firstId;
                 $isMe    = (int) $u->id === $meId;
@@ -37,6 +37,7 @@ class UserController extends Controller
                     'name'       => $u->name,
                     'email'      => $u->email,
                     'role'       => $u->role === 'manager' ? 'manager' : 'admin',
+                    'avatar'     => $u->avatar ? '/storage/' . $u->avatar : null,
                     'created_at' => optional($u->created_at)->toDateString(),
                     'is_first'   => $isFirst,
                     'is_me'      => $isMe,

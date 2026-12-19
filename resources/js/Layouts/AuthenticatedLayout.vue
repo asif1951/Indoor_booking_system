@@ -267,6 +267,7 @@ const reportLinks = [
 const currentReport = computed(() => new URLSearchParams((page.url || '').split('?')[1] || '').get('type') || '')
 
 // group menu items into the right sections
+const avatarUrl = computed(() => (page.props.auth?.user?.avatar ? '/storage/' + page.props.auth.user.avatar : ''))
 const isManager = computed(() => page.props.auth?.user?.role === 'manager')
 const managerMenu = ['Dashboard', 'Bookings', 'Book Slot', 'Dues', 'Manage Slots', 'Closed Dates', 'Gallery', 'Income', 'Expenses', 'Reports']
 const managerReports = ['bookings', 'daily', 'grounds']
@@ -603,7 +604,8 @@ const groupedMenuAll = computed(() => [
                                 class="flex items-center gap-2 rounded-lg py-1 pl-1 pr-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800 sm:pr-2"
                                 :aria-expanded="userMenuOpen"
                             >
-                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-xs font-bold uppercase text-white ring-2 ring-white dark:ring-slate-900">
+                                <img v-if="avatarUrl" :src="avatarUrl" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white dark:ring-slate-900" />
+                                <div v-else class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-xs font-bold uppercase text-white ring-2 ring-white dark:ring-slate-900">
                                     {{ (page.props.auth.user.name || 'A').charAt(0) }}
                                 </div>
                                 <div class="hidden min-w-0 text-left md:block">
@@ -634,7 +636,8 @@ const groupedMenuAll = computed(() => [
                                 >
                                     <!-- User info header -->
                                     <div class="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-700">
-                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-sm font-bold uppercase text-white">
+                                        <img v-if="avatarUrl" :src="avatarUrl" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover" />
+                                        <div v-else class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-sm font-bold uppercase text-white">
                                             {{ (page.props.auth.user.name || 'A').charAt(0) }}
                                         </div>
                                         <div class="min-w-0">
@@ -661,13 +664,13 @@ const groupedMenuAll = computed(() => [
                                         </Link>
 
                                         <Link
-                                            :href="route('admin.account.password.edit')"
+                                            :href="route('admin.account.edit')"
                                             class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700"
                                         >
                                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a4 4 0 11-8 0 4 4 0 018 0zM3 21v-1a6 6 0 016-6h2m4 3v-2a2 2 0 114 0v2m-5 0h6v4h-6z" />
                                             </svg>
-                                            Change password
+                                            My profile
                                         </Link>
 
                                         <Link
