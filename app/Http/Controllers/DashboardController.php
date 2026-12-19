@@ -107,7 +107,7 @@ class DashboardController extends Controller
         $expenseCount = $expensesInRange()->count();
 
         $dueStats = [
-            'due'     => (float) Booking::where('due_amount', '>', 0)->where('status', '!=', 'cancelled')->sum('due_amount'),
+            'due'     => (float) Booking::where('due_amount', '>', 0)->where('status', 'confirmed')->sum('due_amount'),
             'persons' => \App\Http\Controllers\Admin\DueController::personCount(),
         ];
 
@@ -178,7 +178,7 @@ class DashboardController extends Controller
                 'totalPending'      => (float) Booking::where('status', 'pending')->sum('price'),
                 'totalPendingCount' => Booking::where('status', 'pending')->count(),
 
-                // 💰 Due (advance diye booking, baki taka) — cancelled bad
+                // 💰 Due (confirmed booking er baki taka)
                 'totalDue'    => $dueStats['due'],
                 'dueCount'    => $dueStats['persons'],
 

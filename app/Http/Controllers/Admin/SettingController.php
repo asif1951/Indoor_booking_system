@@ -17,6 +17,7 @@ class SettingController extends Controller
         'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
         'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
         'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
+        'advance_mode', 'advance_value',
     ];
 
     private const PLATFORMS = [
@@ -51,6 +52,8 @@ class SettingController extends Controller
             'remove_about_image'          => ['nullable', 'boolean'],
             'remove_featured_venue_image' => ['nullable', 'boolean'],
             'hours_mode'                  => ['nullable', 'in:same,custom'],
+            'advance_mode'                => ['required', 'in:percent,fixed'],
+            'advance_value'               => ['required', 'numeric', 'min:0', 'max:1000000'],
             'working_hours'               => ['nullable', 'json'],
             'payment_methods'             => ['nullable', 'json'],
             'extra'                       => ['nullable', 'json'],
@@ -139,6 +142,14 @@ class SettingController extends Controller
             ])->values();
         $put('working_hours', $hours->toJson());
         $put('hours_mode', $data['hours_mode'] ?? 'same');
+
+        // 💰 Advance payment rule (booking e minimum koto dite hobe)
+        $advVal = (float) $data['advance_value'];
+        if ($data['advance_mode'] === 'percent') {
+            $advVal = min(100, $advVal);
+        }
+        $put('advance_mode', $data['advance_mode']);
+        $put('advance_value', (string) $advVal);
 
         // Payment methods
         $methods = collect(json_decode($data['payment_methods'] ?? '[]', true) ?: [])

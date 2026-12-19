@@ -165,9 +165,8 @@ Route::resource('grounds', GroundController::class)->only(['index', 'store', 'up
 //Staff
 Route::resource('staff', StaffController::class)->except(['create', 'show', 'edit']);
 
-        // Due (baki taka) + advance payment rule
+        // Due (baki taka — confirmed booking)
         Route::get('/dues', [\App\Http\Controllers\Admin\DueController::class, 'index'])->name('dues.index');
-        Route::post('/dues/rule', [\App\Http\Controllers\Admin\DueController::class, 'saveRule'])->name('dues.rule');
         Route::post('/dues/{booking}/collect', [\App\Http\Controllers\Admin\DueController::class, 'collect'])->name('dues.collect');
 
         // Reports (print-friendly, backend pagination)

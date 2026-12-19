@@ -151,7 +151,7 @@ class ReportController extends Controller
             'rows'      => $rows,
             'foot'      => [
                 ['Confirmed income collected (all pages)', $this->money($get('confirmed', 'p'))],
-                ['Total due (not cancelled)', $this->money($get('confirmed', 'd') + $get('pending', 'd'))],
+                ['Total due (confirmed bookings)', $this->money($get('confirmed', 'd'))],
             ],
             'paginator' => $page,
         ];

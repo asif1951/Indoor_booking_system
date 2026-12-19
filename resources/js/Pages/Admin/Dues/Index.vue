@@ -7,7 +7,6 @@ const props = defineProps({
     dues: { type: Object, required: true },
     summary: { type: Object, required: true },
     filters: { type: Object, default: () => ({}) },
-    rule: { type: Object, default: () => ({ mode: 'percent', value: 100 }) },
 })
 
 const page = usePage()
@@ -23,11 +22,9 @@ const dateFmt = (d) => new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDa
 
 // ---- filters (backend) ----
 const search = ref(props.filters.search || '')
-const status = ref(props.filters.status || 'all')
 let timer = null
-const go = () => router.get(route('admin.dues.index'), { search: search.value || undefined, status: status.value === 'all' ? undefined : status.value }, { preserveState: true, replace: true })
+const go = () => router.get(route('admin.dues.index'), { search: search.value || undefined }, { preserveState: true, replace: true })
 watch(search, () => { clearTimeout(timer); timer = setTimeout(go, 350) })
-watch(status, go)
 
 // ---- collect modal ----
 const target = ref(null)
@@ -35,10 +32,6 @@ const pay = useForm({ amount: '' })
 const openCollect = (d) => { target.value = d; pay.amount = d.due; pay.clearErrors() }
 const close = () => { target.value = null }
 const submitCollect = () => pay.post(route('admin.dues.collect', target.value.id), { preserveScroll: true, onSuccess: close })
-
-// ---- advance rule ----
-const ruleForm = useForm({ mode: props.rule.mode, value: props.rule.value })
-const saveRule = () => ruleForm.post(route('admin.dues.rule'), { preserveScroll: true })
 
 const input = 'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
 const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400'
@@ -52,7 +45,7 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
             <div>
                 <h1 class="text-2xl font-extrabold text-stone-900 dark:text-white">Dues</h1>
                 <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
-                    Customers who paid only an advance. A due stays here until you press <b>Collect</b> — only then it is added to income and reports.
+                    Only <b>confirmed</b> bookings appear here. A due stays until you press <b>Collect</b> — only then it is added to income and reports.
                 </p>
             </div>
 
@@ -65,36 +58,9 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
                 <div :class="card"><div class="text-xs font-bold uppercase text-stone-500 dark:text-slate-400">Booking total</div><div class="mt-1 text-2xl font-extrabold text-stone-900 dark:text-white">{{ money(summary.total) }}</div></div>
             </div>
 
-            <!-- advance rule -->
-            <form @submit.prevent="saveRule" :class="[card, 'space-y-3']">
-                <div>
-                    <h2 class="text-sm font-bold text-stone-900 dark:text-white">Advance payment rule</h2>
-                    <p class="text-xs text-stone-500 dark:text-slate-400">The minimum a customer must pay when booking on the website. They can always pay more, up to the full amount.</p>
-                </div>
-                <div class="grid gap-3 sm:grid-cols-3">
-                    <div>
-                        <label :class="lbl">Type</label>
-                        <select v-model="ruleForm.mode" :class="input"><option value="percent">Percent (%) of total</option><option value="fixed">Fixed amount (৳)</option></select>
-                    </div>
-                    <div>
-                        <label :class="lbl">{{ ruleForm.mode === 'percent' ? 'Percent (0–100)' : 'Amount (৳)' }}</label>
-                        <input v-model="ruleForm.value" type="number" min="0" :max="ruleForm.mode === 'percent' ? 100 : undefined" step="1" :class="input" />
-                        <p v-if="ruleForm.errors.value" class="mt-1 text-xs text-red-500">{{ ruleForm.errors.value }}</p>
-                    </div>
-                    <div class="flex items-end">
-                        <button type="submit" :disabled="ruleForm.processing" class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60">Save rule</button>
-                    </div>
-                </div>
-                <p class="text-xs text-stone-500 dark:text-slate-400">
-                    Now: <b>{{ props.rule.mode === 'percent' ? props.rule.value + '% of the total' : '৳' + props.rule.value + ' fixed' }}</b>
-                    <template v-if="props.rule.mode === 'percent' && props.rule.value >= 100"> (full payment required)</template>
-                </p>
-            </form>
-
             <!-- filters -->
             <div class="flex flex-wrap items-center gap-3">
                 <input v-model="search" type="search" placeholder="Search name, phone or code…" :class="[input, 'sm:max-w-xs']" />
-                <select v-model="status" :class="[input, 'sm:max-w-[180px]']"><option value="all">All</option><option value="confirmed">Confirmed</option><option value="pending">Pending</option></select>
             </div>
 
             <!-- list -->
@@ -117,7 +83,6 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
                                 <div>{{ dateFmt(d.date) }} · {{ t12(d.start) }} – {{ t12(d.end) }}</div>
                                 <div class="text-xs text-stone-500 dark:text-slate-400">
                                     {{ d.ground || '—' }} · {{ d.slots }} slot<template v-if="d.slots > 1">s</template>
-                                    <span v-if="d.pending" class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">pending</span>
                                 </div>
                             </td>
                             <td class="px-4 py-3 text-right tabular-nums">{{ money(d.total) }}</td>

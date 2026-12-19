@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
-use App\Models\Setting;
-use App\Services\AdvancePayment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,18 +21,16 @@ class DueController extends Controller
     /** Sidebar badge: koyjon er due ache (cancelled bad) */
     public static function personCount(): int
     {
-        return (int) Booking::where('due_amount', '>', 0)->where('status', '!=', 'cancelled')
+        return (int) Booking::where('due_amount', '>', 0)->where('status', 'confirmed')
             ->selectRaw('COUNT(DISTINCT ' . self::GROUP . ') AS c')->value('c');
     }
 
     public function index(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
-        $status = in_array($request->query('status'), ['pending', 'confirmed'], true) ? $request->query('status') : 'all';
 
         $base = fn () => Booking::query()
-            ->where('due_amount', '>', 0)->where('status', '!=', 'cancelled')
-            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+            ->where('due_amount', '>', 0)->where('status', 'confirmed')
             ->when($search !== '', fn ($q) => $q->where(function ($w) use ($search) {
                 $w->where('customer_name', 'like', "%{$search}%")
                   ->orWhere('customer_phone', 'like', "%{$search}%")
@@ -48,7 +44,7 @@ class DueController extends Controller
             ->selectRaw(self::GROUP . ' AS gk, MIN(customer_name) name, MIN(customer_phone) phone, MIN(booking_date) bdate,
                 MIN(payment_method) method, MAX(id) last_id, GROUP_CONCAT(id) ids, COUNT(*) slots,
                 SUM(price) total, SUM(paid_amount) paid, SUM(due_amount) due,
-                MAX(status = "pending") has_pending')
+                0 has_pending')
             ->groupBy('gk')
             ->orderBy('bdate')->orderByDesc('last_id')
             ->paginate(20)->withQueryString();
@@ -87,8 +83,7 @@ class DueController extends Controller
                 'persons' => (int) $sum->persons, 'due' => (float) $sum->due,
                 'paid' => (float) $sum->paid, 'total' => (float) $sum->total,
             ],
-            'filters' => ['search' => $search, 'status' => $status],
-            'rule'    => AdvancePayment::rule(),
+            'filters' => ['search' => $search],
         ]);
     }
 
@@ -104,7 +99,7 @@ class DueController extends Controller
                 ->where('customer_phone', $booking->customer_phone)
                 ->where('payment_method', $booking->payment_method)
                 ->whereDate('booking_date', Carbon::parse($booking->booking_date)->toDateString())
-                ->where('status', '!=', 'cancelled')->orderBy('id')->get()
+                ->where('status', 'confirmed')->orderBy('id')->get()
             : collect([$booking]);
 
         if ($group->isEmpty()) {
@@ -135,20 +130,4 @@ class DueController extends Controller
         return back()->with('success', 'Collected ৳' . rtrim(rtrim(number_format($taken, 2, '.', ''), '0'), '.') . '.');
     }
 
-    /** Advance payment rule save (percent / fixed) */
-    public function saveRule(Request $request)
-    {
-        $data = $request->validate([
-            'mode'  => ['required', 'in:percent,fixed'],
-            'value' => ['required', 'numeric', 'min:0', 'max:1000000'],
-        ]);
-        if ($data['mode'] === 'percent' && $data['value'] > 100) {
-            return back()->withErrors(['value' => 'Percent cannot be more than 100.']);
-        }
-
-        Setting::set('advance_mode', $data['mode']);
-        Setting::set('advance_value', (string) $data['value']);
-
-        return back()->with('success', 'Advance payment rule saved.');
-    }
 }

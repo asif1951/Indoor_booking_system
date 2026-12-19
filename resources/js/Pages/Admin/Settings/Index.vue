@@ -12,6 +12,7 @@ const RESERVED = [
   'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
   'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
   'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
+  'advance_mode', 'advance_value',
 ]
 
 const saved = Object.fromEntries(props.settings.map((s) => [s.key, s.value ?? '']))
@@ -188,6 +189,8 @@ const initialMethods = parseArray(saved.payment_methods).map((m) => ({
 const form = useForm({
   site_name: saved.site_name || 'Indoor Booking',
   default_players: saved.default_players || '5 v 5',
+  advance_mode: saved.advance_mode === 'fixed' ? 'fixed' : 'percent',
+  advance_value: saved.advance_value !== undefined && saved.advance_value !== '' ? saved.advance_value : 100,
   contact_email: saved.contact_email || '',
   contact_phones: initialPhones,
   social_links: initialSocials,
@@ -1137,6 +1140,34 @@ const chipBtn =
 
       <!-- ================= PAYMENTS ================= -->
       <div v-show="tab === 'payments'" class="space-y-6">
+        <!-- 💰 Advance payment rule -->
+        <div :class="cardClass">
+          <h2 class="text-base font-semibold text-gray-900 dark:text-white">Advance payment rule</h2>
+          <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">
+            The minimum a customer must pay when booking on the website. They can always pay more, up to the full amount. The rest becomes a due.
+          </p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-300">Type</label>
+              <select v-model="form.advance_mode" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white">
+                <option value="percent">Percent (%) of total</option>
+                <option value="fixed">Fixed amount (৳)</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-300">{{ form.advance_mode === 'percent' ? 'Percent (0–100)' : 'Amount (৳)' }}</label>
+              <input v-model="form.advance_value" type="number" min="0" :max="form.advance_mode === 'percent' ? 100 : undefined" step="1" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+              <p v-if="form.errors.advance_value" class="mt-1 text-xs text-red-500">{{ form.errors.advance_value }}</p>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-gray-500 dark:text-slate-400">
+            Now:
+            <b v-if="form.advance_mode === 'percent'">{{ form.advance_value }}% of the total<template v-if="Number(form.advance_value) >= 100"> (full payment required)</template></b>
+            <b v-else>৳{{ form.advance_value }} fixed</b>
+            . Press <b>Save</b> at the bottom of the page to apply.
+          </p>
+        </div>
+
         <div :class="cardClass">
           <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div class="flex items-start gap-3">
