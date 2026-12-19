@@ -435,7 +435,7 @@ function statTone(card, active) {
                             <input
                                 v-model="search"
                                 type="search"
-                                placeholder="Name, phone, code, sport, ground or transaction ID"
+                                placeholder="Search name, phone, code…"
                                 class="w-full rounded-lg border-amber-200 bg-white py-2 pl-9 pr-3 text-sm text-stone-700 placeholder-stone-400 focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 dark:placeholder-slate-400"
                             />
                         </div>
@@ -586,13 +586,13 @@ function statTone(card, active) {
                             </div>
 
                             <!-- Actions -->
-                            <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
+                            <div class="mt-3 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:justify-end">
                                 <select
                                     :value="booking.status"
                                     :disabled="updatingId === booking.id"
                                     @change="changeStatus(booking, $event)"
                                     aria-label="Change status"
-                                    class="rounded-lg border-stone-200 bg-white py-1.5 pl-3 pr-8 text-[13px] text-stone-700 focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                                    class="col-span-2 w-full rounded-lg border-stone-200 bg-white py-1.5 pl-3 pr-8 text-[13px] text-stone-700 sm:w-auto focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200"
                                 >
                                     <option value="pending">Pending</option>
                                     <option value="confirmed">Confirmed</option>
@@ -603,7 +603,8 @@ function statTone(card, active) {
                                     type="button"
                                     :disabled="updatingId === booking.id"
                                     @click="updateStatus(booking, 'cancelled')"
-                                    class="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-[13px] font-medium text-rose-600 transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/30 dark:bg-transparent dark:text-rose-400 dark:hover:bg-rose-500/10"
+                                    :class="booking.status === 'pending' ? '' : 'col-span-2'"
+                                    class="w-full rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-[13px] font-medium text-rose-600 sm:w-auto transition hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-500/30 dark:bg-transparent dark:text-rose-400 dark:hover:bg-rose-500/10"
                                 >
                                     Cancel
                                 </button>
@@ -612,7 +613,7 @@ function statTone(card, active) {
                                     type="button"
                                     :disabled="updatingId === booking.id"
                                     @click="updateStatus(booking, 'confirmed')"
-                                    class="rounded-lg bg-emerald-600 px-4 py-1.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-800"
+                                    class="w-full rounded-lg bg-emerald-600 px-4 py-1.5 text-[13px] font-semibold text-white shadow-sm sm:w-auto transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-800"
                                 >
                                     Confirm
                                 </button>
