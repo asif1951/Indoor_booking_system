@@ -57,12 +57,13 @@ const maxValue = computed(() =>
 );
 const barHeight = (c) => Math.max(4, (c[metric.value] / maxValue.value) * 100);
 
-const quickCards = computed(() => [
+const quickCardsAll = computed(() => [
     { key: 'today', title: 'Today', emoji: '☀️', grad: 'from-amber-400 to-orange-500', ...props.quick.today },
     { key: 'week', title: 'This Week', emoji: '🌴', grad: 'from-emerald-400 to-teal-500', ...props.quick.week },
     { key: 'month', title: 'This Month', emoji: '📈', grad: 'from-violet-500 to-purple-700', ...props.quick.month },
     { key: 'year', title: 'This Year', emoji: '🌊', grad: 'from-sky-400 to-indigo-500', ...props.quick.year },
 ]);
+const quickCards = computed(() => (isManager.value ? quickCardsAll.value.filter((c) => c.key !== 'year') : quickCardsAll.value));
 
 /* ---------- Sport Icons ---------- */
 const sportIcons = {
@@ -271,8 +272,41 @@ const payTotal = computed(
                     </div>
                 </div>
 
+                <!-- ============ MANAGER OVERVIEW ============ -->
+                <div v-if="isManager" class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+                    <a
+                        href="#awaiting"
+                        class="group rounded-2xl border border-amber-200 bg-amber-50 p-4 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:p-5 dark:border-amber-500/25 dark:bg-amber-500/5"
+                    >
+                        <p class="text-xs font-semibold uppercase tracking-wide text-amber-800 sm:text-sm dark:text-amber-200">Waiting for check</p>
+                        <p class="mt-2 text-3xl font-extrabold text-amber-700 sm:text-4xl dark:text-amber-300">{{ periodStats.pendingCount }}</p>
+                        <p class="mt-1 text-xs leading-snug text-amber-800/80 dark:text-amber-200/70">{{ taka(periodStats.pending) }} · tap to review</p>
+                    </a>
+
+                    <Link
+                        :href="route('admin.dues.index')"
+                        class="group rounded-2xl border border-rose-200 bg-rose-50/70 p-4 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 sm:p-5 dark:border-rose-500/25 dark:bg-rose-500/5"
+                    >
+                        <p class="text-xs font-semibold uppercase tracking-wide text-rose-800 sm:text-sm dark:text-rose-200">Due to collect</p>
+                        <p class="mt-2 break-words text-3xl font-extrabold text-rose-700 sm:text-4xl dark:text-rose-300">{{ taka(periodStats.totalDue) }}</p>
+                        <p class="mt-1 text-xs leading-snug text-rose-800/80 dark:text-rose-200/70">{{ periodStats.dueCount }} customer(s) · tap to collect</p>
+                    </Link>
+
+                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5 dark:border-emerald-500/25 dark:bg-emerald-500/5">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-800 sm:text-sm dark:text-emerald-200">Confirmed</p>
+                        <p class="mt-2 text-3xl font-extrabold text-emerald-700 sm:text-4xl dark:text-emerald-300">{{ statuses.confirmed || 0 }}</p>
+                        <p class="mt-1 text-xs leading-snug text-emerald-800/80 dark:text-emerald-200/70">bookings in this period</p>
+                    </div>
+
+                    <div class="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-slate-800">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-stone-600 sm:text-sm dark:text-slate-300">Cancelled</p>
+                        <p class="mt-2 text-3xl font-extrabold text-rose-600 sm:text-4xl dark:text-rose-400">{{ periodStats.cancelled }}</p>
+                        <p class="mt-1 text-xs leading-snug text-stone-500 dark:text-slate-400">in this period</p>
+                    </div>
+                </div>
+
                 <!-- ============ HERO: PERIOD RESULT ============ -->
-                <div class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
+                <div v-if="!isManager" class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
                     <!-- Net profit panel -->
                     <div
                         v-if="!isManager"
@@ -353,11 +387,12 @@ const payTotal = computed(
 
                 <!-- ============ QUICK SNAPSHOT ============ -->
                 <div>
-                    <h2 class="mb-3 text-base font-semibold text-stone-800 dark:text-white">Income snapshot</h2>
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                    <h2 class="mb-3 text-base font-semibold text-stone-800 dark:text-white">{{ isManager ? 'Collected snapshot' : 'Income snapshot' }}</h2>
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4" :class="isManager ? 'lg:grid-cols-3' : 'lg:grid-cols-4'">
                         <div
                             v-for="c in quickCards"
                             :key="c.key"
+                            :class="isManager && c.key === 'month' ? 'col-span-2 sm:col-span-1' : ''"
                             class="relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-4 pt-5 shadow-sm sm:p-5 sm:pt-6 dark:border-slate-700 dark:bg-slate-800"
                         >
                             <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r" :class="c.grad"></div>
@@ -368,7 +403,7 @@ const payTotal = computed(
                             <p class="mt-2 break-words text-xl font-bold tracking-tight text-stone-900 sm:text-2xl dark:text-white">{{ taka(c.revenue) }}</p>
                             <p class="mt-1 text-xs text-stone-500 sm:text-sm dark:text-slate-400">{{ c.bookings }} confirmed bookings</p>
                             <!-- ✅ NEW: other income line -->
-                            <p v-if="c.otherIncome > 0" class="mt-1 text-xs text-stone-500 dark:text-slate-400">
+                            <p v-if="c.otherIncome > 0 && !isManager" class="mt-1 text-xs text-stone-500 dark:text-slate-400">
                                 incl. {{ taka(c.otherIncome) }} other income
                             </p>
                             <p v-if="c.pendingCount > 0" class="mt-3 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
@@ -445,7 +480,7 @@ const payTotal = computed(
                 </div>
 
                 <!-- ============ DONUTS ============ -->
-                <div v-if="sportCounts.length || groundCounts.length || expenseByCategory.length" class="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-2 2xl:grid-cols-3">
+                <div v-if="sportCounts.length || groundCounts.length || (expenseByCategory.length && !isManager)" class="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-2 2xl:grid-cols-3">
 
                     <!-- Bookings by sport -->
                     <div v-if="sportCounts.length" class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800">
@@ -542,7 +577,7 @@ const payTotal = computed(
                     </div>
 
                     <!-- Expenses by category -->
-                    <div v-if="expenseByCategory.length" class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800">
+                    <div v-if="expenseByCategory.length && !isManager" class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800">
                         <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <h3 class="text-base font-semibold text-stone-800 sm:text-lg dark:text-white">Expenses by category</h3>

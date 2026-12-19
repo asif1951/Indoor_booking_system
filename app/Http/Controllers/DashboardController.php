@@ -226,11 +226,12 @@ class DashboardController extends Controller
             'pendingList' => $pending()
                 ->orderBy('booking_date')
                 ->take(10)
-                ->get(['id', 'customer_name', 'customer_phone', 'booking_code', 'booking_date', 'price', 'payment_method', 'transaction_id']),
+                ->get(['id', 'customer_name', 'customer_phone', 'booking_code', 'booking_date', 'price', 'payment_method', 'transaction_id'])
+                ->map(fn ($b) => array_merge($b->toArray(), ['booking_date' => $b->booking_date?->format('Y-m-d')])),
 
             'recent' => Booking::latest()->take(6)->get([
                 'id', 'customer_name', 'booking_code', 'booking_date', 'price', 'status', 'payment_method',
-            ]),
+            ])->map(fn ($b) => array_merge($b->toArray(), ['booking_date' => $b->booking_date?->format('Y-m-d')])),
         ]);
     }
 
