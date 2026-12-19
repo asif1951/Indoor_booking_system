@@ -8,10 +8,25 @@
 
         @include('partials.seo')
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
-        <noscript><link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" /></noscript>
+        <!-- ⚡ Self-hosted fonts (Google/Bunny er extra connection lage na) -->
+        @php
+            $__home = request()->is('/', 'contact');
+            $__hero = $__home ? (\App\Models\Setting::allCached()['hero_image'] ?? '') : '';
+        @endphp
+        @if ($__home)
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/hanken.woff2" crossorigin>
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders.woff2" crossorigin>
+        @else
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/figtree.woff2" crossorigin>
+        @endif
+        @if ($__hero && ! str_starts_with($__hero, 'http') && request()->is('/'))
+        <link rel="preload" as="image" href="/storage/{{ ltrim(preg_replace('#^storage/#', '', $__hero), '/') }}" fetchpriority="high">
+        @endif
+        <style>
+            @font-face{font-family:'Figtree';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/figtree.woff2) format('woff2')}
+            @font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/hanken.woff2) format('woff2')}
+            @font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:700 900;font-display:swap;src:url(/fonts/big-shoulders.woff2) format('woff2')}
+        </style>
 
         <!-- Scripts -->
         @routes

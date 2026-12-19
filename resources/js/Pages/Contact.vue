@@ -207,7 +207,6 @@ const linkFor = (item, text) => {
   <PublicLayout title="Contact — Indoor Booking">
     <!-- Browser tab icon (favicon) = settings table er logo -->
     <Head>
-      <link head-key="ct-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" />
       <link v-if="logoUrl" head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
       <link v-if="logoUrl" head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
     </Head>

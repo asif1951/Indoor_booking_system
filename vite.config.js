@@ -18,6 +18,16 @@ export default defineConfig({
             },
         }),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules/vue') || id.includes('node_modules/@vue')) return 'vue';
+                    if (id.includes('node_modules/@inertiajs') || id.includes('node_modules/axios') || id.includes('node_modules/lodash') || id.includes('node_modules/qs')) return 'inertia';
+                },
+            },
+        },
+    },
     resolve: {
         alias: {
             '@': path.resolve(__dirname, 'resources/js'),

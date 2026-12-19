@@ -1039,9 +1039,6 @@ const submitBooking = () => {
   <PublicLayout :title="`${siteName} — Home`">
     <!-- Fonts (preconnect + display=swap) + browser tab icon (favicon) = settings table er logo -->
     <Head>
-      <link head-key="preconnect-gfonts" rel="preconnect" href="https://fonts.googleapis.com" />
-      <link head-key="preconnect-gstatic" rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-      <link head-key="preconnect-unsplash" rel="preconnect" href="https://images.unsplash.com" />
       <!-- ⚡ Hero image age theke load shuru (LCP fast) -->
            <!-- ⚡ Hero image age theke load shuru (LCP fast) -->
       <link
@@ -1061,11 +1058,6 @@ const submitBooking = () => {
         as="image"
         :href="heroImage"
         fetchpriority="high"
-      />
-      <link
-        head-key="cf-fonts"
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap"
       />
       <template v-if="logoUrl">
         <link head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
