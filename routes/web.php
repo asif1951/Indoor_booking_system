@@ -162,6 +162,11 @@ Route::resource('grounds', GroundController::class)->only(['index', 'store', 'up
 //Staff
 Route::resource('staff', StaffController::class)->except(['create', 'show', 'edit']);
 
+        // Reports (print-friendly, backend pagination)
+        Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/{type}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])
+            ->where('type', 'bookings|income|expenses|daily|monthly|grounds|staff')->name('reports.show');
+
         // Settings
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');

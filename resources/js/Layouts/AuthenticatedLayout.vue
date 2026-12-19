@@ -215,6 +215,10 @@ const menuItems = [
         icon: 'M12 2v20 M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',
     },
     {
+        label: 'Reports', route: 'admin.reports.index', url: '/admin/reports',
+        icon: 'M6 9V2h12v7 M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2 M6 14h12v8H6z',
+    },
+    {
         // briefcase icon (staff / employees)
         label: 'Staff', route: 'admin.staff.index', url: '/admin/staff',
         icon: 'M4 7h16a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2z M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2 M2 13h20',
@@ -260,7 +264,7 @@ const groupedMenu = computed(() => [
     },
     {
         title: 'Finance',
-        items: menuItems.filter((i) => ['Income', 'Expenses'].includes(i.label)),
+        items: menuItems.filter((i) => ['Income', 'Expenses', 'Reports'].includes(i.label)),
     },
     {
         title: 'People',
