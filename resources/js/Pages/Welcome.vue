@@ -1566,12 +1566,13 @@ const submitBooking = () => {
                     </div>
 
                     <!-- ⏳ Onno keu hold kore rakhle koto khon w8 korte hobe -->
-                    <p
+                    <div
                       v-if="slotState(slot).key === 'held'"
-                      class="cf-wait mt-2.5 text-[11px] font-bold leading-snug sm:mt-3 sm:text-xs"
+                      class="cf-wait mt-2.5 flex flex-col gap-0.5 text-[11px] font-bold leading-snug sm:mt-3 sm:text-xs"
                     >
-                      ⏳ Available again in ~{{ fmtWait(heldRemaining(slot)) }} if not booked
-                    </p>
+                      <span>👥 Someone is booking this now</span>
+                      <span class="font-semibold opacity-90">⏳ Available again in ~{{ fmtWait(heldRemaining(slot)) }} if not booked</span>
+                    </div>
 
                     <p
                       v-if="bookedByName(slot)"
