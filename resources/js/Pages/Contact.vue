@@ -229,13 +229,13 @@ const linkFor = (item, text) => {
         <div class="mx-auto grid w-full items-center gap-8 px-4 py-14 min-[425px]:px-5 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:px-[50px] lg:py-24">
           <!-- left: heading + CTA -->
           <div class="min-w-0">
-            <p class="ct-rise inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#F4727C] sm:text-xs">
-              <span class="h-px w-8 bg-[#F4727C] sm:w-10"></span>
+            <p class="ct-rise inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#E8959D] sm:text-xs">
+              <span class="h-px w-8 bg-[#E8959D] sm:w-10"></span>
               We're here to help
             </p>
 
             <h1 class="ct-rise ct-d1 ct-display mt-3 text-[2.1rem] font-extrabold uppercase min-[375px]:text-[2.4rem] sm:mt-4 sm:text-5xl lg:text-[3.4rem]">
-              Get in <span class="text-[#F4727C]">touch</span>
+              Get in <span class="text-[#E8959D]">touch</span>
             </h1>
 
             <p class="ct-rise ct-d2 mt-4 max-w-xl text-sm leading-relaxed text-white/80 min-[425px]:text-[15px] sm:mt-5 sm:text-base">
@@ -268,14 +268,14 @@ const linkFor = (item, text) => {
             <ul class="mt-4 divide-y divide-white/10">
               <li v-for="r in quickRows" :key="r.title" class="py-3.5 first:pt-0 last:pb-0">
                 <component :is="r.href ? 'a' : 'div'" :href="r.href || undefined" class="group flex items-start gap-3.5">
-                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C81E2D]/15 text-[#F4727C] ring-1 ring-[#C81E2D]/30">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#9F1D2D]/15 text-[#E8959D] ring-1 ring-[#9F1D2D]/30">
                     <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                       <path v-for="(d, i) in r.paths" :key="i" stroke-linecap="round" stroke-linejoin="round" :d="d" />
                     </svg>
                   </span>
                   <span class="min-w-0">
                     <span class="block text-[11px] font-semibold uppercase tracking-wide text-white/55">{{ r.title }}</span>
-                    <span class="mt-0.5 block text-[15px] font-semibold leading-snug text-white [overflow-wrap:anywhere] group-hover:text-[#F4727C]">{{ r.text }}</span>
+                    <span class="mt-0.5 block text-[15px] font-semibold leading-snug text-white [overflow-wrap:anywhere] group-hover:text-[#E8959D]">{{ r.text }}</span>
                   </span>
                 </component>
               </li>
@@ -361,7 +361,7 @@ const linkFor = (item, text) => {
         </svg>
         <div class="mx-auto flex w-full flex-col items-start gap-6 px-4 py-12 min-[425px]:px-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-[50px] sm:py-16">
           <div>
-            <h2 class="ct-display text-4xl font-black uppercase sm:text-6xl">Ready to <span class="text-[#F4727C]">play?</span></h2>
+            <h2 class="ct-display text-4xl font-black uppercase sm:text-6xl">Ready to <span class="text-[#E8959D]">play?</span></h2>
             <p class="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">Pick a time and book instantly. Your slot is confirmed in seconds.</p>
           </div>
           <a
@@ -385,34 +385,34 @@ const linkFor = (item, text) => {
 /* Contact page — home page er same palette (navy + orange) */
 :root {
   color-scheme: light;
-  --ct-bg: 238 241 248;
-  --ct-court: 14 45 110;
+  --ct-bg: 245 247 250;
+  --ct-court: 15 35 82;
   --ct-t: 11 22 52;
   --ct-card: 255 255 255;
   --ct-line: 11 22 52;
-  --ct-or: 200 30 45;
-  --ct-or-text: 168 24 38;
+  --ct-or: 159 29 45;
+  --ct-or-text: 140 24 40;
 }
 :root.dark {
   color-scheme: dark;
   --ct-bg: 9 16 38;
-  --ct-court: 13 36 96;
+  --ct-court: 15 30 70;
   --ct-t: 236 241 255;
   --ct-card: 18 31 72;
   --ct-line: 236 241 255;
-  --ct-or: 200 30 45;
-  --ct-or-text: 244 114 124;
+  --ct-or: 159 29 45;
+  --ct-or-text: 232 149 157;
 }
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
     --ct-bg: 9 16 38;
-    --ct-court: 13 36 96;
+    --ct-court: 15 30 70;
     --ct-t: 236 241 255;
     --ct-card: 18 31 72;
     --ct-line: 236 241 255;
-    --ct-or: 200 30 45;
-    --ct-or-text: 244 114 124;
+    --ct-or: 159 29 45;
+    --ct-or-text: 232 149 157;
   }
 }
 
@@ -422,13 +422,13 @@ const linkFor = (item, text) => {
 .ct-or-text { color: rgb(var(--ct-or-text)); }
 .ct-muted { color: rgb(var(--ct-t) / 0.6); }
 
-.ct-hero { background: rgb(14 45 110); }
-.ct-hero-tint { background: linear-gradient(100deg, rgb(20 46 118 / 0.86) 0%, rgb(14 45 110 / 0.62) 60%, rgb(14 45 110 / 0.4) 100%); }
+.ct-hero { background: rgb(15 35 82); }
+.ct-hero-tint { background: linear-gradient(100deg, rgb(20 46 118 / 0.86) 0%, rgb(15 35 82 / 0.62) 60%, rgb(15 35 82 / 0.4) 100%); }
 :root.dark .ct-hero-tint { background: linear-gradient(100deg, rgb(9 20 56 / 0.9) 0%, rgb(14 34 92 / 0.7) 60%, rgb(14 34 92 / 0.5) 100%); }
-.ct-hero-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, rgb(200 30 45 / 0.2), rgb(200 30 45), rgb(200 30 45 / 0.9)); }
+.ct-hero-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, rgb(159 29 45 / 0.2), rgb(159 29 45), rgb(159 29 45 / 0.9)); }
 .ct-hero-dots { background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); }
 .ct-glass { background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.6); }
-.ct-blob { background: radial-gradient(circle, rgb(200 30 45 / 0.35), transparent 70%); animation: ct-drift 9s ease-in-out infinite alternate; }
+.ct-blob { background: radial-gradient(circle, rgb(159 29 45 / 0.35), transparent 70%); animation: ct-drift 9s ease-in-out infinite alternate; }
 .ct-blob-b { background: radial-gradient(circle, rgb(120 170 255 / 0.3), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
 @keyframes ct-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(24px, -18px, 0) scale(1.12); } }
 
@@ -454,7 +454,7 @@ const linkFor = (item, text) => {
 .ct-btn:active { transform: translateY(0); }
 .ct-btn:focus-visible { outline: 3px solid rgb(var(--ct-or)); outline-offset: 3px; }
 .ct-btn-or { background: rgb(var(--ct-or)); color: #fff; }
-.ct-btn-or:hover { background: #D92B3B; }
+.ct-btn-or:hover { background: #B3243A; }
 .ct-btn-glass { border: 2px solid rgb(255 255 255 / 0.55); color: #fff; background: rgb(255 255 255 / 0.12); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .ct-btn-glass:hover { background: #fff; color: #0B1634; }
 

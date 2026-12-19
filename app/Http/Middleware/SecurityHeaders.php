@@ -24,6 +24,11 @@ class SecurityHeaders
             $response->headers->set('Pragma', 'no-cache');
         }
 
+        // Admin / login page Google e index hobe na
+        if ($request->is('admin', 'admin/*', 'voucher/*')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
         return $response;
     }
 }

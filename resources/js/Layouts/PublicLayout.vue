@@ -469,9 +469,9 @@ onMounted(() => {
     --pl-logo: #0f172a;
     --pl-link: #475569;
     --pl-link-hover-bg: #eff6ff;
-    --pl-link-hover-fg: #c81e2d;
+    --pl-link-hover-fg: #9f1d2d;
     --pl-active-bg: #eff6ff;
-    --pl-active-fg: #c81e2d;
+    --pl-active-fg: #9f1d2d;
     --pl-icon: #475569;
     --pl-icon-hover-bg: #f1f5f9;
     --pl-icon-hover-fg: #0f172a;
@@ -506,34 +506,34 @@ onMounted(() => {
     --pl-nav-line: rgb(255 255 255 / 0.1);
     --pl-logo: #eaf0ff;
     --pl-link: rgb(234 240 255 / 0.75);
-    --pl-link-hover-bg: rgb(244 114 124 / 0.12);
-    --pl-link-hover-fg: #f4727c;
-    --pl-active-bg: rgb(244 114 124 / 0.12);
-    --pl-active-fg: #f4727c;
+    --pl-link-hover-bg: rgb(232 149 157 / 0.12);
+    --pl-link-hover-fg: #e8959d;
+    --pl-active-bg: rgb(232 149 157 / 0.12);
+    --pl-active-fg: #e8959d;
     --pl-icon: rgb(234 240 255 / 0.75);
     --pl-icon-hover-bg: rgb(255 255 255 / 0.08);
-    --pl-icon-hover-fg: #f4727c;
+    --pl-icon-hover-fg: #e8959d;
     --pl-footer-bg: linear-gradient(to bottom right, #071230, #071230, #0b1f4d);
     --pl-footer-line: rgb(255 255 255 / 0.08);
     /* CTA button */
-    --pl-cta-bg: linear-gradient(to right, #f4727c, #d92b3b);
+    --pl-cta-bg: linear-gradient(to right, #e8959d, #b3243a);
     --pl-cta-fg: #071230;
     /* premium navbar */
-    --pl-ring: linear-gradient(135deg, rgb(244 114 124 / 0.55), rgb(255 255 255 / 0.1) 35%, rgb(255 255 255 / 0.1) 65%, rgb(244 114 124 / 0.4));
-    --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75), 0 0 40px -12px rgb(244 114 124 / 0.15);
-    --pl-glow: rgb(244 114 124 / 0.12);
+    --pl-ring: linear-gradient(135deg, rgb(232 149 157 / 0.55), rgb(255 255 255 / 0.1) 35%, rgb(255 255 255 / 0.1) 65%, rgb(232 149 157 / 0.4));
+    --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75), 0 0 40px -12px rgb(232 149 157 / 0.15);
+    --pl-glow: rgb(232 149 157 / 0.12);
     --pl-track-bg: rgb(255 255 255 / 0.05);
     --pl-track-line: rgb(255 255 255 / 0.08);
-    --pl-active-ring: rgb(244 114 124 / 0.3);
-    --pl-emblem-bg: linear-gradient(135deg, #f4727c, #d92b3b);
+    --pl-active-ring: rgb(232 149 157 / 0.3);
+    --pl-emblem-bg: linear-gradient(135deg, #e8959d, #b3243a);
     --pl-emblem-fg: #071230;
-    --pl-brand-grad: linear-gradient(to right, #f4727c, #d92b3b);
+    --pl-brand-grad: linear-gradient(to right, #e8959d, #b3243a);
     --pl-tag: rgb(234 240 255 / 0.45);
-    --pl-cta-shadow: 0 10px 25px -8px rgb(244 114 124 / 0.45);
+    --pl-cta-shadow: 0 10px 25px -8px rgb(232 149 157 / 0.45);
     /* NEW: editorial navbar */
     --pl-strip-bg: linear-gradient(90deg, #0b1f4d, #0e2d6e, #0b1f4d);
     --pl-strip-fg: rgb(234 240 255 / 0.7);
-    --pl-accent: #f4727c;
+    --pl-accent: #e8959d;
     --pl-panel-bg: rgb(7 18 48 / 0.97);
 }
 
@@ -545,34 +545,34 @@ onMounted(() => {
         --pl-nav-line: rgb(255 255 255 / 0.1);
         --pl-logo: #eaf0ff;
         --pl-link: rgb(234 240 255 / 0.75);
-        --pl-link-hover-bg: rgb(244 114 124 / 0.12);
-        --pl-link-hover-fg: #f4727c;
-        --pl-active-bg: rgb(244 114 124 / 0.12);
-        --pl-active-fg: #f4727c;
+        --pl-link-hover-bg: rgb(232 149 157 / 0.12);
+        --pl-link-hover-fg: #e8959d;
+        --pl-active-bg: rgb(232 149 157 / 0.12);
+        --pl-active-fg: #e8959d;
         --pl-icon: rgb(234 240 255 / 0.75);
         --pl-icon-hover-bg: rgb(255 255 255 / 0.08);
-        --pl-icon-hover-fg: #f4727c;
+        --pl-icon-hover-fg: #e8959d;
         --pl-footer-bg: linear-gradient(to bottom right, #071230, #071230, #0b1f4d);
         --pl-footer-line: rgb(255 255 255 / 0.08);
         /* CTA button */
-        --pl-cta-bg: linear-gradient(to right, #f4727c, #d92b3b);
+        --pl-cta-bg: linear-gradient(to right, #e8959d, #b3243a);
         --pl-cta-fg: #071230;
         /* premium navbar */
-        --pl-ring: linear-gradient(135deg, rgb(244 114 124 / 0.55), rgb(255 255 255 / 0.1) 35%, rgb(255 255 255 / 0.1) 65%, rgb(244 114 124 / 0.4));
-        --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75), 0 0 40px -12px rgb(244 114 124 / 0.15);
-        --pl-glow: rgb(244 114 124 / 0.12);
+        --pl-ring: linear-gradient(135deg, rgb(232 149 157 / 0.55), rgb(255 255 255 / 0.1) 35%, rgb(255 255 255 / 0.1) 65%, rgb(232 149 157 / 0.4));
+        --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75), 0 0 40px -12px rgb(232 149 157 / 0.15);
+        --pl-glow: rgb(232 149 157 / 0.12);
         --pl-track-bg: rgb(255 255 255 / 0.05);
         --pl-track-line: rgb(255 255 255 / 0.08);
-        --pl-active-ring: rgb(244 114 124 / 0.3);
-        --pl-emblem-bg: linear-gradient(135deg, #f4727c, #d92b3b);
+        --pl-active-ring: rgb(232 149 157 / 0.3);
+        --pl-emblem-bg: linear-gradient(135deg, #e8959d, #b3243a);
         --pl-emblem-fg: #071230;
-        --pl-brand-grad: linear-gradient(to right, #f4727c, #d92b3b);
+        --pl-brand-grad: linear-gradient(to right, #e8959d, #b3243a);
         --pl-tag: rgb(234 240 255 / 0.45);
-        --pl-cta-shadow: 0 10px 25px -8px rgb(244 114 124 / 0.45);
+        --pl-cta-shadow: 0 10px 25px -8px rgb(232 149 157 / 0.45);
         /* NEW: editorial navbar */
         --pl-strip-bg: linear-gradient(90deg, #0b1f4d, #0e2d6e, #0b1f4d);
         --pl-strip-fg: rgb(234 240 255 / 0.7);
-        --pl-accent: #f4727c;
+        --pl-accent: #e8959d;
         --pl-panel-bg: rgb(7 18 48 / 0.97);
     }
 }
@@ -740,24 +740,24 @@ html .pl-root .pl-nav {
     --pl-nav-line: rgb(11 42 102 / 0.12);
     --pl-logo: #0b2a66;
     --pl-link: #1e3a6e;
-    --pl-link-hover-bg: rgb(200 30 45 / 0.08);
-    --pl-link-hover-fg: #c81e2d;
-    --pl-active-bg: rgb(200 30 45 / 0.08);
-    --pl-active-fg: #c81e2d;
+    --pl-link-hover-bg: rgb(159 29 45 / 0.08);
+    --pl-link-hover-fg: #9f1d2d;
+    --pl-active-bg: rgb(159 29 45 / 0.08);
+    --pl-active-fg: #9f1d2d;
     --pl-icon: #0b2a66;
     --pl-icon-hover-bg: rgb(11 42 102 / 0.07);
-    --pl-icon-hover-fg: #c81e2d;
-    --pl-cta-bg: linear-gradient(135deg, #c81e2d, #a81826);
+    --pl-icon-hover-fg: #9f1d2d;
+    --pl-cta-bg: linear-gradient(135deg, #9f1d2d, #7f1626);
     --pl-cta-fg: #ffffff;
-    --pl-cta-shadow: 0 10px 24px -8px rgb(200 30 45 / 0.55);
+    --pl-cta-shadow: 0 10px 24px -8px rgb(159 29 45 / 0.55);
     --pl-shadow: 0 18px 45px -18px rgb(11 42 102 / 0.35);
-    --pl-emblem-bg: linear-gradient(135deg, #0b2a66, #c81e2d);
+    --pl-emblem-bg: linear-gradient(135deg, #0b2a66, #9f1d2d);
     --pl-emblem-fg: #ffffff;
-    --pl-brand-grad: linear-gradient(to right, #0b2a66, #c81e2d);
+    --pl-brand-grad: linear-gradient(to right, #0b2a66, #9f1d2d);
     --pl-tag: #64748b;
     --pl-strip-bg: linear-gradient(90deg, #0b2a66, #14377f, #0b2a66);
     --pl-strip-fg: #dbe4f5;
-    --pl-accent: #c81e2d;
+    --pl-accent: #9f1d2d;
     --pl-panel-bg: rgb(255 255 255 / 0.98);
 }
 
@@ -773,19 +773,19 @@ html .pl-root .pl-logo-chip {
     --pl-logo: #ffffff;
     --pl-link: rgb(255 255 255 / 0.8);
     --pl-link-hover-bg: rgb(255 255 255 / 0.08);
-    --pl-link-hover-fg: #f4727c;
+    --pl-link-hover-fg: #e8959d;
     --pl-active-bg: rgb(255 255 255 / 0.08);
-    --pl-active-fg: #f4727c;
+    --pl-active-fg: #e8959d;
     --pl-icon: rgb(255 255 255 / 0.85);
     --pl-icon-hover-bg: rgb(255 255 255 / 0.1);
-    --pl-icon-hover-fg: #f4727c;
+    --pl-icon-hover-fg: #e8959d;
     --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75);
-    --pl-emblem-bg: linear-gradient(135deg, #14377f, #c81e2d);
-    --pl-brand-grad: linear-gradient(to right, #ffffff, #f4a6ae);
+    --pl-emblem-bg: linear-gradient(135deg, #14377f, #9f1d2d);
+    --pl-brand-grad: linear-gradient(to right, #ffffff, #ebb9be);
     --pl-tag: rgb(255 255 255 / 0.55);
     --pl-strip-bg: linear-gradient(90deg, #050d24, #0b2a66, #050d24);
     --pl-strip-fg: rgb(255 255 255 / 0.75);
-    --pl-accent: #f4727c;
+    --pl-accent: #e8959d;
     --pl-panel-bg: rgb(7 18 48 / 0.98);
 }
 
@@ -803,19 +803,19 @@ html .pl-root .pl-logo-chip {
         --pl-logo: #ffffff;
         --pl-link: rgb(255 255 255 / 0.8);
         --pl-link-hover-bg: rgb(255 255 255 / 0.08);
-        --pl-link-hover-fg: #f4727c;
+        --pl-link-hover-fg: #e8959d;
         --pl-active-bg: rgb(255 255 255 / 0.08);
-        --pl-active-fg: #f4727c;
+        --pl-active-fg: #e8959d;
         --pl-icon: rgb(255 255 255 / 0.85);
         --pl-icon-hover-bg: rgb(255 255 255 / 0.1);
-        --pl-icon-hover-fg: #f4727c;
+        --pl-icon-hover-fg: #e8959d;
         --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75);
-        --pl-emblem-bg: linear-gradient(135deg, #14377f, #c81e2d);
-        --pl-brand-grad: linear-gradient(to right, #ffffff, #f4a6ae);
+        --pl-emblem-bg: linear-gradient(135deg, #14377f, #9f1d2d);
+        --pl-brand-grad: linear-gradient(to right, #ffffff, #ebb9be);
         --pl-tag: rgb(255 255 255 / 0.55);
         --pl-strip-bg: linear-gradient(90deg, #050d24, #0b2a66, #050d24);
         --pl-strip-fg: rgb(255 255 255 / 0.75);
-        --pl-accent: #f4727c;
+        --pl-accent: #e8959d;
         --pl-panel-bg: rgb(7 18 48 / 0.98);
     }
     :root:not(.light) .pl-nav .pl-logo-chip {

@@ -1081,7 +1081,7 @@ const submitBooking = () => {
         <div
           v-if="holdNotice"
           role="alert"
-          class="fixed left-1/2 top-4 z-[120] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg bg-[#0B1634] px-4 py-3 text-center text-sm font-bold text-white shadow-2xl ring-2 ring-[#C81E2D]"
+          class="fixed left-1/2 top-4 z-[120] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg bg-[#0B1634] px-4 py-3 text-center text-sm font-bold text-white shadow-2xl ring-2 ring-[#9F1D2D]"
         >
           {{ holdNotice }}
         </div>
@@ -1129,8 +1129,8 @@ const submitBooking = () => {
           <div>
             <div class="cf-rise cf-d1 inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1.5 text-[11px] font-semibold min-[425px]:px-3.5 min-[425px]:text-xs sm:text-[13px]">
               <span class="relative flex h-2 w-2">
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C81E2D] opacity-80"></span>
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-[#C81E2D]"></span>
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#9F1D2D] opacity-80"></span>
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-[#9F1D2D]"></span>
               </span>
               Indoor Football Facility
             </div>
@@ -1336,7 +1336,7 @@ const submitBooking = () => {
             </div>
           </div>
         </div>
-        <div class="cf-bar h-2 bg-[#C81E2D]"></div>
+        <div class="cf-bar h-2 bg-[#9F1D2D]"></div>
       </section>
 
       <!-- ================= FIELD DETAILS ================= -->
@@ -1344,7 +1344,7 @@ const submitBooking = () => {
         <div class="relative mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
           <div class="grid items-stretch gap-8 min-[425px]:gap-10 lg:grid-cols-2 lg:gap-14">
             <div v-reveal:left class="relative">
-              <div class="cf-float-y absolute -bottom-3 -left-3 h-20 w-20 bg-[#0E2D6E] sm:-bottom-4 sm:-left-4 sm:h-32 sm:w-32"></div>
+              <div class="cf-float-y absolute -bottom-3 -left-3 h-20 w-20 bg-[#0F2352] sm:-bottom-4 sm:-left-4 sm:h-32 sm:w-32"></div>
               <div class="relative h-60 overflow-hidden rounded-md min-[425px]:h-72 sm:h-96 lg:h-full lg:min-h-[28rem]">
                 <img
                   :src="arenaImage"
@@ -1360,7 +1360,7 @@ const submitBooking = () => {
 
                 <div class="absolute bottom-0 left-0 right-0 flex flex-wrap items-end justify-between gap-2 p-3 min-[425px]:gap-3 min-[425px]:p-4 sm:p-5">
                   <!-- STARTING FROM: backend theke (shobcheye kom per-hour price, location select korle oi location er) -->
-                  <div v-if="hasStartingPrice" class="cf-float-y rounded bg-[#C81E2D] px-3 py-2 text-white min-[425px]:px-4 min-[425px]:py-3">
+                  <div v-if="hasStartingPrice" class="cf-float-y rounded bg-[#9F1D2D] px-3 py-2 text-white min-[425px]:px-4 min-[425px]:py-3">
                     <p class="text-[11px] font-semibold text-white/85 min-[425px]:text-xs">Starting From</p>
                     <p class="cf-display text-xl font-extrabold leading-none min-[425px]:text-2xl sm:text-3xl">
                       ৳ {{ startingPriceText }} <span class="text-xs font-semibold">/ hour</span>
@@ -1460,7 +1460,7 @@ const submitBooking = () => {
           <!-- Single ground (ba ground nai): age er moto header -->
           <div v-if="!showGroundGroups" v-reveal class="mb-6 flex flex-col gap-4 border-b border-white/15 pb-6 min-[425px]:mb-8 min-[425px]:gap-5 min-[425px]:pb-8 sm:mb-10 md:flex-row md:items-end md:justify-between md:gap-6">
             <div class="flex items-center gap-3 min-[425px]:gap-4 sm:gap-5">
-              <div class="cf-wiggle flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#C81E2D] text-white shadow-[0_14px_30px_-12px_rgba(200,30,45,0.8)] min-[425px]:h-14 min-[425px]:w-14 sm:h-16 sm:w-16">
+              <div class="cf-wiggle flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#9F1D2D] text-white shadow-[0_14px_30px_-12px_rgba(159,29,45,0.8)] min-[425px]:h-14 min-[425px]:w-14 sm:h-16 sm:w-16">
                 <svg class="h-6 w-6 min-[425px]:h-7 min-[425px]:w-7 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
@@ -1472,7 +1472,7 @@ const submitBooking = () => {
             </div>
 
             <div class="inline-flex items-center gap-2 self-start rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#0B1634] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.6)] min-[425px]:gap-2.5 min-[425px]:px-5 min-[425px]:py-2.5 sm:text-[13px] md:self-auto">
-              <svg class="h-4 w-4 shrink-0 text-[#C81E2D]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <svg class="h-4 w-4 shrink-0 text-[#9F1D2D]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               {{ displayLabel || today || 'Today' }}
@@ -1483,7 +1483,7 @@ const submitBooking = () => {
           <div v-else v-reveal class="mb-6 flex flex-col items-start gap-3 border-b border-white/15 pb-5 min-[425px]:mb-8 sm:mb-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-6">
             <p class="text-[13px] leading-relaxed text-white/70 sm:text-sm">Pick a time and book instantly. Want to play longer? Add extra hours while booking.</p>
             <div class="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#0B1634] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.6)] min-[425px]:gap-2.5 min-[425px]:px-5 min-[425px]:py-2.5 sm:text-[13px]">
-              <svg class="h-4 w-4 shrink-0 text-[#C81E2D]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <svg class="h-4 w-4 shrink-0 text-[#9F1D2D]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               {{ displayLabel || today || 'Today' }}
@@ -1493,16 +1493,16 @@ const submitBooking = () => {
           <!-- 🌙 Late-night slot note -->
           <div
             v-if="hasLateSlots && nextDateIso"
-            class="mb-6 flex flex-col gap-3 rounded-lg border-l-4 border-[#C81E2D] bg-white/10 p-4 text-white sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5"
+            class="mb-6 flex flex-col gap-3 rounded-lg border-l-4 border-[#9F1D2D] bg-white/10 p-4 text-white sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5"
             role="note"
           >
             <div class="flex min-w-0 items-start gap-3">
-              <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-2 border-[#C81E2D] text-[#F4727C]">
+              <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-2 border-[#9F1D2D] text-[#E8959D]">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
               </span>
               <p class="min-w-0 text-[13px] leading-relaxed text-white/90 sm:text-sm">
                 <strong class="font-extrabold text-white">Want 12 AM – 1 AM or 1 AM – 2 AM?</strong>
-                Late-night slots belong to the <strong class="font-bold text-[#F4727C]">next day's date</strong>.
+                Late-night slots belong to the <strong class="font-bold text-[#E8959D]">next day's date</strong>.
                 For example, to play 12 AM – 1 AM after your evening visit on {{ displayLabel || today }}, select
                 <strong class="font-bold text-white">{{ nextDateLabel }}</strong>.
               </p>
@@ -1539,7 +1539,7 @@ const submitBooking = () => {
                 class="mb-4 flex flex-wrap items-center justify-between gap-3 min-[425px]:mb-5 sm:mb-6"
               >
                 <div class="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C81E2D] text-white shadow-[0_12px_26px_-12px_rgba(200,30,45,0.8)] min-[425px]:h-11 min-[425px]:w-11 sm:h-12 sm:w-12">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#9F1D2D] text-white shadow-[0_12px_26px_-12px_rgba(159,29,45,0.8)] min-[425px]:h-11 min-[425px]:w-11 sm:h-12 sm:w-12">
                     <svg class="h-5 w-5 min-[425px]:h-6 min-[425px]:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1786,7 +1786,7 @@ const submitBooking = () => {
             <a
               href="#slots"
               @click.prevent="goToSlots"
-              class="cf-btn cf-pulse-dark inline-flex w-full items-center justify-center rounded-full bg-[#C81E2D] px-8 py-3 text-sm text-white hover:bg-[#D92B3B] sm:w-auto sm:px-10 sm:py-3.5 sm:text-[15px]"
+              class="cf-btn cf-pulse-dark inline-flex w-full items-center justify-center rounded-full bg-[#9F1D2D] px-8 py-3 text-sm text-white hover:bg-[#B3243A] sm:w-auto sm:px-10 sm:py-3.5 sm:text-[15px]"
             >
               Book Now
             </a>
@@ -1823,7 +1823,7 @@ const submitBooking = () => {
           v-if="drawerOpen"
           class="cf-root cf-page cf-drawer fixed right-0 top-0 z-[101] flex h-full w-full max-w-md flex-col shadow-2xl"
         >
-          <div class="cf-court flex items-center justify-between gap-3 border-b-4 border-[#C81E2D] px-4 py-3.5 text-white min-[425px]:px-5 min-[425px]:py-4 sm:px-6">
+          <div class="cf-court flex items-center justify-between gap-3 border-b-4 border-[#9F1D2D] px-4 py-3.5 text-white min-[425px]:px-5 min-[425px]:py-4 sm:px-6">
             <div class="min-w-0">
               <h3 class="cf-display text-xl font-extrabold uppercase min-[425px]:text-2xl">Booking Summary</h3>
               <p class="text-[11px] text-white/70 min-[425px]:text-xs">Review the details and complete your payment</p>
@@ -1841,7 +1841,7 @@ const submitBooking = () => {
           </div>
 
           <div v-if="bookingDone" class="flex flex-1 flex-col items-center justify-center px-5 text-center sm:px-6">
-            <div class="cf-success flex h-16 w-16 items-center justify-center rounded-full bg-[#C81E2D] text-white">
+            <div class="cf-success flex h-16 w-16 items-center justify-center rounded-full bg-[#9F1D2D] text-white">
               <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path class="cf-check" pathLength="1" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
@@ -2030,7 +2030,7 @@ const submitBooking = () => {
                   type="button"
                   @click="selectPayment(m.id)"
                   class="flex min-w-0 items-center justify-between rounded-lg px-3 py-2 text-left text-white transition hover:-translate-y-0.5"
-                  :class="paymentMethod === m.id ? 'ring-2 ring-[#C81E2D] ring-offset-2' : (paymentMethod ? 'opacity-60' : '')"
+                  :class="paymentMethod === m.id ? 'ring-2 ring-[#9F1D2D] ring-offset-2' : (paymentMethod ? 'opacity-60' : '')"
                   :style="{ background: m.color }"
                 >
                   <span class="flex min-w-0 items-center gap-2 min-[425px]:gap-2.5">
@@ -2060,7 +2060,7 @@ const submitBooking = () => {
                 <div class="mt-2 flex flex-wrap gap-1.5">
                   <button v-for="o in payOptions" :key="o" type="button" @click="setPay(o === requiredAdvance ? null : o)"
                     class="rounded-full px-2.5 py-1 text-[11.5px] font-bold transition active:scale-95"
-                    :class="payAmount === o ? 'bg-[#C81E2D] text-white' : 'cf-field cf-t'">{{ o === totalPrice ? 'Full' : 'Pay' }} ৳{{ o }}</button>
+                    :class="payAmount === o ? 'bg-[#9F1D2D] text-white' : 'cf-field cf-t'">{{ o === totalPrice ? 'Full' : 'Pay' }} ৳{{ o }}</button>
                 </div>
                 <div v-if="requiredAdvance < totalPrice" class="cf-field mt-2 rounded-lg px-3 py-1.5">
                   <label class="cf-t-60 block text-[11px] font-semibold">Amount to pay (৳{{ requiredAdvance }} – ৳{{ totalPrice }})</label>
@@ -2165,14 +2165,14 @@ const submitBooking = () => {
 <style>
 :root {
   color-scheme: light;
-  --cf-bg: 238 241 248;
+  --cf-bg: 245 247 250;
   --cf-bg2: 222 229 244;
-  --cf-court: 14 45 110;
+  --cf-court: 15 35 82;
   --cf-t: 11 22 52;
   --cf-card: 255 255 255;
   --cf-line: 11 22 52;
-  --cf-or: 200 30 45;
-  --cf-or-text: 168 24 38;
+  --cf-or: 159 29 45;
+  --cf-or-text: 140 24 40;
   --cf-ok: 21 128 61;
   --cf-field: 11 22 52;
   --cf-field-a: 0.05;
@@ -2187,12 +2187,12 @@ const submitBooking = () => {
   color-scheme: dark;
   --cf-bg: 9 16 38;
   --cf-bg2: 13 24 56;
-  --cf-court: 13 36 96;
+  --cf-court: 15 30 70;
   --cf-t: 236 241 255;
   --cf-card: 18 31 72;
   --cf-line: 236 241 255;
-  --cf-or: 200 30 45;
-  --cf-or-text: 244 114 124;
+  --cf-or: 159 29 45;
+  --cf-or-text: 232 149 157;
   --cf-ok: 74 222 128;
   --cf-field: 236 241 255;
   --cf-field-a: 0.07;
@@ -2207,12 +2207,12 @@ const submitBooking = () => {
     color-scheme: dark;
     --cf-bg: 9 16 38;
     --cf-bg2: 13 24 56;
-    --cf-court: 13 36 96;
+    --cf-court: 15 30 70;
     --cf-t: 236 241 255;
     --cf-card: 18 31 72;
     --cf-line: 236 241 255;
-    --cf-or: 200 30 45;
-    --cf-or-text: 244 114 124;
+    --cf-or: 159 29 45;
+    --cf-or-text: 232 149 157;
     --cf-ok: 74 222 128;
     --cf-field: 236 241 255;
     --cf-field-a: 0.07;
@@ -2251,9 +2251,9 @@ const submitBooking = () => {
 .cf-or-hero { color: rgb(var(--cf-or)); }
 .cf-price { color: rgb(var(--cf-or-text)); }
 
-.cf-hero { background: rgb(14 45 110); }
+.cf-hero { background: rgb(15 35 82); }
 /* Hero image ekhon clear dekha jay — overlay halka kora hoyeche (left e text er jonno ektu beshi, right e ekdom halka) */
-.cf-hero-tint { background: linear-gradient(100deg, rgb(11 36 92 / 0.62) 0%, rgb(14 45 110 / 0.34) 55%, rgb(14 45 110 / 0.16) 100%); }
+.cf-hero-tint { background: linear-gradient(100deg, rgb(10 28 68 / 0.62) 0%, rgb(15 35 82 / 0.34) 55%, rgb(15 35 82 / 0.16) 100%); }
 :root.dark .cf-hero-tint { background: linear-gradient(100deg, rgb(9 20 56 / 0.7) 0%, rgb(14 34 92 / 0.42) 55%, rgb(14 34 92 / 0.22) 100%); }
 
 .cf-panel {
@@ -2286,7 +2286,7 @@ const submitBooking = () => {
 .cf-btn:active { transform: translateY(0); }
 .cf-btn:focus-visible { outline: 3px solid rgb(var(--cf-or)); outline-offset: 3px; }
 .cf-btn-or { background: rgb(var(--cf-or)); color: #fff; }
-.cf-btn-or:hover { background: #D92B3B; }
+.cf-btn-or:hover { background: #B3243A; }
 /* 🪟 Glass effect — background halka transparent + blur, pichoner image halka dekha jay */
 .cf-btn-white {
   border: 2px solid rgb(255 255 255 / 0.55);
@@ -2471,7 +2471,7 @@ html { scroll-behavior: smooth; }
   z-index: 90;
   transform: scaleX(0);
   transform-origin: left;
-  background: linear-gradient(90deg, rgb(var(--cf-or)), #F4A6AE);
+  background: linear-gradient(90deg, rgb(var(--cf-or)), #EBB9BE);
   box-shadow: 0 0 12px rgb(var(--cf-or) / 0.8);
   pointer-events: none;
   will-change: transform;
@@ -2496,7 +2496,7 @@ html { scroll-behavior: smooth; }
   to   { transform: translate(70px, -50px) scale(1.25); }
 }
 /* ⚡ filter: blur() remove kora hoyeche (onek heavy) — radial-gradient e already soft */
-.cf-blob { background: radial-gradient(circle, rgb(200 30 45 / 0.4), transparent 70%); animation: cf-drift 9s ease-in-out infinite alternate; will-change: transform; }
+.cf-blob { background: radial-gradient(circle, rgb(159 29 45 / 0.4), transparent 70%); animation: cf-drift 9s ease-in-out infinite alternate; will-change: transform; }
 .cf-blob-b { background: radial-gradient(circle, rgb(120 170 255 / 0.35), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
 
 @keyframes cf-ball-float {
@@ -2508,7 +2508,7 @@ html { scroll-behavior: smooth; }
 
 @keyframes cf-shine { to { background-position: 200% center; } }
 .cf-shimmer {
-  background: linear-gradient(90deg, #C81E2D 0%, #F9C7CC 25%, #C81E2D 50%, #F9C7CC 75%, #C81E2D 100%);
+  background: linear-gradient(90deg, #9F1D2D 0%, #F1D5D8 25%, #9F1D2D 50%, #F1D5D8 75%, #9F1D2D 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;

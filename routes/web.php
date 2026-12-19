@@ -24,6 +24,11 @@ use Inertia\Inertia;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// 🔍 SEO / brand: Google er jonno logo icon, robots, sitemap
+Route::get('/brand/icon/{size}.png', [\App\Http\Controllers\BrandController::class, 'icon'])->whereNumber('size')->name('brand.icon');
+Route::get('/robots.txt', [\App\Http\Controllers\BrandController::class, 'robots']);
+Route::get('/sitemap.xml', [\App\Http\Controllers\BrandController::class, 'sitemap']);
+
 Route::get('/about', fn () => Inertia::render('About'))->name('about');
 Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
 
