@@ -51,7 +51,8 @@
     # 🔒 Shob request HTTPS e (http hole 301 redirect)
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s(\S+)
+    RewriteRule ^ https://%{HTTP_HOST}%1 [L,R=301]
 
     # 🔒 Uploaded folder theke kono script chalano jabe na
     RewriteRule ^storage/.*\.(php[0-9]?|phtml|phar|pl|py|cgi|sh)$ - [F,L,NC]
