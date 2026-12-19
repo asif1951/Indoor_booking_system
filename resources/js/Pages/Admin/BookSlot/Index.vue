@@ -18,7 +18,7 @@ const props = defineProps({
 })
 
 const page = usePage()
-const flashSuccess = computed(() => page.props.flash?.success || '')
+const flashSuccess = computed(() => '')
 
 // 🔒 Hold token — home page er moto: slot select korle onno der kache "On hold" dekhay
 const genToken = () =>

@@ -124,6 +124,7 @@ class DashboardController extends Controller
             ->sum('amount');
 
         // ✅ NEW: All-time income = confirmed bookings + other incomes
+        $isManager = auth()->user()?->role === 'manager';
         $allTimeBookingRevenue = (float) Booking::where('status', 'confirmed')->sum('paid_amount');
         $allTimeOtherIncome    = (float) DB::table('incomes')->sum('amount');
         $totalRevenueAllTime   = $allTimeBookingRevenue + $allTimeOtherIncome;
@@ -172,7 +173,7 @@ class DashboardController extends Controller
                 'expenseCount'  => $expenseCount,
 
                 // ✅ Net Profit = Confirmed Revenue + Other Income - Total Expense (this period)
-                'netProfit'     => $totalIncome - $totalExpense,
+                'netProfit'     => $isManager ? 0 : $totalIncome - $totalExpense,
 
                 // Total pending across all dates (ignores the selected range).
                 'totalPending'      => (float) Booking::where('status', 'pending')->sum('price'),
@@ -183,9 +184,9 @@ class DashboardController extends Controller
                 'dueCount'    => $dueStats['persons'],
 
                 // ✅ All-time summary
-                'allTimeRevenue' => $totalRevenueAllTime,
-                'allTimeExpense' => $totalExpenseAllTime,
-                'allTimeProfit'  => $totalRevenueAllTime - $totalExpenseAllTime,
+                'allTimeRevenue' => $isManager ? 0 : $totalRevenueAllTime,
+                'allTimeExpense' => $isManager ? 0 : $totalExpenseAllTime,
+                'allTimeProfit'  => $isManager ? 0 : $totalRevenueAllTime - $totalExpenseAllTime,
                 'thisMonthExpense' => $thisMonthExpense,
             ],
 

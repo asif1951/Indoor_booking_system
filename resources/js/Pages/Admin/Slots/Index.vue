@@ -1,4 +1,5 @@
 <script setup>
+import { notify } from '@/toast'
 import { computed, ref } from 'vue'
 import { useForm, router, Link } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
@@ -59,11 +60,7 @@ const formattedSlots = computed(() =>
 const toast = ref({ show: false, message: '', type: 'success' })
 let toastTimeout = null
 
-const showToast = (message, type = 'success') => {
-  toast.value = { show: true, message, type }
-  if (toastTimeout) clearTimeout(toastTimeout)
-  toastTimeout = setTimeout(() => { toast.value.show = false }, 3000)
-}
+const showToast = (message, type = 'success') => (type === 'error' ? notify.error(message) : notify.success(message))
 
 /* ───────────── Create Modal ───────────── */
 const isCreateModalOpen = ref(false)

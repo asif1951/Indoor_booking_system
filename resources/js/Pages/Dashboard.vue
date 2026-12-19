@@ -1,7 +1,9 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
+
+const isManager = computed(() => usePage().props.auth?.user?.role === 'manager');
 
 const props = defineProps({
     filters:           Object,
@@ -273,6 +275,7 @@ const payTotal = computed(
                 <div class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
                     <!-- Net profit panel -->
                     <div
+                        v-if="!isManager"
                         class="relative overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:p-7 lg:col-span-2"
                         :class="periodStats.netProfit >= 0 ? 'bg-emerald-900' : 'bg-rose-900'"
                     >
@@ -376,7 +379,7 @@ const payTotal = computed(
                 </div>
 
                 <!-- ============ ALL-TIME SUMMARY ============ -->
-                <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+                <div v-if="!isManager" class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
                     <div class="flex flex-wrap items-baseline justify-between gap-1 px-5 pt-4">
                         <h3 class="font-semibold text-stone-800 dark:text-white">All-time summary</h3>
                         <p class="text-xs text-stone-500 dark:text-slate-400">Everything since the first booking</p>

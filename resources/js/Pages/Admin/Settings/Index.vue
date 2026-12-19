@@ -1,4 +1,5 @@
 <script setup>
+import { notify } from '@/toast'
 import { computed, ref } from 'vue'
 import { useForm } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
@@ -36,13 +37,7 @@ const uid = () => Math.random().toString(36).slice(2, 9)
 const toast = ref({ show: false, message: '', type: 'success' })
 let toastTimeout = null
 
-const showToast = (message, type = 'success') => {
-  toast.value = { show: true, message, type }
-  if (toastTimeout) clearTimeout(toastTimeout)
-  toastTimeout = setTimeout(() => {
-    toast.value.show = false
-  }, 3000)
-}
+const showToast = (message, type = 'success') => (type === 'error' ? notify.error(message) : notify.success(message))
 
 /* ---------- Time helpers ---------- */
 const pad = (n) => String(n).padStart(2, '0')

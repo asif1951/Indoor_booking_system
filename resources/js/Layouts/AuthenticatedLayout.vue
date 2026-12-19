@@ -1,4 +1,5 @@
 <script setup>
+import ToastHost from '@/Components/ToastHost.vue'
 import { ref, watch, onMounted, onBeforeUnmount, computed } from 'vue'
 import { Head, Link, usePage, router } from '@inertiajs/vue3'
 import PushToggle from '@/Components/PushToggle.vue'
@@ -266,7 +267,16 @@ const reportLinks = [
 const currentReport = computed(() => new URLSearchParams((page.url || '').split('?')[1] || '').get('type') || '')
 
 // group menu items into the right sections
-const groupedMenu = computed(() => [
+const isManager = computed(() => page.props.auth?.user?.role === 'manager')
+const managerMenu = ['Dashboard', 'Bookings', 'Book Slot', 'Dues', 'Manage Slots', 'Closed Dates', 'Gallery', 'Income', 'Expenses', 'Reports']
+const managerReports = ['bookings', 'daily', 'grounds']
+const visibleReportLinks = computed(() => (isManager.value ? reportLinks.filter((r) => managerReports.includes(r.type)) : reportLinks))
+const groupedMenu = computed(() =>
+    groupedMenuAll.value
+        .map((g) => ({ ...g, items: isManager.value ? g.items.filter((i) => managerMenu.includes(i.label)) : g.items }))
+        .filter((g) => g.items.length)
+)
+const groupedMenuAll = computed(() => [
     {
         title: 'Overview',
         items: menuItems.filter((i) => ['Dashboard'].includes(i.label)),
@@ -305,6 +315,7 @@ const groupedMenu = computed(() => [
         <link head-key="manifest" rel="manifest" href="/manifest.webmanifest" />
         <link head-key="apple-icon" rel="apple-touch-icon" href="/icons/icon-192.png" />
     </Head>
+    <ToastHost />
 
     <div class="min-h-screen bg-slate-100 dark:bg-slate-950">
         <!-- Mobile overlay -->
@@ -473,7 +484,7 @@ const groupedMenu = computed(() => [
                                 class="ml-[22px] mt-1 space-y-0.5 border-l border-white/10 pl-3"
                             >
                                 <Link
-                                    v-for="sub in reportLinks"
+                                    v-for="sub in visibleReportLinks"
                                     :key="sub.type"
                                     :href="route('admin.reports.index', { type: sub.type })"
                                     @click="sidebarOpen = false"

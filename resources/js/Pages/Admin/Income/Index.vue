@@ -1,4 +1,5 @@
 <script setup>
+import { notify } from '@/toast'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
@@ -16,6 +17,7 @@ const props = defineProps({
 })
 
 const page = usePage()
+const isManager = computed(() => page.props.auth?.user?.role === 'manager')
 
 // ⚡ Partial reload: shudhu dorkari prop gulo server theke ase (pura page na)
 const REFRESH = ['incomes', 'categories', 'summary', 'periods', 'breakdown', 'payments', 'filters', 'flash']
@@ -29,15 +31,7 @@ const toasts = ref([])
 let toastId = 0
 const toastTimers = new Set()
 
-const pushToast = (type, message) => {
-    const id = ++toastId
-    toasts.value.push({ id, type, message })
-    const t = setTimeout(() => {
-        toasts.value = toasts.value.filter((x) => x.id !== id)
-        toastTimers.delete(t)
-    }, TOAST_DURATION)
-    toastTimers.add(t)
-}
+const pushToast = (type, message) => (type === 'error' ? notify.error(message) : notify.success(message))
 
 const removeToast = (id) => {
     toasts.value = toasts.value.filter((t) => t.id !== id)
@@ -405,6 +399,7 @@ function goToPage(url) {
                         <span class="ml-1 text-xs opacity-75">{{ incomes.total }}</span>
                     </button>
                     <button
+                        v-if="!isManager"
                         type="button"
                         @click="activeTab = 'categories'"
                         class="flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:flex-none sm:px-6"
@@ -633,7 +628,7 @@ function goToPage(url) {
                                     </p>
                                     <button
                                         type="button"
-                                        @click="openIncomeEdit(row)"
+                                        v-if="!isManager" @click="openIncomeEdit(row)"
                                         class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
                                         title="Edit"
                                         aria-label="Edit income"
@@ -644,7 +639,7 @@ function goToPage(url) {
                                     </button>
                                     <button
                                         type="button"
-                                        @click="confirmDeleteIncome(row)"
+                                        v-if="!isManager" @click="confirmDeleteIncome(row)"
                                         :disabled="deletingIncomeId === row.id"
                                         class="rounded-lg p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                                         title="Delete"
@@ -758,14 +753,14 @@ function goToPage(url) {
                             <div class="mt-4 flex gap-2">
                                 <button
                                     type="button"
-                                    @click="openCategoryEdit(cat)"
+                                    v-if="!isManager" @click="openCategoryEdit(cat)"
                                     class="flex-1 rounded-lg border border-stone-200 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Edit
                                 </button>
                                 <button
                                     type="button"
-                                    @click="confirmDeleteCategory(cat)"
+                                    v-if="!isManager" @click="confirmDeleteCategory(cat)"
                                     :disabled="deletingCategoryId === cat.id"
                                     class="flex-1 rounded-lg border border-red-200 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
                                 >

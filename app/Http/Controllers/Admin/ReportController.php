@@ -36,8 +36,20 @@ class ReportController extends Controller
     private const PER_PAGE = [25, 50, 100];
 
     /** Reports hub (Inertia) — report choose + filter, tarpor print page new tab e khole */
+    /** Manager shudhu ei report gulo dekhte pare. */
+    private const MANAGER_TYPES = ['bookings', 'daily', 'grounds'];
+
+    private function allowedType(?string $type): bool
+    {
+        $role = auth()->user()?->role;
+
+        return $role === 'admin' || ($role === 'manager' && in_array($type, self::MANAGER_TYPES, true));
+    }
+
     public function index()
     {
+        abort_if(request('type') && ! $this->allowedType((string) request('type')), 403);
+
         return Inertia::render('Admin/Reports/Index', [
             'today'      => now()->toDateString(),
             'type'       => in_array(request('type'), array_keys(self::TYPES), true) ? request('type') : '',
@@ -51,6 +63,7 @@ class ReportController extends Controller
     public function show(Request $request, string $type)
     {
         abort_unless(isset(self::TYPES[$type]), 404);
+        abort_unless($this->allowedType($type), 403);
 
         $from = $this->date($request->query('from'), now()->startOfMonth());
         $to   = $this->date($request->query('to'), now()->endOfMonth());

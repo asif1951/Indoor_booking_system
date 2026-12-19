@@ -107,6 +107,15 @@ class SlotController extends Controller
 
     public function update(Request $request, RecurringSlot $slot)
     {
+        // Manager shudhu slot on/off korte pare; time ar price bodlate pare na.
+        if ($request->user()->role === 'manager') {
+            $request->merge([
+                'start_time' => substr((string) $slot->start_time, 0, 5),
+                'end_time'   => substr((string) $slot->end_time, 0, 5),
+                'price'      => $slot->price,
+            ]);
+        }
+
         $data = $request->validate([
             'start_time' => ['required', 'date_format:H:i'],
             'end_time'   => ['required', 'date_format:H:i'],

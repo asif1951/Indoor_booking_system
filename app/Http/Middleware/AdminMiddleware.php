@@ -8,12 +8,37 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
 {
+    /**
+     * Manager ke shudhu ei route gulo-e dewa hoy (default = deny).
+     * Admin shob kichu korte pare.
+     */
+    public const MANAGER_ROUTES = [
+        'admin.dashboard',
+        'admin.bookings.index', 'admin.bookings.pending-count', 'admin.bookings.status',
+        'admin.book-slot.create', 'admin.book-slot.store', 'admin.book-slot.check',
+        'admin.dues.index', 'admin.dues.collect',
+        'admin.slots.index', 'admin.slots.update', 'admin.slots.bulk-status',
+        'admin.closed-dates.index', 'admin.closed-dates.store', 'admin.closed-dates.destroy',
+        'admin.gallery.index', 'admin.gallery.store', 'admin.gallery.update',
+        'admin.reports.index', 'admin.reports.show',
+        'admin.expenses.index', 'admin.expenses.store',
+        'admin.income.index', 'admin.income.store',
+        'admin.push.subscribe', 'admin.push.unsubscribe', 'admin.push.test',
+    ];
+
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user() || $request->user()->role !== 'admin') {
-            abort(403);
+        $user = $request->user();
+        $role = $user?->role;
+
+        if ($role === 'admin') {
+            return $next($request);
         }
 
-        return $next($request);
+        if ($role === 'manager' && in_array($request->route()?->getName(), self::MANAGER_ROUTES, true)) {
+            return $next($request);
+        }
+
+        abort(403);
     }
 }

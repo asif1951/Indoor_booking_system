@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         // Admin role check
-        if ($request->user()->role !== 'admin') {
+        if (! in_array($request->user()->role, ['admin', 'manager'], true)) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -36,7 +36,7 @@ class AuthenticatedSessionController extends Controller
             return redirect()
                 ->route('login')
                 ->withErrors([
-                    'email' => 'Admin account দিয়ে login করুন।',
+                    'email' => 'Admin ba Manager account diye login korun.',
                 ]);
         }
 

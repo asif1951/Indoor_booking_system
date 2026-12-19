@@ -46,7 +46,7 @@ const preview = computed(() => {
 })
 
 const usesSender = computed(() => form.url.includes('{sender}'))
-const flash = computed(() => page.props.flash?.success)
+const flash = computed(() => '')
 const input = 'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
 const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400'
 const insertVar = (v) => (form.template = (form.template + ' {' + v + '}').trim())

@@ -1,4 +1,5 @@
 <script setup>
+import { notify } from '@/toast'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
@@ -22,13 +23,7 @@ const TOAST_DURATION = 4000
 const toasts = ref([])
 let toastId = 0
 
-const pushToast = (type, message) => {
-    const id = ++toastId
-    toasts.value.push({ id, type, message })
-    setTimeout(() => {
-        toasts.value = toasts.value.filter((t) => t.id !== id)
-    }, TOAST_DURATION)
-}
+const pushToast = (type, message) => (type === 'error' ? notify.error(message) : notify.success(message))
 
 const removeToast = (id) => {
     toasts.value = toasts.value.filter((t) => t.id !== id)

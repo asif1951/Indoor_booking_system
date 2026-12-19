@@ -10,7 +10,7 @@ const props = defineProps({
 })
 
 const page = usePage()
-const flash = computed(() => page.props.flash?.success)
+const flash = computed(() => '')
 
 const money = (n) => '৳' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })
 const t12 = (t) => {

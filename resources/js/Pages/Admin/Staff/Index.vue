@@ -1,4 +1,5 @@
 <script setup>
+import { notify } from '@/toast'
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { Head, useForm, router } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
@@ -190,11 +191,7 @@ const formatDate = (d) => {
     return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-const showToast = (message) => {
-    toast.value = { show: true, message }
-    clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => (toast.value.show = false), 2800)
-}
+const showToast = (message) => notify.success(message)
 
 // ─── Modal actions ───
 const openAdd = () => {

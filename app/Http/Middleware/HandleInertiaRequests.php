@@ -35,6 +35,10 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'flash' => fn () => [
+                'success' => $request->session()->get('success'),
+                'error'   => $request->session()->get('error'),
+            ],
             'footer' => fn () => Setting::footerData(),
             'settings' => fn () => Setting::allCached(),
             // 🧾 booking er por voucher link er jonno (ekbar-i dekha jay)

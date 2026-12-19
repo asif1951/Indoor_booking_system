@@ -27,7 +27,7 @@ class UserController extends Controller
         $meId    = (int) $request->user()->id;
 
         $users = User::orderBy('id')
-            ->get(['id', 'name', 'email', 'created_at'])
+            ->get(['id', 'name', 'email', 'role', 'created_at'])
             ->map(function ($u) use ($firstId, $meId) {
                 $isFirst = (int) $u->id === $firstId;
                 $isMe    = (int) $u->id === $meId;
@@ -36,6 +36,7 @@ class UserController extends Controller
                     'id'         => $u->id,
                     'name'       => $u->name,
                     'email'      => $u->email,
+                    'role'       => $u->role === 'manager' ? 'manager' : 'admin',
                     'created_at' => optional($u->created_at)->toDateString(),
                     'is_first'   => $isFirst,
                     'is_me'      => $isMe,
@@ -55,7 +56,8 @@ class UserController extends Controller
         $data = $request->validate([
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', Password::min(8)],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)],
+            'role'     => ['required', Rule::in(['admin', 'manager'])],
         ]);
 
         $user = new User();
@@ -63,6 +65,7 @@ class UserController extends Controller
             'name'              => $data['name'],
             'email'             => $data['email'],
             'password'          => Hash::make($data['password']),
+            'role'              => $data['role'],
             'email_verified_at' => now(), // dashboard route e 'verified' middleware ache
         ])->save();
 
@@ -78,8 +81,14 @@ class UserController extends Controller
         $data = $request->validate([
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'password' => ['nullable', 'string', Password::min(8)],
+            'password' => ['nullable', 'string', 'confirmed', Password::min(8)],
+            'role'     => ['required', Rule::in(['admin', 'manager'])],
         ]);
+
+        // First admin er role kokhono bodlano jabe na; nijer role nijei bodlate parbe na.
+        if ((int) $user->id !== $this->firstAdminId() && (int) $user->id !== (int) $request->user()->id) {
+            $user->role = $data['role'];
+        }
 
         $user->name  = $data['name'];
         $user->email = $data['email'];
