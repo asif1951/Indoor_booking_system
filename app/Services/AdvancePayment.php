@@ -20,11 +20,16 @@ class AdvancePayment
         return ['mode' => $mode, 'value' => $mode === 'percent' ? min(100, max(0, $val)) : max(0, $val)];
     }
 
-    /** $total er jonno minimum koto pay korte hobe */
-    public static function required(float $total, ?array $rule = null): float
+    /**
+     * $total er jonno minimum koto pay korte hobe.
+     * Fixed taka = PROTI GHONTAY (1h = 100, 2h = 200 ...), tai $hours lage.
+     */
+    public static function required(float $total, ?array $rule = null, float $hours = 1): float
     {
         $rule ??= self::rule();
-        $need = $rule['mode'] === 'percent' ? ceil($total * $rule['value'] / 100) : $rule['value'];
+        $need = $rule['mode'] === 'percent'
+            ? ceil($total * $rule['value'] / 100)
+            : ceil($rule['value'] * max(0, $hours));
 
         return round(min($total, max(0, $need)), 2);
     }

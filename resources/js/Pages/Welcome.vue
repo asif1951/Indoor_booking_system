@@ -763,10 +763,18 @@ const totalPrice = computed(() =>
   selectedSlots.value.reduce((sum, s) => sum + (Number(s.price) || 0), 0)
 )
 // ---------- 💰 ADVANCE PAYMENT ----------
+const totalHours = computed(() => {
+  const arr = sortedSelected.value
+  if (!arr.length) return 0
+  const s = slotStartMin(arr[0])
+  const e = slotEndMin(arr[arr.length - 1])
+  return s === null || e === null ? arr.length : Math.max(0, e - s) / 60
+})
 const requiredAdvance = computed(() => {
   const t = totalPrice.value
   const a = props.advance || { mode: 'percent', value: 100 }
-  const need = a.mode === 'fixed' ? Number(a.value) || 0 : Math.ceil((t * (Number(a.value) || 0)) / 100)
+  // fixed = proti ghontay (1h = 100, 2h = 200 ...)
+  const need = a.mode === 'fixed' ? Math.ceil((Number(a.value) || 0) * totalHours.value) : Math.ceil((t * (Number(a.value) || 0)) / 100)
   return Math.min(t, Math.max(0, need))
 })
 const payInput = ref('') // '' = minimum advance
@@ -2044,7 +2052,7 @@ const submitBooking = () => {
                   <span class="cf-t font-bold">৳{{ totalPrice }}</span>
                 </div>
                 <div class="mt-1 flex items-center justify-between gap-3 text-sm">
-                  <span class="cf-t-60">Minimum advance<template v-if="advance.mode === 'percent' && advance.value < 100"> ({{ advance.value }}%)</template></span>
+                  <span class="cf-t-60">Minimum advance<template v-if="advance.mode === 'percent' && advance.value < 100"> ({{ advance.value }}%)</template><template v-if="advance.mode === 'fixed'"> (৳{{ advance.value }} / hour)</template></span>
                   <span class="cf-t font-bold">৳{{ requiredAdvance }}</span>
                 </div>
                 <div class="mt-3 flex flex-wrap gap-2">

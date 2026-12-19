@@ -394,7 +394,8 @@ class BookingController extends Controller
             // 5.5) 💰 Advance payment: backend rule onujayi minimum koto dite hobe (customer beshi / pura dite pare)
             $prices   = $slots->map(fn ($s) => (float) $s->price)->values()->all();
             $total    = array_sum($prices);
-            $required = \App\Services\AdvancePayment::required($total);
+            $minutes  = $slots->sum(fn ($s) => $this->bsEndMinutes($s->start_time, $s->end_time) - $this->bsToMinutes($s->start_time));
+            $required = \App\Services\AdvancePayment::required($total, null, $minutes / 60);
             $paying   = min((float) $data['amount'], $total);
             if ($paying + 0.001 < $required) {
                 throw ValidationException::withMessages([

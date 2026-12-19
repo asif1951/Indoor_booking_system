@@ -1151,11 +1151,11 @@ const chipBtn =
               <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-300">Type</label>
               <select v-model="form.advance_mode" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white">
                 <option value="percent">Percent (%) of total</option>
-                <option value="fixed">Fixed amount (৳)</option>
+                <option value="fixed">Fixed amount (৳) per hour</option>
               </select>
             </div>
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-300">{{ form.advance_mode === 'percent' ? 'Percent (0–100)' : 'Amount (৳)' }}</label>
+              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-300">{{ form.advance_mode === 'percent' ? 'Percent (0–100)' : 'Amount per hour (৳)' }}</label>
               <input v-model="form.advance_value" type="number" min="0" :max="form.advance_mode === 'percent' ? 100 : undefined" step="1" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
               <p v-if="form.errors.advance_value" class="mt-1 text-xs text-red-500">{{ form.errors.advance_value }}</p>
             </div>
@@ -1163,7 +1163,7 @@ const chipBtn =
           <p class="mt-3 text-xs text-gray-500 dark:text-slate-400">
             Now:
             <b v-if="form.advance_mode === 'percent'">{{ form.advance_value }}% of the total<template v-if="Number(form.advance_value) >= 100"> (full payment required)</template></b>
-            <b v-else>৳{{ form.advance_value }} fixed</b>
+            <b v-else>৳{{ form.advance_value }} per hour (1h = ৳{{ form.advance_value }}, 2h = ৳{{ Number(form.advance_value) * 2 }}, …)</b>
             . Press <b>Save</b> at the bottom of the page to apply.
           </p>
         </div>
