@@ -18,9 +18,28 @@ const btn =
 /* ---------- Photo ---------- */
 const fileInput = ref(null)
 const uploading = ref(false)
-const MAX_MB = 30
+const MAX_MB = 100
 
-function pickFile(e) {
+// Browser-ei chobi 512x512 WebP te chhoto kore nei, tai joto boro file-i hok upload fast hoy
+async function shrink(file) {
+    try {
+        const bmp = await createImageBitmap(file)
+        const size = 512
+        const side = Math.min(bmp.width, bmp.height)
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = size
+        const ctx = canvas.getContext('2d')
+        ctx.imageSmoothingQuality = 'high'
+        ctx.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size)
+        bmp.close?.()
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/webp', 0.86))
+        return blob ? new File([blob], 'avatar.webp', { type: 'image/webp' }) : file
+    } catch (e) {
+        return file
+    }
+}
+
+async function pickFile(e) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
@@ -29,9 +48,10 @@ function pickFile(e) {
         return
     }
     uploading.value = true
+    const small = await shrink(file)
     router.post(
         route('admin.account.avatar.update'),
-        { avatar: file },
+        { avatar: small },
         { forceFormData: true, preserveScroll: true, onFinish: () => (uploading.value = false) }
     )
 }
@@ -97,7 +117,7 @@ const savePassword = () =>
                             </button>
                         </div>
                         <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                            Any JPG, PNG, WebP or GIF up to {{ MAX_MB }} MB. It is automatically cropped and compressed to a small, sharp image.
+                            Any JPG, PNG, WebP or GIF, any size. It is automatically cropped and compressed to a small, sharp image.
                         </p>
                         <p v-if="page.props.errors?.avatar" class="mt-1 text-xs text-red-500">{{ page.props.errors.avatar }}</p>
                     </div>
