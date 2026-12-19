@@ -754,14 +754,6 @@ const slotEndMin = (slot) => {
 const sortedSelected = computed(() =>
   [...selectedSlots.value].sort((a, b) => (slotStartMin(a) ?? 0) - (slotStartMin(b) ?? 0))
 )
-// Category shudhu SELECTED slot er ground er (Football Court e Badminton dekhabe na). ground_id na thakle shobar jonno.
-const visibleSports = computed(() => {
-  const gid = sortedSelected.value[0]?.ground_id
-  return (props.sports || []).filter((s) => !s.ground_id || !gid || String(s.ground_id) === String(gid))
-})
-watch(visibleSports, (list) => {
-  if (selectedSportId.value && !list.some((s) => String(s.id) === String(selectedSportId.value))) selectedSportId.value = ''
-})
 const rangeStart = computed(() => sortedSelected.value[0]?.start_time || '')
 const rangeEnd = computed(() => {
   const arr = sortedSelected.value
@@ -1965,7 +1957,7 @@ const submitBooking = () => {
             </div>
 
             <!-- Category select (optional) -->
-            <div v-if="visibleSports.length" class="mt-3">
+            <div v-if="sports.length" class="mt-3">
               <p class="cf-t mb-1.5 text-[13px] font-bold">
                 Category
                 <span class="cf-t-60 text-[11px] font-semibold">(Optional — play any game you like)</span>
@@ -1980,7 +1972,7 @@ const submitBooking = () => {
                   Any / Not sure
                 </button>
                 <button
-                  v-for="s in visibleSports"
+                  v-for="s in sports"
                   :key="s.id"
                   type="button"
                   class="cf-cat"
