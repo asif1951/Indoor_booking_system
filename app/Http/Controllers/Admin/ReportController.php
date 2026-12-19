@@ -129,8 +129,8 @@ class ReportController extends Controller
             ->paginate($perPage)->withQueryString();
 
         $n = ($page->currentPage() - 1) * $perPage;
-        $rows = $page->getCollection()->map(fn ($b) => [
-            ++$n,
+        $rows = $page->getCollection()->values()->map(fn ($b, $k) => [
+            $n + $k + 1,
             $b->booking_date->format('d M Y'),
             $b->booking_code,
             $b->customer_name,
@@ -152,7 +152,7 @@ class ReportController extends Controller
         ]);
 
         return [
-            'landscape' => true,
+            'landscape' => false,
             'filters'   => $filters,
             'cards'     => [
                 ['Total bookings', (int) $sum->sum('c')],
@@ -216,8 +216,8 @@ class ReportController extends Controller
         }
 
         $n = ($page->currentPage() - 1) * $perPage;
-        $rows = $page->getCollection()->map(fn ($i) => [
-            ++$n,
+        $rows = $page->getCollection()->values()->map(fn ($i, $k) => [
+            $n + $k + 1,
             $i->income_date->format('d M Y'),
             $i->category->name ?? ($i->source ?: '—'),
             $i->title ?: '—',
@@ -268,8 +268,8 @@ class ReportController extends Controller
         ]];
 
         $n = ($page->currentPage() - 1) * $perPage;
-        $rows = $page->getCollection()->map(fn ($e) => [
-            ++$n,
+        $rows = $page->getCollection()->values()->map(fn ($e, $k) => [
+            $n + $k + 1,
             $e->expense_date->format('d M Y'),
             $e->category->name ?? '—',
             $e->title ?: '—',
@@ -403,8 +403,8 @@ class ReportController extends Controller
         $agg = $q()->selectRaw('COUNT(*) c, SUM(is_active) a, COALESCE(SUM(salary),0) all_s, COALESCE(SUM(CASE WHEN is_active THEN salary END),0) act_s')->first();
 
         $n = ($page->currentPage() - 1) * $perPage;
-        $rows = $page->getCollection()->map(fn ($s) => [
-            ++$n, $s->name, $s->designation ?: '—', $s->phone ?: '—',
+        $rows = $page->getCollection()->values()->map(fn ($s, $k) => [
+            $n + $k + 1, $s->name, $s->designation ?: '—', $s->phone ?: '—',
             $s->joining_date ? Carbon::parse($s->joining_date)->format('d M Y') : '—',
             $s->is_active ? 'Active' : 'Inactive',
             $this->money($s->salary),

@@ -88,6 +88,11 @@
         .gen { margin-top: 6px; text-align: center; }
         .gen a { color: var(--ink); font-weight: 700; text-decoration: none; }
 
+        /* Onek column (jemon Booking Report) A4 portrait e fit korar jonno */
+        table.dense th, table.dense td { padding: 4px 4px; font-size: 10px; overflow-wrap: anywhere; }
+        table.dense th { letter-spacing: .3px; font-size: 9px; }
+        table.dense th.n, table.dense td.n { width: 24px; }
+
         @media (max-width: 680px) {
             .sheet { padding: 18px 14px; overflow-x: auto; }
             .head { flex-direction: column; }
@@ -103,6 +108,10 @@
             /* watermark: fixed => har printed page e logo */
             .watermark { position: fixed; top: 50%; left: 50%; width: 68%; max-width: none; opacity: .16; }
             td, th { font-size: 11px; }
+            table.dense th, table.dense td { font-size: 9px; padding: 3px 3px; }
+            table.dense th { font-size: 8px; }
+            tr { page-break-inside: avoid; }
+            thead { display: table-header-group; }
         }
     </style>
 </head>
@@ -171,7 +180,7 @@
     @endif
 
     @if (!empty($r['tableTitle']))<h2>{{ $r['tableTitle'] }}</h2>@endif
-    <table style="{{ empty($r['tableTitle']) ? 'margin-top:14px' : '' }}">
+    <table class="{{ count($r['cols']) > 8 ? 'dense' : '' }}" style="{{ empty($r['tableTitle']) ? 'margin-top:14px' : '' }}">
         <thead><tr>@foreach ($r['cols'] as $c)<th class="{{ $c[1] ?? '' }}">{{ $c[0] }}</th>@endforeach</tr></thead>
         <tbody>
             @forelse ($r['rows'] as $row)
