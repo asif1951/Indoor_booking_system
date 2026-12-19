@@ -1883,50 +1883,43 @@ const submitBooking = () => {
             </button>
           </div>
 
-          <div v-else class="flex-1 overflow-y-auto px-4 py-4 min-[425px]:px-5 min-[425px]:py-5 sm:px-6">
-            <div class="cf-pop cf-receipt rounded-md p-3.5 min-[425px]:p-4">
-              <div class="space-y-3 text-[13px] min-[425px]:text-sm">
-                <!-- GROUND: multiple ground hole ground er name dekhabe -->
-                <div v-if="showGroundGroups && selectedGroundName" class="flex items-center justify-between gap-3">
-                  <span class="cf-t-60">Ground</span>
-                  <span class="cf-t text-right font-bold">{{ selectedGroundName }}</span>
+          <div v-else class="flex-1 overflow-y-auto px-4 py-3 min-[425px]:px-5 sm:px-6">
+            <div class="cf-pop cf-receipt rounded-md p-3">
+              <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[12.5px]">
+                <div v-if="showGroundGroups && selectedGroundName" class="min-w-0">
+                  <span class="cf-t-60 block text-[10px] font-semibold uppercase tracking-wide">Ground</span>
+                  <span class="cf-t block truncate font-bold">{{ selectedGroundName }}</span>
                 </div>
-                <!-- LOCATION: ground er location -->
-                <div v-if="selectedGroundLocation" class="flex items-center justify-between gap-3">
-                  <span class="cf-t-60">Location</span>
-                  <span class="cf-t text-right font-bold">{{ selectedGroundLocation }}</span>
+                <div v-if="selectedGroundLocation" class="min-w-0">
+                  <span class="cf-t-60 block text-[10px] font-semibold uppercase tracking-wide">Location</span>
+                  <span class="cf-t block truncate font-bold">{{ selectedGroundLocation }}</span>
                 </div>
-                <div class="flex items-center justify-between gap-3">
-                  <span class="cf-t-60">Category</span>
-                  <span class="cf-t text-right font-bold">{{ selectedSportName || 'Any (Open)' }}</span>
+                <div class="min-w-0">
+                  <span class="cf-t-60 block text-[10px] font-semibold uppercase tracking-wide">Date</span>
+                  <span class="cf-t block font-bold">{{ formatLabel(currentDate) }}</span>
                 </div>
-                <div class="flex items-center justify-between gap-3">
-                  <span class="cf-t-60">Date</span>
-                  <span class="cf-t text-right font-bold">{{ formatLabel(currentDate) }}</span>
+                <div class="min-w-0">
+                  <span class="cf-t-60 block text-[10px] font-semibold uppercase tracking-wide">Category</span>
+                  <span class="cf-t block truncate font-bold">{{ selectedSportName || 'Any (Open)' }}</span>
                 </div>
-                <div class="flex items-center justify-between gap-3">
-                  <span class="cf-t-60">Time</span>
-                  <span class="cf-t text-right font-bold">
-                    {{ fmt12(rangeStart) }} – {{ fmt12(rangeEnd) }}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between gap-3">
-                  <span class="cf-t-60">Duration</span>
-                  <span class="cf-t text-right font-bold">{{ totalDurationLabel || '—' }}</span>
-                </div>
-                <div class="cf-dash border-t-2 border-dashed"></div>
-                <div class="flex items-center justify-between gap-3">
-                  <span class="cf-t font-bold">Total Amount</span>
-                  <span class="cf-display cf-price text-xl font-extrabold min-[425px]:text-2xl">৳{{ totalPrice }}</span>
+                <div class="col-span-2 flex items-center justify-between gap-3">
+                  <div>
+                    <span class="cf-t-60 block text-[10px] font-semibold uppercase tracking-wide">Time · {{ totalDurationLabel || '—' }}</span>
+                    <span class="cf-t block font-bold">{{ fmt12(rangeStart) }} – {{ fmt12(rangeEnd) }}</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="cf-t-60 block text-[10px] font-semibold uppercase tracking-wide">Total</span>
+                    <span class="cf-display cf-price text-xl font-extrabold leading-none">৳{{ totalPrice }}</span>
+                  </div>
                 </div>
               </div>
             </div>
 
             <!-- Play Time: continuous extra ghonta add/remove (kono limit nai) -->
-            <div class="mt-5">
-              <p class="cf-t mb-2 text-sm font-bold">
+            <div class="mt-3">
+              <p class="cf-t mb-1.5 text-[13px] font-bold">
                 Play Time
-                <span class="cf-t-60 text-xs font-semibold">(add as many hours as you like)</span>
+                <span class="cf-t-60 text-[11px] font-semibold">(add more hours if you like)</span>
               </p>
               <div class="flex flex-wrap items-center gap-2">
                 <button
@@ -1964,10 +1957,10 @@ const submitBooking = () => {
             </div>
 
             <!-- Category select (optional) -->
-            <div v-if="sports.length" class="mt-5">
-              <p class="cf-t mb-2 text-sm font-bold">
+            <div v-if="sports.length" class="mt-3">
+              <p class="cf-t mb-1.5 text-[13px] font-bold">
                 Category
-                <span class="cf-t-60 text-xs font-semibold">(Optional)</span>
+                <span class="cf-t-60 text-[11px] font-semibold">(Optional — play any game you like)</span>
               </p>
               <div class="flex flex-wrap gap-2">
                 <button
@@ -1989,16 +1982,13 @@ const submitBooking = () => {
                   {{ s.name }}
                 </button>
               </div>
-              <p class="cf-t-60 mt-2 text-xs leading-relaxed">
-                You don't have to choose — you can play whichever game you like at your booked time.
-              </p>
               <p v-if="errors.sport_id" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.sport_id }}</p>
             </div>
 
-            <div class="mt-5 space-y-3">
-              <div>
-                <div class="cf-field rounded-lg px-3.5 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
-                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Name</label>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <div class="min-w-0">
+                <div class="cf-field rounded-lg px-3 py-2 transition">
+                  <label class="cf-t-60 mb-0.5 block text-[11px] font-semibold">Name</label>
                   <input
                     v-model="form.name"
                     type="text"
@@ -2006,12 +1996,12 @@ const submitBooking = () => {
                     class="cf-t w-full bg-transparent text-sm font-bold outline-none"
                   />
                 </div>
-                <p v-if="errors.name" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.name }}</p>
+                <p v-if="errors.name" class="cf-pop mt-1 px-1 text-[11px] text-red-500">{{ errors.name }}</p>
               </div>
 
-              <div>
-                <div class="cf-field rounded-lg px-3.5 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
-                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Mobile Number</label>
+              <div class="min-w-0">
+                <div class="cf-field rounded-lg px-3 py-2 transition">
+                  <label class="cf-t-60 mb-0.5 block text-[11px] font-semibold">Mobile Number</label>
                   <input
                     v-model="form.phone"
                     type="tel"
@@ -2021,13 +2011,13 @@ const submitBooking = () => {
                     class="cf-t w-full bg-transparent text-sm font-bold outline-none"
                   />
                 </div>
-                <p v-if="errors.phone" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.phone }}</p>
+                <p v-if="errors.phone" class="cf-pop mt-1 px-1 text-[11px] text-red-500">{{ errors.phone }}</p>
               </div>
             </div>
 
             <!-- ===== Payment Method (backend settings theke) ===== -->
-            <div class="mt-6">
-              <p class="cf-t mb-2 text-sm font-bold">Payment Method</p>
+            <div class="mt-4">
+              <p class="cf-t mb-1.5 text-[13px] font-bold">Payment Method</p>
 
               <p v-if="!paymentMethodList.length" class="cf-t-60 rounded-lg px-4 py-3 text-xs cf-field">
                 No payment method available right now. Please contact us.
@@ -2039,7 +2029,7 @@ const submitBooking = () => {
                   :key="m.id"
                   type="button"
                   @click="selectPayment(m.id)"
-                  class="flex min-w-0 items-center justify-between rounded-lg px-3 py-3 text-left text-white transition hover:-translate-y-0.5 min-[425px]:px-4 min-[425px]:py-3.5"
+                  class="flex min-w-0 items-center justify-between rounded-lg px-3 py-2 text-left text-white transition hover:-translate-y-0.5"
                   :class="paymentMethod === m.id ? 'ring-2 ring-[#FF6B1A] ring-offset-2' : (paymentMethod ? 'opacity-60' : '')"
                   :style="{ background: m.color }"
                 >
@@ -2058,38 +2048,40 @@ const submitBooking = () => {
               <p v-if="errors.payment" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.payment }}</p>
 
               <!-- 💰 Pay now / Due -->
-              <div class="cf-receipt mt-3 rounded-md p-3.5 min-[425px]:p-4">
-                <div class="flex items-center justify-between gap-3 text-sm">
-                  <span class="cf-t-60">Total</span>
-                  <span class="cf-t font-bold">৳{{ totalPrice }}</span>
-                </div>
-                <div class="mt-1 flex items-center justify-between gap-3 text-sm">
-                  <span class="cf-t-60">Minimum advance<template v-if="advance.mode === 'percent' && advance.value < 100"> ({{ advance.value }}%)</template><template v-if="advance.mode === 'fixed'"> (৳{{ advance.value }} / hour)</template></span>
+              <div class="cf-receipt mt-2.5 rounded-md p-3">
+                <div class="flex items-center justify-between gap-3 text-[12.5px]">
+                  <span class="cf-t-60">
+                    Minimum advance
+                    <template v-if="advance.mode === 'percent' && advance.value < 100">({{ advance.value }}%)</template>
+                    <template v-if="advance.mode === 'fixed'">(৳{{ advance.value }}/hour)</template>
+                  </span>
                   <span class="cf-t font-bold">৳{{ requiredAdvance }}</span>
                 </div>
-                <div class="mt-3 flex flex-wrap gap-2">
+                <div class="mt-2 flex flex-wrap gap-1.5">
                   <button v-for="o in payOptions" :key="o" type="button" @click="setPay(o === requiredAdvance ? null : o)"
-                    class="rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95"
-                    :class="payAmount === o ? 'bg-[#FF6B1A] text-white' : 'cf-field cf-t'">{{ o === totalPrice ? 'Pay full' : 'Pay' }} ৳{{ o }}</button>
+                    class="rounded-full px-2.5 py-1 text-[11.5px] font-bold transition active:scale-95"
+                    :class="payAmount === o ? 'bg-[#FF6B1A] text-white' : 'cf-field cf-t'">{{ o === totalPrice ? 'Full' : 'Pay' }} ৳{{ o }}</button>
                 </div>
-                <div v-if="requiredAdvance < totalPrice" class="cf-field mt-3 rounded-lg px-3.5 py-2.5">
-                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Amount to pay (৳{{ requiredAdvance }} – ৳{{ totalPrice }})</label>
+                <div v-if="requiredAdvance < totalPrice" class="cf-field mt-2 rounded-lg px-3 py-1.5">
+                  <label class="cf-t-60 block text-[11px] font-semibold">Amount to pay (৳{{ requiredAdvance }} – ৳{{ totalPrice }})</label>
                   <input :value="payInput === null ? payAmount : payInput" @input="payInput = $event.target.value" type="number" inputmode="numeric" :min="requiredAdvance" :max="totalPrice" step="1"
                     class="cf-t w-full bg-transparent text-sm font-bold outline-none" />
                 </div>
-                <div class="cf-dash mt-3 border-t-2 border-dashed"></div>
-                <div class="mt-3 flex items-center justify-between gap-3">
-                  <span class="cf-t font-bold">You pay now</span>
-                  <span class="cf-display cf-price text-lg font-extrabold">৳{{ payAmount }}</span>
+                <div class="cf-dash mt-2.5 border-t border-dashed"></div>
+                <div class="mt-2 grid grid-cols-2 gap-3">
+                  <div>
+                    <span class="cf-t-60 block text-[10px] font-semibold uppercase tracking-wide">You pay now</span>
+                    <span class="cf-display cf-price text-lg font-extrabold leading-tight">৳{{ payAmount }}</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="cf-t-60 block text-[10px] font-semibold uppercase tracking-wide">Due at venue</span>
+                    <span class="cf-t text-lg font-extrabold leading-tight">৳{{ dueAfter }}</span>
+                  </div>
                 </div>
-                <div class="mt-1 flex items-center justify-between gap-3 text-sm">
-                  <span class="cf-t-60">Due (pay at the venue)</span>
-                  <span class="cf-t font-bold">৳{{ dueAfter }}</span>
-                </div>
-                <p v-if="errors.amount" class="cf-pop mt-2 text-xs text-red-500">{{ errors.amount }}</p>
+                <p v-if="errors.amount" class="cf-pop mt-1.5 text-[11px] text-red-500">{{ errors.amount }}</p>
               </div>
 
-              <div v-if="selectedMethod" :key="paymentMethod" class="cf-pop cf-receipt mt-3 rounded-md p-3.5 min-[425px]:p-4">
+              <div v-if="selectedMethod" :key="paymentMethod" class="cf-pop cf-receipt mt-2.5 rounded-md p-3">
                 <p class="cf-t-70 text-xs leading-relaxed">
                   Please <b class="cf-t">{{ typeAction(paymentType) }}</b> to this {{ paymentLabel }}
                   <b class="cf-t">{{ paymentType }}</b> number:
@@ -2109,20 +2101,19 @@ const submitBooking = () => {
                     {{ copied ? 'Copied ✓' : 'Copy' }}
                   </button>
                 </div>
-                <p class="cf-t-70 mt-3 text-xs leading-relaxed">
-                  Amount: <b class="cf-or">৳{{ payAmount }}</b>. After sending the payment, enter the
-                  <b class="cf-t">Transaction ID</b> below.
+                <p class="cf-t-70 mt-2 text-[11.5px] leading-snug">
+                  Send <b class="cf-or">৳{{ payAmount }}</b>, then enter the <b class="cf-t">Transaction ID</b> below.
                 </p>
-                <p v-if="selectedMethod.instructions" class="cf-t-60 mt-2 text-xs leading-relaxed">
+                <p v-if="selectedMethod.instructions" class="cf-t-60 mt-1.5 text-[11px] leading-snug">
                   {{ selectedMethod.instructions }}
                 </p>
               </div>
             </div>
 
-            <div class="mt-5 space-y-3">
+            <div class="mt-3 space-y-2">
               <div>
-                <div class="cf-field rounded-lg px-3.5 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
-                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Transaction ID</label>
+                <div class="cf-field rounded-lg px-3 py-2 transition">
+                  <label class="cf-t-60 mb-0.5 block text-[11px] font-semibold">Transaction ID</label>
                   <input
                     v-model="form.transaction_id"
                     type="text"
@@ -2134,10 +2125,10 @@ const submitBooking = () => {
               </div>
 
               <div>
-                <label class="cf-field flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
+                <label class="cf-field flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 transition">
                   <span class="min-w-0">
-                    <span class="cf-t-60 block text-xs font-semibold">Payment Screenshot (Optional)</span>
-                    <span class="cf-t mt-1 block truncate text-sm font-bold">
+                    <span class="cf-t-60 block text-[11px] font-semibold">Payment Screenshot (Optional)</span>
+                    <span class="cf-t block truncate text-[13px] font-bold">
                       {{ screenshotFile ? screenshotFile.name : 'Choose image…' }}
                     </span>
                   </span>
