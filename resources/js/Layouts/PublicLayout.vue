@@ -164,7 +164,7 @@ onMounted(() => {
                 class="pl-strip hidden overflow-hidden transition-all duration-300 md:block"
                 :class="scrolled ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'"
             >
-                <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] lg:tracking-[0.28em] min-[1440px]:max-w-7xl">
+                <div class="mx-auto flex w-full items-center justify-between px-6 lg:px-[50px] py-2 text-[11px] font-semibold uppercase tracking-[0.2em] lg:tracking-[0.28em]">
                     <span class="flex items-center gap-2">
                         <span class="relative flex h-2 w-2">
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
@@ -177,7 +177,7 @@ onMounted(() => {
             </div>
 
             <!-- Main bar -->
-            <div class="mx-auto max-w-6xl px-3 min-[375px]:px-4 sm:px-6 min-[1440px]:max-w-7xl">
+            <div class="mx-auto w-full px-3 min-[375px]:px-4 sm:px-6 lg:px-[50px]">
                 <div
                     class="grid grid-cols-[1fr_auto_1fr] items-center transition-all duration-300"
                     :class="scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[72px] md:h-20'"
@@ -380,7 +380,7 @@ onMounted(() => {
                     v-show="mobileMenuOpen"
                     class="pl-panel pl-divider absolute inset-x-0 top-full max-h-[calc(100vh-3.5rem)] overflow-y-auto border-b border-t backdrop-blur-2xl md:hidden"
                 >
-                    <div class="mx-auto flex max-w-6xl flex-col px-4 pb-6 pt-2 sm:px-6 sm:pt-3">
+                    <div class="mx-auto flex w-full flex-col px-4 pb-6 pt-2 sm:px-6 lg:px-[50px] sm:pt-3">
                         <Link
                             :href="route('home')"
                             class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"

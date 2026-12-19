@@ -170,7 +170,7 @@ const features = [
         ></div>
         <div class="absolute inset-0 bg-gradient-to-r from-[#0B1B3A] via-[#0B1B3A]/80 to-transparent"></div>
 
-        <div class="relative mx-auto max-w-7xl px-4 pb-20 pt-10 min-[425px]:px-6 min-[425px]:pb-24 min-[425px]:pt-12 sm:px-10 sm:pb-32 sm:pt-20 min-[1440px]:max-w-[1360px]">
+        <div class="relative mx-auto w-full px-4 pb-20 pt-10 min-[425px]:px-6 min-[425px]:pb-24 min-[425px]:pt-12 sm:px-10 lg:px-[50px] sm:pb-32 sm:pt-20">
           <h1 class="text-4xl font-extrabold tracking-tight text-white min-[425px]:text-5xl md:text-6xl lg:text-7xl">
             About <span class="text-[#F7891B]">Us</span>
           </h1>
@@ -188,7 +188,7 @@ const features = [
         </svg>
       </header>
 
-      <div class="mx-auto max-w-7xl space-y-12 px-4 py-10 min-[425px]:px-6 sm:space-y-16 sm:px-10 sm:py-14 min-[1440px]:max-w-[1360px]">
+      <div class="mx-auto w-full space-y-12 px-4 py-10 min-[425px]:px-6 sm:space-y-16 sm:px-10 lg:px-[50px] sm:py-14">
         <!-- ============ WELCOME ============ -->
         <section class="grid items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
           <div class="relative mx-auto w-full max-w-xl lg:mx-0">

@@ -1125,7 +1125,7 @@ const submitBooking = () => {
           <path pathLength="1" d="M1160 220 H1010 a130 130 0 0 0 0 260 H1160" />
         </svg>
 
-        <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 pb-14 pt-10 min-[425px]:gap-10 min-[425px]:pb-16 min-[425px]:pt-12 sm:gap-12 sm:px-6 sm:pb-24 sm:pt-20 md:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:pb-28 lg:pt-24 xl:pb-32 xl:pt-28">
+        <div class="mx-auto grid w-full items-center gap-8 px-4 pb-14 pt-10 min-[425px]:gap-10 min-[425px]:pb-16 min-[425px]:pt-12 sm:gap-12 sm:px-6 lg:px-[50px] sm:pb-24 sm:pt-20 md:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:pb-28 lg:pt-24 xl:pb-32 xl:pt-28">
           <div>
             <div class="cf-rise cf-d1 inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1.5 text-[11px] font-semibold min-[425px]:px-3.5 min-[425px]:text-xs sm:text-[13px]">
               <span class="relative flex h-2 w-2">
@@ -1340,8 +1340,8 @@ const submitBooking = () => {
       </section>
 
       <!-- ================= FIELD DETAILS ================= -->
-      <section class="cf-defer relative overflow-hidden py-12 sm:py-20 md:py-28">
-        <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
+      <section class="cf-defer relative overflow-hidden pb-8 pt-12 sm:pb-10 sm:pt-20 md:pb-12 md:pt-28">
+        <div class="relative mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
           <div class="grid items-stretch gap-8 min-[425px]:gap-10 lg:grid-cols-2 lg:gap-14">
             <div v-reveal:left class="relative">
               <div class="cf-float-y absolute -bottom-3 -left-3 h-20 w-20 bg-[#FF6B1A] sm:-bottom-4 sm:-left-4 sm:h-32 sm:w-32"></div>
@@ -1444,7 +1444,7 @@ const submitBooking = () => {
       </section>
 
       <!-- ================= AVAILABLE TIME SLOTS ================= -->
-      <section id="slots" class="cf-court relative isolate scroll-mt-16 overflow-hidden py-12 text-white sm:py-20 md:py-28">
+      <section id="slots" class="cf-court relative isolate scroll-mt-16 overflow-hidden pb-12 pt-7 text-white sm:pb-20 sm:pt-9 md:pb-28 md:pt-10">
         <div class="cf-slots-glow pointer-events-none absolute inset-0 -z-10"></div>
         <svg
           class="cf-breathe pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/10"
@@ -1456,7 +1456,7 @@ const submitBooking = () => {
           <circle cx="600" cy="350" r="6" fill="currentColor" />
         </svg>
 
-        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
           <!-- Single ground (ba ground nai): age er moto header -->
           <div v-if="!showGroundGroups" v-reveal class="mb-6 flex flex-col gap-4 border-b border-white/15 pb-6 min-[425px]:mb-8 min-[425px]:gap-5 min-[425px]:pb-8 sm:mb-10 md:flex-row md:items-end md:justify-between md:gap-6">
             <div class="flex items-center gap-3 min-[425px]:gap-4 sm:gap-5">
@@ -1652,7 +1652,7 @@ const submitBooking = () => {
 
       <!-- ================= WHY CHOOSE ================= -->
       <section class="cf-defer relative overflow-hidden py-12 sm:py-20 md:py-28">
-        <div class="relative mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="relative mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
           <h2 v-reveal class="cf-display cf-t break-words text-3xl font-black uppercase min-[425px]:text-4xl sm:text-5xl xl:text-6xl">
             Why Choose
             <span class="cf-or">{{ siteName }}?</span>
@@ -1712,7 +1712,7 @@ const submitBooking = () => {
 
       <!-- ================= GALLERY (Marquee) ================= -->
       <section class="cf-bg2 cf-defer relative overflow-hidden py-12 sm:py-20 md:py-28">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
           <h2 v-reveal class="cf-display cf-t break-words text-3xl font-black uppercase min-[425px]:text-4xl sm:text-5xl xl:text-6xl">
             {{ siteName }}
             <span class="cf-or">Gallery</span>

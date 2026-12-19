@@ -74,7 +74,7 @@ const fmt = (n) => Number(n).toLocaleString('en-US')
 
 <template>
     <section id="visitors" ref="root" class="vc-section" aria-label="Visitor counter">
-        <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        <div class="mx-auto w-full px-4 py-10 sm:px-6 lg:px-[50px] sm:py-14">
             <div class="vc-card mx-auto w-full max-w-md overflow-hidden rounded-lg">
                 <h2 class="vc-title px-5 py-4 text-center text-lg font-bold sm:text-xl">Visitor Counter</h2>
 

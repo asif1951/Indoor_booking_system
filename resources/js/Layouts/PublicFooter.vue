@@ -14,7 +14,7 @@ const payments = computed(() =>
 
 // Section heading style (emerald dot shoho)
 const h3Class =
-  "flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-white before:h-1.5 before:w-1.5 before:rounded-full before:bg-emerald-400 before:content-[''] sm:text-[13px]"
+  "text-xs font-bold uppercase tracking-[0.18em] text-white"
 
 // ---------- Quick links (navbar er moto) ----------
 const quickLinks = computed(() =>
@@ -151,68 +151,49 @@ const gridStyle = {
 
 <template>
   <footer class="relative isolate overflow-hidden bg-slate-950 pb-[env(safe-area-inset-bottom)] text-slate-300">
-    <!-- Decorative background -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"></div>
     <div class="pointer-events-none absolute inset-0 -z-10" :style="gridStyle"></div>
-    <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent"></div>
-    <div class="pointer-events-none absolute -left-24 top-24 -z-10 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl"></div>
-    <div class="pointer-events-none absolute -right-24 bottom-10 -z-10 h-72 w-72 rounded-full bg-teal-400/10 blur-3xl"></div>
 
-    <div class="relative mx-auto max-w-7xl px-4 pb-6 pt-12 sm:px-6 sm:pt-16 lg:px-8 min-[1440px]:max-w-[1360px]">
+    <div class="relative mx-auto w-full px-4 pb-6 pt-12 sm:px-6 sm:pt-14 lg:px-[50px]">
 
-      <!-- Top banner -->
-      <div class="rounded-3xl bg-gradient-to-r from-emerald-400/60 via-teal-300/15 to-emerald-400/60 p-px">
-        <div class="relative overflow-hidden rounded-[calc(1.5rem-1px)] bg-slate-950/95 px-5 py-7 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-8 sm:py-9">
-          <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-400/15 blur-3xl"></div>
-          <div class="relative min-w-0">
-            <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
-              <span class="relative flex h-2 w-2">
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
-              </span>
-              Instant slot confirmation
-            </span>
-            <p class="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
-              Book your slot <span class="bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text text-transparent">&amp; play today</span>
-            </p>
-            <p class="mt-2 text-sm text-slate-400">Pick a time that suits you and reserve it in seconds.</p>
-          </div>
-          <button
-            type="button"
-            class="group relative mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 px-6 py-3.5 text-sm font-extrabold uppercase tracking-[0.12em] text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:-translate-y-0.5 hover:brightness-110 active:scale-95 sm:mt-0 sm:w-auto sm:shrink-0"
-            @click="bookSlot"
-          >
-            Book a Slot
-            <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-            </svg>
-          </button>
+      <!-- Call to action -->
+      <div class="flex flex-col gap-5 rounded-2xl border border-slate-800 bg-slate-900/60 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-8 sm:py-7">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-400">Instant slot confirmation</p>
+          <p class="mt-1.5 text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl">Book your slot &amp; play today</p>
+          <p class="mt-1 text-sm text-slate-400">Pick a time that suits you and reserve it in seconds.</p>
         </div>
+        <button
+          type="button"
+          class="group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 active:scale-[0.98] sm:w-auto"
+          @click="bookSlot"
+        >
+          Book a Slot
+          <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
       </div>
 
       <!-- Main grid -->
-      <div class="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-12 lg:gap-x-8 xl:gap-x-12">
+      <div class="mt-10 grid grid-cols-1 gap-9 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-12 lg:gap-x-8 xl:gap-x-12">
 
         <!-- Brand -->
         <div class="min-w-0 sm:col-span-2 lg:col-span-4">
           <Link href="/" class="inline-flex max-w-full items-center gap-3">
-            <img v-if="footer.logo" :src="footer.logo" :alt="footer.site_name" class="h-12 w-auto shrink-0 drop-shadow-[0_0_14px_rgba(52,211,153,0.3)] sm:h-12" />
-            <span class="min-w-0 text-xl font-extrabold tracking-tight text-white [overflow-wrap:anywhere] sm:text-2xl">{{ footer.site_name }}</span>
+            <img v-if="footer.logo" :src="footer.logo" :alt="footer.site_name" class="h-11 w-auto shrink-0" />
+            <span class="min-w-0 text-lg font-bold tracking-tight text-white [overflow-wrap:anywhere] sm:text-xl">{{ footer.site_name }}</span>
           </Link>
 
-          <div v-if="footer.address" class="mt-5 flex items-start gap-3">
-            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20">
-              <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-              </svg>
-            </span>
-            <p class="min-w-0 text-sm leading-relaxed text-slate-400 [overflow-wrap:anywhere]">
-              {{ footer.address }}
-            </p>
+          <div v-if="footer.address" class="mt-4 flex items-start gap-2.5 text-sm text-slate-400">
+            <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            <p class="min-w-0 leading-relaxed [overflow-wrap:anywhere]">{{ footer.address }}</p>
           </div>
 
-          <!-- Social icons -->
-          <div v-if="socials.length" class="mt-6 flex flex-wrap gap-3">
+          <div v-if="socials.length" class="mt-5 flex flex-wrap gap-2">
             <a
               v-for="(s, i) in socials"
               :key="i"
@@ -221,44 +202,32 @@ const gridStyle = {
               rel="noopener noreferrer"
               :aria-label="socialName(s)"
               :title="socialName(s)"
-              class="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/70 text-slate-300 transition duration-200 hover:-translate-y-1 hover:border-transparent hover:bg-gradient-to-br hover:from-emerald-400 hover:to-teal-300 hover:text-slate-950 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400 transition hover:border-emerald-500/60 hover:bg-emerald-500/10 hover:text-emerald-400"
             >
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path :d="socialIcon(s)" />
               </svg>
             </a>
           </div>
         </div>
 
-        <!-- Quick Links (navbar er link-gulo) -->
+        <!-- Quick Links -->
         <div class="min-w-0 lg:col-span-2">
           <h3 :class="h3Class">Quick Links</h3>
-          <ul class="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-1 sm:gap-1.5">
+          <ul class="mt-4 space-y-2.5 text-sm">
             <li v-for="l in quickLinks" :key="l.key">
               <a
                 v-if="l.hash"
                 :href="l.href"
-                class="group flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-sm font-medium transition hover:border-emerald-500/50 hover:text-emerald-400 active:scale-[0.98] sm:border-transparent sm:bg-transparent sm:px-3 sm:py-2 sm:hover:bg-slate-900"
+                class="inline-block text-slate-400 transition hover:translate-x-0.5 hover:text-emerald-400"
                 @click.prevent="goToHash(l)"
-              >
-                <span class="min-w-0">{{ l.label }}</span>
-                <svg class="h-4 w-4 shrink-0 opacity-40 transition group-hover:translate-x-0.5 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                </svg>
-              </a>
+              >{{ l.label }}</a>
               <Link
                 v-else
                 :href="l.href"
-                class="group flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition hover:text-emerald-400 active:scale-[0.98] sm:px-3 sm:py-2"
-                :class="isActive(l)
-                  ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400'
-                  : 'border-slate-800 bg-slate-900/60 hover:border-emerald-500/50 sm:border-transparent sm:bg-transparent sm:hover:bg-slate-900'"
-              >
-                <span class="min-w-0">{{ l.label }}</span>
-                <svg class="h-4 w-4 shrink-0 opacity-40 transition group-hover:translate-x-0.5 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                </svg>
-              </Link>
+                class="inline-block transition hover:translate-x-0.5 hover:text-emerald-400"
+                :class="isActive(l) ? 'font-semibold text-emerald-400' : 'text-slate-400'"
+              >{{ l.label }}</Link>
             </li>
           </ul>
         </div>
@@ -266,34 +235,23 @@ const gridStyle = {
         <!-- Contact -->
         <div class="min-w-0 lg:col-span-3">
           <h3 :class="h3Class">Contact</h3>
-          <ul class="mt-5 space-y-3 text-sm">
-            <li
-              v-for="(p, i) in phones"
-              :key="i"
-              class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition hover:border-emerald-500/40"
-            >
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20">
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-                </svg>
-              </span>
+          <ul class="mt-4 space-y-3.5 text-sm">
+            <li v-for="(p, i) in phones" :key="i" class="flex items-start gap-3">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+              </svg>
               <div class="min-w-0">
-                <span v-if="p.label" class="block text-xs text-slate-500">{{ p.label }}</span>
-                <a :href="`tel:${p.number}`" class="font-semibold text-slate-100 hover:text-emerald-400">{{ p.number }}</a>
+                <span v-if="p.label" class="block text-[11px] uppercase tracking-wide text-slate-500">{{ p.label }}</span>
+                <a :href="`tel:${p.number}`" class="font-medium text-slate-200 transition hover:text-emerald-400">{{ p.number }}</a>
               </div>
             </li>
-            <li
-              v-if="footer.email"
-              class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition hover:border-emerald-500/40"
-            >
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20">
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                </svg>
-              </span>
+            <li v-if="footer.email" class="flex items-start gap-3">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+              </svg>
               <div class="min-w-0">
-                <span class="block text-xs text-slate-500">Email</span>
-                <a :href="`mailto:${footer.email}`" class="font-semibold text-slate-100 hover:text-emerald-400 [overflow-wrap:anywhere]">{{ footer.email }}</a>
+                <span class="block text-[11px] uppercase tracking-wide text-slate-500">Email</span>
+                <a :href="`mailto:${footer.email}`" class="font-medium text-slate-200 transition hover:text-emerald-400 [overflow-wrap:anywhere]">{{ footer.email }}</a>
               </div>
             </li>
           </ul>
@@ -301,63 +259,48 @@ const gridStyle = {
 
         <!-- Working hours -->
         <div class="min-w-0 sm:col-span-2 lg:col-span-3">
-          <div class="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900/90 to-slate-900/30 p-5 shadow-lg shadow-black/20">
-            <h3 :class="h3Class">Working Hours</h3>
-            <div class="mt-5 text-sm">
-              <p
-                v-if="isSame && sameHours"
-                class="inline-flex items-center gap-2.5 rounded-full bg-emerald-500/10 px-4 py-2 font-semibold text-emerald-300 ring-1 ring-emerald-500/30"
-              >
-                <span class="relative flex h-2 w-2 shrink-0">
-                  <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
-                  <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
-                </span>
-                {{ sameHours }}
-              </p>
-              <ul v-else class="space-y-2.5">
-                <li
-                  v-for="h in hoursList"
-                  :key="h.day"
-                  class="flex items-center justify-between gap-3 border-b border-slate-800/70 pb-2.5 last:border-0 last:pb-0"
-                >
-                  <span class="text-slate-400">{{ h.label }}</span>
-                  <span class="text-right font-medium text-slate-100" :class="h.closed ? '!text-red-400' : ''">{{ hourLabel(h) }}</span>
-                </li>
-              </ul>
-            </div>
+          <h3 :class="h3Class">Working Hours</h3>
+          <div class="mt-4 text-sm">
+            <p v-if="isSame && sameHours" class="inline-flex items-center gap-2 font-medium text-slate-200">
+              <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"></span>
+              {{ sameHours }}
+            </p>
+            <ul v-else class="divide-y divide-slate-800/80">
+              <li v-for="h in hoursList" :key="h.day" class="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                <span class="text-slate-400">{{ h.label }}</span>
+                <span class="text-right font-medium text-slate-200" :class="h.closed ? '!text-red-400' : ''">{{ hourLabel(h) }}</span>
+              </li>
+            </ul>
+          </div>
 
-            <div v-if="payments.length" class="mt-5 border-t border-slate-800/70 pt-5">
-              <h3 :class="h3Class">We Accept</h3>
-              <div class="mt-4 flex flex-wrap gap-2">
-                <span
-                  v-for="(p, i) in payments"
-                  :key="p.id || i"
-                  class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-semibold text-slate-100"
-                >
-                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                  {{ p.name || p.provider }}
-                </span>
-              </div>
+          <div v-if="payments.length" class="mt-6">
+            <h3 :class="h3Class">We Accept</h3>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span
+                v-for="(p, i) in payments"
+                :key="p.id || i"
+                class="inline-flex items-center rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200"
+              >{{ p.name || p.provider }}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Map (full-width row) -->
-      <div v-if="hasMap" class="mt-12">
+      <!-- Map -->
+      <div v-if="hasMap" class="mt-10">
         <h3 :class="h3Class">Find Us</h3>
-        <div class="mt-5 overflow-hidden rounded-2xl border border-slate-800 shadow-xl shadow-black/30 ring-1 ring-emerald-500/10">
+        <div class="mt-4 overflow-hidden rounded-xl border border-slate-800">
           <div v-if="mapIsIframe" class="aspect-[4/3] w-full sm:aspect-[16/8] lg:aspect-[16/6] [&>iframe]:h-full [&>iframe]:w-full" v-html="footer.map_embed" />
           <iframe v-else :src="footer.map_embed" class="aspect-[4/3] w-full sm:aspect-[16/8] lg:aspect-[16/6]" loading="lazy" />
         </div>
       </div>
 
       <!-- Bottom bar -->
-      <div class="mt-12 flex flex-col items-center gap-4 border-t border-slate-800/80 pt-6 text-center text-xs leading-relaxed text-slate-500 sm:flex-row sm:justify-between sm:text-left">
+      <div class="mt-10 flex flex-col items-center gap-3 border-t border-slate-800 pt-5 text-center text-xs text-slate-500 sm:flex-row sm:justify-between sm:text-left">
         <span>&copy; {{ year }} {{ footer.site_name }}. All rights reserved.</span>
         <button
           type="button"
-          class="group inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/60 px-4 py-2 font-medium text-slate-300 transition hover:border-emerald-500/60 hover:text-emerald-400 active:scale-95"
+          class="group inline-flex items-center gap-1.5 font-medium text-slate-400 transition hover:text-emerald-400"
           @click="backToTop"
         >
           Back to top

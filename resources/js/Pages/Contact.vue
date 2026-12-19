@@ -223,7 +223,7 @@ const linkFor = (item, text) => {
           <circle cx="600" cy="200" r="5" fill="currentColor" />
         </svg>
 
-        <div class="mx-auto max-w-6xl px-4 py-14 min-[425px]:px-5 sm:px-6 sm:py-20 lg:py-24">
+        <div class="mx-auto w-full px-4 py-14 min-[425px]:px-5 sm:px-6 lg:px-[50px] sm:py-20 lg:py-24">
           <div class="ct-rise inline-flex items-center gap-2 rounded-full border border-white/40 px-3.5 py-1.5 text-[11px] font-semibold sm:text-[13px]">
             <span class="h-2 w-2 rounded-full bg-[#FF6B1A]"></span>
             We're here to help
@@ -261,7 +261,7 @@ const linkFor = (item, text) => {
       </section>
 
       <!-- ================= CONTACT CARDS ================= -->
-      <section class="mx-auto max-w-6xl px-4 py-10 min-[425px]:px-5 sm:px-6 sm:py-16">
+      <section class="mx-auto w-full px-4 py-10 min-[425px]:px-5 sm:px-6 lg:px-[50px] sm:py-16">
         <div class="mb-6 sm:mb-9">
           <p class="ct-or-text text-xs font-bold uppercase tracking-[0.2em]">Reach us</p>
           <h2 class="ct-display mt-2 text-3xl font-black uppercase sm:text-5xl">Contact details</h2>
@@ -330,7 +330,7 @@ const linkFor = (item, text) => {
           <line x1="600" y1="0" x2="600" y2="300" />
           <circle cx="600" cy="150" r="90" />
         </svg>
-        <div class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-12 min-[425px]:px-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-16">
+        <div class="mx-auto flex w-full flex-col items-start gap-6 px-4 py-12 min-[425px]:px-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-[50px] sm:py-16">
           <div>
             <h2 class="ct-display text-4xl font-black uppercase sm:text-6xl">Ready to <span class="text-[#FF6B1A]">play?</span></h2>
             <p class="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">Pick a time and book instantly. Your slot is confirmed in seconds.</p>
