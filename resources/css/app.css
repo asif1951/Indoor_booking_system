@@ -1,3 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Page kokhono dan-bam e lora chora (horizontal scroll / wobble) korbe na */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+}
