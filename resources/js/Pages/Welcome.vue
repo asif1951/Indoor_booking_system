@@ -777,14 +777,26 @@ const requiredAdvance = computed(() => {
   const need = a.mode === 'fixed' ? Math.ceil((Number(a.value) || 0) * totalHours.value) : Math.ceil((t * (Number(a.value) || 0)) / 100)
   return Math.min(t, Math.max(0, need))
 })
-const payInput = ref('') // '' = minimum advance
+const payInput = ref(null) // null = minimum advance (auto-filled)
 const payAmount = computed(() => {
-  const v = payInput.value === '' ? requiredAdvance.value : Number(payInput.value) || 0
+  const v = payInput.value === null ? requiredAdvance.value : Number(payInput.value) || 0
   return Math.min(Math.max(0, v), totalPrice.value)
 })
 const dueAfter = computed(() => Math.max(0, totalPrice.value - payAmount.value))
-const setPay = (v) => { payInput.value = v === null ? '' : String(v) }
-watch(totalPrice, () => { payInput.value = '' })
+const setPay = (v) => { payInput.value = v === null ? null : String(v) }
+// quick-pick amounts: minimum, then (fixed rule hole) proti ghonta er dhape, shesh e full
+const payOptions = computed(() => {
+  const t = totalPrice.value
+  const min = requiredAdvance.value
+  const a = props.advance || {}
+  const out = [min]
+  if (a.mode === 'fixed' && Number(a.value) > 0) {
+    for (let v = min + Number(a.value); v < t && out.length < 4; v += Number(a.value)) out.push(v)
+  }
+  if (t > min) out.push(t)
+  return [...new Set(out)]
+})
+watch(totalPrice, () => { payInput.value = null })
 const totalDurationLabel = computed(() => {
   const arr = sortedSelected.value
   if (!arr.length) return ''
@@ -849,7 +861,7 @@ const removeSlot = (slot) => {
 
 const resetForm = () => {
   form.value = { name: '', phone: '', transaction_id: '' }
-  payInput.value = ''
+  payInput.value = null
   screenshotFile.value = null
   errors.value = {}
   paymentMethod.value = ''
@@ -2056,17 +2068,14 @@ const submitBooking = () => {
                   <span class="cf-t font-bold">৳{{ requiredAdvance }}</span>
                 </div>
                 <div class="mt-3 flex flex-wrap gap-2">
-                  <button v-if="requiredAdvance < totalPrice" type="button" @click="setPay(null)"
+                  <button v-for="o in payOptions" :key="o" type="button" @click="setPay(o === requiredAdvance ? null : o)"
                     class="rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95"
-                    :class="payAmount === requiredAdvance ? 'bg-[#FF6B1A] text-white' : 'cf-field cf-t'">Pay ৳{{ requiredAdvance }}</button>
-                  <button type="button" @click="setPay(totalPrice)"
-                    class="rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95"
-                    :class="payAmount === totalPrice ? 'bg-[#FF6B1A] text-white' : 'cf-field cf-t'">Pay full ৳{{ totalPrice }}</button>
+                    :class="payAmount === o ? 'bg-[#FF6B1A] text-white' : 'cf-field cf-t'">{{ o === totalPrice ? 'Pay full' : 'Pay' }} ৳{{ o }}</button>
                 </div>
                 <div v-if="requiredAdvance < totalPrice" class="cf-field mt-3 rounded-lg px-3.5 py-2.5">
-                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Or enter your amount (৳{{ requiredAdvance }} – ৳{{ totalPrice }})</label>
-                  <input :value="payInput" @input="payInput = $event.target.value" type="number" inputmode="numeric" :min="requiredAdvance" :max="totalPrice" step="1"
-                    :placeholder="String(requiredAdvance)" class="cf-t w-full bg-transparent text-sm font-bold outline-none" />
+                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Amount to pay (৳{{ requiredAdvance }} – ৳{{ totalPrice }})</label>
+                  <input :value="payInput === null ? payAmount : payInput" @input="payInput = $event.target.value" type="number" inputmode="numeric" :min="requiredAdvance" :max="totalPrice" step="1"
+                    class="cf-t w-full bg-transparent text-sm font-bold outline-none" />
                 </div>
                 <div class="cf-dash mt-3 border-t-2 border-dashed"></div>
                 <div class="mt-3 flex items-center justify-between gap-3">
