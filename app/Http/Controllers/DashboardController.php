@@ -42,7 +42,7 @@ class DashboardController extends Controller
         // Chart (confirmed only): month-wise if range > 62 days, otherwise day-wise.
         $byMonth = $from->diffInDays($to) > 62;
         $chart = $confirmed()
-            ->selectRaw('DATE_FORMAT(booking_date, ?) as period, COUNT(*) as bookings, SUM(price) as revenue', [
+            ->selectRaw('DATE_FORMAT(booking_date, ?) as period, COUNT(*) as bookings, SUM(paid_amount) as revenue', [
                 $byMonth ? '%Y-%m' : '%Y-%m-%d',
             ])
             ->groupBy('period')
@@ -106,12 +106,17 @@ class DashboardController extends Controller
         $totalExpense = (float) $expensesInRange()->sum('amount');
         $expenseCount = $expensesInRange()->count();
 
+        $dueStats = [
+            'due'     => (float) Booking::where('due_amount', '>', 0)->where('status', '!=', 'cancelled')->sum('due_amount'),
+            'persons' => \App\Http\Controllers\Admin\DueController::personCount(),
+        ];
+
         // ✅ NEW: Other income stats (this period)
         $otherIncome      = (float) $incomesInRange()->sum('amount');
         $otherIncomeCount = $incomesInRange()->count();
 
         // ✅ NEW: Booking revenue (this period) + total income
-        $bookingRevenue = (float) $confirmed()->sum('price');
+        $bookingRevenue = (float) $confirmed()->sum('paid_amount');
         $totalIncome    = $bookingRevenue + $otherIncome;
 
         $thisMonthExpense = (float) Expense::whereMonth('expense_date', $now->month)
@@ -119,7 +124,7 @@ class DashboardController extends Controller
             ->sum('amount');
 
         // ✅ NEW: All-time income = confirmed bookings + other incomes
-        $allTimeBookingRevenue = (float) Booking::where('status', 'confirmed')->sum('price');
+        $allTimeBookingRevenue = (float) Booking::where('status', 'confirmed')->sum('paid_amount');
         $allTimeOtherIncome    = (float) DB::table('incomes')->sum('amount');
         $totalRevenueAllTime   = $allTimeBookingRevenue + $allTimeOtherIncome;
         $totalExpenseAllTime   = (float) Expense::sum('amount');
@@ -173,6 +178,10 @@ class DashboardController extends Controller
                 'totalPending'      => (float) Booking::where('status', 'pending')->sum('price'),
                 'totalPendingCount' => Booking::where('status', 'pending')->count(),
 
+                // 💰 Due (advance diye booking, baki taka) — cancelled bad
+                'totalDue'    => $dueStats['due'],
+                'dueCount'    => $dueStats['persons'],
+
                 // ✅ All-time summary
                 'allTimeRevenue' => $totalRevenueAllTime,
                 'allTimeExpense' => $totalExpenseAllTime,
@@ -206,7 +215,7 @@ class DashboardController extends Controller
                 ->pluck('total', 'status'),
 
             'payments' => $confirmed()
-                ->selectRaw("COALESCE(payment_method, 'cash') as method, COUNT(*) as total, SUM(price) as revenue")
+                ->selectRaw("COALESCE(payment_method, 'cash') as method, COUNT(*) as total, SUM(paid_amount) as revenue")
                 ->groupBy('method')
                 ->get()
                 ->mapWithKeys(fn ($r) => [
@@ -236,7 +245,7 @@ class DashboardController extends Controller
         return [
             'bookings'     => $base()->where('status', 'confirmed')->count(),
             // ✅ CHANGED: revenue now = confirmed bookings + other income
-            'revenue'      => (float) $base()->where('status', 'confirmed')->sum('price') + $otherIncome,
+            'revenue'      => (float) $base()->where('status', 'confirmed')->sum('paid_amount') + $otherIncome,
             'otherIncome'  => $otherIncome, // ✅ NEW
             'pending'      => (float) $base()->where('status', 'pending')->sum('price'),
             'pendingCount' => $base()->where('status', 'pending')->count(),

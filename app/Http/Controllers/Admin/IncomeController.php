@@ -93,7 +93,7 @@ class IncomeController extends Controller
     private function periods(?string $day): array
     {
         $r = \App\Services\PeriodRanges::make($day);
-        $b = \App\Services\PeriodRanges::totals(Booking::where('status', 'confirmed'), 'booking_date', 'price', $r);
+        $b = \App\Services\PeriodRanges::totals(Booking::where('status', 'confirmed'), 'booking_date', 'paid_amount', $r);
         $o = \App\Services\PeriodRanges::totals(Income::query(), 'income_date', 'amount', $r);
 
         $out = [];
@@ -173,7 +173,7 @@ class IncomeController extends Controller
 
         $payments = Booking::where('status', 'confirmed')
             ->whereBetween('booking_date', [$from, $to])
-            ->selectRaw('payment_method as label, COUNT(*) as count, COALESCE(SUM(price),0) as total')
+            ->selectRaw('payment_method as label, COUNT(*) as count, COALESCE(SUM(paid_amount),0) as total')
             ->groupBy('payment_method')->orderByDesc('total')->get()
             ->map(fn ($p) => [
                 'label' => ucfirst((string) ($p->label ?: 'Cash')),

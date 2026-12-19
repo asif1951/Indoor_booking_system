@@ -83,6 +83,7 @@ const toggleTheme = () => {
 
 // ─── Pending bookings badge ───
 const pendingCount = ref(0)
+const dueCount = ref(0) // koyjon er baki (due) ache
 let pendingTimer = null
 let lastPending = null // 🔔 age koyta pending chhilo (barle sound bajbe)
 let removeFinishListener = null
@@ -95,6 +96,7 @@ const fetchPendingCount = async () => {
         })
         if (!res.ok) return
         const data = await res.json()
+        dueCount.value = Number(data.dues) || 0
         const next = Number(data.pending) || 0
         if (lastPending !== null && next > lastPending) playChime() // 🔔 notun booking
         lastPending = next
@@ -199,6 +201,10 @@ const menuItems = [
         icon: 'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z M12 13v6 M9 16h6',
     },
     {
+        label: 'Dues', route: 'admin.dues.index', url: '/admin/dues',
+        icon: 'M12 2a10 10 0 100 20 10 10 0 000-20z M12 6v6l4 2',
+    },
+    {
         label: 'Income', route: 'admin.income.index', url: '/admin/income',
         icon: 'M23 6l-9.5 9.5-5-5L1 18 M17 6h6v6',
     },
@@ -267,7 +273,7 @@ const groupedMenu = computed(() => [
     },
     {
         title: 'Bookings',
-        items: menuItems.filter((i) => ['Bookings', 'Book Slot'].includes(i.label)),
+        items: menuItems.filter((i) => ['Bookings', 'Book Slot', 'Dues'].includes(i.label)),
     },
     {
         title: 'Management',
@@ -434,7 +440,14 @@ const groupedMenu = computed(() => [
 
                                 <!-- pending badge -->
                                 <span
-                                    v-if="item.route === 'admin.bookings.index' && pendingCount > 0"
+                                    v-if="item.route === 'admin.dues.index' && dueCount > 0"
+                                    class="ml-auto inline-flex h-5 min-w-[1.35rem] items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 px-1.5 text-[10px] font-bold tabular-nums text-white shadow-md shadow-amber-600/40 ring-2 ring-[#0a0f1e]"
+                                    :title="`${dueCount} customer(s) have due`"
+                                >
+                                    {{ dueCount > 99 ? '99+' : dueCount }}
+                                </span>
+                                <span
+                                    v-else-if="item.route === 'admin.bookings.index' && pendingCount > 0"
                                     class="ml-auto inline-flex h-5 min-w-[1.35rem] items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-rose-600 px-1.5 text-[10px] font-bold tabular-nums text-white shadow-md shadow-rose-600/40 ring-2 ring-[#0a0f1e]"
                                     :title="`${pendingCount} pending booking`"
                                 >

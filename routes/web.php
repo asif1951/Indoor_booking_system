@@ -103,7 +103,10 @@ Route::prefix('admin')
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
 
         // ✅ NEW — Sidebar badge er jonno pending booking count (multi-hour booking = 1)
-        Route::get('/bookings/pending-count', fn () => response()->json(['pending' => \App\Services\BookingPushService::pendingCount()]))
+        Route::get('/bookings/pending-count', fn () => response()->json([
+            'pending' => \App\Services\BookingPushService::pendingCount(),
+            'dues'    => \App\Http\Controllers\Admin\DueController::personCount(),
+        ]))
             ->name('bookings.pending-count');
 
         Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])
@@ -161,6 +164,11 @@ Route::resource('grounds', GroundController::class)->only(['index', 'store', 'up
 
 //Staff
 Route::resource('staff', StaffController::class)->except(['create', 'show', 'edit']);
+
+        // Due (baki taka) + advance payment rule
+        Route::get('/dues', [\App\Http\Controllers\Admin\DueController::class, 'index'])->name('dues.index');
+        Route::post('/dues/rule', [\App\Http\Controllers\Admin\DueController::class, 'saveRule'])->name('dues.rule');
+        Route::post('/dues/{booking}/collect', [\App\Http\Controllers\Admin\DueController::class, 'collect'])->name('dues.collect');
 
         // Reports (print-friendly, backend pagination)
         Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');

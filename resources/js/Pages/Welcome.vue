@@ -29,6 +29,8 @@ const props = defineProps({
   nowMinutes:     { type: Number,  default: 0 },
   // ⏳ server er unix time (second) — hold er absolute expiry (held_until) er sathe milanor jonno
   serverTime:     { type: Number,  default: 0 },
+  // 💰 advance payment rule (admin backend theke): { mode: 'percent'|'fixed', value }
+  advance:        { type: Object,  default: () => ({ mode: 'percent', value: 100 }) },
 })
 
 // ---------- LOGO / FAVICON ----------
@@ -760,6 +762,21 @@ const rangeEnd = computed(() => {
 const totalPrice = computed(() =>
   selectedSlots.value.reduce((sum, s) => sum + (Number(s.price) || 0), 0)
 )
+// ---------- 💰 ADVANCE PAYMENT ----------
+const requiredAdvance = computed(() => {
+  const t = totalPrice.value
+  const a = props.advance || { mode: 'percent', value: 100 }
+  const need = a.mode === 'fixed' ? Number(a.value) || 0 : Math.ceil((t * (Number(a.value) || 0)) / 100)
+  return Math.min(t, Math.max(0, need))
+})
+const payInput = ref('') // '' = minimum advance
+const payAmount = computed(() => {
+  const v = payInput.value === '' ? requiredAdvance.value : Number(payInput.value) || 0
+  return Math.min(Math.max(0, v), totalPrice.value)
+})
+const dueAfter = computed(() => Math.max(0, totalPrice.value - payAmount.value))
+const setPay = (v) => { payInput.value = v === null ? '' : String(v) }
+watch(totalPrice, () => { payInput.value = '' })
 const totalDurationLabel = computed(() => {
   const arr = sortedSelected.value
   if (!arr.length) return ''
@@ -824,6 +841,7 @@ const removeSlot = (slot) => {
 
 const resetForm = () => {
   form.value = { name: '', phone: '', transaction_id: '' }
+  payInput.value = ''
   screenshotFile.value = null
   errors.value = {}
   paymentMethod.value = ''
@@ -931,6 +949,7 @@ const validate = () => {
   const err = {}
   if (!form.value.name.trim()) err.name = 'Please enter your name'
   if (!/^01[3-9]\d{8}$/.test(form.value.phone.trim())) err.phone = 'Please enter a valid 11-digit mobile number (01XXXXXXXXX)'
+  if (payAmount.value + 0.001 < requiredAdvance.value) err.amount = 'Minimum advance payment is ৳' + requiredAdvance.value
   if (!paymentMethod.value) err.payment = 'Please select a payment method and complete the payment first'
   if (!form.value.transaction_id.trim() || form.value.transaction_id.trim().length < 6) err.transaction_id = 'Please enter your Transaction ID'
   errors.value = err
@@ -971,7 +990,7 @@ const submitBooking = () => {
   data.append('payment_method', methodKey)
   data.append('payment_type', paymentType.value)
   data.append('transaction_id', form.value.transaction_id.trim())
-  data.append('amount', totalPrice.value)
+  data.append('amount', payAmount.value)
   data.append('hold_token', holdToken)                    // 🔒 hold verify + success hole release
   // category optional, select korle tobei pathai
   if (selectedSportId.value) data.append('sport_id', selectedSportId.value)
@@ -2017,6 +2036,41 @@ const submitBooking = () => {
               </div>
               <p v-if="errors.payment" class="cf-pop mt-1 px-2 text-xs text-red-500">{{ errors.payment }}</p>
 
+              <!-- 💰 Pay now / Due -->
+              <div class="cf-receipt mt-3 rounded-md p-3.5 min-[425px]:p-4">
+                <div class="flex items-center justify-between gap-3 text-sm">
+                  <span class="cf-t-60">Total</span>
+                  <span class="cf-t font-bold">৳{{ totalPrice }}</span>
+                </div>
+                <div class="mt-1 flex items-center justify-between gap-3 text-sm">
+                  <span class="cf-t-60">Minimum advance<template v-if="advance.mode === 'percent' && advance.value < 100"> ({{ advance.value }}%)</template></span>
+                  <span class="cf-t font-bold">৳{{ requiredAdvance }}</span>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button v-if="requiredAdvance < totalPrice" type="button" @click="setPay(null)"
+                    class="rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95"
+                    :class="payAmount === requiredAdvance ? 'bg-[#FF6B1A] text-white' : 'cf-field cf-t'">Pay ৳{{ requiredAdvance }}</button>
+                  <button type="button" @click="setPay(totalPrice)"
+                    class="rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95"
+                    :class="payAmount === totalPrice ? 'bg-[#FF6B1A] text-white' : 'cf-field cf-t'">Pay full ৳{{ totalPrice }}</button>
+                </div>
+                <div v-if="requiredAdvance < totalPrice" class="cf-field mt-3 rounded-lg px-3.5 py-2.5">
+                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Or enter your amount (৳{{ requiredAdvance }} – ৳{{ totalPrice }})</label>
+                  <input :value="payInput" @input="payInput = $event.target.value" type="number" inputmode="numeric" :min="requiredAdvance" :max="totalPrice" step="1"
+                    :placeholder="String(requiredAdvance)" class="cf-t w-full bg-transparent text-sm font-bold outline-none" />
+                </div>
+                <div class="cf-dash mt-3 border-t-2 border-dashed"></div>
+                <div class="mt-3 flex items-center justify-between gap-3">
+                  <span class="cf-t font-bold">You pay now</span>
+                  <span class="cf-display cf-price text-lg font-extrabold">৳{{ payAmount }}</span>
+                </div>
+                <div class="mt-1 flex items-center justify-between gap-3 text-sm">
+                  <span class="cf-t-60">Due (pay at the venue)</span>
+                  <span class="cf-t font-bold">৳{{ dueAfter }}</span>
+                </div>
+                <p v-if="errors.amount" class="cf-pop mt-2 text-xs text-red-500">{{ errors.amount }}</p>
+              </div>
+
               <div v-if="selectedMethod" :key="paymentMethod" class="cf-pop cf-receipt mt-3 rounded-md p-3.5 min-[425px]:p-4">
                 <p class="cf-t-70 text-xs leading-relaxed">
                   Please <b class="cf-t">{{ typeAction(paymentType) }}</b> to this {{ paymentLabel }}
@@ -2038,7 +2092,7 @@ const submitBooking = () => {
                   </button>
                 </div>
                 <p class="cf-t-70 mt-3 text-xs leading-relaxed">
-                  Amount: <b class="cf-or">৳{{ totalPrice }}</b>. After sending the payment, enter the
+                  Amount: <b class="cf-or">৳{{ payAmount }}</b>. After sending the payment, enter the
                   <b class="cf-t">Transaction ID</b> below.
                 </p>
                 <p v-if="selectedMethod.instructions" class="cf-t-60 mt-2 text-xs leading-relaxed">

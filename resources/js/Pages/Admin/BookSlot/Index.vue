@@ -957,6 +957,9 @@ const submit = () => {
                 class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base font-bold text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.amount" class="mt-1 text-xs text-red-500">{{ form.errors.amount }}</p>
+              <p v-if="grandTotal && Number(form.amount) < grandTotal" class="mt-1 text-xs font-semibold text-amber-600">
+                Due: ৳{{ grandTotal - (Number(form.amount) || 0) }} — it will appear in Dues until collected.
+              </p>
             </div>
 
             <p v-if="form.errors.date" class="text-xs font-semibold text-red-500">{{ form.errors.date }}</p>

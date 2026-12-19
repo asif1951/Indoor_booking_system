@@ -106,12 +106,12 @@ class ReportController extends Controller
             ->when($pay, fn ($q, $v) => $q->where('payment_method', $v));
 
         // grand summary — ekta grouped query
-        $sum = $base()->selectRaw('status, COUNT(*) c, COALESCE(SUM(price),0) t')->groupBy('status')->get()->keyBy('status');
+        $sum = $base()->selectRaw('status, COUNT(*) c, COALESCE(SUM(price),0) t, COALESCE(SUM(paid_amount),0) p, COALESCE(SUM(due_amount),0) d')->groupBy('status')->get()->keyBy('status');
         $get = fn ($s, $f) => (float) ($sum[$s]->$f ?? 0);
 
         $page = $base()
             ->with(['slot:id,start_time,end_time', 'ground:id,name', 'sport:id,name'])
-            ->select(['id', 'booking_code', 'booking_date', 'customer_name', 'customer_phone', 'recurring_slot_id', 'ground_id', 'sport_id', 'price', 'status', 'payment_method'])
+            ->select(['id', 'booking_code', 'booking_date', 'customer_name', 'customer_phone', 'recurring_slot_id', 'ground_id', 'sport_id', 'price', 'paid_amount', 'due_amount', 'status', 'payment_method'])
             ->orderBy('booking_date')->orderBy('id')
             ->paginate($perPage)->withQueryString();
 
@@ -127,6 +127,8 @@ class ReportController extends Controller
             ucfirst((string) ($b->payment_method ?: 'cash')),
             ucfirst($b->status),
             $this->money($b->price),
+            $this->money($b->paid_amount),
+            $this->money($b->due_amount),
         ])->all();
 
         $filters = array_filter([
@@ -141,13 +143,16 @@ class ReportController extends Controller
             'filters'   => $filters,
             'cards'     => [
                 ['Total bookings', (int) $sum->sum('c')],
-                ['Confirmed', (int) $get('confirmed', 'c') . ' · ' . $this->money($get('confirmed', 't'))],
+                ['Confirmed', (int) $get('confirmed', 'c') . ' · ' . $this->money($get('confirmed', 'p')) . ' collected'],
                 ['Pending', (int) $get('pending', 'c') . ' · ' . $this->money($get('pending', 't'))],
                 ['Cancelled', (int) $get('cancelled', 'c')],
             ],
-            'cols'      => [['#', 'n'], ['Date'], ['Code'], ['Customer'], ['Phone'], ['Ground / Sport'], ['Time'], ['Payment'], ['Status'], ['Price', 'r']],
+            'cols'      => [['#', 'n'], ['Date'], ['Code'], ['Customer'], ['Phone'], ['Ground / Sport'], ['Time'], ['Payment'], ['Status'], ['Price', 'r'], ['Paid', 'r'], ['Due', 'r']],
             'rows'      => $rows,
-            'foot'      => [['Confirmed revenue (all pages)', $this->money($get('confirmed', 't'))]],
+            'foot'      => [
+                ['Confirmed income collected (all pages)', $this->money($get('confirmed', 'p'))],
+                ['Total due (not cancelled)', $this->money($get('confirmed', 'd') + $get('pending', 'd'))],
+            ],
             'paginator' => $page,
         ];
     }
@@ -172,7 +177,7 @@ class ReportController extends Controller
         $booking = ['count' => 0, 'total' => 0.0];
         if (! $cat) {
             $pay = Booking::where('status', 'confirmed')->whereBetween('booking_date', [$from, $to])
-                ->selectRaw('payment_method, COUNT(*) c, COALESCE(SUM(price),0) t')
+                ->selectRaw('payment_method, COUNT(*) c, COALESCE(SUM(paid_amount),0) t')
                 ->groupBy('payment_method')->orderByDesc('t')->get();
             $booking = ['count' => (int) $pay->sum('c'), 'total' => (float) $pay->sum('t')];
             if ($pay->isNotEmpty()) {
@@ -278,7 +283,7 @@ class ReportController extends Controller
         $key = fn ($col) => $monthly ? "DATE_FORMAT($col,'%Y-%m')" : "DATE($col)";
 
         $b = DB::table('bookings')->where('status', 'confirmed')->whereBetween('booking_date', [$from, $to])
-            ->selectRaw($key('booking_date') . ' AS k, COUNT(*) AS bc, SUM(price) AS bi, 0 AS oi, 0 AS ex')
+            ->selectRaw($key('booking_date') . ' AS k, COUNT(*) AS bc, SUM(paid_amount) AS bi, 0 AS oi, 0 AS ex')
             ->groupBy('k');
         $i = DB::table('incomes')->whereBetween('income_date', [$from, $to])
             ->selectRaw($key('income_date') . ' AS k, 0, 0, SUM(amount), 0')->groupBy('k');
@@ -308,7 +313,7 @@ class ReportController extends Controller
 
         // grand totals (puro range)
         $bt = Booking::where('status', 'confirmed')->whereBetween('booking_date', [$from, $to])
-            ->selectRaw('COUNT(*) c, COALESCE(SUM(price),0) t')->first();
+            ->selectRaw('COUNT(*) c, COALESCE(SUM(paid_amount),0) t')->first();
         $ot = (float) Income::whereBetween('income_date', [$from, $to])->sum('amount');
         $et = (float) Expense::whereBetween('expense_date', [$from, $to])->sum('amount');
         $inc = (float) $bt->t + $ot;
@@ -343,14 +348,14 @@ class ReportController extends Controller
             ->whereBetween('bookings.booking_date', [$from, $to])
             ->selectRaw("grounds.name AS g, manage_sports.name AS s, COUNT(*) total,
                 SUM(bookings.status='confirmed') ok, SUM(bookings.status='pending') pe, SUM(bookings.status='cancelled') ca,
-                COALESCE(SUM(CASE WHEN bookings.status='confirmed' THEN bookings.price END),0) rev")
+                COALESCE(SUM(CASE WHEN bookings.status='confirmed' THEN bookings.paid_amount END),0) rev")
             ->groupBy('bookings.ground_id', 'bookings.sport_id', 'grounds.name', 'manage_sports.name')
             ->orderBy('grounds.name')->orderBy('manage_sports.name')
             ->paginate($perPage)->withQueryString();
 
         $t = Booking::whereBetween('booking_date', [$from, $to])
             ->selectRaw("COUNT(*) total, SUM(status='confirmed') ok, SUM(status='pending') pe, SUM(status='cancelled') ca,
-                COALESCE(SUM(CASE WHEN status='confirmed' THEN price END),0) rev")->first();
+                COALESCE(SUM(CASE WHEN status='confirmed' THEN paid_amount END),0) rev")->first();
 
         $rows = collect($page->items())->map(fn ($x) => [
             $x->g ?: '—', $x->s ?: '—', (int) $x->total, (int) $x->ok, (int) $x->pe, (int) $x->ca, $this->money($x->rev),

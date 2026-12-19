@@ -451,6 +451,7 @@ class HomeController extends Controller
             'selectedLocation' => $location,
 
             // 👥 Players / Futsal size (location select korle oi ground er) + 💰 Starting From price
+            'advance'        => \App\Services\AdvancePayment::rule(),
             'playersLabel'   => $this->playersLabel($grounds, $location),
             'startingPrice'  => $this->startingPrice($grounds, $location),
 

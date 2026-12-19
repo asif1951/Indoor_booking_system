@@ -150,10 +150,12 @@
     $category    = $b->sport->name ?? null;
     $d           = $b->booking_date;
     $money       = fn ($n) => '৳ ' . number_format($n, $n == floor($n) ? 0 : 2);
-    // Ei system e advance/partial payment nai: confirmed = pura taka paid, due nai.
-    $paidText = $status === 'confirmed' ? $money($total) : ($status === 'pending' ? 'Pending verification' : '—');
-    $dueText  = $status === 'confirmed' ? '৳ 0 (No due)' : '—';
-    $payLabel = ['confirmed' => 'Paid in full', 'pending' => 'Awaiting verification', 'cancelled' => 'Cancelled'][$status] ?? '—';
+    // 💰 Advance system: paid = ekhon porjonto joma, due = baki (venue te dite hobe)
+    $paid     = min((float) ($paid ?? $total), (float) $total);
+    $due      = max(0, (float) $total - $paid);
+    $paidText = $status === 'cancelled' ? '—' : $money($paid) . ($status === 'pending' ? ' (verification pending)' : '');
+    $dueText  = $status === 'cancelled' ? '—' : ($due > 0 ? $money($due) . ' (pay at the venue)' : '৳ 0 (No due)');
+    $payLabel = $status === 'cancelled' ? 'Cancelled' : ($due > 0 ? 'Partially paid' : ($status === 'pending' ? 'Awaiting verification' : 'Paid in full'));
 @endphp
 
 <div class="toolbar">
@@ -252,7 +254,7 @@
                     <td colspan="2" class="r">Amount paid</td>
                     <td class="r">{{ $paidText }}</td>
                 </tr>
-                <tr class="sub">
+                <tr class="sub" @if ($due > 0 && $status !== 'cancelled') style="font-weight:800" @endif>
                     <td colspan="2" class="r">Due</td>
                     <td class="r">{{ $dueText }}</td>
                 </tr>
@@ -291,7 +293,7 @@
 
     <div class="statement">
         @if ($status === 'confirmed')
-            <strong>Booking confirmed.</strong> Payment has been verified. Please present this voucher or the booking code at the venue.
+            <strong>Booking confirmed.</strong> {{ $due > 0 ? 'Advance payment has been verified. Remaining due ' . $money($due) . ' is payable at the venue.' : 'Payment has been verified.' }} Please present this voucher or the booking code at the venue.
         @elseif ($status === 'pending')
             <strong>Pending verification.</strong> This booking will be confirmed once the payment is verified. Please keep this voucher and open the same link later to check the updated status.
         @else

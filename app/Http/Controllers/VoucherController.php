@@ -93,6 +93,7 @@ class VoucherController extends Controller
                 'codes'    => $group->pluck('booking_code')->sort()->values()->all(),
                 'items'    => $items,
                 'total'    => (float) $group->sum('price'),
+                'paid'     => (float) $group->sum('paid_amount'),
                 'range'    => $rows->isNotEmpty() ? $this->fmt($startMin) . ' – ' . $this->fmt($endMin) : '—',
                 'duration' => $duration ?: '—',
                 'date'     => Carbon::parse($booking->booking_date)->format('l, d F Y'),

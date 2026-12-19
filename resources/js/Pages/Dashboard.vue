@@ -1,6 +1,6 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 
 const props = defineProps({
@@ -799,6 +799,16 @@ const payTotal = computed(
                         </div>
                     </div>
                 </div>
+
+                <!-- ============ DUE (advance diye booking, baki taka) ============ -->
+                <Link v-if="periodStats.dueCount > 0" :href="route('admin.dues.index')"
+                    class="flex items-center justify-between gap-4 rounded-2xl border border-rose-200 bg-rose-50/70 px-4 py-4 shadow-sm transition hover:bg-rose-50 sm:px-6 dark:border-rose-500/20 dark:bg-rose-500/5">
+                    <div>
+                        <h3 class="font-semibold text-rose-900 dark:text-rose-200">Due to collect</h3>
+                        <p class="text-sm text-rose-800/80 dark:text-rose-200/60">{{ periodStats.dueCount }} customer(s) paid only an advance. It counts as income once you collect it.</p>
+                    </div>
+                    <p class="shrink-0 text-xl font-extrabold text-rose-700 sm:text-2xl dark:text-rose-300">{{ taka(periodStats.totalDue) }}</p>
+                </Link>
 
                 <!-- ============ AWAITING CONFIRMATION ============ -->
                 <div id="awaiting" class="scroll-mt-6 overflow-hidden rounded-2xl border border-amber-200 bg-amber-50/60 shadow-sm dark:border-amber-500/20 dark:bg-amber-500/5">

@@ -390,8 +390,20 @@ class BookingController extends Controller
 
             // 5) Screenshot ager-i compress hoye geche, shob row te same path
 
+            // 5.5) 💰 Advance payment: backend rule onujayi minimum koto dite hobe (customer beshi / pura dite pare)
+            $prices   = $slots->map(fn ($s) => (float) $s->price)->values()->all();
+            $total    = array_sum($prices);
+            $required = \App\Services\AdvancePayment::required($total);
+            $paying   = min((float) $data['amount'], $total);
+            if ($paying + 0.001 < $required) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Minimum advance payment is ৳' . rtrim(rtrim(number_format($required, 2, '.', ''), '0'), '.') . '.',
+                ]);
+            }
+            $paidSplit = \App\Services\AdvancePayment::split($paying, $prices);
+
             // 6) Prottek slot er jonno ekta booking row (pending)
-            foreach ($slots as $slot) {
+            foreach ($slots->values() as $idx => $slot) {
                 do {
                     $code = 'BK-' . strtoupper(Str::random(10));
                 } while (Booking::where('booking_code', $code)->exists());
@@ -404,6 +416,7 @@ class BookingController extends Controller
                     'sport_id'          => $data['sport_id'] ?? $slot->sport_id,
                     'booking_date'      => $data['date'],
                     'price'             => $slot->price, // 🔒 price DB theke
+                    'paid_amount'       => $paidSplit[$idx] ?? 0,
                     'booking_code'      => $code,
                     'status'            => 'pending',
                     'payment_method'    => $data['payment_method'],
@@ -678,6 +691,16 @@ class BookingController extends Controller
             }
 
             // ৬. প্রতিটি available date-এর প্রতিটি slot-এর জন্য আলাদা booking
+            // 💰 admin je taka nilo ta shob row te price onupate bhag hobe (beshi hole price porjonto)
+            $manualPrices = [];
+            foreach ($okDates as $_d) {
+                foreach ($sorted as $_s) {
+                    $manualPrices[] = (float) $_s->price;
+                }
+            }
+            $manualPaid = \App\Services\AdvancePayment::split((float) $data['amount'], $manualPrices);
+            $rowNo = 0;
+
             foreach ($okDates as $date) {
                 foreach ($sorted as $slot) {
                     do {
@@ -692,6 +715,7 @@ class BookingController extends Controller
                         'sport_id'          => $slot->sport_id,
                         'booking_date'      => $date,
                         'price'             => $slot->price,
+                        'paid_amount'       => $manualPaid[$rowNo++] ?? 0,
                         'payment_method'    => $data['payment_method'],
                         'transaction_id'    => ($data['transaction_id'] ?? null) ?: null,
                         'booking_code'      => $code,

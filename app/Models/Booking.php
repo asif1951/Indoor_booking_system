@@ -16,6 +16,7 @@ class Booking extends Model
         'sport_id',
         'booking_date',
         'price',
+        'paid_amount',
         'booking_code',
         'status',
         'payment_method',
@@ -40,6 +41,8 @@ class Booking extends Model
         return [
             'booking_date' => 'date',
             'price'        => 'decimal:2',
+            'paid_amount'  => 'decimal:2',
+            'due_amount'   => 'decimal:2',
         ];
     }
 
