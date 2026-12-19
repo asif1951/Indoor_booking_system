@@ -151,21 +151,21 @@ const gridStyle = {
 
 <template>
   <footer class="relative isolate overflow-hidden bg-slate-950 pb-[env(safe-area-inset-bottom)] text-slate-300">
-    <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C81E2D]/70 to-transparent"></div>
     <div class="pointer-events-none absolute inset-0 -z-10" :style="gridStyle"></div>
 
     <div class="relative mx-auto w-full px-4 pb-6 pt-12 sm:px-6 sm:pt-14 lg:px-[50px]">
 
       <!-- Call to action -->
-      <div class="flex flex-col gap-5 rounded-2xl border border-slate-800 bg-slate-900/60 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-8 sm:py-7">
+      <div class="flex flex-col gap-5 rounded-2xl border border-[#1b3166] bg-slate-900/60 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-8 sm:py-7">
         <div class="min-w-0">
-          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-400">Instant slot confirmation</p>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F4727C]">Instant slot confirmation</p>
           <p class="mt-1.5 text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl">Book your slot &amp; play today</p>
           <p class="mt-1 text-sm text-slate-400">Pick a time that suits you and reserve it in seconds.</p>
         </div>
         <button
           type="button"
-          class="group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 active:scale-[0.98] sm:w-auto"
+          class="group inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#C81E2D] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#D92B3B] active:scale-[0.98] sm:w-auto"
           @click="bookSlot"
         >
           Book a Slot
@@ -186,7 +186,7 @@ const gridStyle = {
           </Link>
 
           <div v-if="footer.address" class="mt-4 flex items-start gap-2.5 text-sm text-slate-400">
-            <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+            <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#F4727C]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
             </svg>
@@ -202,7 +202,7 @@ const gridStyle = {
               rel="noopener noreferrer"
               :aria-label="socialName(s)"
               :title="socialName(s)"
-              class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400 transition hover:border-emerald-500/60 hover:bg-emerald-500/10 hover:text-emerald-400"
+              class="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1b3166] bg-[#0e2142] text-slate-400 transition hover:border-[#C81E2D]/60 hover:bg-[#C81E2D]/10 hover:text-[#F4727C]"
             >
               <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path :d="socialIcon(s)" />
@@ -219,14 +219,14 @@ const gridStyle = {
               <a
                 v-if="l.hash"
                 :href="l.href"
-                class="inline-block text-slate-400 transition hover:translate-x-0.5 hover:text-emerald-400"
+                class="inline-block text-slate-400 transition hover:translate-x-0.5 hover:text-[#F4727C]"
                 @click.prevent="goToHash(l)"
               >{{ l.label }}</a>
               <Link
                 v-else
                 :href="l.href"
-                class="inline-block transition hover:translate-x-0.5 hover:text-emerald-400"
-                :class="isActive(l) ? 'font-semibold text-emerald-400' : 'text-slate-400'"
+                class="inline-block transition hover:translate-x-0.5 hover:text-[#F4727C]"
+                :class="isActive(l) ? 'font-semibold text-[#F4727C]' : 'text-slate-400'"
               >{{ l.label }}</Link>
             </li>
           </ul>
@@ -237,21 +237,21 @@ const gridStyle = {
           <h3 :class="h3Class">Contact</h3>
           <ul class="mt-4 grid grid-cols-1 gap-3.5 text-sm min-[480px]:grid-cols-2 sm:grid-cols-1">
             <li v-for="(p, i) in phones" :key="i" class="flex items-start gap-3">
-              <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#F4727C]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
               </svg>
               <div class="min-w-0">
                 <span v-if="p.label" class="block text-[11px] uppercase tracking-wide text-slate-500">{{ p.label }}</span>
-                <a :href="`tel:${p.number}`" class="font-medium text-slate-200 transition hover:text-emerald-400">{{ p.number }}</a>
+                <a :href="`tel:${p.number}`" class="font-medium text-slate-200 transition hover:text-[#F4727C]">{{ p.number }}</a>
               </div>
             </li>
             <li v-if="footer.email" class="flex items-start gap-3">
-              <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+              <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#F4727C]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
               </svg>
               <div class="min-w-0">
                 <span class="block text-[11px] uppercase tracking-wide text-slate-500">Email</span>
-                <a :href="`mailto:${footer.email}`" class="font-medium text-slate-200 transition hover:text-emerald-400 [overflow-wrap:anywhere]">{{ footer.email }}</a>
+                <a :href="`mailto:${footer.email}`" class="font-medium text-slate-200 transition hover:text-[#F4727C] [overflow-wrap:anywhere]">{{ footer.email }}</a>
               </div>
             </li>
           </ul>
@@ -289,18 +289,18 @@ const gridStyle = {
       <!-- Map -->
       <div v-if="hasMap" class="mt-10">
         <h3 :class="h3Class">Find Us</h3>
-        <div class="mt-4 overflow-hidden rounded-xl border border-slate-800">
+        <div class="mt-4 overflow-hidden rounded-xl border border-[#1b3166]">
           <div v-if="mapIsIframe" class="aspect-[4/3] w-full sm:aspect-[16/8] lg:aspect-[16/6] [&>iframe]:h-full [&>iframe]:w-full" v-html="footer.map_embed" />
           <iframe v-else :src="footer.map_embed" class="aspect-[4/3] w-full sm:aspect-[16/8] lg:aspect-[16/6]" loading="lazy" />
         </div>
       </div>
 
       <!-- Bottom bar -->
-      <div class="mt-10 flex flex-col items-center gap-3 border-t border-slate-800 pt-5 text-center text-xs text-slate-500 sm:flex-row sm:justify-between sm:text-left">
+      <div class="mt-10 flex flex-col items-center gap-3 border-t border-[#1b3166] pt-5 text-center text-xs text-slate-500 sm:flex-row sm:justify-between sm:text-left">
         <span>&copy; {{ year }} {{ footer.site_name }}. All rights reserved.</span>
         <button
           type="button"
-          class="group inline-flex items-center gap-1.5 font-medium text-slate-400 transition hover:text-emerald-400"
+          class="group inline-flex items-center gap-1.5 font-medium text-slate-400 transition hover:text-[#F4727C]"
           @click="backToTop"
         >
           Back to top

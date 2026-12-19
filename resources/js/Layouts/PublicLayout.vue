@@ -469,13 +469,13 @@ onMounted(() => {
     --pl-logo: #0f172a;
     --pl-link: #475569;
     --pl-link-hover-bg: #eff6ff;
-    --pl-link-hover-fg: #1d4ed8;
+    --pl-link-hover-fg: #c81e2d;
     --pl-active-bg: #eff6ff;
-    --pl-active-fg: #1d4ed8;
+    --pl-active-fg: #c81e2d;
     --pl-icon: #475569;
     --pl-icon-hover-bg: #f1f5f9;
     --pl-icon-hover-fg: #0f172a;
-    --pl-footer-bg: linear-gradient(to bottom right, #0f172a, #0f172a, #172554);
+    --pl-footer-bg: linear-gradient(to bottom right, #0b1634, #0b1634, #0e2d6e);
     --pl-footer-line: transparent;
     /* CTA button */
     --pl-cta-bg: linear-gradient(to right, #2563eb, #4f46e5);
@@ -500,80 +500,80 @@ onMounted(() => {
 }
 
 :root.dark {
-    --pl-bg: #04170f;
-    --pl-text: #f2efe6;
-    --pl-nav-bg: rgb(4 23 15 / 0.82);
+    --pl-bg: #071230;
+    --pl-text: #eaf0ff;
+    --pl-nav-bg: rgb(7 18 48 / 0.82);
     --pl-nav-line: rgb(255 255 255 / 0.1);
-    --pl-logo: #f2efe6;
-    --pl-link: rgb(242 239 230 / 0.75);
-    --pl-link-hover-bg: rgb(244 201 93 / 0.12);
-    --pl-link-hover-fg: #f4c95d;
-    --pl-active-bg: rgb(244 201 93 / 0.12);
-    --pl-active-fg: #f4c95d;
-    --pl-icon: rgb(242 239 230 / 0.75);
+    --pl-logo: #eaf0ff;
+    --pl-link: rgb(234 240 255 / 0.75);
+    --pl-link-hover-bg: rgb(244 114 124 / 0.12);
+    --pl-link-hover-fg: #f4727c;
+    --pl-active-bg: rgb(244 114 124 / 0.12);
+    --pl-active-fg: #f4727c;
+    --pl-icon: rgb(234 240 255 / 0.75);
     --pl-icon-hover-bg: rgb(255 255 255 / 0.08);
-    --pl-icon-hover-fg: #f4c95d;
-    --pl-footer-bg: linear-gradient(to bottom right, #04170f, #04170f, #062a20);
+    --pl-icon-hover-fg: #f4727c;
+    --pl-footer-bg: linear-gradient(to bottom right, #071230, #071230, #0b1f4d);
     --pl-footer-line: rgb(255 255 255 / 0.08);
     /* CTA button */
-    --pl-cta-bg: linear-gradient(to right, #f4c95d, #e6b23a);
-    --pl-cta-fg: #04170f;
+    --pl-cta-bg: linear-gradient(to right, #f4727c, #d92b3b);
+    --pl-cta-fg: #071230;
     /* premium navbar */
-    --pl-ring: linear-gradient(135deg, rgb(244 201 93 / 0.55), rgb(255 255 255 / 0.1) 35%, rgb(255 255 255 / 0.1) 65%, rgb(244 201 93 / 0.4));
-    --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75), 0 0 40px -12px rgb(244 201 93 / 0.15);
-    --pl-glow: rgb(244 201 93 / 0.12);
+    --pl-ring: linear-gradient(135deg, rgb(244 114 124 / 0.55), rgb(255 255 255 / 0.1) 35%, rgb(255 255 255 / 0.1) 65%, rgb(244 114 124 / 0.4));
+    --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75), 0 0 40px -12px rgb(244 114 124 / 0.15);
+    --pl-glow: rgb(244 114 124 / 0.12);
     --pl-track-bg: rgb(255 255 255 / 0.05);
     --pl-track-line: rgb(255 255 255 / 0.08);
-    --pl-active-ring: rgb(244 201 93 / 0.3);
-    --pl-emblem-bg: linear-gradient(135deg, #f4c95d, #e6b23a);
-    --pl-emblem-fg: #04170f;
-    --pl-brand-grad: linear-gradient(to right, #f4c95d, #e6b23a);
-    --pl-tag: rgb(242 239 230 / 0.45);
-    --pl-cta-shadow: 0 10px 25px -8px rgb(244 201 93 / 0.45);
+    --pl-active-ring: rgb(244 114 124 / 0.3);
+    --pl-emblem-bg: linear-gradient(135deg, #f4727c, #d92b3b);
+    --pl-emblem-fg: #071230;
+    --pl-brand-grad: linear-gradient(to right, #f4727c, #d92b3b);
+    --pl-tag: rgb(234 240 255 / 0.45);
+    --pl-cta-shadow: 0 10px 25px -8px rgb(244 114 124 / 0.45);
     /* NEW: editorial navbar */
-    --pl-strip-bg: linear-gradient(90deg, #062a20, #0a3a2c, #062a20);
-    --pl-strip-fg: rgb(242 239 230 / 0.7);
-    --pl-accent: #f4c95d;
-    --pl-panel-bg: rgb(4 23 15 / 0.97);
+    --pl-strip-bg: linear-gradient(90deg, #0b1f4d, #0e2d6e, #0b1f4d);
+    --pl-strip-fg: rgb(234 240 255 / 0.7);
+    --pl-accent: #f4727c;
+    --pl-panel-bg: rgb(7 18 48 / 0.97);
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not(.light) {
-        --pl-bg: #04170f;
-        --pl-text: #f2efe6;
-        --pl-nav-bg: rgb(4 23 15 / 0.82);
+        --pl-bg: #071230;
+        --pl-text: #eaf0ff;
+        --pl-nav-bg: rgb(7 18 48 / 0.82);
         --pl-nav-line: rgb(255 255 255 / 0.1);
-        --pl-logo: #f2efe6;
-        --pl-link: rgb(242 239 230 / 0.75);
-        --pl-link-hover-bg: rgb(244 201 93 / 0.12);
-        --pl-link-hover-fg: #f4c95d;
-        --pl-active-bg: rgb(244 201 93 / 0.12);
-        --pl-active-fg: #f4c95d;
-        --pl-icon: rgb(242 239 230 / 0.75);
+        --pl-logo: #eaf0ff;
+        --pl-link: rgb(234 240 255 / 0.75);
+        --pl-link-hover-bg: rgb(244 114 124 / 0.12);
+        --pl-link-hover-fg: #f4727c;
+        --pl-active-bg: rgb(244 114 124 / 0.12);
+        --pl-active-fg: #f4727c;
+        --pl-icon: rgb(234 240 255 / 0.75);
         --pl-icon-hover-bg: rgb(255 255 255 / 0.08);
-        --pl-icon-hover-fg: #f4c95d;
-        --pl-footer-bg: linear-gradient(to bottom right, #04170f, #04170f, #062a20);
+        --pl-icon-hover-fg: #f4727c;
+        --pl-footer-bg: linear-gradient(to bottom right, #071230, #071230, #0b1f4d);
         --pl-footer-line: rgb(255 255 255 / 0.08);
         /* CTA button */
-        --pl-cta-bg: linear-gradient(to right, #f4c95d, #e6b23a);
-        --pl-cta-fg: #04170f;
+        --pl-cta-bg: linear-gradient(to right, #f4727c, #d92b3b);
+        --pl-cta-fg: #071230;
         /* premium navbar */
-        --pl-ring: linear-gradient(135deg, rgb(244 201 93 / 0.55), rgb(255 255 255 / 0.1) 35%, rgb(255 255 255 / 0.1) 65%, rgb(244 201 93 / 0.4));
-        --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75), 0 0 40px -12px rgb(244 201 93 / 0.15);
-        --pl-glow: rgb(244 201 93 / 0.12);
+        --pl-ring: linear-gradient(135deg, rgb(244 114 124 / 0.55), rgb(255 255 255 / 0.1) 35%, rgb(255 255 255 / 0.1) 65%, rgb(244 114 124 / 0.4));
+        --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75), 0 0 40px -12px rgb(244 114 124 / 0.15);
+        --pl-glow: rgb(244 114 124 / 0.12);
         --pl-track-bg: rgb(255 255 255 / 0.05);
         --pl-track-line: rgb(255 255 255 / 0.08);
-        --pl-active-ring: rgb(244 201 93 / 0.3);
-        --pl-emblem-bg: linear-gradient(135deg, #f4c95d, #e6b23a);
-        --pl-emblem-fg: #04170f;
-        --pl-brand-grad: linear-gradient(to right, #f4c95d, #e6b23a);
-        --pl-tag: rgb(242 239 230 / 0.45);
-        --pl-cta-shadow: 0 10px 25px -8px rgb(244 201 93 / 0.45);
+        --pl-active-ring: rgb(244 114 124 / 0.3);
+        --pl-emblem-bg: linear-gradient(135deg, #f4727c, #d92b3b);
+        --pl-emblem-fg: #071230;
+        --pl-brand-grad: linear-gradient(to right, #f4727c, #d92b3b);
+        --pl-tag: rgb(234 240 255 / 0.45);
+        --pl-cta-shadow: 0 10px 25px -8px rgb(244 114 124 / 0.45);
         /* NEW: editorial navbar */
-        --pl-strip-bg: linear-gradient(90deg, #062a20, #0a3a2c, #062a20);
-        --pl-strip-fg: rgb(242 239 230 / 0.7);
-        --pl-accent: #f4c95d;
-        --pl-panel-bg: rgb(4 23 15 / 0.97);
+        --pl-strip-bg: linear-gradient(90deg, #0b1f4d, #0e2d6e, #0b1f4d);
+        --pl-strip-fg: rgb(234 240 255 / 0.7);
+        --pl-accent: #f4727c;
+        --pl-panel-bg: rgb(7 18 48 / 0.97);
     }
 }
 

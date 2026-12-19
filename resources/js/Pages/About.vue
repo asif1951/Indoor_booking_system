@@ -151,7 +151,7 @@ const features = [
       <link head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
     </Head>
 
-    <div class="overflow-x-hidden bg-white font-sans text-[#0B1B3A] dark:bg-slate-950 dark:text-slate-100">
+    <div class="overflow-x-hidden bg-white font-sans text-[#0B1B3A] dark:bg-[#071230] dark:text-slate-100">
       <!-- ============ HERO ============ -->
       <header class="relative overflow-hidden bg-[#0B1B3A]">
         <img
@@ -172,10 +172,10 @@ const features = [
 
         <div class="relative mx-auto w-full px-4 pb-20 pt-10 min-[425px]:px-6 min-[425px]:pb-24 min-[425px]:pt-12 sm:px-10 lg:px-[50px] sm:pb-32 sm:pt-20">
           <h1 class="text-4xl font-extrabold tracking-tight text-white min-[425px]:text-5xl md:text-6xl lg:text-7xl">
-            About <span class="text-[#F7891B]">Us</span>
+            About <span class="text-[#C81E2D]">Us</span>
           </h1>
           <p class="mt-3 text-lg italic text-white min-[425px]:text-xl sm:mt-4 sm:text-2xl lg:text-3xl">Your Perfect Indoor Sports Partner</p>
-          <div class="mt-5 h-1 w-20 rounded-full bg-[#F7891B] sm:mt-6 sm:h-1.5 sm:w-28"></div>
+          <div class="mt-5 h-1 w-20 rounded-full bg-[#C81E2D] sm:mt-6 sm:h-1.5 sm:w-28"></div>
         </div>
 
         <svg
@@ -184,7 +184,7 @@ const features = [
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <path d="M0 80V30C240 70 480 75 720 62C1000 47 1220 18 1440 0V80H0Z" fill="#ffffff" class="dark:fill-slate-950" />
+          <path d="M0 80V30C240 70 480 75 720 62C1000 47 1220 18 1440 0V80H0Z" fill="#ffffff" class="dark:fill-[#071230]" />
         </svg>
       </header>
 
@@ -192,8 +192,8 @@ const features = [
         <!-- ============ WELCOME ============ -->
         <section class="grid items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
           <div class="relative mx-auto w-full max-w-xl lg:mx-0">
-            <div class="absolute -left-2 top-3 h-full w-full -rotate-3 rounded-2xl bg-[#F7891B] sm:-left-4 sm:top-4 sm:rounded-3xl"></div>
-            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-600 shadow-xl dark:from-emerald-900 dark:to-emerald-800 sm:rounded-3xl">
+            <div class="absolute -left-2 top-3 h-full w-full -rotate-3 rounded-2xl bg-[#C81E2D] sm:-left-4 sm:top-4 sm:rounded-3xl"></div>
+            <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br from-[#0E2D6E] to-[#1B4297] shadow-xl dark:from-[#0B1F4D] dark:to-[#0E2D6E] sm:rounded-3xl">
               <img
                 v-if="!failed.court"
                 :key="courtSrc"
@@ -208,8 +208,8 @@ const features = [
           </div>
 
           <div>
-            <div class="mb-3 h-0.5 w-12 bg-[#F7891B] sm:mb-4 sm:w-16"></div>
-            <p class="text-base font-bold sm:text-lg">Welcome to <span class="text-[#F7891B]">IndoorSlot</span></p>
+            <div class="mb-3 h-0.5 w-12 bg-[#C81E2D] sm:mb-4 sm:w-16"></div>
+            <p class="text-base font-bold sm:text-lg">Welcome to <span class="text-[#C81E2D]">IndoorSlot</span></p>
             <h2 class="mt-1 text-2xl font-extrabold leading-tight min-[425px]:text-[1.65rem] sm:text-3xl lg:text-4xl">
               Book Your Favourite Indoor Slot with Ease!
             </h2>
@@ -220,7 +220,7 @@ const features = [
             </p>
             <a
               href="#why-choose-us"
-              class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#F7891B] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#e47a10] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7891B] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:mt-7 sm:px-7 sm:py-3"
+              class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#C81E2D] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#A81826] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2D] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:mt-7 sm:px-7 sm:py-3"
             >
               Learn More
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -232,17 +232,17 @@ const features = [
 
         <!-- ============ MISSION & VISION ============ -->
         <section class="grid gap-5 sm:gap-6 md:grid-cols-2">
-          <article class="relative overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-orange-100/60 p-5 dark:border-orange-500/30 dark:from-orange-500/5 dark:to-orange-500/10 sm:p-7">
-            <div class="absolute -bottom-12 -right-10 h-44 w-44 rounded-full bg-orange-200/60 dark:bg-orange-500/10"></div>
-            <div class="absolute -right-2 top-6 h-24 w-24 rounded-full bg-orange-200/40 dark:bg-orange-500/10"></div>
+          <article class="relative overflow-hidden rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 to-rose-100/60 p-5 dark:border-rose-500/30 dark:from-rose-500/5 dark:to-rose-500/10 sm:p-7">
+            <div class="absolute -bottom-12 -right-10 h-44 w-44 rounded-full bg-rose-200/60 dark:bg-rose-500/10"></div>
+            <div class="absolute -right-2 top-6 h-24 w-24 rounded-full bg-rose-200/40 dark:bg-rose-500/10"></div>
             <div class="relative flex flex-col items-center gap-4 text-center min-[425px]:flex-row min-[425px]:text-left sm:gap-6">
               <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#0B1B3A] dark:bg-slate-800 sm:h-20 sm:w-20">
                 <svg class="h-9 w-9 sm:h-11 sm:w-11" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                   <circle cx="30" cy="34" r="22" stroke="#fff" stroke-width="4" />
                   <circle cx="30" cy="34" r="13" stroke="#fff" stroke-width="4" />
-                  <circle cx="30" cy="34" r="4.5" fill="#F7891B" />
-                  <path d="M31 33L52 12" stroke="#F7891B" stroke-width="4" stroke-linecap="round" />
-                  <path d="M44 10h10v10" stroke="#F7891B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="30" cy="34" r="4.5" fill="#C81E2D" />
+                  <path d="M31 33L52 12" stroke="#C81E2D" stroke-width="4" stroke-linecap="round" />
+                  <path d="M44 10h10v10" stroke="#C81E2D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </div>
               <div class="min-w-0">
@@ -261,7 +261,7 @@ const features = [
               <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#0B1B3A] dark:bg-slate-800 sm:h-20 sm:w-20">
                 <svg class="h-9 w-9 sm:h-11 sm:w-11" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                   <path d="M4 32C12 18 22 12 32 12s20 6 28 20c-8 14-18 20-28 20S12 46 4 32z" stroke="#fff" stroke-width="4" stroke-linejoin="round" />
-                  <circle cx="32" cy="32" r="10" fill="#F7891B" />
+                  <circle cx="32" cy="32" r="10" fill="#C81E2D" />
                   <circle cx="32" cy="32" r="4" fill="#0B1B3A" />
                 </svg>
               </div>
@@ -278,9 +278,9 @@ const features = [
         <!-- ============ WHY CHOOSE US ============ -->
         <section id="why-choose-us" class="scroll-mt-24">
           <div class="mb-6 flex items-center justify-center gap-3 sm:mb-8 sm:gap-5">
-            <span class="hidden h-0.5 w-16 bg-[#F7891B] sm:block"></span>
+            <span class="hidden h-0.5 w-16 bg-[#C81E2D] sm:block"></span>
             <h2 class="text-center text-2xl font-extrabold sm:text-3xl lg:text-4xl">Why Choose Us?</h2>
-            <span class="hidden h-0.5 w-16 bg-[#F7891B] sm:block"></span>
+            <span class="hidden h-0.5 w-16 bg-[#C81E2D] sm:block"></span>
           </div>
 
           <div class="grid grid-cols-2 gap-y-8 sm:gap-y-10 lg:grid-cols-4 lg:gap-y-0">
@@ -293,7 +293,7 @@ const features = [
                 class="mx-auto flex h-14 w-14 items-center justify-center rounded-full text-[#0B1B3A] dark:text-slate-100 sm:h-16 sm:w-16"
                 :class="item.tint === 'blue'
                   ? 'bg-blue-100 dark:bg-blue-500/15'
-                  : 'bg-orange-100 dark:bg-orange-500/15'"
+                  : 'bg-rose-100 dark:bg-rose-500/15'"
               >
                 <svg class="h-7 w-7 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" :d="item.icon" />
@@ -306,7 +306,7 @@ const features = [
         </section>
 
         <!-- ============ CTA BANNER ============ -->
-        <section class="relative overflow-hidden rounded-2xl bg-[#0B1B3A] shadow-lg dark:bg-slate-900 dark:shadow-slate-950/50">
+        <section class="relative overflow-hidden rounded-2xl bg-[#0B1B3A] shadow-lg dark:bg-[#0b1f4d] dark:shadow-black/40">
           <img
             v-if="!failed.player"
             :src="playerImage"
@@ -316,8 +316,8 @@ const features = [
             class="pointer-events-none absolute bottom-0 left-0 hidden h-full w-56 object-cover object-left-bottom opacity-40 sm:block"
             @error="failed.player = true"
           />
-          <div class="pointer-events-none absolute -right-6 top-0 h-full w-24 skew-x-[-20deg] bg-[#F7891B] md:w-40"></div>
-          <div class="pointer-events-none absolute right-14 top-0 h-full w-3 skew-x-[-20deg] bg-white dark:bg-slate-950 md:right-24"></div>
+          <div class="pointer-events-none absolute -right-6 top-0 h-full w-24 skew-x-[-20deg] bg-[#C81E2D] md:w-40"></div>
+          <div class="pointer-events-none absolute right-14 top-0 h-full w-3 skew-x-[-20deg] bg-white dark:bg-[#071230] md:right-24"></div>
 
           <div
             class="relative flex flex-col items-start justify-between gap-5 py-6 pl-5 pr-16 min-[425px]:pr-20 sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:py-8"
@@ -333,7 +333,7 @@ const features = [
             <a
               :href="slotsHref"
               @click.prevent="goToSlots"
-              class="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#F7891B] px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#e47a10] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1B3A] sm:mr-24 sm:px-8 sm:py-3.5 md:mr-40"
+              class="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#C81E2D] px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#A81826] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1B3A] sm:mr-24 sm:px-8 sm:py-3.5 md:mr-40"
             >
               Book a Slot
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
