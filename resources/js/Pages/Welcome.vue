@@ -703,21 +703,34 @@ const showHoldNotice = (msg) => {
 }
 
 // Server e hold / release request. { ok, message } ferot dey.
+// Network blip hole auto-retry (2 bar), 12s timeout — slow mobile net e o error kom dekhabe
 const holdRequest = async (url, ids = [], keepalive = false) => {
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: holdHeaders(),
-      credentials: 'same-origin',
-      keepalive,
-      body: JSON.stringify({ date: currentDate.value, token: holdToken, slot_ids: ids }),
-    })
-    let data = {}
-    try { data = await res.json() } catch (e) { data = {} }
-    if (res.ok && data.ok !== false) return { ok: true, message: '' }
-    return { ok: false, message: data.message || 'Could not reserve this slot. Please try again.' }
-  } catch (e) {
-    return { ok: false, message: 'Network problem. Please check your connection and try again.' }
+  const body = JSON.stringify({ date: currentDate.value, token: holdToken, slot_ids: ids })
+  const attempts = keepalive ? 1 : 3
+  for (let i = 0; i < attempts; i++) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null
+    const t = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: holdHeaders(),
+        credentials: 'same-origin',
+        keepalive,
+        signal: ctrl ? ctrl.signal : undefined,
+        body,
+      })
+      if (t) clearTimeout(t)
+      let data = {}
+      try { data = await res.json() } catch (e) { data = {} }
+      if (res.ok && data.ok !== false) return { ok: true, message: '' }
+      // server temporary error (5xx) hole o retry
+      if (res.status >= 500 && i < attempts - 1) { await new Promise((r) => setTimeout(r, 600 * (i + 1))); continue }
+      return { ok: false, message: data.message || 'Could not reserve this slot. Please try again.' }
+    } catch (e) {
+      if (t) clearTimeout(t)
+      if (i < attempts - 1) { await new Promise((r) => setTimeout(r, 600 * (i + 1))); continue }
+      return { ok: false, network: true, message: 'Network problem. Please check your connection and try again.' }
+    }
   }
 }
 
@@ -732,7 +745,8 @@ const startHeartbeat = () => {
   holdBeat = setInterval(async () => {
     if (!drawerOpen.value || bookingDone.value || !selectedSlots.value.length) return
     const r = await holdRequest(HOLD_URL, selectedSlots.value.map((s) => s.id))
-    if (!r.ok) errors.value = { ...errors.value, slot_id: r.message }
+    // shudhu net blip hole chup thako (hold 5 min thake, porer beat e renew hobe)
+    if (!r.ok && !r.network) errors.value = { ...errors.value, slot_id: r.message }
   }, 30000)
 }
 const stopHeartbeat = () => {
