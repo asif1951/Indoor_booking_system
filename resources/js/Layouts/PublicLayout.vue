@@ -89,7 +89,11 @@ let scrollTicking = false
 
 const updateScrolled = () => {
     scrollTicking = false
-    scrolled.value = window.scrollY > 12
+    // Hysteresis: navbar compact hole tar height kome (layout shift), tai scrollY o kome jay.
+    // Ek-i threshold hole ON/OFF bar bar hoye navbar vibrate kore. Tai dui alada threshold.
+    const y = window.scrollY
+    if (!scrolled.value && y > 140) scrolled.value = true
+    else if (scrolled.value && y < 24) scrolled.value = false
 }
 
 const onScroll = () => {
