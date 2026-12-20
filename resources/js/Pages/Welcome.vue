@@ -1468,7 +1468,7 @@ const submitBooking = () => {
 
         <div class="mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
           <!-- Single ground (ba ground nai): age er moto header -->
-          <div v-if="!showGroundGroups" v-reveal class="mb-6 flex flex-col gap-4 border-b border-white/15 pb-6 min-[425px]:mb-8 min-[425px]:gap-5 min-[425px]:pb-8 sm:mb-10 md:flex-row md:items-end md:justify-between md:gap-6">
+          <div v-if="!showGroundGroups" v-reveal class="mb-3 flex flex-col gap-3 border-b border-white/15 pb-4 min-[425px]:mb-4 min-[425px]:pb-5 sm:mb-5 md:flex-row md:items-end md:justify-between md:gap-5">
             <div class="flex items-center gap-3 min-[425px]:gap-4 sm:gap-5">
               <div class="cf-wiggle flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#9F1D2D] text-white shadow-[0_14px_30px_-12px_rgba(159,29,45,0.8)] min-[425px]:h-14 min-[425px]:w-14 sm:h-16 sm:w-16">
                 <svg class="h-6 w-6 min-[425px]:h-7 min-[425px]:w-7 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -1490,7 +1490,7 @@ const submitBooking = () => {
           </div>
 
           <!-- GROUND: Multiple ground hole shudhu date pill, ground er name niche prottek section e -->
-          <div v-else v-reveal class="mb-6 flex flex-col items-start gap-3 border-b border-white/15 pb-5 min-[425px]:mb-8 sm:mb-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-6">
+          <div v-else v-reveal class="mb-3 flex flex-col items-start gap-2.5 border-b border-white/15 pb-3 min-[425px]:mb-4 sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-4">
             <p class="text-[13px] leading-relaxed text-white/70 sm:text-sm">Pick a time and book instantly. Want to play longer? Add extra hours while booking.</p>
             <div class="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#0B1634] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.6)] min-[425px]:gap-2.5 min-[425px]:px-5 min-[425px]:py-2.5 sm:text-[13px]">
               <svg class="h-4 w-4 shrink-0 text-[#9F1D2D]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -1503,7 +1503,7 @@ const submitBooking = () => {
           <!-- 🌙 Late-night slot note -->
           <div
             v-if="hasLateSlots && nextDateIso"
-            class="mb-6 flex flex-col gap-3 rounded-lg border-l-4 border-[#9F1D2D] bg-white/10 p-4 text-white sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5"
+            class="mb-3 flex flex-col gap-2.5 rounded-lg border-l-4 border-[#9F1D2D] bg-white/10 p-3 text-white sm:mb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4"
             role="note"
           >
             <div class="flex min-w-0 items-start gap-3">
