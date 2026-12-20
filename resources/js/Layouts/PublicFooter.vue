@@ -297,10 +297,10 @@ const gridStyle = {
 
       <!-- Bottom bar -->
       <div class="mt-10 flex flex-col items-center gap-3 border-t border-[#1b3166] pt-5 text-center text-xs text-slate-500 sm:flex-row sm:justify-between sm:text-left">
-        <div class="flex flex-col items-center gap-1 sm:items-start">
-          <span>&copy; {{ year }} {{ footer.site_name }}. All rights reserved.</span>
+        <span>&copy; {{ year }} {{ footer.site_name }}. All rights reserved.</span>
+        <div class="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
           <span>
-            Developed by
+            Designed and Developed by
             <a
               href="https://softniiq.com"
               target="_blank"
@@ -308,17 +308,18 @@ const gridStyle = {
               class="font-semibold text-slate-300 transition hover:text-[#E8959D]"
             >SoftNiiq</a>
           </span>
+          <span class="hidden h-3 w-px bg-[#1b3166] sm:block" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="group inline-flex items-center gap-1.5 font-medium text-slate-400 transition hover:text-[#E8959D]"
+            @click="backToTop"
+          >
+            Back to top
+            <svg class="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+            </svg>
+          </button>
         </div>
-        <button
-          type="button"
-          class="group inline-flex items-center gap-1.5 font-medium text-slate-400 transition hover:text-[#E8959D]"
-          @click="backToTop"
-        >
-          Back to top
-          <svg class="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
-          </svg>
-        </button>
       </div>
     </div>
   </footer>
