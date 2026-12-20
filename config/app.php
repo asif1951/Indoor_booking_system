@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // 🔒 Admin login er gopon URL (.env e ADMIN_LOGIN_PATH). Default admin/login.
+    'admin_login_path' => trim((string) env('ADMIN_LOGIN_PATH', 'admin/login'), '/'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

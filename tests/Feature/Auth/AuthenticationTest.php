@@ -12,14 +12,14 @@ class AuthenticationTest extends TestCase
 
     public function test_login_screen_can_be_rendered(): void
     {
-        $this->get('/admin/login')->assertStatus(200);
+        $this->get(route('login', absolute: false))->assertStatus(200);
     }
 
     public function test_users_can_authenticate_with_correct_password(): void
     {
         $user = User::factory()->create(['role' => 'admin']);
 
-        $this->post('/admin/login', ['email' => $user->email, 'password' => 'password']);
+        $this->post(route('login', absolute: false), ['email' => $user->email, 'password' => 'password']);
 
         $this->assertAuthenticated();
     }
@@ -28,7 +28,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/admin/login', ['email' => $user->email, 'password' => 'wrong-password']);
+        $this->post(route('login', absolute: false), ['email' => $user->email, 'password' => 'wrong-password']);
 
         $this->assertGuest();
     }
@@ -38,10 +38,10 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         for ($i = 0; $i < 6; $i++) {
-            $this->post('/admin/login', ['email' => $user->email, 'password' => 'wrong-password']);
+            $this->post(route('login', absolute: false), ['email' => $user->email, 'password' => 'wrong-password']);
         }
         // sothik password diye o lock thakbe
-        $this->post('/admin/login', ['email' => $user->email, 'password' => 'password']);
+        $this->post(route('login', absolute: false), ['email' => $user->email, 'password' => 'password']);
 
         $this->assertGuest();
     }
@@ -57,7 +57,8 @@ class AuthenticationTest extends TestCase
 
     public function test_admin_area_is_closed_to_guests_and_non_admins(): void
     {
-        $this->get('/admin/settings')->assertRedirect();
+        // guest ke login URL dekhano hoy na — 404
+        $this->get('/admin/settings')->assertNotFound();
 
         $user = User::factory()->create(['role' => 'user']);
         $this->actingAs($user)->get('/admin/settings')->assertStatus(403);

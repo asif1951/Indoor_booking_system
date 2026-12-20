@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SecurityHeaders::class,
         ]);
 
+        // 🔒 Login na thakle gopon login URL e redirect na kore 404 dey (URL leak hoy na)
+        $middleware->redirectGuestsTo(fn () => abort(404));
+
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
