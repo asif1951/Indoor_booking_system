@@ -9,7 +9,7 @@ return new class extends Migration
 {
     private function indexExists(string $table, string $index): bool
     {
-        return count(DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$index])) > 0;
+        return \Illuminate\Support\Facades\Schema::hasIndex($table, $index);
     }
 
     public function up(): void

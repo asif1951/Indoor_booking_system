@@ -20,11 +20,12 @@ return new class extends Migration
         });
 
         // Backfill existing bookings from their slot's sport_id
+        // (MySQL + SQLite dui-te chole — JOIN-UPDATE shudhu MySQL e chole)
         DB::statement("
-            UPDATE bookings b
-            INNER JOIN recurring_slots s ON s.id = b.recurring_slot_id
-            SET b.sport_id = s.sport_id
-            WHERE b.sport_id IS NULL AND s.sport_id IS NOT NULL
+            UPDATE bookings
+            SET sport_id = (SELECT s.sport_id FROM recurring_slots s WHERE s.id = bookings.recurring_slot_id)
+            WHERE sport_id IS NULL
+              AND EXISTS (SELECT 1 FROM recurring_slots s WHERE s.id = bookings.recurring_slot_id AND s.sport_id IS NOT NULL)
         ");
     }
 

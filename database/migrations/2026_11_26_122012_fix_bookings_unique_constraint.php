@@ -8,6 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // MySQL-specific (SHOW INDEX, DROP FOREIGN KEY, generated column) — test e SQLite hole skip
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         // ─── ১. বিদ্যমান index চেক ───
         $indexes = collect(DB::select('SHOW INDEX FROM bookings'))
             ->pluck('Key_name')

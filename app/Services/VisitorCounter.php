@@ -40,9 +40,12 @@ class VisitorCounter
 
             dispatch(function () use ($today) {
                 $ts = now();
+                // MySQL (live) e ager-i query; SQLite (test) e ON CONFLICT
+                $upsert = DB::getDriverName() === 'mysql'
+                    ? 'ON DUPLICATE KEY UPDATE visits = visits + 1, updated_at = VALUES(updated_at)'
+                    : 'ON CONFLICT(visit_date) DO UPDATE SET visits = visits + 1, updated_at = excluded.updated_at';
                 DB::statement(
-                    'INSERT INTO visitor_days (visit_date, visits, created_at, updated_at) VALUES (?, 1, ?, ?)
-                     ON DUPLICATE KEY UPDATE visits = visits + 1, updated_at = VALUES(updated_at)',
+                    'INSERT INTO visitor_days (visit_date, visits, created_at, updated_at) VALUES (?, 1, ?, ?) ' . $upsert,
                     [$today, $ts, $ts]
                 );
             })->afterResponse();
