@@ -8,6 +8,7 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('admin/login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:20,1')   // brute-force / credential-stuffing ke dhimaye dey
         ->name('login.store');
 });
 

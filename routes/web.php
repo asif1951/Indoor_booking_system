@@ -34,7 +34,7 @@ Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
 
 // ✅ EXISTING route e shudhu ->middleware(...) add kora hoyeche (slot hold check)
 Route::post('/booking/quick', [AdminBookingController::class, 'store'])
-    ->middleware(['throttle:20,1', \App\Http\Middleware\EnsureSlotHold::class])
+    ->middleware(['throttle:8,1', \App\Http\Middleware\EnsureSlotHold::class])   // fake booking spam atkay
     ->name('booking.quick');
 
 // ✅ NOTUN — slot hold / release
