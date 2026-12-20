@@ -1685,14 +1685,14 @@ const submitBooking = () => {
       </section>
 
       <!-- ================= WHY CHOOSE ================= -->
-      <section class="cf-defer relative overflow-hidden py-12 sm:py-20 md:py-28">
+      <section class="cf-defer relative overflow-hidden pb-10 pt-5 sm:pb-14 sm:pt-7 md:pb-16 md:pt-8">
         <div class="relative mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
-          <h2 v-reveal class="cf-display cf-t break-words text-3xl font-black uppercase min-[425px]:text-4xl sm:text-5xl xl:text-6xl">
+          <h2 v-reveal class="cf-display cf-t break-words text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl xl:text-[2.6rem]">
             Why Choose
             <span class="cf-or">{{ siteName }}?</span>
           </h2>
 
-          <div class="cf-line-t mt-8 grid grid-cols-1 min-[520px]:grid-cols-2 min-[425px]:mt-10 sm:mt-14 lg:grid-cols-4">
+          <div class="cf-line-t mt-5 grid grid-cols-1 min-[520px]:grid-cols-2 min-[425px]:mt-6 sm:mt-8 lg:grid-cols-4">
             <div v-reveal="0" class="cf-why py-6 sm:px-7 sm:py-7">
               <div class="cf-icon flex h-12 w-12 items-center justify-center rounded sm:h-14 sm:w-14">
                 <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
