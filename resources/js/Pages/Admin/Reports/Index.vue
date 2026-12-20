@@ -81,7 +81,7 @@ const resetFilters = () => {
 <template>
     <Head title="Reports" />
     <AuthenticatedLayout>
-        <div class="space-y-5">
+        <div class="-mt-3 space-y-4 sm:-mt-4 lg:-mt-5">
             <div>
                 <h1 class="text-2xl font-extrabold text-stone-900 dark:text-white">Reports</h1>
                 <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">

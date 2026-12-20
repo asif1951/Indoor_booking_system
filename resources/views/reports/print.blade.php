@@ -26,7 +26,7 @@
         a { color: inherit; }
 
         /* toolbar (print e hide) */
-        .toolbar { max-width: {{ $r['landscape'] ? '1123px' : '794px' }}; margin: 16px auto 0; padding: 0 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+        .toolbar { max-width: {{ $r['landscape'] ? '1123px' : '794px' }}; margin: 8px auto 0; padding: 0 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
         .toolbar .hint { font-size: 12.5px; color: var(--muted); }
         .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .btn { appearance: none; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 4px; font: 600 13px/1 inherit; font-family: inherit; border: 1px solid var(--ink); background: #fff; color: var(--ink); }
@@ -36,7 +36,7 @@
         select.btn { padding: 7px 10px; }
 
         /* sheet */
-        .sheet { position: relative; max-width: {{ $r['landscape'] ? '1123px' : '794px' }}; margin: 12px auto 30px; background: #fff; border: 1px solid #cfd4dc; box-shadow: 0 6px 24px rgba(0,0,0,.10); padding: 28px 32px 20px; overflow: hidden; min-height: 400px; }
+        .sheet { position: relative; max-width: {{ $r['landscape'] ? '1123px' : '794px' }}; margin: 8px auto 24px; background: #fff; border: 1px solid #cfd4dc; box-shadow: 0 6px 24px rgba(0,0,0,.10); padding: 28px 32px 20px; overflow: hidden; min-height: 400px; }
         .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72%; max-width: 620px; opacity: .17; filter: grayscale(1) contrast(1.15); pointer-events: none; user-select: none; z-index: 0; }
         .watermark img { width: 100%; height: auto; display: block; }
         .sheet > *:not(.watermark) { position: relative; z-index: 1; }
