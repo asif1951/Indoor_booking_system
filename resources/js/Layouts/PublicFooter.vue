@@ -12,6 +12,15 @@ const payments = computed(() =>
   (footer.value.payment_methods || []).filter(p => p && p.enabled !== false && p.active !== false)
 )
 
+// 💳 Payment logo — inline SVG (extra request nai, super fast). provider / name theke bKash, Nagad, Rocket chine.
+const payKey = (p) => {
+  const t = (String(p.provider || '') + ' ' + String(p.name || '')).toLowerCase()
+  if (t.includes('bkash')) return 'bkash'
+  if (t.includes('nagad')) return 'nagad'
+  if (t.includes('rocket')) return 'rocket'
+  return ''
+}
+
 // Section heading style (emerald dot shoho)
 const h3Class =
   "text-xs font-bold uppercase tracking-[0.18em] text-white"
@@ -279,8 +288,29 @@ const gridStyle = {
               <span
                 v-for="(p, i) in payments"
                 :key="p.id || i"
-                class="inline-flex items-center rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200"
-              >{{ p.name || p.provider }}</span>
+                class="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-900 py-1 pl-1.5 pr-2.5 text-xs font-medium text-slate-200"
+              >
+                <svg v-if="payKey(p) === 'bkash'" class="h-6 w-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+                  <rect width="32" height="32" rx="7" fill="#E2136E" />
+                  <path fill="#fff" d="M9 7l9.5 3.2-4.3 4.6 7.3 1.8-6.4 8.9-1.3-6.2-4.2 1.6z" />
+                </svg>
+                <svg v-else-if="payKey(p) === 'nagad'" class="h-6 w-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+                  <rect width="32" height="32" rx="7" fill="#F6921E" />
+                  <path fill="#fff" d="M8 24V8h4.2l7.6 9.6V8H24v16h-4.1l-7.7-9.7V24z" />
+                  <circle cx="23.5" cy="8.5" r="2.2" fill="#ED1C24" />
+                </svg>
+                <svg v-else-if="payKey(p) === 'rocket'" class="h-6 w-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+                  <rect width="32" height="32" rx="7" fill="#8C3494" />
+                  <path fill="#fff" d="M16 5c4 3 5.5 8 4.6 13l2.4 3.5-3.6-.6L16 27l-3.4-6.1-3.6.6 2.4-3.5C10.5 13 12 8 16 5z" />
+                  <circle cx="16" cy="13" r="2" fill="#8C3494" />
+                </svg>
+                <span
+                  v-else
+                  class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white"
+                  :style="{ background: p.color || '#2563eb' }"
+                >{{ String(p.name || p.provider || '?').charAt(0).toUpperCase() }}</span>
+                {{ p.name || p.provider }}
+              </span>
             </div>
           </div>
         </div>
