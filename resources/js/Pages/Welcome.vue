@@ -1745,20 +1745,20 @@ const submitBooking = () => {
       </section>
 
       <!-- ================= GALLERY (Marquee) ================= -->
-      <section class="cf-bg2 cf-defer relative overflow-hidden py-12 sm:py-20 md:py-28">
+      <section class="cf-bg2 cf-defer relative overflow-hidden pb-10 pt-5 sm:pb-14 sm:pt-7 md:pb-16 md:pt-8">
         <div class="mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
-          <h2 v-reveal class="cf-display cf-t break-words text-3xl font-black uppercase min-[425px]:text-4xl sm:text-5xl xl:text-6xl">
+          <h2 v-reveal class="cf-display cf-t break-words text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl xl:text-[2.6rem]">
             {{ siteName }}
             <span class="cf-or">Gallery</span>
           </h2>
 
-          <p v-if="!galleryImages.length" class="cf-t-50 mt-8 text-sm sm:mt-12">
+          <p v-if="!galleryImages.length" class="cf-t-50 mt-5 text-sm sm:mt-8">
             No gallery images available yet.
           </p>
 
           <div
             v-else
-            class="cf-gallery-marquee mt-8 min-[425px]:mt-10 sm:mt-14"
+            class="cf-gallery-marquee mt-5 min-[425px]:mt-6 sm:mt-8"
             :class="{ 'cf-gallery-static': galleryTrackItems.length <= 1 }"
           >
             <div class="cf-gallery-fade cf-gallery-fade-l"></div>
