@@ -9,3 +9,19 @@ body {
     overflow-x: clip;
     overscroll-behavior-x: none;
 }
+
+/* Dark mode: date/time/month input er calendar + clock icon (native picker) dekha jabe */
+.dark input[type='date'],
+.dark input[type='month'],
+.dark input[type='time'],
+.dark input[type='datetime-local'] {
+    color-scheme: dark;
+}
+.dark input[type='date']::-webkit-calendar-picker-indicator,
+.dark input[type='month']::-webkit-calendar-picker-indicator,
+.dark input[type='time']::-webkit-calendar-picker-indicator,
+.dark input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(1.2);
+    opacity: 0.85;
+    cursor: pointer;
+}

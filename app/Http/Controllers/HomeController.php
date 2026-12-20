@@ -221,7 +221,7 @@ class HomeController extends Controller
      * - booking_status (pending / confirmed)
      * - booked_by_name — customer name
      */
-    private function buildSlotsForDate(string $date, string $location = '', ?string $holdToken = null): array
+    private function buildSlotsForDate(string $date, string $location = '', ?string $holdToken = null, array $closedGroundIds = []): array
     {
         $now        = Carbon::now('Asia/Dhaka');
         $today      = $now->toDateString();
@@ -248,6 +248,14 @@ class HomeController extends Controller
             }
         } else {
             $groundIds = $grounds->pluck('id')->all();
+        }
+
+        // 🔒 ei date e bondho ground gulo bad
+        if ($closedGroundIds) {
+            $groundIds = array_values(array_diff($groundIds, $closedGroundIds));
+            if (empty($groundIds)) {
+                return [];
+            }
         }
 
         $slots = RecurringSlot::with('sport:id,name')
@@ -410,6 +418,29 @@ class HomeController extends Controller
     }
 
     /**
+     * Ground-wise closed date: [shob bondho kina, bondho ground id list].
+     * Selected location er shob ground bondho hole 'closed' = true.
+     */
+    private function closedState(string $date, $grounds, string $location): array
+    {
+        $c = ClosedDate::closedGrounds($date);
+        if ($c['all']) {
+            return [true, []];
+        }
+        if (! $c['ids']) {
+            return [false, []];
+        }
+
+        $scope = $location !== ''
+            ? $grounds->filter(fn ($g) => trim((string) $g->location) === $location)->pluck('id')->map(fn ($i) => (int) $i)->all()
+            : $grounds->pluck('id')->map(fn ($i) => (int) $i)->all();
+
+        $allClosed = $scope && ! array_diff($scope, $c['ids']);
+
+        return [$allClosed, $c['ids']];
+    }
+
+    /**
      * Home page
      */
     public function index(Request $request)
@@ -433,10 +464,10 @@ class HomeController extends Controller
         $locations = $this->locationList($grounds);
         $location  = $this->resolveLocation($request->query('location', ''), $locations);
 
-        $closed = ClosedDate::where('closed_date', $date)->exists();
+        [$closed, $closedIds] = $this->closedState($date, $grounds, $location);
 
         // ⚡ ekbar-i build, closed hole build-i kori na
-        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location, $this->holdToken($request));
+        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location, $this->holdToken($request), $closedIds);
         $availableCount = $closed ? 0 : $this->countAvailable($slots);
 
         return Inertia::render('Welcome', [
@@ -492,13 +523,14 @@ class HomeController extends Controller
 
         $now    = Carbon::now('Asia/Dhaka');
         $date   = $request->query('date');
-        $closed = ClosedDate::where('closed_date', $date)->exists();
 
         $grounds   = $this->activeGrounds();
         $locations = $this->locationList($grounds);
         $location  = $this->resolveLocation($request->query('location', ''), $locations);
 
-        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location, $this->holdToken($request));
+        [$closed, $closedIds] = $this->closedState($date, $grounds, $location);
+
+        $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location, $this->holdToken($request), $closedIds);
         $availableCount = $closed ? 0 : $this->countAvailable($slots);
 
         return response()->json([

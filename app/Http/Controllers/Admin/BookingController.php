@@ -370,7 +370,7 @@ class BookingController extends Controller
             }
 
             // 3) Closed date kina
-            if (ClosedDate::where('closed_date', $data['date'])->exists()) {
+            if (ClosedDate::isClosedFor($data['date'], $slots->first()->ground_id)) {
                 throw ValidationException::withMessages([
                     'date' => 'এই তারিখে booking বন্ধ।',
                 ]);
@@ -515,7 +515,8 @@ class BookingController extends Controller
             $date = $today;
         }
 
-        $closed = ClosedDate::whereDate('closed_date', $date)->exists();
+        $closedG = ClosedDate::closedGrounds($date);
+        $closed  = $closedG['all'];
 
         $sports = ManageSports::where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
@@ -542,7 +543,9 @@ class BookingController extends Controller
         $holdToken = trim((string) $request->header('X-Hold-Token', ''));
         $holdToken = $holdToken !== '' ? substr($holdToken, 0, 100) : null;
 
-        $full = collect($closed ? [] : $this->bookSlotList($date, null, $holdToken));
+        $full = collect($closed ? [] : $this->bookSlotList($date, null, $holdToken))
+            ->reject(fn ($s) => $closedG['ids'] && in_array((int) ($s['ground_id'] ?? 0), $closedG['ids'], true))
+            ->values();
 
         $groundTotals = ['all' => $full->count()];
         foreach ($grounds as $g) {
@@ -784,7 +787,9 @@ class BookingController extends Controller
         }
         $overlapIds = $overlapQ->pluck('id')->map(fn ($id) => (int) $id)->all();
 
-        $closed = ClosedDate::whereBetween('closed_date', [$from, $to])->get()
+        $closed = ClosedDate::whereBetween('closed_date', [$from, $to])
+            ->where(fn ($q) => $q->whereNull('ground_id')->when($groundId, fn ($w) => $w->orWhere('ground_id', $groundId)))
+            ->get()
             ->mapWithKeys(fn ($c) => [Carbon::parse($c->closed_date)->toDateString() => true])->all();
 
         $bookedQ = Booking::whereIn('recurring_slot_id', $overlapIds)

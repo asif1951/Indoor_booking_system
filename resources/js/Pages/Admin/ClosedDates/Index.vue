@@ -6,6 +6,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
     closedDates: { type: Object, required: true },
+    grounds: { type: Array, default: () => [] },
     stats: {
         type: Object,
         default: () => ({ total: 0, upcoming: 0, today: 0, past: 0 }),
@@ -90,6 +91,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 /* ---------- Form ---------- */
 const form = useForm({
     closed_date: '',
+    ground_id: '',
     reason: '',
 })
 
@@ -476,6 +478,12 @@ function pageLinkVisibility(link, i) {
                                             Upcoming
                                         </span>
                                     </div>
+                                    <p class="mt-1">
+                                        <span
+                                            class="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                                            :class="cd.ground ? 'bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300' : 'bg-stone-100 text-stone-600 dark:bg-slate-800 dark:text-slate-300'"
+                                        >{{ cd.ground ? cd.ground.name : 'All grounds' }}</span>
+                                    </p>
                                     <p class="mt-1 text-xs sm:text-sm" :class="cd.reason ? 'text-stone-600 dark:text-slate-400' : 'italic text-stone-400 dark:text-slate-500'">
                                         <span class="truncate">{{ cd.reason || 'No reason added' }}</span>
                                         <span class="text-stone-300 dark:text-slate-600"> · </span>
@@ -630,6 +638,18 @@ function pageLinkVisibility(link, i) {
                                     </svg>
                                     {{ form.errors.closed_date }}
                                 </p>
+                            </div>
+
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Ground</label>
+                                <select
+                                    v-model="form.ground_id"
+                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-medium text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                >
+                                    <option value="">All grounds</option>
+                                    <option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }} only</option>
+                                </select>
+                                <p v-if="form.errors.ground_id" class="mt-2 text-xs font-medium text-red-600 dark:text-red-400">{{ form.errors.ground_id }}</p>
                             </div>
 
                             <div>

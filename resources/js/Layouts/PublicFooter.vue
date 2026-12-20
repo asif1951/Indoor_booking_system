@@ -297,7 +297,18 @@ const gridStyle = {
 
       <!-- Bottom bar -->
       <div class="mt-10 flex flex-col items-center gap-3 border-t border-[#1b3166] pt-5 text-center text-xs text-slate-500 sm:flex-row sm:justify-between sm:text-left">
-        <span>&copy; {{ year }} {{ footer.site_name }}. All rights reserved.</span>
+        <div class="flex flex-col items-center gap-1 sm:items-start">
+          <span>&copy; {{ year }} {{ footer.site_name }}. All rights reserved.</span>
+          <span>
+            Developed by
+            <a
+              href="https://softniiq.com"
+              target="_blank"
+              rel="noopener"
+              class="font-semibold text-slate-300 transition hover:text-[#E8959D]"
+            >SoftNiiq</a>
+          </span>
+        </div>
         <button
           type="button"
           class="group inline-flex items-center gap-1.5 font-medium text-slate-400 transition hover:text-[#E8959D]"

@@ -78,7 +78,8 @@ class BookingController extends Controller
 
         $date = $data['date'];
 
-        if (ClosedDate::where('closed_date', $date)->exists()) {
+        $closedG = ClosedDate::closedGrounds($date);
+        if ($closedG['all']) {
             return response()->json(['closed' => true, 'slots' => []]);
         }
 
@@ -95,6 +96,7 @@ class BookingController extends Controller
         $nowTime = now()->format('H:i:s');
 
         $slots = RecurringSlot::where('is_active', true)
+            ->when($closedG['ids'], fn ($q) => $q->where(fn ($w) => $w->whereNull('ground_id')->orWhereNotIn('ground_id', $closedG['ids'])))
             ->orderBy('start_time')
             ->get()
             ->map(function ($slot) use ($bookedRanges, $isToday, $nowTime) {
@@ -144,7 +146,7 @@ class BookingController extends Controller
                 ]);
             }
 
-            if (ClosedDate::where('closed_date', $data['booking_date'])->exists()) {
+            if (ClosedDate::isClosedFor($data['booking_date'], $lockedSlot->ground_id)) {
                 throw ValidationException::withMessages([
                     'booking_date' => 'এই তারিখে booking বন্ধ।',
                 ]);

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClosedDate;
+use App\Models\Ground;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -18,7 +20,7 @@ class ClosedDateController extends Controller
         $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
 
         // Base query
-        $query = ClosedDate::query();
+        $query = ClosedDate::query()->with('ground:id,name');
 
         // Status filter (backend)
         if ($status === 'upcoming') {
@@ -55,6 +57,7 @@ class ClosedDateController extends Controller
         return Inertia::render('Admin/ClosedDates/Index', [
             'closedDates' => $closedDates,
             'stats'       => $stats,
+            'grounds'     => Ground::orderBy('sort_order')->orderBy('name')->get(['id', 'name']),
             'filters'     => [
                 'search'   => $search,
                 'status'   => $status,
@@ -66,9 +69,27 @@ class ClosedDateController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'closed_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today', 'unique:closed_dates,closed_date'],
+            'closed_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'ground_id'   => ['nullable', 'integer', 'exists:grounds,id'],
             'reason'      => ['nullable', 'string', 'max:255'],
         ]);
+
+        $data['ground_id'] = $data['ground_id'] ?? null;
+
+        // Ek date + ek ground (ba "All grounds") duibar na
+        $dup = ClosedDate::whereDate('closed_date', $data['closed_date'])
+            ->when(
+                $data['ground_id'],
+                fn ($q) => $q->where('ground_id', $data['ground_id']),
+                fn ($q) => $q->whereNull('ground_id')
+            )->exists();
+        if ($dup) {
+            return back()->withErrors([
+                'closed_date' => $data['ground_id']
+                    ? 'এই ground-এর জন্য এই তারিখ আগেই বন্ধ করা আছে।'
+                    : 'এই তারিখ সব ground-এর জন্য আগেই বন্ধ করা আছে।',
+            ]);
+        }
 
         ClosedDate::create($data);
 

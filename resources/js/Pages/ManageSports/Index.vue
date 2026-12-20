@@ -233,6 +233,10 @@ onBeforeUnmount(() => {
 
 const inputBase =
     'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder-slate-400'
+
+// Modal input style = Add slot modal er moto
+const modalInput =
+    'w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-800 placeholder-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500'
 </script>
 
 <template>
@@ -577,29 +581,30 @@ const inputBase =
                 leave-from-class="opacity-100"
                 leave-to-class="opacity-0"
             >
-                <div v-if="showModal" class="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-                    <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" @click="closeModal"></div>
+                <div v-if="showModal" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+                    <div class="absolute inset-0 bg-stone-950/60" @click="closeModal"></div>
 
-                    <form
-                        @submit.prevent="submit"
+                    <div
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="sport-modal-title"
-                        class="relative w-full max-w-lg overflow-hidden rounded-t-2xl bg-white shadow-2xl dark:bg-slate-800 sm:rounded-2xl"
+                        class="modal-pop relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-slate-900"
                     >
-                        <div class="flex items-start justify-between gap-4 px-6 pt-6">
+                        <div class="sticky top-0 z-10 h-1.5 w-full bg-emerald-700"></div>
+
+                        <div class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
                             <div>
-                                <h3 id="sport-modal-title" class="text-lg font-bold text-slate-800 dark:text-white">
+                                <h3 id="sport-modal-title" class="text-xl font-bold tracking-tight text-stone-900 dark:text-white">
                                     {{ editingId ? 'Edit sport' : 'Add sport' }}
                                 </h3>
-                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
                                     {{ editingId ? 'Update the details people see when booking.' : 'Add a sport people can book.' }}
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 @click="closeModal"
-                                class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-slate-700"
+                                class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800"
                                 aria-label="Close"
                             >
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -608,34 +613,35 @@ const inputBase =
                             </button>
                         </div>
 
-                        <div class="space-y-5 px-6 py-6">
+                        <form @submit.prevent="submit">
+                        <div class="space-y-4 px-5 py-5 sm:px-8">
                             <div>
-                                <label for="sport-ground" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Ground <span class="font-normal text-slate-400">(optional)</span>
+                                <label for="sport-ground" class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">
+                                    Ground <span class="font-normal text-stone-400">(optional)</span>
                                 </label>
                                 <select
                                     id="sport-ground"
                                     v-model="form.ground_id"
-                                    :class="[inputBase, form.errors.ground_id ? '!border-red-400 focus:!ring-red-500/30' : '']"
+                                    :class="[modalInput, form.errors.ground_id ? '!border-red-400 focus:!ring-red-500/30' : '']"
                                 >
                                     <option value="">No ground (standalone sport)</option>
                                     <option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }}</option>
                                 </select>
                                 <p v-if="form.errors.ground_id" class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ form.errors.ground_id }}</p>
-                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                <p class="mt-1 text-xs text-stone-500 dark:text-slate-400">
                                     Ground select na korle sport ta kono ground er under e thakbe na.
                                 </p>
                             </div>
 
                             <div>
-                                <label for="sport-name" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Name</label>
+                                <label for="sport-name" class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Name</label>
                                 <input
                                     id="sport-name"
                                     ref="nameInput"
                                     v-model="form.name"
                                     type="text"
                                     required
-                                    :class="[inputBase, form.errors.name ? '!border-red-400 focus:!ring-red-500/30' : '']"
+                                    :class="[modalInput, form.errors.name ? '!border-red-400 focus:!ring-red-500/30' : '']"
                                     placeholder="e.g. Badminton"
                                     :aria-invalid="!!form.errors.name"
                                 />
@@ -643,23 +649,23 @@ const inputBase =
                             </div>
 
                             <div>
-                                <label for="sport-description" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                                    Description <span class="font-normal text-slate-400">(optional)</span>
+                                <label for="sport-description" class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">
+                                    Description <span class="font-normal text-stone-400">(optional)</span>
                                 </label>
                                 <textarea
                                     id="sport-description"
                                     v-model="form.description"
                                     rows="3"
-                                    :class="[inputBase, form.errors.description ? '!border-red-400 focus:!ring-red-500/30' : '']"
+                                    :class="[modalInput, form.errors.description ? '!border-red-400 focus:!ring-red-500/30' : '']"
                                     placeholder="e.g. 2 courts, rackets available to rent"
                                 ></textarea>
                                 <p v-if="form.errors.description" class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ form.errors.description }}</p>
                             </div>
 
-                            <div class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-600 dark:bg-slate-700/50">
+                            <div class="flex items-center justify-between gap-4 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
                                 <div>
-                                    <p id="active-label" class="text-sm font-medium text-slate-700 dark:text-slate-200">Available for booking</p>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                                    <p id="active-label" class="text-sm font-medium text-stone-700 dark:text-slate-200">Available for booking</p>
+                                    <p class="text-xs text-stone-500 dark:text-slate-400">
                                         {{ form.is_active ? 'People can book this sport.' : 'Hidden from booking until you turn this on.' }}
                                     </p>
                                 </div>
@@ -669,8 +675,8 @@ const inputBase =
                                     aria-labelledby="active-label"
                                     :aria-checked="form.is_active"
                                     @click="form.is_active = !form.is_active"
-                                    class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800"
-                                    :class="form.is_active ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"
+                                    class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                                    :class="form.is_active ? 'bg-emerald-600' : 'bg-stone-300 dark:bg-slate-600'"
                                 >
                                     <span
                                         class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition"
@@ -680,23 +686,24 @@ const inputBase =
                             </div>
                         </div>
 
-                        <div class="flex flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-700 dark:bg-slate-900/30 sm:flex-row sm:justify-end">
+                        <div class="flex flex-col-reverse gap-3 border-t border-stone-200 bg-stone-50 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-8 dark:border-slate-700 dark:bg-slate-900/30">
                             <button
                                 type="button"
                                 @click="closeModal"
-                                class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+                                class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:w-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-60"
+                                class="w-full rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto dark:focus-visible:ring-offset-slate-900"
                             >
-                                {{ form.processing ? 'Saving…' : editingId ? 'Save changes' : 'Add sport' }}
+                                {{ form.processing ? 'Saving…' : editingId ? 'Save changes' : 'Create sport' }}
                             </button>
                         </div>
-                    </form>
+                        </form>
+                    </div>
                 </div>
             </Transition>
         </Teleport>
@@ -782,4 +789,13 @@ const inputBase =
         animation: none;
     }
 }
+</style>
+
+<style scoped>
+@keyframes modal-pop {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-pop { animation: modal-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .modal-pop { animation: none; } }
 </style>
