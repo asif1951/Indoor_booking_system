@@ -660,11 +660,11 @@ const submit = () => {
           </div>
 
           <!-- Ground filter -->
-          <div v-if="grounds.length > 1" class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          <div v-if="grounds.length > 1" class="mb-3 flex flex-wrap gap-2">
             <button
               type="button"
               @click="setGround('all')"
-              class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition sm:py-1.5"
+              class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
               :class="selectedGround === 'all'
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
@@ -676,7 +676,7 @@ const submit = () => {
               :key="g.id"
               type="button"
               @click="setGround(g.id)"
-              class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition sm:py-1.5"
+              class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
               :class="selectedGround === String(g.id)
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
@@ -685,11 +685,11 @@ const submit = () => {
             </button>
           </div>
 
-          <div v-if="sports.length > 1" class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          <div v-if="sports.length > 1" class="mb-3 flex flex-wrap gap-2">
             <button
               type="button"
               @click="setSport('all')"
-              class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition sm:py-1.5"
+              class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
               :class="selectedSport === 'all'
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
@@ -701,7 +701,7 @@ const submit = () => {
               :key="s.id"
               type="button"
               @click="setSport(s.id)"
-              class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition sm:py-1.5"
+              class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
               :class="selectedSport === String(s.id)
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
