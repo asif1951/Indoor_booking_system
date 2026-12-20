@@ -423,21 +423,42 @@ class HomeController extends Controller
      */
     private function closedState(string $date, $grounds, string $location): array
     {
-        $c = ClosedDate::closedGrounds($date);
-        if ($c['all']) {
-            return [true, []];
-        }
-        if (! $c['ids']) {
-            return [false, []];
+        // ⚡ ekta-i query: date er shob closure (reason shoho)
+        $rows = ClosedDate::whereDate('closed_date', $date)->get(['ground_id', 'reason']);
+        if ($rows->isEmpty()) {
+            return [false, [], ['reason' => '', 'courts' => []]];
         }
 
-        $scope = $location !== ''
-            ? $grounds->filter(fn ($g) => trim((string) $g->location) === $location)->pluck('id')->map(fn ($i) => (int) $i)->all()
-            : $grounds->pluck('id')->map(fn ($i) => (int) $i)->all();
+        $allRow = $rows->first(fn ($r) => $r->ground_id === null);
+        if ($allRow) {
+            return [true, [], ['reason' => trim((string) $allRow->reason), 'courts' => []]];
+        }
 
-        $allClosed = $scope && ! array_diff($scope, $c['ids']);
+        $scopeGrounds = $location !== ''
+            ? $grounds->filter(fn ($g) => trim((string) $g->location) === $location)
+            : $grounds;
+        $byId = $scopeGrounds->keyBy('id');
 
-        return [$allClosed, $c['ids']];
+        $courts = [];
+        $ids    = [];
+        foreach ($rows as $r) {
+            $gid   = (int) $r->ground_id;
+            $ids[] = $gid;
+            if ($g = $byId->get($gid)) {
+                $courts[$gid] = [
+                    'id'       => $gid,
+                    'name'     => $g->name,
+                    'location' => trim((string) $g->location),
+                    'reason'   => trim((string) $r->reason),
+                ];
+            }
+        }
+        $ids = array_values(array_unique($ids));
+
+        $scope     = $scopeGrounds->pluck('id')->map(fn ($i) => (int) $i)->all();
+        $allClosed = $scope && ! array_diff($scope, $ids);
+
+        return [$allClosed, $ids, ['reason' => '', 'courts' => array_values($courts)]];
     }
 
     /**
@@ -464,7 +485,7 @@ class HomeController extends Controller
         $locations = $this->locationList($grounds);
         $location  = $this->resolveLocation($request->query('location', ''), $locations);
 
-        [$closed, $closedIds] = $this->closedState($date, $grounds, $location);
+        [$closed, $closedIds, $closedInfo] = $this->closedState($date, $grounds, $location);
 
         // ⚡ ekbar-i build, closed hole build-i kori na
         $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location, $this->holdToken($request), $closedIds);
@@ -474,6 +495,8 @@ class HomeController extends Controller
             'today'          => $now->format('D, M d, Y'),
             'selectedDate'   => $date,
             'closed'         => $closed,
+            'closedReason'   => $closedInfo['reason'],
+            'closures'       => $closedInfo['courts'],
             'slots'          => $slots,
             'availableCount' => $availableCount,
 
@@ -528,7 +551,7 @@ class HomeController extends Controller
         $locations = $this->locationList($grounds);
         $location  = $this->resolveLocation($request->query('location', ''), $locations);
 
-        [$closed, $closedIds] = $this->closedState($date, $grounds, $location);
+        [$closed, $closedIds, $closedInfo] = $this->closedState($date, $grounds, $location);
 
         $slots          = $closed ? [] : $this->buildSlotsForDate($date, $location, $this->holdToken($request), $closedIds);
         $availableCount = $closed ? 0 : $this->countAvailable($slots);
@@ -536,6 +559,8 @@ class HomeController extends Controller
         return response()->json([
             'date'           => $date,
             'closed'         => $closed,
+            'closedReason'   => $closedInfo['reason'],
+            'closures'       => $closedInfo['courts'],
             'slots'          => $slots,
             'availableCount' => $availableCount,
             'location'       => $location,

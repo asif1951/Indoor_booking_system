@@ -11,6 +11,8 @@ const props = defineProps({
   today:          { type: String,  default: '' },
   selectedDate:   { type: String,  default: '' },
   closed:         { type: Boolean, default: false },
+  closedReason:   { type: String,  default: '' },
+  closures:       { type: Array,   default: () => [] },
   slots:          { type: Array,   default: () => [] },
   availableCount: { type: Number,  default: 0 },
   galleryImages:  { type: Array,   default: () => [] },
@@ -231,6 +233,8 @@ const currentLocation = ref(props.selectedLocation || '') // LOCATION: selected 
 const loadingSlots  = ref(false)
 const localSlots    = shallowRef(props.slots || []) // ⚡ shallow — boro list e reactivity kom lage
 const localClosed   = ref(props.closed)
+const localClosedReason = ref(props.closedReason)
+const localClosures = ref(props.closures || [])
 const localCount    = ref(props.availableCount || 0)
 const displayLabel  = ref(props.today)
 
@@ -377,6 +381,8 @@ watch(
 watch(() => props.slots, (val) => { localSlots.value = val || []; slotsAt.value = Date.now() })
 watch(() => props.serverTime, (val) => setServerTime(val), { immediate: true })
 watch(() => props.closed, (val) => { localClosed.value = !!val })
+watch(() => props.closedReason, (val) => { localClosedReason.value = val || '' })
+watch(() => props.closures, (val) => { localClosures.value = val || [] })
 watch(() => props.availableCount, (val) => { localCount.value = Number(val) || 0 })
 watch(() => props.selectedDate, (val) => { if (val) currentDate.value = val })
 watch(() => props.selectedLocation, (val) => { currentLocation.value = val || '' })
@@ -445,11 +451,17 @@ const groundGroups = computed(() => {
   map.forEach((slots, key) => {
     groups.push({ id: key, name: slots[0]?.ground_name || 'Ground', location: slots[0]?.ground_location || '', slots })
   })
+  // 🔒 bondho court gulo (name + reason shoho) — slot na thakleo section dekhabe
+  const have = new Set(groups.map((g) => g.id))
+  ;(localClosures.value || []).forEach((c) => {
+    if (have.has(c.id)) return
+    groups.push({ id: c.id, name: c.name, location: c.location || '', slots: [], closedReason: c.reason || '', isClosed: true })
+  })
   return groups
 })
 
 // 2 ba tar beshi ground e slot thakle ground er name diye alada section dekhabe
-const showGroundGroups = computed(() => groundGroups.value.length > 1)
+const showGroundGroups = computed(() => groundGroups.value.length > 1 || (localClosures.value || []).length > 0)
 
 const slotSections = computed(() => {
   if (!showGroundGroups.value) {
@@ -486,6 +498,8 @@ const fetchSlots = async (dateStr, quiet = false) => {
     slotsAt.value     = Date.now()   // ⏳ hold countdown er base time
     setServerTime(data.serverTime)   // ⏳ server clock offset (held_until er jonno)
     localClosed.value = !!data.closed
+    localClosedReason.value = data.closedReason || ''
+    localClosures.value = data.closures || []
     localCount.value  = Number(data.availableCount) || 0
     displayLabel.value = data.label || formatLabel(dateStr)
     setServerClock(data.serverToday, data.nowMinutes)
@@ -498,7 +512,7 @@ const fetchSlots = async (dateStr, quiet = false) => {
 
 // Date / location change e backend theke je props gulo refresh hobe (partial reload)
 const REFRESH_PROPS = [
-  'slots', 'closed', 'selectedDate', 'selectedLocation', 'today', 'availableCount',
+  'slots', 'closed', 'closedReason', 'closures', 'selectedDate', 'selectedLocation', 'today', 'availableCount',
   'playersLabel', 'startingPrice', // players / futsal size + starting price (location onujayi)
   'serverToday', 'nowMinutes', 'serverTime',
 ]
@@ -1305,6 +1319,10 @@ const submitBooking = () => {
                   </svg>
                   Booking is closed on {{ displayLabel }}
                 </p>
+                <p v-if="localClosedReason" class="cf-t-60 mt-1 text-xs">Reason: {{ localClosedReason }}</p>
+                <ul v-if="localClosures.length" class="cf-t-60 mt-1 space-y-0.5 text-xs">
+                  <li v-for="c in localClosures" :key="c.id"><b>{{ c.name }}</b> closed<span v-if="c.reason"> — {{ c.reason }}</span></li>
+                </ul>
               </div>
 
               <div
@@ -1514,10 +1532,14 @@ const submitBooking = () => {
           </div>
 
           <div v-else-if="localClosed" class="cf-pop cf-state cf-state-warn rounded-2xl p-6 text-center text-sm min-[425px]:p-8 sm:p-10">
-            Booking is closed on this date. Please select another date.
+            <p class="font-bold">Booking is closed on this date. Please select another date.</p>
+            <p v-if="localClosedReason" class="mt-2">Reason: {{ localClosedReason }}</p>
+            <ul v-if="localClosures.length" class="mt-2 space-y-1">
+              <li v-for="c in localClosures" :key="c.id"><b>{{ c.name }}</b> is closed<span v-if="c.reason"> — {{ c.reason }}</span></li>
+            </ul>
           </div>
 
-          <div v-else-if="!activeSlots.length" class="cf-pop cf-state rounded-2xl p-6 text-center text-sm text-white/80 min-[425px]:p-8 sm:p-10">
+          <div v-else-if="!activeSlots.length && !localClosures.length" class="cf-pop cf-state rounded-2xl p-6 text-center text-sm text-white/80 min-[425px]:p-8 sm:p-10">
             No slots available on this date.
           </div>
 
@@ -1542,9 +1564,15 @@ const submitBooking = () => {
                     <p v-if="section.location" class="mt-1 truncate text-xs font-semibold text-white/70 sm:text-[13px]">{{ section.location }}</p>
                   </div>
                 </div>
-                <span class="rounded-full border border-white/25 px-3 py-1 text-[11px] font-bold text-white/85 min-[425px]:px-3.5 min-[425px]:py-1.5 min-[425px]:text-xs">
+                <span v-if="section.isClosed" class="rounded-full border border-[#ff8b8b]/60 bg-[#9F1D2D]/40 px-3 py-1 text-[11px] font-bold text-white min-[425px]:px-3.5 min-[425px]:py-1.5 min-[425px]:text-xs">Closed</span>
+                <span v-else class="rounded-full border border-white/25 px-3 py-1 text-[11px] font-bold text-white/85 min-[425px]:px-3.5 min-[425px]:py-1.5 min-[425px]:text-xs">
                   {{ section.availableCount }} available
                 </span>
+              </div>
+
+              <div v-if="section.isClosed" class="cf-pop cf-state cf-state-warn rounded-2xl p-5 text-sm sm:p-6">
+                <p class="font-bold">{{ section.name }} is closed on {{ displayLabel }}</p>
+                <p v-if="section.closedReason" class="mt-1">Reason: {{ section.closedReason }}</p>
               </div>
 
               <!-- shob slot ek grid e (category wise group nai) — mobile e 2ta kore -->
