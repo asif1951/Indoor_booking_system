@@ -482,9 +482,9 @@ const chipBtn =
       </div>
     </Transition>
 
-    <form @submit.prevent="save" class="w-full min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <form @submit.prevent="save" class="-mt-3 w-full min-w-0 px-4 pb-6 pt-0 sm:-mt-4 sm:px-6 sm:pb-8 lg:-mt-5 lg:px-8">
       <!-- Page header -->
-      <div class="mb-8 flex flex-col gap-1.5">
+      <div class="mb-5 flex flex-col gap-1.5 sm:mb-6">
         <div class="inline-flex w-fit items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
           <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
           Website settings
