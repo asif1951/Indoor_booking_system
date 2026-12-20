@@ -236,7 +236,7 @@ const inputBase =
 
 // Modal input style = Add slot modal er moto
 const modalInput =
-    'w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-800 placeholder-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500'
+    'w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2.5 text-base text-stone-800 placeholder-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500'
 </script>
 
 <template>
@@ -588,11 +588,11 @@ const modalInput =
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="sport-modal-title"
-                        class="modal-pop relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-slate-900"
+                        class="modal-pop relative max-h-[96vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-slate-900"
                     >
                         <div class="sticky top-0 z-10 h-1.5 w-full bg-emerald-700"></div>
 
-                        <div class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
+                        <div class="flex items-start justify-between gap-4 px-5 pt-4 sm:px-8 sm:pt-5">
                             <div>
                                 <h3 id="sport-modal-title" class="text-xl font-bold tracking-tight text-stone-900 dark:text-white">
                                     {{ editingId ? 'Edit sport' : 'Add sport' }}
@@ -614,7 +614,7 @@ const modalInput =
                         </div>
 
                         <form @submit.prevent="submit">
-                        <div class="space-y-4 px-5 py-5 sm:px-8">
+                        <div class="space-y-3 px-5 py-4 sm:px-8">
                             <div>
                                 <label for="sport-ground" class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">
                                     Ground <span class="font-normal text-stone-400">(optional)</span>
@@ -628,9 +628,6 @@ const modalInput =
                                     <option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }}</option>
                                 </select>
                                 <p v-if="form.errors.ground_id" class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ form.errors.ground_id }}</p>
-                                <p class="mt-1 text-xs text-stone-500 dark:text-slate-400">
-                                    Ground select na korle sport ta kono ground er under e thakbe na.
-                                </p>
                             </div>
 
                             <div>
@@ -655,14 +652,14 @@ const modalInput =
                                 <textarea
                                     id="sport-description"
                                     v-model="form.description"
-                                    rows="3"
+                                    rows="2"
                                     :class="[modalInput, form.errors.description ? '!border-red-400 focus:!ring-red-500/30' : '']"
                                     placeholder="e.g. 2 courts, rackets available to rent"
                                 ></textarea>
                                 <p v-if="form.errors.description" class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ form.errors.description }}</p>
                             </div>
 
-                            <div class="flex items-center justify-between gap-4 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
+                            <div class="flex items-center justify-between gap-4 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 dark:border-slate-700 dark:bg-slate-800">
                                 <div>
                                     <p id="active-label" class="text-sm font-medium text-stone-700 dark:text-slate-200">Available for booking</p>
                                     <p class="text-xs text-stone-500 dark:text-slate-400">
@@ -686,7 +683,7 @@ const modalInput =
                             </div>
                         </div>
 
-                        <div class="flex flex-col-reverse gap-3 border-t border-stone-200 bg-stone-50 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-8 dark:border-slate-700 dark:bg-slate-900/30">
+                        <div class="flex flex-col-reverse gap-3 border-t border-stone-200 bg-stone-50 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-8 dark:border-slate-700 dark:bg-slate-900/30">
                             <button
                                 type="button"
                                 @click="closeModal"
