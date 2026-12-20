@@ -1468,7 +1468,7 @@ const submitBooking = () => {
       </section>
 
       <!-- ================= AVAILABLE TIME SLOTS ================= -->
-      <section id="slots" class="cf-court relative isolate scroll-mt-16 overflow-hidden pb-12 pt-7 text-white sm:pb-20 sm:pt-9 md:pb-28 md:pt-10">
+      <section id="slots" class="cf-court relative isolate scroll-mt-16 overflow-hidden pb-12 pt-3 text-white sm:pb-20 sm:pt-4 md:pb-28 md:pt-5">
         <div class="cf-slots-glow pointer-events-none absolute inset-0 -z-10"></div>
         <svg
           class="cf-breathe pointer-events-none absolute inset-0 -z-10 h-full w-full text-white/10"
