@@ -543,10 +543,10 @@ const submit = () => {
   <AuthenticatedLayout>
     <div class="w-full space-y-5 sm:space-y-6 lg:space-y-8">
       <!-- Header -->
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 class="text-xl font-bold text-slate-800 sm:text-2xl dark:text-white">Book a slot</h1>
-          <p class="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
+          <p class="mt-1 max-w-2xl text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             For walk-in or phone customers. Pick one or more continuous slots — booking is confirmed immediately.
           </p>
           <p v-if="!closed" class="mt-2 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
@@ -555,18 +555,18 @@ const submit = () => {
           </p>
         </div>
 
-        <div class="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm sm:w-auto dark:border-slate-700 dark:bg-slate-800">
+        <div class="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm md:w-auto md:shrink-0 dark:border-slate-700 dark:bg-slate-800">
           <svg class="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          <div>
+          <div class="min-w-0 flex-1 md:flex-none">
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Date</label>
             <input
               type="date"
               :value="form.date"
               :min="today"
               @change="changeDate"
-              class="w-full bg-transparent text-base font-bold text-slate-800 outline-none sm:w-auto sm:text-sm dark:text-white"
+              class="w-full min-w-0 bg-transparent text-base font-bold text-slate-800 outline-none md:w-auto sm:text-sm dark:text-white"
             />
           </div>
         </div>
@@ -588,11 +588,11 @@ const submit = () => {
       </div>
 
       <!-- Live status (click to filter — backend) -->
-      <div v-if="!closed" class="grid grid-cols-3 gap-2 sm:gap-4">
+      <div v-if="!closed" class="grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
         <button
           type="button"
           @click="setStatus('all')"
-          class="flex items-center gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 max-sm:p-3 sm:p-5 dark:bg-slate-800"
+          class="flex items-center gap-2 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 max-sm:p-3 sm:p-5 dark:bg-slate-800"
           :class="statusFilter === 'all'
             ? 'border-slate-800 ring-2 ring-slate-800 dark:border-white dark:ring-white'
             : 'border-slate-200 dark:border-slate-700'"
@@ -609,7 +609,7 @@ const submit = () => {
         <button
           type="button"
           @click="setStatus('available')"
-          class="flex items-center gap-3 rounded-2xl border bg-emerald-50/60 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:p-5 dark:bg-emerald-500/5"
+          class="flex items-center gap-2 rounded-2xl border bg-emerald-50/60 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 max-sm:p-3 sm:p-5 dark:bg-emerald-500/5"
           :class="statusFilter === 'available'
             ? 'border-emerald-500 ring-2 ring-emerald-500'
             : 'border-emerald-200 dark:border-emerald-500/20'"
@@ -618,7 +618,7 @@ const submit = () => {
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
           </span>
           <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/70">Available</p>
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700/80 sm:text-[11px] dark:text-emerald-300/70">Available</p>
             <p class="text-xl font-extrabold tabular-nums sm:text-2xl text-emerald-600 dark:text-emerald-400">{{ counts.available }}</p>
           </div>
         </button>
@@ -626,7 +626,7 @@ const submit = () => {
         <button
           type="button"
           @click="setStatus('booked')"
-          class="flex items-center gap-3 rounded-2xl border bg-rose-50/60 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 sm:p-5 dark:bg-rose-500/5"
+          class="flex items-center gap-2 rounded-2xl border bg-rose-50/60 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 max-sm:p-3 sm:p-5 dark:bg-rose-500/5"
           :class="statusFilter === 'booked'
             ? 'border-rose-500 ring-2 ring-rose-500'
             : 'border-rose-200 dark:border-rose-500/20'"
@@ -635,7 +635,7 @@ const submit = () => {
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </span>
           <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-700/80 dark:text-rose-300/70">Booked</p>
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-rose-700/80 sm:text-[11px] dark:text-rose-300/70">Booked</p>
             <p class="text-xl font-extrabold tabular-nums sm:text-2xl text-rose-600 dark:text-rose-400">
               {{ counts.booked }}
               <span v-if="counts.pending > 0" class="block text-[11px] font-bold text-amber-600 sm:inline dark:text-amber-400">({{ counts.pending }} pending)</span>
@@ -646,13 +646,13 @@ const submit = () => {
 
       <div class="grid items-start gap-5" :class="selectedSlotIds.length ? 'pb-24' : ''">
         <!-- ============ SLOTS ============ -->
-        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-800">
+        <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-800">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-sm font-bold text-slate-800 dark:text-white">
               {{ statusFilter === 'available' ? 'Available slots' : statusFilter === 'booked' ? 'Booked slots' : 'Pick a time slot' }}
               <span class="ml-1 text-xs font-semibold text-slate-500 dark:text-slate-400">({{ slots.length }})</span>
             </h2>
-            <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
               <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Available</span>
               <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span>Pending / On hold</span>
               <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Booked</span>
@@ -720,7 +720,7 @@ const submit = () => {
 
           <div
             v-else
-            class="grid grid-cols-1 gap-3 transition-opacity min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+            class="grid grid-cols-1 gap-2.5 transition-opacity min-[400px]:grid-cols-2 sm:gap-3 sm:[grid-template-columns:repeat(auto-fill,minmax(190px,1fr))]"
             :class="filtering ? 'opacity-50' : ''"
           >
             <button
@@ -729,7 +729,7 @@ const submit = () => {
               type="button"
               :disabled="locked(slot)"
               @click="pickSlot(slot)"
-              class="group relative overflow-hidden rounded-xl border p-4 pl-5 text-left transition"
+              class="group relative min-w-0 overflow-hidden rounded-xl border p-3 pl-4 text-left transition sm:p-4 sm:pl-5"
               :class="[
                 locked(slot)
                   ? 'cursor-not-allowed border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40'
@@ -774,7 +774,7 @@ const submit = () => {
                 </span>
               </div>
 
-              <p class="mt-2.5 text-[17px] font-extrabold leading-tight text-slate-800 dark:text-white" :class="locked(slot) ? 'opacity-60' : ''">
+              <p class="mt-2 text-base font-extrabold leading-tight sm:mt-2.5 sm:text-[17px] text-slate-800 dark:text-white" :class="locked(slot) ? 'opacity-60' : ''">
                 {{ fmt12(slot.start_time) }} – {{ fmt12(slot.end_time) }}
               </p>
 
@@ -992,8 +992,8 @@ const submit = () => {
             <p class="text-base font-extrabold text-blue-600 dark:text-blue-400">৳{{ grandTotal }}</p>
           </div>
           <div class="flex shrink-0 items-center gap-2">
-            <button type="button" @click="clearSelection" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Clear</button>
-            <button type="button" @click="openForm" class="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 active:scale-95">Book now</button>
+            <button type="button" @click="clearSelection" class="rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 sm:px-3 dark:text-slate-300 dark:hover:bg-slate-800">Clear</button>
+            <button type="button" @click="openForm" class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 active:scale-95 sm:px-6">Book now</button>
           </div>
         </div>
       </div>
