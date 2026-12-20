@@ -56,6 +56,8 @@ class SettingController extends Controller
             'advance_value'               => ['required', 'numeric', 'min:0', 'max:1000000'],
             'working_hours'               => ['nullable', 'json'],
             'payment_methods'             => ['nullable', 'json'],
+            'payment_logos'               => ['nullable', 'array', 'max:20'],
+            'payment_logos.*'             => ['file', 'max:1024'],
             'extra'                       => ['nullable', 'json'],
         ]);
 
@@ -156,8 +158,31 @@ class SettingController extends Controller
         $put('advance_mode', $data['advance_mode']);
         $put('advance_value', (string) $advVal);
 
-        // Payment methods
+        // Payment methods (optional logo: PNG / SVG / JPG / WEBP)
+        $oldMethods = collect(json_decode((string) Setting::where('key', 'payment_methods')->value('value'), true) ?: [])
+            ->keyBy(fn ($m) => (string) ($m['id'] ?? ''));
+        $logoFiles = (array) $request->file('payment_logos', []);
+
         $methods = collect(json_decode($data['payment_methods'] ?? '[]', true) ?: [])
+            ->map(function ($m) use ($oldMethods, $logoFiles) {
+                $id  = (string) ($m['id'] ?? Str::random(7));
+                $old = $oldMethods->get($id)['logo'] ?? '';   // client er pathano path bishwash kori na
+                $logo = $old;
+
+                if (! empty($logoFiles[$id])) {
+                    $new = self::storePaymentLogo($logoFiles[$id]);
+                    if ($new) {
+                        ImageStore::delete($old);
+                        $logo = $new;
+                    }
+                } elseif (! empty($m['remove_logo']) && $old) {
+                    ImageStore::delete($old);
+                    $logo = '';
+                }
+
+                $m['logo'] = $logo;
+                return $m;
+            })
             ->map(fn ($m) => [
                 'id'           => (string) ($m['id'] ?? Str::random(7)),
                 'provider'     => (string) ($m['provider'] ?? 'custom'),
@@ -167,9 +192,18 @@ class SettingController extends Controller
                 'instructions' => Str::limit(trim($m['instructions'] ?? ''), 500, ''),
                 'color'        => preg_match('/^#[0-9a-fA-F]{6}$/', $m['color'] ?? '') ? $m['color'] : '#2563eb',
                 'enabled'      => (bool) ($m['enabled'] ?? true),
+                'logo'         => (string) ($m['logo'] ?? ''),
             ])
             ->filter(fn ($m) => $m['name'] !== '')
             ->values();
+
+        // delete kora method er logo file muche felo
+        $keep = $methods->pluck('logo')->filter()->all();
+        foreach ($oldMethods as $om) {
+            if (! empty($om['logo']) && ! in_array($om['logo'], $keep, true)) {
+                ImageStore::delete($om['logo']);
+            }
+        }
         $put('payment_methods', $methods->toJson());
 
         // Custom key/value (removed row hole DB theke o delete hobe)
@@ -186,5 +220,73 @@ class SettingController extends Controller
         Setting::flushCache();
 
         return back()->with('success', 'Settings saved.');
+    }
+
+    /**
+     * Payment logo save: PNG/JPG/WEBP -> chhoto WebP (transparent thake), SVG -> sanitize kore .svg.
+     * Fail hole null (method save hobe, logo shudhu bad jabe).
+     */
+    private static function storePaymentLogo(\Illuminate\Http\UploadedFile $file): ?string
+    {
+        $ext = strtolower($file->getClientOriginalExtension());
+
+        if ($ext === 'svg') {
+            $clean = self::sanitizeSvg((string) @file_get_contents($file->getRealPath()));
+            if ($clean === null) {
+                return null;
+            }
+            $path = 'payments/' . Str::random(24) . '.svg';
+            Storage::disk('public')->put($path, $clean);
+
+            return $path;
+        }
+
+        if (! in_array($ext, ['png', 'jpg', 'jpeg', 'webp'], true) || ! @getimagesize($file->getRealPath())) {
+            return null;
+        }
+
+        return ImageStore::store($file, 'payments', 240, 40);
+    }
+
+    /** SVG theke script / event handler / external link shob bad dey. Invalid hole null. */
+    private static function sanitizeSvg(string $svg): ?string
+    {
+        if ($svg === '' || strlen($svg) > 1024 * 1024 || preg_match('/<!(DOCTYPE|ENTITY)/i', $svg)) {
+            return null;
+        }
+
+        $prev = libxml_use_internal_errors(true);
+        $doc  = new \DOMDocument();
+        $ok   = $doc->loadXML($svg, LIBXML_NONET | LIBXML_NOBLANKS);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+
+        if (! $ok || ! $doc->documentElement || strtolower($doc->documentElement->localName) !== 'svg') {
+            return null;
+        }
+
+        $badTags = ['script', 'foreignobject', 'iframe', 'object', 'embed', 'style', 'animate', 'set', 'a', 'image', 'audio', 'video', 'link', 'meta'];
+        $xp = new \DOMXPath($doc);
+        foreach (iterator_to_array($xp->query('//*')) as $el) {
+            if (in_array(strtolower($el->localName), $badTags, true) && $el->parentNode) {
+                $el->parentNode->removeChild($el);
+            }
+        }
+        foreach (iterator_to_array($xp->query('//*')) as $el) {
+            foreach (iterator_to_array($el->attributes) as $attr) {
+                $name = strtolower($attr->nodeName);
+                $val  = strtolower(trim($attr->nodeValue));
+                $isLink = $name === 'href' || str_ends_with($name, ':href');
+                if (str_starts_with($name, 'on')
+                    || ($isLink && ! str_starts_with($val, '#'))
+                    || str_contains($val, 'javascript:')
+                    || str_contains($val, 'data:text')
+                    || (str_contains($val, 'url(') && ! preg_match('/^url\(\s*[\'"]?#[^)]*\)$/', $val))) {
+                    $el->removeAttributeNode($attr);
+                }
+            }
+        }
+
+        return $doc->saveXML($doc->documentElement);
     }
 }

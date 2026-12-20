@@ -290,7 +290,8 @@ const gridStyle = {
                 :key="p.id || i"
                 class="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-900 py-1 pl-1.5 pr-2.5 text-xs font-medium text-slate-200"
               >
-                <svg v-if="payKey(p) === 'bkash'" class="h-6 w-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+                <img v-if="p.logo_url" :src="p.logo_url" :alt="p.name" loading="lazy" decoding="async" class="h-6 w-auto max-w-[56px] shrink-0 rounded object-contain" />
+                <svg v-else-if="payKey(p) === 'bkash'" class="h-6 w-6 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
                   <rect width="32" height="32" rx="7" fill="#E2136E" />
                   <path fill="#fff" d="M9 7l9.5 3.2-4.3 4.6 7.3 1.8-6.4 8.9-1.3-6.2-4.2 1.6z" />
                 </svg>

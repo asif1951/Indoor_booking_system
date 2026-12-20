@@ -1,7 +1,7 @@
 <script setup>
 import { notify } from '@/toast'
-import { computed, ref } from 'vue'
-import { useForm } from '@inertiajs/vue3'
+import { computed, reactive, ref } from 'vue'
+import { useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
@@ -178,6 +178,8 @@ const initialMethods = parseArray(saved.payment_methods).map((m) => ({
   instructions: m.instructions || '',
   color: m.color || '#2563eb',
   enabled: m.enabled !== false,
+  logo: m.logo || '',
+  remove_logo: false,
 }))
 
 /* ---------- Form ---------- */
@@ -352,8 +354,34 @@ function addMethod(provider) {
     instructions: '',
     color: p.color,
     enabled: true,
+    logo: '',
+    remove_logo: false,
   })
 }
+
+/* optional payment logo (PNG / SVG / JPG / WEBP, max 1 MB) */
+const methodFiles = reactive({})
+const methodPreviews = reactive({})
+const LOGO_EXT = ['png', 'svg', 'jpg', 'jpeg', 'webp']
+function pickMethodLogo(m, e) {
+  const f = e.target.files && e.target.files[0]
+  e.target.value = ''
+  if (!f) return
+  const ext = (f.name.split('.').pop() || '').toLowerCase()
+  if (!LOGO_EXT.includes(ext)) { showToast('Logo must be PNG, SVG, JPG or WEBP.', 'error'); return }
+  if (f.size > 1024 * 1024) { showToast('Logo must be under 1 MB.', 'error'); return }
+  if (methodPreviews[m.id]) URL.revokeObjectURL(methodPreviews[m.id])
+  methodFiles[m.id] = f
+  methodPreviews[m.id] = URL.createObjectURL(f)
+  m.remove_logo = false
+}
+function clearMethodLogo(m) {
+  if (methodPreviews[m.id]) URL.revokeObjectURL(methodPreviews[m.id])
+  delete methodFiles[m.id]
+  delete methodPreviews[m.id]
+  if (m.logo) m.remove_logo = true
+}
+const methodLogoSrc = (m) => methodPreviews[m.id] || (m.logo && !m.remove_logo ? `/storage/${m.logo}` : '')
 const removeMethod = (idx) => form.payment_methods.splice(idx, 1)
 const moveMethod = (idx, dir) => {
   const to = idx + dir
@@ -390,6 +418,7 @@ form.transform((data) => {
     map_embed: mapSrc.value,
     working_hours: JSON.stringify(expandHours(data)),
     payment_methods: JSON.stringify(data.payment_methods),
+    payment_logos: { ...methodFiles },
     extra: JSON.stringify(data.extra.filter((r) => r.key.trim())),
   }
   if (!out.logo) delete out.logo
@@ -412,6 +441,17 @@ function save() {
       form.remove_hero_image = false
       form.remove_about_image = false
       form.remove_featured_venue_image = false
+      // notun upload howa logo path gulo server theke niye ashi
+      try {
+        const row = (usePage().props.settings || []).find((s) => s.key === 'payment_methods')
+        const fresh = parseArray(row ? row.value : '[]')
+        form.payment_methods.forEach((m) => {
+          m.logo = (fresh.find((x) => x.id === m.id) || {}).logo || ''
+          m.remove_logo = false
+        })
+      } catch (e) {}
+      Object.keys(methodFiles).forEach((k) => { delete methodFiles[k] })
+      Object.keys(methodPreviews).forEach((k) => { URL.revokeObjectURL(methodPreviews[k]); delete methodPreviews[k] })
       form.defaults()
       showToast('Settings saved successfully!')
     },
@@ -1267,6 +1307,21 @@ const chipBtn =
                 <div v-if="m.provider === 'custom'" class="sm:col-span-2">
                   <label :class="labelClass">Brand color</label>
                   <input v-model="m.color" type="color" class="h-[42px] w-full cursor-pointer rounded-xl border border-gray-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900/60" />
+                </div>
+                <div class="sm:col-span-6">
+                  <label :class="labelClass">Logo (optional) — PNG or SVG</label>
+                  <div class="flex flex-wrap items-center gap-3">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-800">
+                      <img v-if="methodLogoSrc(m)" :src="methodLogoSrc(m)" alt="" class="h-full w-full object-contain p-1" />
+                      <span v-else class="text-xs text-gray-400">None</span>
+                    </span>
+                    <label class="inline-flex cursor-pointer items-center rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                      {{ methodLogoSrc(m) ? 'Change logo' : 'Upload logo' }}
+                      <input type="file" accept=".png,.svg,.jpg,.jpeg,.webp,image/png,image/svg+xml,image/jpeg,image/webp" class="hidden" @change="pickMethodLogo(m, $event)" />
+                    </label>
+                    <button v-if="methodLogoSrc(m)" type="button" @click="clearMethodLogo(m)" class="text-xs font-semibold text-red-500 hover:underline">Remove</button>
+                    <span class="text-xs text-gray-500 dark:text-slate-400">Max 1 MB. Shown in the website footer.</span>
+                  </div>
                 </div>
                 <div class="sm:col-span-6">
                   <label :class="labelClass">Instructions (optional)</label>

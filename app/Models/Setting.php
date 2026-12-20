@@ -80,7 +80,11 @@ class Setting extends Model
                 'working_hours'   => $json('working_hours'),
                 'hours_mode'      => $s['hours_mode'] ?? 'same',
                 'social_links'    => $json('social_links'),
-                'payment_methods' => $json('payment_methods'),
+                'payment_methods' => array_map(function ($m) {
+                    $m['logo_url'] = ! empty($m['logo']) ? Storage::url($m['logo']) : null;
+                    unset($m['logo']);
+                    return $m;
+                }, $json('payment_methods')),
                 'map_embed'       => $s['map_embed'] ?? null,
             ];
         });
