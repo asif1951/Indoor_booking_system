@@ -465,7 +465,9 @@ const showGroundGroups = computed(() => groundGroups.value.length > 1 || (localC
 
 const slotSections = computed(() => {
   if (!showGroundGroups.value) {
-    return [{ id: 'all', name: '', location: '', availableCount: 0, slots: activeSlots.value }]
+    // single ground: heading nei, tai shudhu location line dekhabo
+    const loc = groundGroups.value[0]?.location || activeSlots.value[0]?.ground_location || ''
+    return [{ id: 'all', name: '', location: loc, availableCount: 0, slots: activeSlots.value }]
   }
   return groundGroups.value.map((g) => ({
     ...g,
@@ -1583,6 +1585,18 @@ const submitBooking = () => {
                   {{ section.availableCount }} available
                 </span>
               </div>
+
+              <!-- Single ground: location line -->
+              <p
+                v-if="!showGroundGroups && section.location"
+                class="mb-4 flex min-w-0 items-center gap-2 text-sm font-semibold text-white/80 min-[425px]:mb-5 sm:mb-6"
+              >
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="min-w-0 break-words">{{ section.location }}</span>
+              </p>
 
               <div v-if="section.isClosed" class="cf-pop cf-state cf-state-warn rounded-2xl p-5 text-sm sm:p-6">
                 <p class="font-bold">{{ section.name }} is closed on {{ displayLabel }}</p>
