@@ -3,7 +3,11 @@
     $name = $f['site_name'] ?? config('app.name');
     $hasLogo = ! empty($f['logo']);
     $ver = $hasLogo ? substr(md5($f['logo']), 0, 8) : '1';
-    $icon = fn ($s) => url("/brand/icon/{$s}.png") . '?v=' . $ver;
+    // Static icon pack (public/): favicon, apple-touch, android-chrome, og-image
+    $asset = fn ($file) => url('/' . $file) . '?v=' . (@filemtime(public_path($file)) ?: 1);
+    $icon = fn ($s) => $asset('android-chrome-512x512.png');
+    $hasLogo = true;
+    $ogImage = $asset('og-image-1200x630.png');
     $desc = 'Book indoor football, badminton and other sports slots online at ' . $name
         . (! empty($f['address']) ? ', ' . $f['address'] : '') . '. Instant slot confirmation, open every day.';
     $canonical = url(request()->path() === '/' ? '/' : '/' . request()->path());
@@ -40,27 +44,27 @@
 @endphp
         <meta name="description" content="{{ $desc }}">
         <link rel="canonical" href="{{ $canonical }}">
-        <meta name="theme-color" content="#0f2352">
+        <meta name="theme-color" content="#0B2A5B">
         <meta name="application-name" content="{{ $name }}">
         <meta name="apple-mobile-web-app-title" content="{{ $name }}">
 
-        <link rel="icon" href="{{ $icon(48) }}" sizes="48x48" type="image/png">
-        <link rel="icon" href="{{ $icon(192) }}" sizes="192x192" type="image/png">
-        <link rel="apple-touch-icon" href="{{ $icon(192) }}">
+        {{-- Google: square, 48 er multiple (48/96/192) --}}
+        <link rel="icon" href="/favicon.ico" sizes="48x48">
+        <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+        <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ $name }}">
         <meta property="og:title" content="{{ $name }}">
         <meta property="og:description" content="{{ $desc }}">
         <meta property="og:url" content="{{ $canonical }}">
-        @if ($hasLogo)
-        <meta property="og:image" content="{{ $icon(512) }}">
-        @endif
-        <meta name="twitter:card" content="summary">
+        <meta property="og:image" content="{{ $ogImage }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $name }}">
         <meta name="twitter:description" content="{{ $desc }}">
-        @if ($hasLogo)
-        <meta name="twitter:image" content="{{ $icon(512) }}">
-        @endif
+        <meta name="twitter:image" content="{{ $ogImage }}">
 
         <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>

@@ -1090,8 +1090,6 @@ const submitBooking = () => {
         fetchpriority="high"
       />
       <template v-if="logoUrl">
-        <link head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
-        <link head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
       </template>
     </Head>
 

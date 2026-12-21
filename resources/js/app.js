@@ -10,7 +10,8 @@ import { vReveal } from './utils/reveal';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    // Title e already site name thakle ('Gallery — Site Name') abar suffix joré na
+    title: (title) => (!title || title.includes('—') || title.includes(appName) ? title || appName : `${title} - ${appName}`),
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.vue`,

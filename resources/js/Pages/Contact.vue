@@ -30,6 +30,10 @@ const parseJson = (val, fallback) => {
   }
 }
 
+const siteName = computed(
+  () => settings.value.site_name || settings.value.app_name || settings.value.name || 'Indoor Booking'
+)
+
 // ---------- LOGO / FAVICON ----------
 const logoUrl = computed(() => {
   const raw = settings.value.logo || settings.value.site_logo || settings.value.logo_url || ''
@@ -204,12 +208,7 @@ const linkFor = (item, text) => {
 </script>
 
 <template>
-  <PublicLayout title="Contact — Indoor Booking">
-    <!-- Browser tab icon (favicon) = settings table er logo -->
-    <Head>
-      <link v-if="logoUrl" head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
-      <link v-if="logoUrl" head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
-    </Head>
+  <PublicLayout :title="`Contact — ${siteName}`">
 
     <div class="ct-root ct-page">
       <!-- ================= HERO ================= -->

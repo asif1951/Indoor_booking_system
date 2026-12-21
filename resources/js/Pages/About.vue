@@ -34,7 +34,7 @@ const toStorageUrl = (raw) => {
 }
 
 const siteName = computed(
-  () => settings.value.site_name || settings.value.app_name || settings.value.name || 'IndoorSlot'
+  () => settings.value.site_name || settings.value.app_name || settings.value.name || 'Indoor Booking'
 )
 
 // ---------- MISSION & VISION (settings table theke) ----------
@@ -144,12 +144,7 @@ const features = [
 </script>
 
 <template>
-  <PublicLayout title="About — IndoorSlot">
-    <!-- Browser tab icon (favicon) = settings table er logo -->
-    <Head v-if="logoUrl">
-      <link head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
-      <link head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
-    </Head>
+  <PublicLayout :title="`About — ${siteName}`">
 
     <div class="overflow-x-hidden bg-white font-sans text-[#0B1B3A] dark:bg-[#071230] dark:text-slate-100">
       <!-- ============ HERO ============ -->
@@ -209,12 +204,12 @@ const features = [
 
           <div v-reveal:zoom="140">
             <div class="mb-3 h-0.5 w-12 bg-[#9F1D2D] sm:mb-4 sm:w-16"></div>
-            <p class="text-base font-bold sm:text-lg">Welcome to <span class="text-[#9F1D2D]">IndoorSlot</span></p>
+            <p class="text-base font-bold sm:text-lg">Welcome to <span class="text-[#9F1D2D]">{{ siteName }}</span></p>
             <h2 class="mt-1 text-2xl font-extrabold leading-tight min-[425px]:text-[1.65rem] sm:text-3xl lg:text-4xl">
               Book Your Favourite Indoor Slot with Ease!
             </h2>
             <p class="mt-4 max-w-xl text-[15px] leading-7 text-slate-700 dark:text-slate-300 sm:mt-5 sm:text-lg sm:leading-8">
-              <strong class="text-[#0B1B3A] dark:text-slate-100">IndoorSlot</strong> is a modern online platform to book indoor sports
+              <strong class="text-[#0B1B3A] dark:text-slate-100">{{ siteName }}</strong> is a modern online platform to book indoor sports
               slots like Badminton, Table Tennis, and more. We aim to make your sports experience easier, more
               convenient, and more enjoyable — all in just a few clicks.
             </p>

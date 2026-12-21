@@ -86,10 +86,6 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
 
 <template>
   <Head :title="`Log in — ${siteName}`">
-    <template v-if="logoUrl">
-      <link head-key="favicon" rel="icon" :type="faviconType" :href="logoUrl" />
-      <link head-key="favicon-shortcut" rel="shortcut icon" :href="logoUrl" />
-    </template>
     <link v-if="heroUrl" head-key="hero-preload" rel="preload" as="image" :href="heroUrl" fetchpriority="high" />
   </Head>
 
