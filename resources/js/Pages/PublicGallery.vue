@@ -114,8 +114,8 @@ const te = (e) => {
 <style>
 .pg-page { background: rgb(245 247 250); color: rgb(11 22 52); min-height: 70vh; }
 :root.dark .pg-page { background: rgb(9 16 38); color: rgb(236 241 255); }
-.pg-wrap { max-width: 80rem; margin: 0 auto; padding: 6.5rem 1rem 3rem; }
-@media (min-width: 640px) { .pg-wrap { padding: 7.5rem 1.5rem 4rem; } }
+.pg-wrap { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+@media (min-width: 640px) { .pg-wrap { padding: 2rem 1.5rem 4rem; } }
 .pg-kicker { font-size: .75rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: rgb(140 24 40); }
 :root.dark .pg-kicker { color: rgb(232 149 157); }
 .pg-title { margin-top: .4rem; font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 900; text-transform: uppercase; line-height: 1; }
