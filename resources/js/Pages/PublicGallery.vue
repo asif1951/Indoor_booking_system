@@ -122,9 +122,15 @@ const te = (e) => {
 :root.dark .pg-page { background: rgb(9 16 38); color: rgb(236 241 255); }
 .pg-wrap { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 @media (min-width: 640px) { .pg-wrap { padding: 2rem 1.5rem 4rem; } }
-.pg-kicker { font-size: .75rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: rgb(140 24 40); }
+.pg-kicker { font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: rgb(140 24 40); }
+@media (min-width: 640px) { .pg-kicker { font-size: .75rem; } }
 :root.dark .pg-kicker { color: rgb(232 149 157); }
-.pg-title { margin-top: .4rem; font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 900; text-transform: uppercase; line-height: 1; }
+.pg-title { margin-top: .35rem; max-width: 100%; font-size: 1.55rem; font-weight: 900; text-transform: uppercase; line-height: 1.08; letter-spacing: .005em; overflow-wrap: anywhere; text-wrap: balance; }
+@media (min-width: 375px) { .pg-title { font-size: 1.8rem; } }
+@media (min-width: 425px) { .pg-title { font-size: 2rem; } }
+@media (min-width: 640px) { .pg-title { margin-top: .5rem; font-size: 2.5rem; } }
+@media (min-width: 1024px) { .pg-title { font-size: 3rem; } }
+@media (min-width: 1280px) { .pg-title { font-size: 3.4rem; } }
 .pg-title span { color: rgb(159 29 45); }
 :root.dark .pg-title span { color: rgb(232 149 157); }
 .pg-empty { margin-top: 2rem; opacity: .6; }
