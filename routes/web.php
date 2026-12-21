@@ -22,6 +22,25 @@ use Inertia\Inertia;
 
 // ============ PUBLIC ROUTES ============
 
+// 🛠️ Terminal chara hosting er jonno: ekta secret link khulle cache rebuild hoy (site fast thake).
+// .env e DEPLOY_TOKEN=<lomba random string> dile-i chalu, na dile route ta 404. Kaj shesh hole token muche dao.
+Route::get('/_deploy/{token}', function (string $token) {
+    $secret = (string) config('app.deploy_token');
+    abort_if($secret === '' || ! hash_equals($secret, $token), 404);
+
+    $out = [];
+    foreach (['optimize:clear', 'optimize', 'view:cache'] as $cmd) {
+        \Illuminate\Support\Facades\Artisan::call($cmd);
+        $out[] = $cmd . ' OK';
+    }
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+        $out[] = 'opcache reset';
+    }
+
+    return response(implode("\n", $out), 200, ['Content-Type' => 'text/plain']);
+})->middleware('throttle:5,1');
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // 🔍 SEO / brand: Google er jonno logo icon, robots, sitemap

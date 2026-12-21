@@ -40,7 +40,9 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            // Uploads real folder e public/storage e jay -> `php artisan storage:link` (symlink) lage na.
+            // Terminal chara hosting e-o kaj kore. URL (/storage/...) ager moto-i.
+            'root' => public_path('storage'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
@@ -73,8 +75,7 @@ return [
     |
     */
 
-    'links' => [
-        public_path('storage') => storage_path('app/public'),
-    ],
+    // Symlink lagbe na (public disk ekhon directly public/storage e lekhe)
+    'links' => [],
 
 ];

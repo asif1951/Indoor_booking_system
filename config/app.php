@@ -57,6 +57,9 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Terminal chara hosting e cache rebuild er secret (khali = /_deploy route bondho)
+    'deploy_token' => env('DEPLOY_TOKEN', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
