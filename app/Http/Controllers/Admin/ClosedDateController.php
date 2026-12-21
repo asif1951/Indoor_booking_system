@@ -57,7 +57,7 @@ class ClosedDateController extends Controller
         return Inertia::render('Admin/ClosedDates/Index', [
             'closedDates' => $closedDates,
             'stats'       => $stats,
-            'grounds'     => Ground::orderBy('sort_order')->orderBy('name')->get(['id', 'name']),
+            'grounds'     => Ground::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name']),
             'filters'     => [
                 'search'   => $search,
                 'status'   => $status,
