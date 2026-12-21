@@ -125,9 +125,7 @@ const te = (e) => {
 .pg-kicker { font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: rgb(140 24 40); }
 @media (min-width: 640px) { .pg-kicker { font-size: .75rem; } }
 :root.dark .pg-kicker { color: rgb(232 149 157); }
-.pg-title { margin-top: .35rem; max-width: 100%; font-size: 1.55rem; font-weight: 900; text-transform: uppercase; line-height: 1.08; letter-spacing: .005em; overflow-wrap: anywhere; text-wrap: balance; }
-@media (min-width: 375px) { .pg-title { font-size: 1.8rem; } }
-@media (min-width: 425px) { .pg-title { font-size: 2rem; } }
+.pg-title { margin-top: .3rem; max-width: 100%; font-size: clamp(1.05rem, 5.4vw, 2rem); font-weight: 900; text-transform: uppercase; line-height: 1.12; letter-spacing: 0; overflow-wrap: break-word; }
 @media (min-width: 640px) { .pg-title { margin-top: .5rem; font-size: 2.5rem; } }
 @media (min-width: 1024px) { .pg-title { font-size: 3rem; } }
 @media (min-width: 1280px) { .pg-title { font-size: 3.4rem; } }
