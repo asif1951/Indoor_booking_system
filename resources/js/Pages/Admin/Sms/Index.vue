@@ -47,7 +47,7 @@ const preview = computed(() => {
 
 const usesSender = computed(() => form.url.includes('{sender}'))
 const flash = computed(() => '')
-const input = 'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
+const input = 'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 sm:text-sm placeholder-stone-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-emerald-500'
 const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400'
 const insertVar = (v) => (form.template = (form.template + ' {' + v + '}').trim())
 const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -106,7 +106,7 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month:
 
                     <div v-if="form.provider === 'custom'">
                         <label :class="lbl">API URL</label>
-                        <input v-model="form.url" type="url" :class="input" placeholder="https://…?key={api_key}&to={number}&msg={message}" />
+                        <input v-model="form.url" type="text" inputmode="url" :class="input" placeholder="https://…?key={api_key}&to={number}&msg={message}" />
                         <p class="mt-1 break-words text-xs text-stone-500 dark:text-slate-400">Use <code>{api_key}</code> <code>{sender}</code> <code>{number}</code> (8801…) <code>{number_local}</code> (01…) <code>{message}</code>.</p>
                     </div>
                     <p v-if="form.errors.url" class="text-sm text-red-600">{{ form.errors.url }}</p>
@@ -141,7 +141,7 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month:
                         <p class="mt-1 text-xs text-stone-500 dark:text-slate-400">Save first, then try it on your own number.</p>
                         <div class="mt-3 flex flex-col gap-2 sm:flex-row xl:flex-col">
                             <input v-model="test.phone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" :class="input" />
-                            <button type="submit" :disabled="test.processing || !test.phone" class="h-11 shrink-0 rounded-xl bg-stone-900 px-5 text-sm font-semibold text-white hover:bg-stone-700 disabled:opacity-50 dark:bg-white dark:text-stone-900">
+                            <button type="submit" :disabled="test.processing || !test.phone" class="h-11 shrink-0 rounded-xl bg-stone-900 px-5 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-emerald-600 dark:text-white dark:hover:bg-emerald-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400">
                                 {{ test.processing ? 'Sending…' : 'Send test' }}
                             </button>
                         </div>

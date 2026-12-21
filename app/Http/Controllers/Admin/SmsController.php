@@ -42,7 +42,7 @@ class SmsController extends Controller
             'enabled'   => ['required', 'boolean'],
             'provider'  => ['required', 'in:bulksmsbd,greenweb,custom'],
             'method'    => ['required', 'in:GET,POST'],
-            'url'       => ['required', 'url', 'max:500', 'regex:#^https?://#i'],
+            'url'       => ['required', 'string', 'max:500', 'regex:#^https?://\S+$#i'],
             'api_key'   => ['nullable', 'string', 'max:500'],
             'sender_id' => ['nullable', 'string', 'max:40'],
             'template'  => ['required', 'string', 'max:500'],
