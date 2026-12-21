@@ -1747,19 +1747,21 @@ const submitBooking = () => {
       <!-- ================= GALLERY (Marquee) ================= -->
       <section class="cf-bg2 cf-defer relative overflow-hidden pb-10 pt-5 sm:pb-14 sm:pt-7 md:pb-16 md:pt-8">
         <div class="mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
-          <h2 v-reveal class="cf-display cf-t break-words text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl xl:text-[2.6rem]">
-            {{ siteName }}
-            <span class="cf-or">Gallery</span>
-          </h2>
+          <div class="flex items-end justify-between gap-3">
+            <h2 v-reveal class="cf-display cf-t min-w-0 break-words text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl xl:text-[2.6rem]">
+              {{ siteName }}
+              <span class="cf-or">Gallery</span>
+            </h2>
 
-          <Link
-            v-if="galleryImages.length"
-            :href="route('gallery')"
-            class="mt-3 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-blue-600 transition hover:gap-3 sm:mt-4"
-          >
-            View all
-            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
-          </Link>
+            <Link
+              v-if="galleryImages.length"
+              :href="route('gallery')"
+              class="mb-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-bold uppercase tracking-[0.12em] text-blue-600 transition hover:gap-2.5 sm:mb-2 sm:text-sm sm:tracking-[0.14em]"
+            >
+              View all
+              <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+            </Link>
+          </div>
 
           <p v-if="!galleryImages.length" class="cf-t-50 mt-5 text-sm sm:mt-8">
             No gallery images available yet.
