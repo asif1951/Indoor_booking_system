@@ -72,7 +72,14 @@ class SmsService
                 $res = Http::timeout(10)->get(strtr($cfg->url, array_map('rawurlencode', $map)));
             }
             $body = mb_substr(trim((string) $res->body()), 0, 450);
-            $ok = $res->successful() && ! preg_match('/error|invalid|fail|insufficient|not\s*allowed/i', $body);
+            $json = json_decode($body, true);
+            if (is_array($json) && isset($json['response_code'])) {
+                // BulkSMSBD: {"response_code":202,"success_message":...,"error_message":""} -> 202 = success
+                // (body te "error_message" key thakay keyword check e false "failed" hoto)
+                $ok = $res->successful() && (int) $json['response_code'] === 202;
+            } else {
+                $ok = $res->successful() && ! preg_match('/error|invalid|fail|insufficient|not\s*allowed/i', $body);
+            }
         } catch (\Throwable $e) {
             $ok = false;
             $body = mb_substr($e->getMessage(), 0, 450);
