@@ -67,7 +67,7 @@ class BrandController extends Controller
 
     public function sitemap()
     {
-        $urls = [[route('home'), '1.0'], [route('about'), '0.7'], [route('contact'), '0.7']];
+        $urls = [[route('home'), '1.0'], [route('about'), '0.7'], [route('gallery'), '0.6'], [route('contact'), '0.7']];
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach ($urls as [$u, $p]) {
             $xml .= "  <url><loc>" . e($u) . "</loc><changefreq>weekly</changefreq><priority>{$p}</priority></url>\n";

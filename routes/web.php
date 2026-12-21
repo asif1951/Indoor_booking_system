@@ -29,6 +29,7 @@ Route::get('/brand/icon/{size}.png', [\App\Http\Controllers\BrandController::cla
 Route::get('/robots.txt', [\App\Http\Controllers\BrandController::class, 'robots']);
 Route::get('/sitemap.xml', [\App\Http\Controllers\BrandController::class, 'sitemap']);
 
+Route::get('/gallery', [\App\Http\Controllers\HomeController::class, 'gallery'])->name('gallery');
 Route::get('/about', fn () => Inertia::render('About'))->name('about');
 Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
 

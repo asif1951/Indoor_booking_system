@@ -55,6 +55,31 @@ class ImageStore
         }
     }
 
+    /**
+     * Already-stored chobi theke chhoto thumbnail (WebP, ~30-60KB) — grid e fast load er jonno.
+     * Fail hole null (caller boro chobi-i dekhabe).
+     */
+    public static function thumb(string $storedPath, int $width = 640, int $quality = 72): ?string
+    {
+        try {
+            $disk = Storage::disk('public');
+            if (! $disk->exists($storedPath)) {
+                return null;
+            }
+            @ini_set('memory_limit', '768M');
+            $image = (new ImageManager(new Driver()))->read($disk->get($storedPath));
+            $image->scaleDown(width: $width);
+            $thumb = dirname($storedPath) . '/t_' . Str::random(24) . '.webp';
+            $disk->put($thumb, (string) $image->toWebp(quality: $quality));
+
+            return $thumb;
+        } catch (\Throwable $e) {
+            Log::warning('Thumbnail failed: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
     /** Storage theke file muche felo (khali / nei hole kichu kore na). */
     public static function delete(?string $path): void
     {

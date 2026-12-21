@@ -1752,6 +1752,15 @@ const submitBooking = () => {
             <span class="cf-or">Gallery</span>
           </h2>
 
+          <Link
+            v-if="galleryImages.length"
+            :href="route('gallery')"
+            class="mt-3 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-blue-600 transition hover:gap-3 sm:mt-4"
+          >
+            View all
+            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+          </Link>
+
           <p v-if="!galleryImages.length" class="cf-t-50 mt-5 text-sm sm:mt-8">
             No gallery images available yet.
           </p>
@@ -1771,7 +1780,7 @@ const submitBooking = () => {
                 class="cf-gallery-item"
               >
                 <img
-                  :src="item.image.url"
+                  :src="item.image.thumb_url || item.image.url"
                   alt=""
                   loading="lazy"
                   decoding="async"

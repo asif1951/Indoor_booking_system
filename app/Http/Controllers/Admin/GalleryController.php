@@ -24,9 +24,12 @@ class GalleryController extends Controller
             'title' => 'nullable|string|max:255',
         ]);
 
+        $path = ImageStore::store($request->file('image'), 'gallery', 1600, 350);
+
         Gallery::create([
             'title'      => $request->title,
-            'image_path' => ImageStore::store($request->file('image'), 'gallery', 1600, 350),
+            'image_path' => $path,
+            'thumb_path' => ImageStore::thumb($path),
         ]);
 
         return redirect()->back()->with('success', 'Image uploaded & compressed successfully.');
@@ -43,22 +46,26 @@ class GalleryController extends Controller
 
         if ($request->hasFile('image')) {
             // age notun chobi save, tarpor-i purono ta muche felo (fail hole purono thake)
-            $old = $gallery->image_path;
+            $old = [$gallery->image_path, $gallery->thumb_path];
             $gallery->image_path = ImageStore::store($request->file('image'), 'gallery', 1600, 350);
+            $gallery->thumb_path = ImageStore::thumb($gallery->image_path);
         }
 
         $gallery->title = $request->title;
         $gallery->save();
 
-        ImageStore::delete($old);
+        foreach ((array) $old as $oldPath) {
+            ImageStore::delete($oldPath);   // purono boro chobi + thumbnail duto-i storage theke muche jabe
+        }
 
         return redirect()->back()->with('success', 'Image updated successfully.');
     }
 
     public function destroy(Gallery $gallery)
     {
-        ImageStore::delete($gallery->image_path);
-        $gallery->delete();
+        $gallery->delete();                       // age database theke
+        ImageStore::delete($gallery->image_path); // tarpor storage theke (boro chobi + thumbnail)
+        ImageStore::delete($gallery->thumb_path);
 
         return redirect()->back()->with('success', 'Image deleted successfully.');
     }

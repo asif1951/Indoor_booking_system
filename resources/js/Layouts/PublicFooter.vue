@@ -336,7 +336,7 @@ const gridStyle = {
               href="https://softniiq.com"
               target="_blank"
               rel="noopener"
-              class="font-semibold text-slate-300 transition hover:text-[#E8959D]"
+              class="text-base font-extrabold text-slate-200 sm:text-lg transition hover:text-[#E8959D]"
             >SoftNiiq</a>
           </span>
           <span class="hidden h-3 w-px bg-[#1b3166] sm:block" aria-hidden="true"></span>

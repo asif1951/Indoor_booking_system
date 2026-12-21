@@ -57,7 +57,7 @@ class VisitorCounter
     /** @return array{today:int,week:int,month:int,year:int,total:int,days:array<int,array{date:string,label:string,visits:int}>} */
     public function stats(): array
     {
-        return Cache::remember('visitor.stats.v1:' . Carbon::now('Asia/Dhaka')->toDateString(), 30, function () {
+        return Cache::remember('visitor.stats.v2:' . Carbon::now('Asia/Dhaka')->toDateString(), 30, function () {
             $now   = Carbon::now('Asia/Dhaka');
             $today = $now->toDateString();
 
@@ -71,7 +71,7 @@ class VisitorCounter
                  FROM visitor_days',
                 [
                     $today,
-                    $now->copy()->startOfWeek()->toDateString(),
+                    $now->copy()->subDays(6)->toDateString(),   // last 7 din (aj shoho), Monday reset hoy na
                     $now->copy()->startOfMonth()->toDateString(),
                     $now->copy()->startOfYear()->toDateString(),
                 ]

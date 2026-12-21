@@ -55,6 +55,20 @@ class HomeController extends Controller
     /**
      * ⚡ Static data cache (TTL 0 hole cache chhara direct)
      */
+    /** Public gallery page — sob chobi, 24 ta kore page, shudhu thumbnail + boro url */
+    public function gallery(Request $request)
+    {
+        $page = min(30, max(1, (int) $request->query('page', 1)));
+
+        $images = Cache::remember('public.gallery.p' . $page, self::STATIC_CACHE_TTL, fn () => Gallery::query()
+            ->latest('id')
+            ->paginate(24, ['*'], 'page', $page)
+            ->through(fn ($g) => ['id' => $g->id, 'title' => $g->title, 'url' => $g->url, 'thumb' => $g->thumb_url])
+            ->setPath(route('gallery')));
+
+        return Inertia::render('PublicGallery', ['images' => $images]);
+    }
+
     private function remember(string $key, \Closure $callback)
     {
         if (self::STATIC_CACHE_TTL <= 0) {

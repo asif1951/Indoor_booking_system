@@ -22,7 +22,7 @@ const props = defineProps({
 
 const visitorTiles = [
     { key: 'today', label: 'Today' },
-    { key: 'week', label: 'This Week' },
+    { key: 'week', label: 'Last 7 Days' },
     { key: 'month', label: 'This Month' },
     { key: 'year', label: 'This Year' },
     { key: 'total', label: 'Total' },

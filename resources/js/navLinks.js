@@ -8,5 +8,6 @@ export const navLinks = [
   { key: 'home', label: 'Home', routeName: 'home' },
   { key: 'about', label: 'About', routeName: 'about', startsWith: '/about' },
   { key: 'slots', label: 'Booking Slots', routeName: 'home', hash: 'slots' },
+  { key: 'gallery', label: 'Gallery', routeName: 'gallery', startsWith: '/gallery' },
   { key: 'contact', label: 'Contact Us', routeName: 'contact', startsWith: '/contact' },
 ]
