@@ -1486,13 +1486,13 @@ const submitBooking = () => {
           <!-- Single ground (ba ground nai): age er moto header -->
           <div v-if="!showGroundGroups" v-reveal class="mb-3 flex flex-col gap-3 border-b border-white/15 pb-4 min-[425px]:mb-4 min-[425px]:pb-5 sm:mb-5 md:flex-row md:items-end md:justify-between md:gap-5">
             <div class="flex items-center gap-3 min-[425px]:gap-4 sm:gap-5">
-              <div class="cf-wiggle flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#9F1D2D] text-white shadow-[0_14px_30px_-12px_rgba(159,29,45,0.8)] min-[425px]:h-14 min-[425px]:w-14 sm:h-16 sm:w-16">
+              <div class="cf-wiggle flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#9F1D2D] text-white shadow-[0_14px_30px_-12px_rgba(159,29,45,0.8)] min-[425px]:h-12 min-[425px]:w-12 sm:h-14 sm:w-14">
                 <svg class="h-6 w-6 min-[425px]:h-7 min-[425px]:w-7 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
               <div class="min-w-0">
-                <h2 class="cf-display text-[1.5rem] font-black uppercase min-[375px]:text-2xl min-[425px]:text-3xl sm:text-4xl xl:text-5xl">Available Time Slots</h2>
+                <h2 class="cf-display text-xl font-extrabold uppercase tracking-wide min-[425px]:text-2xl sm:text-3xl xl:text-4xl">Available Time Slots</h2>
                 <p class="mt-1.5 text-[13px] leading-relaxed text-white/70 sm:text-sm">Pick a time and book instantly. Want to play longer? Add extra hours while booking.</p>
               </div>
             </div>
