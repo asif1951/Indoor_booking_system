@@ -360,7 +360,7 @@ const linkFor = (item, text) => {
         </svg>
         <div v-reveal:zoom class="mx-auto flex w-full flex-col items-start gap-6 px-4 py-12 min-[425px]:px-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-[50px] sm:py-16">
           <div>
-            <h2 class="ct-display text-4xl font-black uppercase sm:text-6xl">Ready to <span class="text-[#E8959D]">play?</span></h2>
+            <h2 class="ct-display text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl lg:text-5xl">Ready to <span class="text-[#E8959D]">play?</span></h2>
             <p class="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">Pick a time and book instantly. Your slot is confirmed in seconds.</p>
           </div>
           <a
