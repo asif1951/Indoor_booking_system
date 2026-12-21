@@ -60,6 +60,17 @@ class SmsController extends Controller
         return back()->with('success', 'SMS settings saved.');
     }
 
+    /** ON/OFF toggle sathe sathe save hoy (refresh korleo thake) */
+    public function toggle(Request $request)
+    {
+        $data = $request->validate(['enabled' => ['required', 'boolean']]);
+        $c = SmsSetting::current();
+        $c->enabled = $data['enabled'];
+        $c->save();
+
+        return back();
+    }
+
     public function test(Request $request)
     {
         $data = $request->validate(['phone' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{8,20}$/']]);

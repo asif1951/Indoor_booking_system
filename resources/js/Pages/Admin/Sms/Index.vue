@@ -1,6 +1,6 @@
 <script setup>
 import { computed, watch } from 'vue'
-import { Head, useForm, usePage } from '@inertiajs/vue3'
+import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
@@ -33,7 +33,12 @@ watch(() => form.provider, (p) => {
 })
 
 const save = () => form.post(route('admin.sms.update'), { preserveScroll: true, onSuccess: () => (form.api_key = '') })
-const sendTest = () => test.post(route('admin.sms.test'), { preserveScroll: true })
+// ON/OFF toggle sathe sathe save (Save button na chaple-o refresh e thake)
+const toggleEnabled = () => router.post(route('admin.sms.toggle'), { enabled: form.enabled }, {
+    preserveScroll: true,
+    onError: () => (form.enabled = !form.enabled),
+})
+const sendTest =() => test.post(route('admin.sms.test'), { preserveScroll: true })
 
 const preview = computed(() => {
     const vars = {
@@ -80,7 +85,7 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month:
                             <span class="block text-sm font-bold text-stone-900 dark:text-white">Send SMS on confirm</span>
                             <span class="block text-xs text-stone-500 dark:text-slate-400">{{ form.enabled ? 'ON — customers get an SMS' : 'OFF — no SMS is sent' }}</span>
                         </span>
-                        <input v-model="form.enabled" type="checkbox" class="h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-stone-300 transition checked:bg-emerald-600 dark:bg-slate-600" style="background-image: radial-gradient(circle, #fff 45%, transparent 47%); background-size: 24px 24px; background-repeat: no-repeat; background-position: left center;" :style="form.enabled ? 'background-position: right center' : ''" />
+                        <input v-model="form.enabled" @change="toggleEnabled" type="checkbox" class="h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-stone-300 transition checked:bg-emerald-600 dark:bg-slate-600" style="background-image: radial-gradient(circle, #fff 45%, transparent 47%); background-size: 24px 24px; background-repeat: no-repeat; background-position: left center;" :style="form.enabled ? 'background-position: right center' : ''" />
                     </label>
 
                     <div class="grid gap-4 md:grid-cols-2">
