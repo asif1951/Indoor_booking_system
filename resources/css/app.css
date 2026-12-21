@@ -47,3 +47,14 @@ body {
 .dark input[type='time']::-webkit-calendar-picker-indicator:hover {
     background-color: rgba(255, 255, 255, 0.14);
 }
+
+/* ===== Scroll reveal (v-reveal) — home page er moton, shob public page e ===== */
+@keyframes cf-reveal-up    { from { opacity: 0; transform: translateY(44px) scale(0.97); } }
+@keyframes cf-reveal-left  { from { opacity: 0; transform: translateX(-64px); } }
+@keyframes cf-reveal-right { from { opacity: 0; transform: translateX(64px); } }
+@keyframes cf-reveal-zoom  { from { opacity: 0; transform: scale(0.8) translateY(30px); } }
+.cf-reveal:not(.cf-in) { opacity: 0; }
+.cf-reveal.cf-in { animation: cf-reveal-up 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.cf-reveal-left.cf-in  { animation-name: cf-reveal-left; }
+.cf-reveal-right.cf-in { animation-name: cf-reveal-right; }
+.cf-reveal-zoom.cf-in  { animation-name: cf-reveal-zoom; animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1); }

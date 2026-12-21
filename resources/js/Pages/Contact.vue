@@ -290,7 +290,7 @@ const linkFor = (item, text) => {
 
       <!-- ================= CONTACT CARDS ================= -->
       <section class="mx-auto w-full px-4 py-10 min-[425px]:px-5 sm:px-6 lg:px-[50px] sm:py-16">
-        <div class="mb-6 sm:mb-9">
+        <div v-reveal:zoom class="mb-6 sm:mb-9">
           <p class="ct-or-text text-xs font-bold uppercase tracking-[0.2em]">Reach us</p>
           <h2 class="ct-display mt-2 text-3xl font-black uppercase sm:text-5xl">Contact details</h2>
         </div>
@@ -299,8 +299,8 @@ const linkFor = (item, text) => {
           <div
             v-for="(item, i) in contacts"
             :key="item.title"
-            class="ct-card ct-rise group relative rounded-md p-5 sm:p-7"
-            :style="{ animationDelay: `${80 + i * 80}ms` }"
+            v-reveal:zoom="(i % 2) * 100"
+            class="ct-card group relative rounded-md p-5 sm:p-7"
           >
             <div class="flex items-start gap-4">
               <div class="ct-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-md sm:h-14 sm:w-14">
@@ -340,7 +340,7 @@ const linkFor = (item, text) => {
         </div>
 
         <!-- Map (settings -> map_embed) -->
-        <div v-if="mapUrl" class="ct-card mt-5 overflow-hidden rounded-md sm:mt-6">
+        <div v-if="mapUrl" v-reveal:zoom class="ct-card mt-5 overflow-hidden rounded-md sm:mt-6">
           <iframe
             :src="mapUrl"
             title="Location map"
@@ -358,7 +358,7 @@ const linkFor = (item, text) => {
           <line x1="600" y1="0" x2="600" y2="300" />
           <circle cx="600" cy="150" r="90" />
         </svg>
-        <div class="mx-auto flex w-full flex-col items-start gap-6 px-4 py-12 min-[425px]:px-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-[50px] sm:py-16">
+        <div v-reveal:zoom class="mx-auto flex w-full flex-col items-start gap-6 px-4 py-12 min-[425px]:px-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-[50px] sm:py-16">
           <div>
             <h2 class="ct-display text-4xl font-black uppercase sm:text-6xl">Ready to <span class="text-[#E8959D]">play?</span></h2>
             <p class="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">Pick a time and book instantly. Your slot is confirmed in seconds.</p>

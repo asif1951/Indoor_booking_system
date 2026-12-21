@@ -191,7 +191,7 @@ const features = [
       <div class="mx-auto w-full space-y-12 px-4 py-10 min-[425px]:px-6 sm:space-y-16 sm:px-10 lg:px-[50px] sm:py-14">
         <!-- ============ WELCOME ============ -->
         <section class="grid items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
-          <div class="relative mx-auto w-full max-w-xl lg:mx-0">
+          <div v-reveal:zoom class="relative mx-auto w-full max-w-xl lg:mx-0">
             <div class="absolute -left-2 top-3 h-full w-full -rotate-3 rounded-2xl bg-[#9F1D2D] sm:-left-4 sm:top-4 sm:rounded-3xl"></div>
             <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F2352] to-[#1E3A78] shadow-xl dark:from-[#0B1F4D] dark:to-[#0F2352] sm:rounded-3xl">
               <img
@@ -207,7 +207,7 @@ const features = [
             </div>
           </div>
 
-          <div>
+          <div v-reveal:zoom="140">
             <div class="mb-3 h-0.5 w-12 bg-[#9F1D2D] sm:mb-4 sm:w-16"></div>
             <p class="text-base font-bold sm:text-lg">Welcome to <span class="text-[#9F1D2D]">IndoorSlot</span></p>
             <h2 class="mt-1 text-2xl font-extrabold leading-tight min-[425px]:text-[1.65rem] sm:text-3xl lg:text-4xl">
@@ -232,7 +232,7 @@ const features = [
 
         <!-- ============ MISSION & VISION ============ -->
         <section class="grid gap-5 sm:gap-6 md:grid-cols-2">
-          <article class="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100/60 p-5 dark:border-slate-500/30 dark:from-slate-500/5 dark:to-slate-500/10 sm:p-7">
+          <article v-reveal:zoom class="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100/60 p-5 dark:border-slate-500/30 dark:from-slate-500/5 dark:to-slate-500/10 sm:p-7">
             <div class="absolute -bottom-12 -right-10 h-44 w-44 rounded-full bg-slate-200/60 dark:bg-slate-500/10"></div>
             <div class="absolute -right-2 top-6 h-24 w-24 rounded-full bg-slate-200/40 dark:bg-slate-500/10"></div>
             <div class="relative flex flex-col items-center gap-4 text-center min-[425px]:flex-row min-[425px]:text-left sm:gap-6">
@@ -254,7 +254,7 @@ const features = [
             </div>
           </article>
 
-          <article class="relative overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-blue-100/70 p-5 dark:border-blue-500/30 dark:from-blue-500/5 dark:to-blue-500/10 sm:p-7">
+          <article v-reveal:zoom="140" class="relative overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-blue-100/70 p-5 dark:border-blue-500/30 dark:from-blue-500/5 dark:to-blue-500/10 sm:p-7">
             <div class="absolute -bottom-12 -right-10 h-44 w-44 rounded-full bg-blue-200/60 dark:bg-blue-500/10"></div>
             <div class="absolute -right-2 top-6 h-24 w-24 rounded-full bg-blue-200/40 dark:bg-blue-500/10"></div>
             <div class="relative flex flex-col items-center gap-4 text-center min-[425px]:flex-row min-[425px]:text-left sm:gap-6">
@@ -277,7 +277,7 @@ const features = [
 
         <!-- ============ WHY CHOOSE US ============ -->
         <section id="why-choose-us" class="scroll-mt-24">
-          <div class="mb-6 flex items-center justify-center gap-3 sm:mb-8 sm:gap-5">
+          <div v-reveal:zoom class="mb-6 flex items-center justify-center gap-3 sm:mb-8 sm:gap-5">
             <span class="hidden h-0.5 w-16 bg-[#9F1D2D] sm:block"></span>
             <h2 class="text-center text-2xl font-extrabold sm:text-3xl lg:text-4xl">Why Choose Us?</h2>
             <span class="hidden h-0.5 w-16 bg-[#9F1D2D] sm:block"></span>
@@ -285,8 +285,9 @@ const features = [
 
           <div class="grid grid-cols-2 gap-y-8 sm:gap-y-10 lg:grid-cols-4 lg:gap-y-0">
             <article
-              v-for="item in features"
+              v-for="(item, i) in features"
               :key="item.title"
+              v-reveal:zoom="(i % 4) * 90"
               class="px-2 text-center min-[425px]:px-4 sm:px-5 lg:border-l lg:border-slate-200 lg:first:border-l-0 dark:lg:border-slate-800"
             >
               <div
@@ -306,7 +307,7 @@ const features = [
         </section>
 
         <!-- ============ CTA BANNER ============ -->
-        <section class="relative overflow-hidden rounded-2xl bg-[#0B1B3A] shadow-lg dark:bg-[#0b1f4d] dark:shadow-black/40">
+        <section v-reveal:zoom class="relative overflow-hidden rounded-2xl bg-[#0B1B3A] shadow-lg dark:bg-[#0b1f4d] dark:shadow-black/40">
           <img
             v-if="!failed.player"
             :src="playerImage"
