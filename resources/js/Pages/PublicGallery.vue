@@ -125,10 +125,8 @@ const te = (e) => {
 .pg-kicker { font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: rgb(140 24 40); }
 @media (min-width: 640px) { .pg-kicker { font-size: .75rem; } }
 :root.dark .pg-kicker { color: rgb(232 149 157); }
-.pg-title { margin-top: .3rem; max-width: 100%; font-size: clamp(1.05rem, 5.4vw, 2rem); font-weight: 900; text-transform: uppercase; line-height: 1.12; letter-spacing: 0; overflow-wrap: break-word; }
-@media (min-width: 640px) { .pg-title { margin-top: .5rem; font-size: 2.5rem; } }
-@media (min-width: 1024px) { .pg-title { font-size: 3rem; } }
-@media (min-width: 1280px) { .pg-title { font-size: 3.4rem; } }
+.pg-title { margin-top: .3rem; max-width: 100%; font-size: clamp(.8rem, calc((100vw - 2rem) / 22), 2.4rem); font-weight: 900; text-transform: uppercase; line-height: 1.15; letter-spacing: 0; overflow-wrap: break-word; }
+@media (min-width: 640px) { .pg-title { margin-top: .5rem; } }
 .pg-title span { color: rgb(159 29 45); }
 :root.dark .pg-title span { color: rgb(232 149 157); }
 .pg-empty { margin-top: 2rem; opacity: .6; }
