@@ -1525,10 +1525,10 @@ const submitBooking = () => {
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
               </span>
               <p class="min-w-0 text-[13px] leading-relaxed text-white/90 sm:text-sm">
-                <strong class="font-extrabold text-white">Want 12 AM – 1 AM or 1 AM – 2 AM?</strong>
-                Late-night slots belong to the <strong class="font-bold text-[#E8959D]">next day's date</strong>.
-                For example, to play 12 AM – 1 AM after your evening visit on {{ displayLabel || today }}, select
-                <strong class="font-bold text-white">{{ nextDateLabel }}</strong>.
+                <strong class="font-extrabold text-white">রাত ১২টা – ১টা বা রাত ১টা – ২টার স্লট বুক করতে চান?</strong>
+                মাঝরাতের স্লটগুলো <strong class="font-bold text-[#E8959D]">পরের দিনের তারিখে</strong> থাকে।
+                যেমন, {{ displayLabel || today }} তারিখে সন্ধ্যায় খেলার পর রাত ১২টা – ১টায় খেলতে চাইলে
+                <strong class="font-bold text-white">{{ nextDateLabel }}</strong> তারিখটি সিলেক্ট করুন।
               </p>
             </div>
             <button
