@@ -1145,8 +1145,8 @@ const submitBooking = () => {
           <path pathLength="1" d="M1160 220 H1010 a130 130 0 0 0 0 260 H1160" />
         </svg>
 
-        <div class="mx-auto grid w-full items-center gap-8 px-4 pb-14 pt-10 min-[425px]:gap-10 min-[425px]:pb-16 min-[425px]:pt-12 sm:gap-12 sm:px-6 lg:px-[50px] sm:pb-24 sm:pt-20 md:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:pb-28 lg:pt-24 xl:pb-32 xl:pt-28">
-          <div>
+        <div class="mx-auto grid w-full max-w-[1600px] items-center gap-8 px-4 pb-14 pt-10 min-[425px]:gap-10 min-[425px]:pb-16 min-[425px]:pt-12 sm:gap-12 sm:px-6 lg:px-[50px] sm:pb-24 sm:pt-20 md:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:pb-28 lg:pt-24 xl:pb-32 xl:pt-28">
+          <div class="min-w-0">
             <div class="cf-rise cf-d1 inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1.5 text-[11px] font-semibold min-[425px]:px-3.5 min-[425px]:text-xs sm:text-[13px]">
               <span class="relative flex h-2 w-2">
                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#9F1D2D] opacity-80"></span>
@@ -1155,7 +1155,7 @@ const submitBooking = () => {
               Indoor Football Facility
             </div>
 
-            <h1 class="cf-rise cf-d2 cf-display mt-5 text-[2.25rem] font-black uppercase min-[375px]:text-[2.5rem] min-[425px]:mt-6 min-[425px]:text-[2.9rem] sm:mt-7 sm:text-6xl xl:text-7xl">
+            <h1 class="cf-rise cf-d2 cf-display mt-5 text-[2.25rem] font-black uppercase min-[375px]:text-[2.5rem] min-[425px]:mt-6 min-[425px]:text-[2.9rem] sm:mt-7 sm:text-6xl xl:text-7xl 2xl:text-8xl">
               Book Your<br />
               <span class="cf-or-hero cf-shimmer">Game Time</span>
             </h1>
@@ -1212,7 +1212,7 @@ const submitBooking = () => {
             </div>
           </div>
 
-          <div class="cf-rise cf-delay relative mx-auto w-full max-w-xl lg:max-w-none">
+          <div class="cf-rise cf-delay relative mx-auto w-full min-w-0 max-w-xl md:max-w-2xl lg:max-w-none">
             <div class="cf-panel relative rounded-md p-4 min-[425px]:p-5 sm:p-7 md:p-8">
               <div>
                 <h2 class="cf-display cf-t text-xl font-extrabold min-[375px]:text-2xl sm:text-3xl">Find & Book a Field</h2>
