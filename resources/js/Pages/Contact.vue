@@ -224,7 +224,7 @@ const linkFor = (item, text) => {
         <div class="ct-hero-tint absolute inset-0 -z-20"></div>
         <div class="ct-hero-dots pointer-events-none absolute inset-0 -z-10"></div>
 
-        <div class="mx-auto grid w-full items-center gap-8 px-4 py-14 min-[425px]:px-5 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:px-[50px] lg:py-24">
+        <div class="mx-auto grid w-full grid-cols-1 items-center gap-8 px-4 py-14 min-[425px]:px-5 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:px-[50px] lg:py-24">
           <!-- left: heading + CTA -->
           <div class="min-w-0">
             <p class="ct-rise inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#E8959D] sm:text-xs">
@@ -261,7 +261,7 @@ const linkFor = (item, text) => {
           </div>
 
           <!-- right: quick contact card -->
-          <div v-if="quickRows.length" class="ct-rise ct-d2 ct-glass rounded-2xl p-5 sm:p-6">
+          <div v-if="quickRows.length" class="ct-rise ct-d2 ct-glass min-w-0 rounded-2xl p-5 sm:p-6">
             <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/60">Quick contact</p>
             <ul class="mt-4 divide-y divide-white/10">
               <li v-for="r in quickRows" :key="r.title" class="py-3.5 first:pt-0 last:pb-0">
@@ -294,15 +294,15 @@ const linkFor = (item, text) => {
           <h2 class="ct-display mt-2 text-3xl font-black uppercase sm:text-5xl">Contact details</h2>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2 sm:gap-5">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           <div
             v-for="(item, i) in contacts"
             :key="item.title"
             v-reveal:zoom="(i % 2) * 100"
-            class="ct-card group relative rounded-md p-5 sm:p-7"
+            class="ct-card group relative min-w-0 rounded-md p-4 min-[375px]:p-5 sm:p-7"
           >
-            <div class="flex items-start gap-4">
-              <div class="ct-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-md sm:h-14 sm:w-14">
+            <div class="flex items-start gap-3 min-[375px]:gap-4">
+              <div class="ct-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-md min-[375px]:h-12 min-[375px]:w-12 sm:h-14 sm:w-14">
                 <svg class="h-6 w-6 sm:h-7 sm:w-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                   <path v-for="d in item.paths" :key="d" stroke-linecap="round" stroke-linejoin="round" :d="d" />
                 </svg>
@@ -312,13 +312,13 @@ const linkFor = (item, text) => {
                 <h3 class="ct-or-text text-[11px] font-bold uppercase tracking-[0.2em]">{{ item.title }}</h3>
 
                 <template v-if="item.value">
-                  <a v-if="linkFor(item, item.value)" :href="linkFor(item, item.value)" class="ct-link mt-1.5 block break-words text-lg font-bold sm:text-xl">{{ item.value }}</a>
-                  <p v-else class="mt-1.5 break-words text-lg font-bold sm:text-xl">{{ item.value }}</p>
+                  <a v-if="linkFor(item, item.value)" :href="linkFor(item, item.value)" class="ct-link mt-1.5 block text-base font-bold [overflow-wrap:anywhere] min-[425px]:text-lg sm:text-xl">{{ item.value }}</a>
+                  <p v-else class="mt-1.5 text-base font-bold [overflow-wrap:anywhere] min-[425px]:text-lg sm:text-xl">{{ item.value }}</p>
                 </template>
 
                 <template v-for="(line, li) in item.lines" :key="li">
-                  <a v-if="linkFor(item, line)" :href="linkFor(item, line)" class="ct-link block break-words text-lg font-bold sm:text-xl" :class="li === 0 && !item.value ? 'mt-1.5' : 'mt-0.5'">{{ line }}</a>
-                  <p v-else class="break-words text-base font-bold sm:text-lg" :class="li === 0 && !item.value ? 'mt-1.5' : 'mt-0.5'">{{ line }}</p>
+                  <a v-if="linkFor(item, line)" :href="linkFor(item, line)" class="ct-link block text-base font-bold [overflow-wrap:anywhere] min-[425px]:text-lg sm:text-xl" :class="li === 0 && !item.value ? 'mt-1.5' : 'mt-0.5'">{{ line }}</a>
+                  <p v-else class="text-sm font-bold [overflow-wrap:anywhere] min-[375px]:text-base sm:text-lg" :class="li === 0 && !item.value ? 'mt-1.5' : 'mt-0.5'">{{ line }}</p>
                 </template>
 
                 <p v-if="item.note" class="ct-muted mt-2 text-xs">{{ item.note }}</p>
