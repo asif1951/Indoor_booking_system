@@ -152,6 +152,7 @@ class ShopController extends Controller
     public function purchase(Request $request)
     {
         $data = $request->validate([
+            'add_expense'  => ['boolean'],
             'items'        => ['required', 'array', 'min:1', 'max:50'],
             'items.*.id'   => ['required', 'integer', 'distinct', 'exists:products,id'],
             'items.*.qty'  => ['required', 'integer', 'min:1', 'max:100000'],
@@ -163,17 +164,22 @@ class ShopController extends Controller
             'items.*.cost.required' => 'Please enter the total cost.',
         ]);
 
-        DB::transaction(function () use ($data) {
+        // tick tule dile shudhu stock barbe (khoroch Expenses page theke nije likhbe)
+        $addExpense = $request->boolean('add_expense', true);
+
+        DB::transaction(function () use ($data, $addExpense) {
             foreach (collect($data['items'])->sortBy('id') as $line) {
                 $p = Product::whereKey($line['id'])->lockForUpdate()->firstOrFail();
                 $cost = (float) $line['cost'];
                 $p->update(['stock' => (int) $p->stock + $line['qty']]
                     + ($cost > 0 ? ['cost_price' => round($cost / $line['qty'], 2)] : [])); // shesh kena dam
-                $this->stockExpense($p, (int) $line['qty'], $cost);
+                if ($addExpense) {
+                    $this->stockExpense($p, (int) $line['qty'], $cost);
+                }
             }
         });
 
-        return back()->with('success', 'Purchase saved. Stock updated.');
+        return back()->with('success', $addExpense ? 'Purchase saved. Stock and Expenses updated.' : 'Stock updated. Not added to Expenses.');
     }
 
     private function stockExpense(Product $p, int $qty, float $amount): void

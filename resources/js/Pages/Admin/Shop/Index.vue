@@ -64,7 +64,7 @@ const sell = () => {
 const modal = ref(null) // 'product' | 'purchase'
 const current = ref(null)
 const form = useForm({ name: '', cost_price: '', price: '', stock: '', is_active: true })
-const buy = useForm({ items: [] })
+const buy = useForm({ items: [], add_expense: true })
 
 const openProduct = (p = null) => {
   current.value = p
@@ -81,6 +81,7 @@ let rowKey = 0
 const newRow = (id = '') => ({ key: ++rowKey, id, qty: '', cost: '', typed: false })
 const openPurchase = (p = null) => {
   buy.items = [newRow(p?.id ?? '')]
+  buy.add_expense = true
   buy.clearErrors()
   modal.value = 'purchase'
 }
@@ -108,7 +109,7 @@ const saveProduct = () => {
 }
 const savePurchase = () =>
   buy
-    .transform((d) => ({ items: d.items.map((r) => ({ id: r.id, qty: r.qty, cost: r.cost })) }))
+    .transform((d) => ({ add_expense: d.add_expense, items: d.items.map((r) => ({ id: r.id, qty: r.qty, cost: r.cost })) }))
     .post(route('admin.shop.purchase'), { preserveScroll: true, onSuccess: close, onError })
 const removeProduct = (p) => {
   if (confirm(`Delete ${p.name}?`)) router.delete(route('admin.shop.products.destroy', p.id), { preserveScroll: true, onError })
@@ -190,7 +191,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
       </section>
 
       <section v-if="purchases.length" :class="card">
-        <h2 class="mb-2 text-sm font-bold text-slate-800 dark:text-white">Recent purchases</h2>
+        <h2 class="mb-2 text-sm font-bold text-slate-800 dark:text-white">Recent purchases (saved to Expenses)</h2>
         <ul class="divide-y divide-slate-100 dark:divide-slate-700">
           <li v-for="b in purchases" :key="b.id" class="flex items-center justify-between gap-3 py-2 text-sm">
             <span class="min-w-0 truncate text-slate-700 dark:text-slate-200">{{ b.title }} <span class="text-[11px] text-slate-500">· {{ b.date }}</span></span>
@@ -303,7 +304,14 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
             </div>
           </div>
           <button type="button" @click="buy.items.push(newRow())" class="text-sm font-bold text-blue-600">+ Another product</button>
-          <p class="text-sm font-extrabold text-slate-800 dark:text-white">Total {{ money(buyTotal) }} <span class="text-xs font-semibold text-slate-500">· saved to Expenses</span></p>
+          <p class="text-sm font-extrabold text-slate-800 dark:text-white">Total {{ money(buyTotal) }}</p>
+          <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200 p-3 text-sm font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200">
+            <input v-model="buy.add_expense" type="checkbox" class="mt-0.5 rounded border-slate-300 text-blue-600" />
+            <span>
+              Save to Expenses
+              <span class="block text-xs font-medium text-slate-500">Untick if you add this cost from the Expenses page yourself.</span>
+            </span>
+          </label>
           <p v-if="Object.keys(buy.errors).length" class="text-xs text-red-500">{{ Object.values(buy.errors)[0] }}</p>
         </template>
 
