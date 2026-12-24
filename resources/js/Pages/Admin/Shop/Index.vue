@@ -1,12 +1,14 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import SearchSelect from '@/Components/SearchSelect.vue'
 import { notify } from '@/toast'
 
 const props = defineProps({
   products: { type: Array, default: () => [] },
   sales: { type: Object, required: true },
+  purchases: { type: Array, default: () => [] },
   today: { type: Number, default: 0 },
   month: { type: Number, default: 0 },
 })
@@ -59,10 +61,10 @@ const sell = () => {
 }
 
 // ---------- product add / edit / stock ----------
-const modal = ref(null) // 'product' | 'stock'
+const modal = ref(null) // 'product' | 'purchase'
 const current = ref(null)
-const form = useForm({ name: '', cost_price: '', price: '', stock: '', is_active: true, add_expense: true })
-const stockForm = useForm({ qty: '', cost: '' })
+const form = useForm({ name: '', cost_price: '', price: '', stock: '', is_active: true })
+const buy = useForm({ items: [] })
 
 const openProduct = (p = null) => {
   current.value = p
@@ -74,33 +76,40 @@ const openProduct = (p = null) => {
   form.is_active = p?.is_active ?? true
   modal.value = 'product'
 }
-const openStock = (p) => {
-  current.value = p
-  stockForm.reset()
-  stockForm.clearErrors()
-  stockCostTyped.value = false
-  modal.value = 'stock'
+// ---------- purchase (maal kena) ----------
+let rowKey = 0
+const newRow = (id = '') => ({ key: ++rowKey, id, qty: '', cost: '', typed: false })
+const openPurchase = (p = null) => {
+  buy.items = [newRow(p?.id ?? '')]
+  buy.clearErrors()
+  modal.value = 'purchase'
 }
+const productOptions = computed(() =>
+  props.products.map((p) => ({ value: p.id, label: p.name + (p.stock === null ? '' : ` (${p.stock} in stock)`) }))
+)
+// kena dam jana thakle mot dam nije boshe (hate likhle ar bodlay na)
+const fillCost = (row) => {
+  const unit = Number(props.products.find((p) => p.id === row.id)?.cost_price || 0)
+  if (!row.typed) row.cost = unit && row.qty ? Math.round(row.qty * unit * 100) / 100 : ''
+}
+const buyTotal = computed(() => buy.items.reduce((s, r) => s + Number(r.cost || 0), 0))
 const close = () => { modal.value = null }
 
-// kena dam jana thakle total cost nije boshe (hate likhle ar bodlay na)
-const stockCostTyped = ref(false)
-watch(() => stockForm.qty, (qty) => {
-  const unit = Number(current.value?.cost_price || 0)
-  if (!stockCostTyped.value && unit) stockForm.cost = qty ? Math.round(qty * unit * 100) / 100 : ''
-})
 const profit = computed(() =>
   form.price !== '' && form.cost_price !== '' ? Math.round((form.price - form.cost_price) * 100) / 100 : null
 )
 
 const saveProduct = () => {
   const opts = { preserveScroll: true, onSuccess: close }
+  // notun product e stock pathai na (Purchase diye barbe)
+  form.transform((d) => (current.value ? d : { name: d.name, cost_price: d.cost_price, price: d.price, is_active: d.is_active }))
   if (current.value) form.put(route('admin.shop.products.update', current.value.id), opts)
   else form.post(route('admin.shop.products.store'), opts)
 }
-const saveStock = () =>
-  stockForm.post(route('admin.shop.restock', current.value.id), { preserveScroll: true, onSuccess: close })
-
+const savePurchase = () =>
+  buy
+    .transform((d) => ({ items: d.items.map((r) => ({ id: r.id, qty: r.qty, cost: r.cost })) }))
+    .post(route('admin.shop.purchase'), { preserveScroll: true, onSuccess: close, onError })
 const removeProduct = (p) => {
   if (confirm(`Delete ${p.name}?`)) router.delete(route('admin.shop.products.destroy', p.id), { preserveScroll: true, onError })
 }
@@ -125,7 +134,10 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
           <h1 class="text-xl font-bold text-slate-800 sm:text-2xl dark:text-white">Shop</h1>
           <p class="mt-1 text-xs text-slate-500 sm:text-sm dark:text-slate-400">Water, cold drinks and other items. Tap a product to sell it.</p>
         </div>
-        <button v-if="isAdmin" type="button" @click="openProduct()" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700">+ Add product</button>
+        <div class="flex gap-2">
+          <button v-if="products.length" type="button" @click="openPurchase()" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">+ Purchase</button>
+          <button v-if="isAdmin" type="button" @click="openProduct()" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700">+ Add product</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -155,7 +167,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
                 {{ p.stock === null ? 'No stock count' : p.stock === 0 ? 'Out of stock' : p.stock + ' in stock' }}
               </span>
             </button>
-            <button type="button" @click="openStock(p)" class="w-full border-t border-slate-200 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">+ Add stock</button>
+            <button type="button" @click="openPurchase(p)" class="w-full border-t border-slate-200 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">+ Purchase</button>
           </div>
         </div>
       </section>
@@ -173,6 +185,16 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
               <button type="button" @click="openProduct(p)" class="text-blue-600">Edit</button>
               <button type="button" @click="removeProduct(p)" class="text-rose-600">Delete</button>
             </span>
+          </li>
+        </ul>
+      </section>
+
+      <section v-if="purchases.length" :class="card">
+        <h2 class="mb-2 text-sm font-bold text-slate-800 dark:text-white">Recent purchases</h2>
+        <ul class="divide-y divide-slate-100 dark:divide-slate-700">
+          <li v-for="b in purchases" :key="b.id" class="flex items-center justify-between gap-3 py-2 text-sm">
+            <span class="min-w-0 truncate text-slate-700 dark:text-slate-200">{{ b.title }} <span class="text-[11px] text-slate-500">· {{ b.date }}</span></span>
+            <span class="shrink-0 font-bold text-rose-600">{{ money(b.amount) }}</span>
           </li>
         </ul>
       </section>
@@ -229,7 +251,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
 
     <!-- add / edit / stock -->
     <div v-if="modal" class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 sm:items-center sm:p-4" @click.self="close">
-      <form class="max-h-[92dvh] w-full space-y-3 overflow-y-auto rounded-t-3xl bg-white p-5 sm:max-w-md sm:rounded-2xl dark:bg-slate-800" @submit.prevent="modal === 'product' ? saveProduct() : saveStock()">
+      <form class="max-h-[92dvh] w-full space-y-3 overflow-y-auto rounded-t-3xl bg-white p-5 sm:max-w-md sm:rounded-2xl dark:bg-slate-800" @submit.prevent="modal === 'product' ? saveProduct() : savePurchase()">
         <template v-if="modal === 'product'">
           <h2 class="font-bold text-slate-800 dark:text-white">{{ current ? 'Edit product' : 'Add product' }}</h2>
           <div>
@@ -250,37 +272,44 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
               {{ profit < 0 ? 'Loss' : 'Profit' }} {{ money(Math.abs(profit)) }} per piece
             </p>
           </div>
-          <div>
-            <label :class="label">Stock (leave empty to skip counting)</label>
+          <div v-if="current">
+            <label :class="label">Stock (only to correct a mistake; empty = no stock count)</label>
             <input v-model="form.stock" type="number" min="0" step="1" :class="input" />
             <p v-if="form.errors.stock" class="mt-1 text-xs text-red-500">{{ form.errors.stock }}</p>
           </div>
-          <label v-if="!current && form.stock > 0" class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
-            <input v-model="form.add_expense" type="checkbox" class="rounded border-slate-300 text-blue-600" />
-            Add purchase cost {{ money(form.stock * form.cost_price) }} to Expenses
-          </label>
+          <p v-else class="text-xs text-slate-500 dark:text-slate-400">Stock starts at 0. Use “+ Purchase” when goods arrive.</p>
           <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
             <input v-model="form.is_active" type="checkbox" class="rounded border-slate-300 text-blue-600" /> Active (show for sale)
           </label>
         </template>
 
         <template v-else>
-          <h2 class="font-bold text-slate-800 dark:text-white">Add stock · {{ current.name }}</h2>
-          <div>
-            <label :class="label">Quantity bought</label>
-            <input v-model="stockForm.qty" type="number" required min="1" step="1" :class="input" />
-            <p v-if="stockForm.errors.qty" class="mt-1 text-xs text-red-500">{{ stockForm.errors.qty }}</p>
+          <h2 class="font-bold text-slate-800 dark:text-white">Purchase stock</h2>
+          <div v-for="(row, i) in buy.items" :key="row.key" class="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-slate-600">
+            <div class="flex items-center justify-between">
+              <label :class="label">Product</label>
+              <button v-if="buy.items.length > 1" type="button" @click="buy.items.splice(i, 1)" class="text-xs font-bold text-rose-600">Remove</button>
+            </div>
+            <SearchSelect v-model="row.id" :options="productOptions" :class="input" aria-label="Product" @update:model-value="fillCost(row)" />
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label :class="label">Quantity</label>
+                <input v-model="row.qty" @input="fillCost(row)" type="number" required min="1" step="1" :class="input" />
+              </div>
+              <div>
+                <label :class="label">Total cost (৳)</label>
+                <input v-model="row.cost" @input="row.typed = true" type="number" required min="0" step="any" :class="input" />
+              </div>
+            </div>
           </div>
-          <div>
-            <label :class="label">Total cost (৳, optional — saved to Expenses)</label>
-            <input v-model="stockForm.cost" @input="stockCostTyped = true" type="number" min="0" step="any" :class="input" />
-            <p v-if="stockForm.errors.cost" class="mt-1 text-xs text-red-500">{{ stockForm.errors.cost }}</p>
-          </div>
+          <button type="button" @click="buy.items.push(newRow())" class="text-sm font-bold text-blue-600">+ Another product</button>
+          <p class="text-sm font-extrabold text-slate-800 dark:text-white">Total {{ money(buyTotal) }} <span class="text-xs font-semibold text-slate-500">· saved to Expenses</span></p>
+          <p v-if="Object.keys(buy.errors).length" class="text-xs text-red-500">{{ Object.values(buy.errors)[0] }}</p>
         </template>
 
         <div class="flex gap-2 pt-1">
           <button type="button" @click="close" class="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-bold text-slate-600 dark:border-slate-600 dark:text-slate-300">Cancel</button>
-          <button type="submit" :disabled="form.processing || stockForm.processing" class="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white disabled:opacity-50">Save</button>
+          <button type="submit" :disabled="form.processing || buy.processing" class="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white disabled:opacity-50">Save</button>
         </div>
       </form>
     </div>

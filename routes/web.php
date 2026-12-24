@@ -208,7 +208,7 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
             Route::post('/products', 'store')->name('products.store');
             Route::put('/products/{product}', 'update')->name('products.update');
             Route::delete('/products/{product}', 'destroy')->name('products.destroy');
-            Route::post('/products/{product}/restock', 'restock')->name('restock');
+            Route::post('/purchase', 'purchase')->name('purchase');
         });
 
         // Due (baki taka — confirmed booking)

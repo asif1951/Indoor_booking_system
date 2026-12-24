@@ -43,6 +43,13 @@ class ShopController extends Controller
                 'method' => $s->payment_method,
                 'by'     => $s->sold_by,
             ]),
+            'purchases' => Expense::whereHas('category', fn ($q) => $q->where('name', self::EXPENSE_CATEGORY))
+                ->latest('id')->limit(10)->get()->map(fn (Expense $e) => [
+                    'id'     => $e->id,
+                    'date'   => $e->expense_date->format('d M Y'),
+                    'title'  => $e->title,
+                    'amount' => (float) $e->amount,
+                ]),
             'today' => $sum($today),
             'month' => $sum($month),
         ]);
@@ -121,16 +128,8 @@ class ShopController extends Controller
 
     public function store(Request $request)
     {
-        $data = $this->validated($request);
-        $request->validate(['add_expense' => ['boolean']]);
-
-        DB::transaction(function () use ($data, $request) {
-            $p = Product::create($data);
-            // shurur stock er kena dam Expense e (tick thakle)
-            if ($request->boolean('add_expense') && $p->stock > 0) {
-                $this->stockExpense($p, $p->stock, round($p->stock * $p->cost_price, 2));
-            }
-        });
+        // stock 0 theke shuru, maal ashle Purchase diye barbe
+        Product::create(['stock' => 0] + $this->validated($request));
 
         return back()->with('success', 'Product added.');
     }
@@ -149,26 +148,32 @@ class ShopController extends Controller
         return back()->with('success', 'Product deleted.');
     }
 
-    /** Notun maal ashle: stock jog, ar kena dam dile Expense e jay */
-    public function restock(Request $request, Product $product)
+    /** Maal kena: product bachai kore quantity + mot dam. Stock barbe, khoroch Expense e jabe */
+    public function purchase(Request $request)
     {
         $data = $request->validate([
-            'qty'  => ['required', 'integer', 'min:1', 'max:100000'],
-            'cost' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'items'        => ['required', 'array', 'min:1', 'max:50'],
+            'items.*.id'   => ['required', 'integer', 'distinct', 'exists:products,id'],
+            'items.*.qty'  => ['required', 'integer', 'min:1', 'max:100000'],
+            'items.*.cost' => ['required', 'numeric', 'min:0', 'max:9999999'],
+        ], [
+            'items.*.id.required'   => 'Please choose a product.',
+            'items.*.id.distinct'   => 'The same product is listed twice.',
+            'items.*.qty.required'  => 'Please enter the quantity.',
+            'items.*.cost.required' => 'Please enter the total cost.',
         ]);
 
-        DB::transaction(function () use ($data, $product) {
-            $p = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
-            $cost = (float) ($data['cost'] ?? 0);
-            $p->update(['stock' => (int) $p->stock + $data['qty']]
-                + ($cost > 0 ? ['cost_price' => round($cost / $data['qty'], 2)] : [])); // shesh kena dam
-
-            if ($cost > 0) {
-                $this->stockExpense($p, $data['qty'], $cost);
+        DB::transaction(function () use ($data) {
+            foreach (collect($data['items'])->sortBy('id') as $line) {
+                $p = Product::whereKey($line['id'])->lockForUpdate()->firstOrFail();
+                $cost = (float) $line['cost'];
+                $p->update(['stock' => (int) $p->stock + $line['qty']]
+                    + ($cost > 0 ? ['cost_price' => round($cost / $line['qty'], 2)] : [])); // shesh kena dam
+                $this->stockExpense($p, (int) $line['qty'], $cost);
             }
         });
 
-        return back()->with('success', 'Stock added.');
+        return back()->with('success', 'Purchase saved. Stock updated.');
     }
 
     private function stockExpense(Product $p, int $qty, float $amount): void
@@ -197,7 +202,11 @@ class ShopController extends Controller
             'stock'     => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'is_active' => ['required', 'boolean'],
         ]);
-        $data['stock'] = $data['stock'] ?? null;
+        if ($request->has('stock')) {
+            $data['stock'] = $data['stock'] ?? null; // khali = stock hishab bondho
+        } else {
+            unset($data['stock']);
+        }
 
         return $data;
     }
