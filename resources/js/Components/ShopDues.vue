@@ -24,7 +24,7 @@ const submit = () => pay.post(route('admin.shop.collect'), { preserveScroll: tru
   <section v-if="dues.length" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-slate-900 dark:ring-slate-700">
     <div class="flex items-center justify-between gap-3">
       <h2 class="text-base font-extrabold text-stone-900 dark:text-white">🥤 Shop dues</h2>
-      <span class="text-base font-extrabold text-rose-600">{{ money(total) }}</span>
+      <span class="text-base font-extrabold text-rose-600 dark:text-rose-400">{{ money(total) }}</span>
     </div>
     <ul class="mt-2 divide-y divide-stone-100 dark:divide-slate-800">
       <li v-for="d in dues" :key="d.phone" class="flex flex-wrap items-center justify-between gap-2 py-3">
@@ -33,7 +33,7 @@ const submit = () => pay.post(route('admin.shop.collect'), { preserveScroll: tru
           <p class="break-words text-xs text-stone-500 dark:text-slate-400">{{ d.items }} · {{ d.date }}</p>
         </div>
         <div class="flex items-center gap-3">
-          <span class="text-sm font-extrabold text-rose-600">{{ money(d.due) }}</span>
+          <span class="text-sm font-extrabold text-rose-600 dark:text-rose-400">{{ money(d.due) }}</span>
           <button type="button" @click="open(d)" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700">Collect</button>
         </div>
       </li>

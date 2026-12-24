@@ -157,7 +157,8 @@ const removeSale = (s) => {
 
 const card = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800'
 const input = 'w-full rounded-xl border-slate-200 bg-slate-50 px-3 py-2.5 text-base text-slate-800 focus:border-blue-500 focus:ring-blue-500 sm:text-sm dark:border-slate-600 dark:bg-slate-900 dark:text-white'
-const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400'
+const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-300'
+const field = 'h-11 w-full min-w-0 rounded-xl border-slate-200 bg-white px-3 text-base text-slate-800 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white'
 </script>
 
 <template>
@@ -187,61 +188,82 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
       <template v-if="tab === 'sell' || tab === 'sales'">
         <div class="grid grid-cols-3 gap-2 sm:gap-3">
           <div :class="card">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Today</p>
-            <p class="break-words text-lg font-extrabold text-emerald-600 sm:text-2xl">{{ money(today) }}</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Today</p>
+            <p class="break-words text-lg font-extrabold text-emerald-600 dark:text-emerald-400 sm:text-2xl">{{ money(today) }}</p>
           </div>
           <div :class="card">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">This month</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">This month</p>
             <p class="break-words text-lg font-extrabold text-slate-800 sm:text-2xl dark:text-white">{{ money(month) }}</p>
           </div>
           <Link :href="route('admin.dues.index')" :class="card">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Due</p>
-            <p class="break-words text-lg font-extrabold text-rose-600 sm:text-2xl">{{ money(due) }}</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Due</p>
+            <p class="break-words text-lg font-extrabold text-rose-600 dark:text-rose-400 sm:text-2xl">{{ money(due) }}</p>
           </Link>
         </div>
 
         <div v-if="profit" :class="card">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Profit (sale price − purchase price)</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Profit (sale price − purchase price)</p>
           <div class="mt-2 grid grid-cols-3 gap-2">
             <div v-for="x in [['Today', profit.today], ['This month', profit.month], ['Total', profit.total]]" :key="x[0]">
-              <p class="text-[11px] font-semibold text-slate-500">{{ x[0] }}</p>
-              <p class="break-words text-lg font-extrabold sm:text-2xl" :class="x[1] < 0 ? 'text-rose-600' : 'text-emerald-600'">{{ money(x[1]) }}</p>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-300">{{ x[0] }}</p>
+              <p class="break-words text-lg font-extrabold sm:text-2xl" :class="x[1] < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'">{{ money(x[1]) }}</p>
             </div>
           </div>
         </div>
       </template>
 
       <section :class="card">
-        <!-- filters -->
-        <div class="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end">
-          <input v-model="f.search" @input="typed" type="search" aria-label="Search"
-            :placeholder="tab === 'sales' ? 'Search item, name, mobile…' : 'Search product…'"
-            :class="[input, 'col-span-2 sm:w-64']" />
-          <select v-if="tab === 'products'" v-model="f.status" @change="apply" aria-label="Status" :class="[input, 'col-span-2 sm:w-44']">
-            <option value="">All products</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="low">Low stock (5 or less)</option>
-          </select>
-          <select v-if="tab === 'sales'" v-model="f.method" @change="apply" aria-label="Payment" :class="[input, 'col-span-2 sm:w-36']">
-            <option value="">All payments</option>
-            <option value="cash">Cash</option>
-            <option value="bkash">bKash</option>
-            <option value="nagad">Nagad</option>
-            <option value="due">Due</option>
-          </select>
-          <template v-if="tab === 'sales' || tab === 'purchases'">
-            <label class="min-w-0 text-[11px] font-semibold text-slate-500">From<input v-model="f.from" @change="apply" type="date" :class="input" /></label>
-            <label class="min-w-0 text-[11px] font-semibold text-slate-500">To<input v-model="f.to" @change="apply" type="date" :class="input" /></label>
-          </template>
-          <button v-if="filtered" type="button" @click="reset" class="col-span-2 rounded-lg px-3 py-2 text-xs font-bold text-rose-600 sm:col-span-1">✕ Clear</button>
+        <!-- filters: phone e 2 column, tablet / desktop e ek shari -->
+        <div class="mb-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-900/40">
+          <div class="grid grid-cols-2 gap-2.5 md:grid-cols-12">
+            <div class="col-span-2 min-w-0" :class="{ sell: 'md:col-span-12 lg:col-span-6', products: 'md:col-span-8 lg:col-span-9', purchases: 'md:col-span-6', sales: 'md:col-span-12 xl:col-span-5' }[tab]">
+              <label for="shop-search" :class="label">Search</label>
+              <div class="relative">
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.3-4.3M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" /></svg>
+                <input id="shop-search" v-model="f.search" @input="typed" type="search" enterkeyhint="search"
+                  :placeholder="tab === 'sales' ? 'Item, name or mobile' : 'Product name'" :class="[field, 'pl-9']" />
+              </div>
+            </div>
+            <label v-if="tab === 'products'" class="col-span-2 min-w-0 md:col-span-4 lg:col-span-3">
+              <span :class="label">Status</span>
+              <select v-model="f.status" @change="apply" :class="field">
+                <option value="">All products</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="low">Low stock (5 or less)</option>
+              </select>
+            </label>
+            <label v-if="tab === 'sales'" class="col-span-2 min-w-0 md:col-span-4 xl:col-span-3">
+              <span :class="label">Payment</span>
+              <select v-model="f.method" @change="apply" :class="field">
+                <option value="">All payments</option>
+                <option value="cash">Cash</option>
+                <option value="bkash">bKash</option>
+                <option value="nagad">Nagad</option>
+                <option value="due">Due</option>
+              </select>
+            </label>
+            <template v-if="tab === 'sales' || tab === 'purchases'">
+              <label class="col-span-2 min-w-0 min-[400px]:col-span-1" :class="tab === 'sales' ? 'md:col-span-4 xl:col-span-2' : 'md:col-span-3'">
+                <span :class="label">From</span>
+                <input v-model="f.from" @change="apply" type="date" :max="f.to || undefined" :class="[field, 'appearance-none']" />
+              </label>
+              <label class="col-span-2 min-w-0 min-[400px]:col-span-1" :class="tab === 'sales' ? 'md:col-span-4 xl:col-span-2' : 'md:col-span-3'">
+                <span :class="label">To</span>
+                <input v-model="f.to" @change="apply" type="date" :min="f.from || undefined" :class="[field, 'appearance-none']" />
+              </label>
+            </template>
+          </div>
+          <div v-if="filtered" class="mt-2 flex justify-end">
+            <button type="button" @click="reset" class="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:border-rose-500/30 dark:hover:bg-rose-500/10">✕ Clear filter</button>
+          </div>
         </div>
 
         <p v-if="listTotal !== null" class="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">
           {{ list.total }} record(s) · Total {{ money(listTotal) }}
         </p>
 
-        <p v-if="!list.data.length" class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-600">
+        <p v-if="!list.data.length" class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:text-slate-300 dark:border-slate-600">
           {{ filtered ? 'Nothing found.' : tab === 'sell' || tab === 'products' ? 'No products yet. Add water, cold drinks and so on.' : 'Nothing here yet.' }}
         </p>
 
@@ -251,11 +273,11 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
             <button type="button" @click="change(p, 1)" :disabled="p.stock === 0" class="block w-full p-3 text-left active:bg-blue-50 disabled:opacity-50 dark:active:bg-slate-700">
               <span class="block truncate text-sm font-bold text-slate-800 dark:text-white">{{ p.name }}</span>
               <span class="block text-lg font-extrabold text-blue-600 dark:text-blue-400">{{ money(p.price) }}</span>
-              <span class="block text-[11px] font-semibold" :class="p.stock !== null && p.stock <= 5 ? 'text-rose-600' : 'text-slate-500'">
+              <span class="block text-xs font-semibold" :class="p.stock !== null && p.stock <= 5 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-300'">
                 {{ p.stock === null ? 'No stock count' : p.stock === 0 ? 'Out of stock' : p.stock + ' in stock' }}
               </span>
             </button>
-            <button type="button" @click="openPurchase(p)" class="w-full border-t border-slate-200 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">+ Purchase</button>
+            <button type="button" @click="openPurchase(p)" class="w-full border-t border-slate-200 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">+ Purchase</button>
           </div>
         </div>
 
@@ -264,17 +286,17 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
           <li v-for="p in list.data" :key="p.id" class="flex flex-wrap items-center justify-between gap-2 py-2.5">
             <div class="min-w-0">
               <p class="break-words text-sm font-bold text-slate-800 dark:text-white">{{ p.name }}
-                <span v-if="!p.is_active" class="ml-1 text-[11px] text-slate-400">(inactive)</span>
+                <span v-if="!p.is_active" class="ml-1 text-xs text-slate-400 dark:text-slate-300">(inactive)</span>
               </p>
-              <p class="text-[11px] text-slate-500">
+              <p class="text-xs text-slate-500 dark:text-slate-300">
                 Sale {{ money(p.price) }}<span v-if="p.cost_price != null"> · Buy {{ money(p.cost_price) }}</span>
-                · <span :class="p.stock !== null && p.stock <= 5 ? 'font-bold text-rose-600' : ''">{{ p.stock === null ? 'No stock count' : p.stock + ' in stock' }}</span>
+                · <span :class="p.stock !== null && p.stock <= 5 ? 'font-bold text-rose-600 dark:text-rose-400' : ''">{{ p.stock === null ? 'No stock count' : p.stock + ' in stock' }}</span>
               </p>
             </div>
             <span class="flex shrink-0 gap-4 text-xs font-bold">
-              <button type="button" @click="openPurchase(p)" class="text-emerald-600">Purchase</button>
-              <button v-if="isAdmin" type="button" @click="openProduct(p)" class="text-blue-600">Edit</button>
-              <button v-if="isAdmin" type="button" @click="removeProduct(p)" class="text-rose-600">Delete</button>
+              <button type="button" @click="openPurchase(p)" class="text-emerald-600 dark:text-emerald-400">Purchase</button>
+              <button v-if="isAdmin" type="button" @click="openProduct(p)" class="text-blue-600 dark:text-blue-400">Edit</button>
+              <button v-if="isAdmin" type="button" @click="removeProduct(p)" class="text-rose-600 dark:text-rose-400">Delete</button>
             </span>
           </li>
         </ul>
@@ -282,8 +304,8 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
         <!-- purchases -->
         <ul v-else-if="tab === 'purchases'" class="divide-y divide-slate-100 dark:divide-slate-700">
           <li v-for="b in list.data" :key="b.id" class="flex items-center justify-between gap-3 py-2.5 text-sm">
-            <span class="min-w-0 break-words text-slate-700 dark:text-slate-200">{{ b.title }}<span class="block text-[11px] text-slate-500">{{ b.date }}</span></span>
-            <span class="shrink-0 font-bold text-rose-600">{{ money(b.amount) }}</span>
+            <span class="min-w-0 break-words text-slate-700 dark:text-slate-200">{{ b.title }}<span class="block text-xs text-slate-500 dark:text-slate-300">{{ b.date }}</span></span>
+            <span class="shrink-0 font-bold text-rose-600 dark:text-rose-400">{{ money(b.amount) }}</span>
           </li>
         </ul>
 
@@ -292,22 +314,22 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
           <li v-for="s in list.data" :key="s.id" class="flex items-start justify-between gap-3 py-2.5">
             <div class="min-w-0">
               <p class="break-words text-sm font-semibold text-slate-700 dark:text-slate-200">{{ s.items }}</p>
-              <p class="break-words text-[11px] text-slate-500">{{ s.time }} · {{ s.method }}<span v-if="s.customer"> · {{ s.customer }} ({{ s.phone }})</span><span v-if="s.by"> · {{ s.by }}</span></p>
+              <p class="break-words text-xs text-slate-500 dark:text-slate-300">{{ s.time }} · {{ s.method }}<span v-if="s.customer"> · {{ s.customer }} ({{ s.phone }})</span><span v-if="s.by"> · {{ s.by }}</span></p>
             </div>
             <div class="shrink-0 text-right">
               <p class="text-sm font-extrabold text-slate-800 dark:text-white">{{ money(s.total) }}</p>
-              <p v-if="s.discount > 0" class="text-[11px] font-semibold text-amber-600">Discount {{ money(s.discount) }}</p>
-              <p v-if="s.due > 0" class="text-[11px] font-bold text-rose-600">Due {{ money(s.due) }}</p>
-              <button v-if="isAdmin" type="button" @click="removeSale(s)" class="text-[11px] font-bold text-rose-600">Delete</button>
+              <p v-if="s.discount > 0" class="text-xs font-semibold text-amber-600 dark:text-amber-400">Discount {{ money(s.discount) }}</p>
+              <p v-if="s.due > 0" class="text-xs font-bold text-rose-600 dark:text-rose-400">Due {{ money(s.due) }}</p>
+              <button v-if="isAdmin" type="button" @click="removeSale(s)" class="text-xs font-bold text-rose-600 dark:text-rose-400">Delete</button>
             </div>
           </li>
         </ul>
 
         <div v-if="list.last_page > 1" class="mt-4 flex items-center justify-between gap-2 text-xs font-bold">
-          <Link v-if="list.prev_page_url" :href="list.prev_page_url" preserve-state class="rounded-lg border border-slate-200 px-3 py-2 text-blue-600 dark:border-slate-600">← Previous</Link>
+          <Link v-if="list.prev_page_url" :href="list.prev_page_url" preserve-state class="rounded-lg border border-slate-200 px-3 py-2 text-blue-600 dark:text-blue-400 dark:border-slate-600">← Previous</Link>
           <span v-else></span>
-          <span class="text-slate-500">Page {{ list.current_page }} / {{ list.last_page }}</span>
-          <Link v-if="list.next_page_url" :href="list.next_page_url" preserve-state class="rounded-lg border border-slate-200 px-3 py-2 text-blue-600 dark:border-slate-600">Next →</Link>
+          <span class="text-slate-500 dark:text-slate-300">Page {{ list.current_page }} / {{ list.last_page }}</span>
+          <Link v-if="list.next_page_url" :href="list.next_page_url" preserve-state class="rounded-lg border border-slate-200 px-3 py-2 text-blue-600 dark:text-blue-400 dark:border-slate-600">Next →</Link>
           <span v-else></span>
         </div>
       </section>
@@ -317,8 +339,8 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
     <div v-if="tab === 'sell' && lines.length" class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] lg:left-64 dark:border-slate-700 dark:bg-slate-900" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
       <div class="mx-auto max-h-[70dvh] max-w-4xl overflow-y-auto">
         <div class="mb-1 flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Cart</span>
-          <button type="button" @click="clearCart" class="rounded-lg px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">✕ Cancel</button>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">Cart</span>
+          <button type="button" @click="clearCart" class="rounded-lg px-2 py-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10">✕ Cancel</button>
         </div>
         <div class="max-h-28 space-y-1 overflow-y-auto">
           <div v-for="l in lines" :key="l.id" class="flex items-center justify-between gap-2 text-sm">
@@ -332,7 +354,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
           </div>
         </div>
         <div class="mt-2 flex items-center justify-between gap-3 border-t border-slate-200 pt-2 text-sm dark:border-slate-700">
-          <span class="text-slate-500">Subtotal <b class="text-slate-800 dark:text-white">{{ money(subtotal) }}</b></span>
+          <span class="text-slate-500 dark:text-slate-300">Subtotal <b class="text-slate-800 dark:text-white">{{ money(subtotal) }}</b></span>
           <label class="flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-300">Discount ৳
             <input v-model="discount" @focus="$event.target.select()" type="number" min="0" :max="subtotal" step="any" inputmode="decimal" :class="[input, '!w-24 text-right']" />
           </label>
@@ -372,7 +394,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
             <label :class="label">Sale price (৳)</label>
             <input v-model="form.price" type="number" required min="1" step="any" :class="input" />
             <p v-if="form.errors.price" class="mt-1 text-xs text-red-500">{{ form.errors.price }}</p>
-            <p v-if="unitProfit !== null" class="mt-1 text-xs font-semibold" :class="unitProfit < 0 ? 'text-rose-600' : 'text-emerald-600'">
+            <p v-if="unitProfit !== null" class="mt-1 text-xs font-semibold" :class="unitProfit < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'">
               {{ unitProfit < 0 ? 'Loss' : 'Profit' }} {{ money(Math.abs(unitProfit)) }} per piece
             </p>
           </div>
@@ -381,9 +403,9 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
             <input v-model="form.stock" type="number" min="0" step="1" :class="input" />
             <p v-if="form.errors.stock" class="mt-1 text-xs text-red-500">{{ form.errors.stock }}</p>
           </div>
-          <p v-else class="text-xs text-slate-500 dark:text-slate-400">Stock starts at 0. Use “+ Purchase” when goods arrive.</p>
+          <p v-else class="text-xs text-slate-500 dark:text-slate-300">Stock starts at 0. Use “+ Purchase” when goods arrive.</p>
           <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
-            <input v-model="form.is_active" type="checkbox" class="rounded border-slate-300 text-blue-600" /> Active (show for sale)
+            <input v-model="form.is_active" type="checkbox" class="rounded border-slate-300 text-blue-600 dark:text-blue-400" /> Active (show for sale)
           </label>
         </template>
 
@@ -392,7 +414,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
           <div v-for="(row, i) in buy.items" :key="row.key" class="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-slate-600">
             <div class="flex items-center justify-between">
               <label :class="label">Product</label>
-              <button v-if="buy.items.length > 1" type="button" @click="buy.items.splice(i, 1)" class="text-xs font-bold text-rose-600">Remove</button>
+              <button v-if="buy.items.length > 1" type="button" @click="buy.items.splice(i, 1)" class="text-xs font-bold text-rose-600 dark:text-rose-400">Remove</button>
             </div>
             <SearchSelect v-model="row.id" :options="productOptions" :class="input" aria-label="Product" @update:model-value="fillCost(row)" />
             <div class="grid grid-cols-2 gap-2">
@@ -406,13 +428,13 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
               </div>
             </div>
           </div>
-          <button type="button" @click="buy.items.push(newRow())" class="text-sm font-bold text-blue-600">+ Another product</button>
+          <button type="button" @click="buy.items.push(newRow())" class="text-sm font-bold text-blue-600 dark:text-blue-400">+ Another product</button>
           <p class="text-sm font-extrabold text-slate-800 dark:text-white">Total {{ money(buyTotal) }}</p>
           <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200 p-3 text-sm font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200">
-            <input v-model="buy.add_expense" type="checkbox" class="mt-0.5 rounded border-slate-300 text-blue-600" />
+            <input v-model="buy.add_expense" type="checkbox" class="mt-0.5 rounded border-slate-300 text-blue-600 dark:text-blue-400" />
             <span>
               Save to Expenses
-              <span class="block text-xs font-medium text-slate-500">Untick if you add this cost from the Expenses page yourself.</span>
+              <span class="block text-xs font-medium text-slate-500 dark:text-slate-300">Untick if you add this cost from the Expenses page yourself.</span>
             </span>
           </label>
           <p v-if="Object.keys(buy.errors).length" class="text-xs text-red-500">{{ Object.values(buy.errors)[0] }}</p>
