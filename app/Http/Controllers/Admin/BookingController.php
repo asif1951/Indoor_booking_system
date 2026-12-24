@@ -323,6 +323,8 @@ class BookingController extends Controller
 
             $locked = RecurringSlot::whereIn('id', $overlapIds)->orderBy('id')->lockForUpdate()->get();
 
+            $this->assertGroundsActive($slotIds);
+
             $slots = $locked
                 ->whereIn('id', $slotIds)
                 ->sortBy(fn ($s) => $this->bsToMinutes($s->start_time))
@@ -521,7 +523,7 @@ class BookingController extends Controller
         $sports = ManageSports::where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
         // ✅ Ground list (slot gulo ground onujayi dekhanor jonno)
-        $grounds = Ground::orderBy('name')->get(['id', 'name']);
+        $grounds = Ground::where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
         // ✅ Backend filter — status (all / available / booked) + sport + ground
         $status = (string) $request->query('status', 'all');
@@ -580,6 +582,7 @@ class BookingController extends Controller
 
         return Inertia::render('Admin/BookSlot/Index', [
             'today'       => $today,
+            'advance'     => \App\Services\AdvancePayment::rule(),
             'date'        => $date,
             'closed'      => $closed,
             'slots'       => $slots->values()->all(),
@@ -628,9 +631,12 @@ class BookingController extends Controller
             ]);
         }
 
-        $result = ['booked' => [], 'skipped' => []];
+        $result = ['booked' => [], 'skipped' => [], 'ids' => []];
 
-        DB::transaction(function () use ($data, &$result) {
+        // transaction id na dile nijer ref: ek booking er shob slot Due / Bookings e ek sathe thake
+        $reference = ($data['transaction_id'] ?? null) ?: 'ADM-' . Str::upper(Str::random(8));
+
+        DB::transaction(function () use ($data, $reference, &$result) {
             // ১. Selected slot গুলো lock
             $slots = RecurringSlot::whereIn('id', $data['slot_ids'])
                 ->orderBy('start_time')
@@ -642,6 +648,8 @@ class BookingController extends Controller
                     'slot_ids' => 'One or more selected slots no longer exist.',
                 ]);
             }
+
+            $this->assertGroundsActive($data['slot_ids']);
 
             // ২. সব active কিনা
             if ($slots->contains(fn ($s) => ! $s->is_active)) {
@@ -712,7 +720,7 @@ class BookingController extends Controller
                         $code = 'BK-' . strtoupper(Str::random(10));
                     } while (Booking::where('booking_code', $code)->exists());
 
-                    Booking::create([
+                    $result['ids'][] = Booking::create([
                         'ground_id'         => $slot->ground_id,
                         'customer_name'     => $data['name'],
                         'customer_phone'    => $data['phone'],
@@ -722,10 +730,10 @@ class BookingController extends Controller
                         'price'             => $slot->price,
                         'paid_amount'       => $manualPaid[$rowNo++] ?? 0,
                         'payment_method'    => $data['payment_method'],
-                        'transaction_id'    => ($data['transaction_id'] ?? null) ?: null,
+                        'transaction_id'    => $reference,
                         'booking_code'      => $code,
                         'status'            => 'confirmed',
-                    ]);
+                    ])->id;
                 }
             }
 
@@ -736,6 +744,10 @@ class BookingController extends Controller
         if ($holdToken !== '') {
             $holdSvc->release($data['date'], $holdToken);
         }
+
+        // 📩 customer ke SMS (response er pore, tai admin ke wait korte hoy na)
+        $ids = $result['ids'];
+        dispatch(fn () => \App\Services\SmsService::bookingConfirmed($ids))->afterResponse();
 
         $label = fn ($d) => Carbon::parse($d)->format('D d M');
         $nBook = count($result['booked']);
@@ -823,7 +835,7 @@ class BookingController extends Controller
             'days'       => ['required', 'integer', 'min:1', 'max:14'],
         ]);
 
-        $slots = RecurringSlot::whereIn('id', $data['slot_ids'])->where('is_active', true)->get();
+        $slots = RecurringSlot::whereIn('id', $data['slot_ids'])->where('is_active', true)->onActiveGround()->get();
         if ($slots->isEmpty() || $slots->count() !== count(array_unique($data['slot_ids']))) {
             return response()->json(['days' => []]);
         }
@@ -853,6 +865,17 @@ class BookingController extends Controller
     }
 
     // ---------------- helpers for Book Slot page ----------------
+
+    private function assertGroundsActive(array $slotIds): void
+    {
+        $ids = array_unique(array_map('intval', $slotIds));
+        if (RecurringSlot::whereIn('id', $ids)->onActiveGround()->count() !== count($ids)) {
+            throw ValidationException::withMessages([
+                'slot_ids' => 'This ground is inactive and cannot be booked.',
+                'slot_id'  => 'This ground is inactive and cannot be booked.',
+            ]);
+        }
+    }
 
     private function bsToMinutes($time): int
     {
@@ -921,6 +944,7 @@ class BookingController extends Controller
         $slots = RecurringSlot::query()
             ->with('sport:id,name')
             ->where('is_active', true)
+            ->onActiveGround()
             ->when($groundFilter, fn ($q) => $q->where('ground_id', $groundFilter))
             ->orderBy('start_time')
             ->orderBy('id')

@@ -74,7 +74,7 @@ class GroundController extends Controller
         ]);
 
         // ⚡ public page e sathe sathe update dekhabe
-        Cache::forget('home.grounds.v2');
+        Cache::forget('home.grounds.v3');
 
         return back()->with('success', 'Ground created.');
     }
@@ -90,7 +90,7 @@ class GroundController extends Controller
 
         $ground->update($data);
 
-        Cache::forget('home.grounds.v2');
+        Cache::forget('home.grounds.v3');
 
         return back()->with('success', 'Ground updated.');
     }
@@ -107,7 +107,7 @@ class GroundController extends Controller
         // slot gulo o sathe delete hobe (cascade)
         $ground->delete();
 
-        Cache::forget('home.grounds.v2');
+        Cache::forget('home.grounds.v3');
 
         return back()->with('success', 'Ground deleted.');
     }

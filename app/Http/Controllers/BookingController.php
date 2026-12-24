@@ -96,6 +96,7 @@ class BookingController extends Controller
         $nowTime = now()->format('H:i:s');
 
         $slots = RecurringSlot::where('is_active', true)
+            ->onActiveGround()
             ->when($closedG['ids'], fn ($q) => $q->where(fn ($w) => $w->whereNull('ground_id')->orWhereNotIn('ground_id', $closedG['ids'])))
             ->orderBy('start_time')
             ->get()
@@ -140,7 +141,7 @@ class BookingController extends Controller
         $booking = DB::transaction(function () use ($data, $slot) {
             [$lockedSlot, $overlapIds] = $this->lockOverlappingSlots((int) $slot->id);
 
-            if (! $lockedSlot->is_active) {
+            if (! $lockedSlot->is_active || ! RecurringSlot::whereKey($lockedSlot->id)->onActiveGround()->exists()) {
                 throw ValidationException::withMessages([
                     'slot' => 'এই slot এখন booking-এর জন্য চালু নেই।',
                 ]);

@@ -35,9 +35,14 @@ class SmsService
             $starts = $bookings->map(fn ($b) => $b->slot?->start_time)->filter()->sort()->values();
             $ends = $bookings->map(fn ($b) => $b->slot?->end_time)->filter()->sort()->values();
 
+            $dates = $bookings->map(fn ($b) => $b->booking_date->toDateString())->unique()->sort()->values();
+            $dateText = $dates->count() > 1
+                ? Carbon::parse($dates->first())->format('d M') . ' - ' . Carbon::parse($dates->last())->format('d M Y') . ' (' . $dates->count() . ' days)'
+                : Carbon::parse($first->booking_date)->format('d M Y');
+
             $msg = self::render($cfg->template ?: SmsSetting::DEFAULT_TEMPLATE, [
                 'indoor' => Setting::get('site_name', config('app.name')),
-                'date'   => Carbon::parse($first->booking_date)->format('d M Y'),
+                'date'   => $dateText,
                 'start'  => $starts->isNotEmpty() ? self::t($starts->first()) : '',
                 'end'    => $ends->isNotEmpty() ? self::t($ends->last()) : '',
                 'phone'  => Setting::get('contact_phone', ''),

@@ -5,6 +5,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
   today:       { type: String,  default: '' },
+  advance:     { type: Object,  default: () => ({ mode: 'percent', value: 100 }) },
   date:        { type: String,  default: '' },
   closed:      { type: Boolean, default: false },
   slots:       { type: Array,   default: () => [] },
@@ -364,9 +365,20 @@ const totalPrice = computed(() =>
 // ek din er dam × koyta din book hobe
 const grandTotal = computed(() => totalPrice.value * okDayCount.value)
 
-watch(grandTotal, (v) => {
-  if (form.slot_ids.length) form.amount = v || ''
+// 💰 home page er moto: settings er minimum advance (fixed = proti ghonta, percent = total er)
+const requiredAdvance = computed(() => {
+  const total = grandTotal.value
+  const value = Number(props.advance?.value) || 0
+  const hours = selectedSlots.value.reduce(
+    (sum, s) => sum + (normEnd(s.start_time, s.end_time) - toMin(s.start_time)) / 60, 0
+  )
+  const need = props.advance?.mode === 'fixed'
+    ? Math.ceil(value * hours * okDayCount.value)
+    : Math.ceil((total * value) / 100)
+  return Math.min(total, Math.max(0, need))
 })
+const paidNow = computed(() => Math.min(grandTotal.value, Math.max(0, Number(form.amount) || 0)))
+const dueNow = computed(() => Math.max(0, grandTotal.value - paidNow.value))
 
 const toMin = (t) => {
   if (!t) return 0
@@ -414,7 +426,6 @@ const pickSlot = (slot) => {
   if (selectedSlotIds.value.includes(slot.id)) {
     form.slot_ids = selectedSlotIds.value.filter((id) => id !== slot.id)
     if (!form.slot_ids.length) form.ground_id = null
-    form.amount = grandTotal.value || ''
     return
   }
 
@@ -429,7 +440,6 @@ const pickSlot = (slot) => {
   notice.value = ''
   form.ground_id = slot.ground_id ?? null
   form.slot_ids = [...selectedSlotIds.value, slot.id]
-  form.amount = grandTotal.value || ''
   form.clearErrors('slot_ids')
 }
 
@@ -456,6 +466,12 @@ watch(
       notice.value = 'One or more selected slots were just booked. Please pick again.'
     }
   }
+)
+
+// amount e prothome minimum advance boshe; admin chaile bodlate pare
+watch(
+  () => (form.slot_ids.length ? `${grandTotal.value}|${requiredAdvance.value}` : ''),
+  (v) => { if (v) form.amount = requiredAdvance.value }
 )
 
 const fmt12 = (t) => {
@@ -530,7 +546,6 @@ const submit = () => {
         return
       }
 
-      form.amount = grandTotal.value
       doPost()
     },
   })
@@ -957,9 +972,37 @@ const submit = () => {
                 class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base font-bold text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.amount" class="mt-1 text-xs text-red-500">{{ form.errors.amount }}</p>
-              <p v-if="grandTotal && Number(form.amount) < grandTotal" class="mt-1 text-xs font-semibold text-amber-600">
-                Due: ৳{{ grandTotal - (Number(form.amount) || 0) }} — it will appear in Dues until collected.
-              </p>
+
+              <div v-if="grandTotal" class="mt-2 rounded-xl border border-slate-200 p-3 dark:border-slate-600">
+                <div class="flex items-center justify-between gap-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <span>
+                    Minimum advance
+                    <template v-if="advance.mode === 'percent' && advance.value < 100">({{ advance.value }}%)</template>
+                    <template v-if="advance.mode === 'fixed'">(৳{{ advance.value }}/hour)</template>
+                  </span>
+                  <span class="font-bold text-slate-800 dark:text-white">৳{{ requiredAdvance }}</span>
+                </div>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  <button
+                    v-for="o in [...new Set([requiredAdvance, grandTotal])]"
+                    :key="o"
+                    type="button"
+                    @click="form.amount = o"
+                    class="rounded-full border px-3 py-1 text-[11px] font-bold transition"
+                    :class="Number(form.amount) === o
+                      ? 'border-blue-600 bg-blue-600 text-white'
+                      : 'border-slate-200 text-slate-600 dark:border-slate-600 dark:text-slate-300'"
+                  >
+                    {{ o === grandTotal ? 'Full' : 'Advance' }} ৳{{ o }}
+                  </button>
+                </div>
+                <div class="mt-2 flex items-center justify-between text-sm font-extrabold">
+                  <span class="text-emerald-600">Paid ৳{{ paidNow }}</span>
+                  <span :class="dueNow ? 'text-rose-600' : 'text-slate-500'">Due ৳{{ dueNow }}</span>
+                </div>
+                <p v-if="paidNow < requiredAdvance" class="mt-1 text-[11px] font-semibold text-amber-600">Less than the minimum advance.</p>
+                <p v-if="dueNow" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">The due amount goes to the Due list.</p>
+              </div>
             </div>
 
             <p v-if="form.errors.date" class="text-xs font-semibold text-red-500">{{ form.errors.date }}</p>

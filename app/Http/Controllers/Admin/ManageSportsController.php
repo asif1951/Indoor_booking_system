@@ -60,6 +60,7 @@ class ManageSportsController extends Controller
             ->first();
 
         $grounds = Ground::query()
+            ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get(['id', 'name', 'is_active']);
@@ -84,7 +85,7 @@ class ManageSportsController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'ground_id'   => ['nullable', 'integer', 'exists:grounds,id'],
+            'ground_id'   => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('grounds', 'id')->where('is_active', true)],
             'name'        => ['required', 'string', 'max:255', 'unique:manage_sports,name'],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active'   => ['boolean'],
@@ -98,7 +99,8 @@ class ManageSportsController extends Controller
     public function update(Request $request, ManageSports $manageSport)
     {
         $data = $request->validate([
-            'ground_id'   => ['nullable', 'integer', 'exists:grounds,id'],
+            'ground_id'   => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('grounds', 'id')
+                ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $manageSport->ground_id))],
             'name'        => ['required', 'string', 'max:255', 'unique:manage_sports,name,' . $manageSport->id],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active'   => ['boolean'],

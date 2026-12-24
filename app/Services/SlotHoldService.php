@@ -91,7 +91,10 @@ class SlotHoldService
             return $this->fail('Selected slot was not found.');
         }
 
-        if ($slots->contains(fn ($s) => ! $s->is_active)) {
+        if (
+            $slots->contains(fn ($s) => ! $s->is_active)
+            || RecurringSlot::whereIn('id', $ids)->onActiveGround()->count() !== count($ids)
+        ) {
             return $this->fail('This slot is not available for booking right now.');
         }
 

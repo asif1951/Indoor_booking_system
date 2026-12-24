@@ -8,6 +8,7 @@ use App\Models\Ground;
 use App\Models\RecurringSlot;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -16,7 +17,7 @@ class SlotController extends Controller
     public function index(Request $request)
     {
         // GROUND: shob ground er list + selected ground
-        $grounds = Ground::orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'is_active']);
+        $grounds = Ground::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'is_active']);
 
         // GROUND: ground na thakle $groundId = null (ground chhara slot dekhabe)
         $groundId = (int) $request->input('ground');
@@ -59,7 +60,7 @@ class SlotController extends Controller
         $hasGrounds = Ground::exists();
 
         $data = $request->validate([
-            'ground_id'  => $hasGrounds ? ['required', 'exists:grounds,id'] : ['nullable'],
+            'ground_id'  => $hasGrounds ? ['required', Rule::exists('grounds', 'id')->where('is_active', true)] : ['nullable'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time'   => ['required', 'date_format:H:i'],
             'price'      => ['required', 'numeric', 'min:0', 'max:9999999'],
@@ -107,6 +108,8 @@ class SlotController extends Controller
 
     public function update(Request $request, RecurringSlot $slot)
     {
+        $this->assertGroundActive($slot);
+
         // Manager shudhu slot on/off korte pare; time ar price bodlate pare na.
         if ($request->user()->role === 'manager') {
             $request->merge([
@@ -167,6 +170,8 @@ class SlotController extends Controller
 
     public function destroy(RecurringSlot $slot)
     {
+        $this->assertGroundActive($slot);
+
         $hasFutureBookings = Booking::where('recurring_slot_id', $slot->id)
             ->whereDate('booking_date', '>=', today())
             ->whereIn('status', ['pending', 'confirmed'])
@@ -192,7 +197,7 @@ class SlotController extends Controller
 
         $request->validate([
             'is_active' => ['required', 'boolean'],
-            'ground_id' => $hasGrounds ? ['required', 'exists:grounds,id'] : ['nullable'],
+            'ground_id' => $hasGrounds ? ['required', Rule::exists('grounds', 'id')->where('is_active', true)] : ['nullable'],
         ]);
 
         $makeActive = $request->boolean('is_active');
@@ -266,6 +271,8 @@ class SlotController extends Controller
 
     public function permanentDelete(RecurringSlot $slot)
     {
+        $this->assertGroundActive($slot);
+
         $hasFutureBookings = Booking::where('recurring_slot_id', $slot->id)
             ->whereDate('booking_date', '>=', today())
             ->whereIn('status', ['pending', 'confirmed'])
@@ -293,6 +300,13 @@ class SlotController extends Controller
     }
 
     /* ─────────────── Helpers ─────────────── */
+
+    private function assertGroundActive(RecurringSlot $slot): void
+    {
+        if ($slot->ground_id && ! Ground::whereKey($slot->ground_id)->where('is_active', true)->exists()) {
+            throw ValidationException::withMessages(['error' => 'This ground is inactive.']);
+        }
+    }
 
     /**
      * GROUND: $groundId thakle sei ground er slot, null hole ground-chhara slot

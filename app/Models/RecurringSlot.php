@@ -25,6 +25,13 @@ class RecurringSlot extends Model
         ];
     }
 
+    /** Inactive ground er slot bad (ground chhara purono slot thakbe) */
+    public function scopeOnActiveGround($query)
+    {
+        return $query->where(fn ($w) => $w->whereNull('ground_id')
+            ->orWhereHas('ground', fn ($g) => $g->where('is_active', true)));
+    }
+
     public function ground(): BelongsTo
     {
         return $this->belongsTo(Ground::class);
