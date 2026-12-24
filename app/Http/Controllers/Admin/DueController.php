@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\ShopSale;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,8 @@ class DueController extends Controller
     public static function personCount(): int
     {
         return (int) Booking::where('due_amount', '>', 0)->where('status', 'confirmed')
-            ->selectRaw('COUNT(DISTINCT ' . self::GROUP . ') AS c')->value('c');
+            ->selectRaw('COUNT(DISTINCT ' . self::GROUP . ') AS c')->value('c')
+            + ShopSale::whereColumn('total', '>', 'paid')->distinct()->count('customer_phone');
     }
 
     public function index(Request $request)
@@ -77,7 +79,32 @@ class DueController extends Controller
             ];
         });
 
+        // 🥤 shop er baki, mobile number onujayi
+        $open = ShopSale::whereColumn('total', '>', 'paid')
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('customer_name', 'like', "%{$search}%")
+                ->orWhere('customer_phone', 'like', "%{$search}%")))
+            ->orderByDesc('id')->get();
+        $shopDues = $open->groupBy('customer_phone')->map(function ($sales, $phone) {
+            $items = [];
+            foreach ($sales as $s) {
+                foreach ($s->items as $i) {
+                    $items[$i['name']] = ($items[$i['name']] ?? 0) + $i['qty'];
+                }
+            }
+
+            return [
+                'phone' => (string) $phone,
+                'name'  => $sales->first()->customer_name,
+                'due'   => round($sales->sum(fn ($s) => $s->total - $s->paid), 2),
+                'date'  => $sales->first()->created_at->timezone('Asia/Dhaka')->format('d M Y'),
+                'items' => implode(', ', array_map(fn ($n, $q) => $n . ' × ' . $q, array_keys($items), $items)),
+            ];
+        })->sortByDesc('due')->values();
+
         return Inertia::render('Admin/Dues/Index', [
+            'shopDues'     => $shopDues,
+            'shopDueTotal' => (float) $shopDues->sum('due'),
             'dues'    => $groups,
             'summary' => [
                 'persons' => (int) $sum->persons, 'due' => (float) $sum->due,

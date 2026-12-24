@@ -14,6 +14,7 @@ class Income extends Model
         'amount',
         'income_date',
         'note',
+        'shop_sale_id',
     ];
 
     protected $casts = [

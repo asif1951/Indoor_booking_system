@@ -8,6 +8,7 @@ use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Ground;
 use App\Models\Income;
+use App\Models\ShopSale;
 use App\Models\IncomeCategory;
 use App\Models\ManageSports;
 use App\Models\Setting;
@@ -31,13 +32,14 @@ class ReportController extends Controller
         'monthly'  => 'Profit & Loss (Monthly)',
         'grounds'  => 'Ground & Sport Report',
         'staff'    => 'Staff Report',
+        'shop'     => 'Shop Sales Report',
     ];
 
     private const PER_PAGE = [25, 50, 100];
 
     /** Reports hub (Inertia) — report choose + filter, tarpor print page new tab e khole */
     /** Manager shudhu ei report gulo dekhte pare. */
-    private const MANAGER_TYPES = ['bookings', 'daily', 'grounds'];
+    private const MANAGER_TYPES = ['bookings', 'daily', 'grounds', 'shop'];
 
     private function allowedType(?string $type): bool
     {
@@ -82,6 +84,7 @@ class ReportController extends Controller
             'monthly'  => $this->statement($from, $to, $perPage, true),
             'grounds'  => $this->grounds($from, $to, $perPage),
             'staff'    => $this->staff($request, $perPage),
+            'shop'     => $this->shop($request, $from, $to, $perPage),
         };
 
         $r['title']  = self::TYPES[$type];
@@ -421,6 +424,72 @@ class ReportController extends Controller
             'cols'      => [['#', 'n'], ['Name'], ['Designation'], ['Phone'], ['Joined'], ['Status'], ['Salary', 'r']],
             'rows'      => $rows,
             'foot'      => [['Monthly salary — active staff', $this->money($agg->act_s)]],
+            'paginator' => $page,
+        ];
+    }
+
+    private function shop(Request $request, string $from, string $to, int $perPage): array
+    {
+        $pay = in_array($request->query('payment_method'), ['cash', 'bkash', 'nagad', 'due'], true) ? $request->query('payment_method') : null;
+        // from/to Dhaka date, created_at app timezone e
+        $tz    = config('app.timezone');
+        $start = Carbon::parse($from, 'Asia/Dhaka')->startOfDay()->setTimezone($tz);
+        $end   = Carbon::parse($to, 'Asia/Dhaka')->endOfDay()->setTimezone($tz);
+
+        $base = fn () => ShopSale::query()->whereBetween('created_at', [$start, $end])
+            ->when($pay, fn ($q, $v) => $q->where('payment_method', $v));
+
+        // product onujayi mot (shudhu items column, chunk kore)
+        $products = [];
+        $count = 0;
+        $total = 0.0;
+        $paid = 0.0;
+        foreach ($base()->select(['id', 'items', 'total', 'paid'])->lazyById(500) as $sale) {
+            $count++;
+            $total += $sale->total;
+            $paid += $sale->paid;
+            foreach ($sale->items as $i) {
+                $row = $products[$i['id']] ?? ['name' => $i['name'], 'qty' => 0, 'amount' => 0.0];
+                $row['qty']    += $i['qty'];
+                $row['amount'] += $i['price'] * $i['qty'];
+                $products[$i['id']] = $row;
+            }
+        }
+        $products = collect($products)->sortByDesc('amount')->values();
+        $bought = (float) Expense::whereHas('category', fn ($q) => $q->where('name', 'Shop Stock'))
+            ->whereBetween('expense_date', [$from, $to])->sum('amount');
+
+        $page = $base()->orderBy('id')->paginate($perPage)->withQueryString();
+        $rows = $page->getCollection()->map(fn ($s) => [
+            $s->created_at->timezone('Asia/Dhaka')->format('d M Y, g:i A'),
+            implode(', ', array_map(fn ($i) => $i['name'] . ' × ' . $i['qty'], $s->items)),
+            ucfirst($s->payment_method),
+            $s->customer_name ? $s->customer_name . ' · ' . $s->customer_phone : '—',
+            $s->sold_by ?: '—',
+            $this->money($s->total),
+            $this->money($s->paid),
+            $this->money($s->total - $s->paid),
+        ])->all();
+
+        return [
+            'landscape' => false,
+            'filters'   => array_filter(['Payment' => $pay ? ucfirst($pay) : null]),
+            'cards'     => [
+                ['Total sales', $this->money($total)],
+                ['Received', $this->money($paid)],
+                ['Due (not paid yet)', $this->money($total - $paid)],
+                ['Number of sales', $count],
+                ['Items sold', (int) $products->sum('qty')],
+                ['Stock bought (in Expenses)', $this->money($bought)],
+            ],
+            'blocks'    => $products->isEmpty() ? [] : [[
+                'title' => 'Sales by product',
+                'cols'  => [['Product'], ['Quantity', 'r'], ['Amount', 'r']],
+                'rows'  => $products->map(fn ($p) => [$p['name'], $p['qty'], $this->money($p['amount'])])->all(),
+            ]],
+            'cols'      => [['Date & time'], ['Items'], ['Payment'], ['Customer'], ['Sold by'], ['Amount', 'r'], ['Paid', 'r'], ['Due', 'r']],
+            'rows'      => $rows,
+            'foot'      => [['Total sales (all pages)', $this->money($total)], ['Total due', $this->money($total - $paid)]],
             'paginator' => $page,
         ];
     }

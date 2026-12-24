@@ -19,6 +19,7 @@ const reports = [
     { type: 'daily', title: 'Daily Statement', desc: 'Day-by-day income, expense and net profit.', icon: '📅', f: [] },
     { type: 'monthly', title: 'Profit & Loss', desc: 'Month-by-month income, expense and net profit / loss.', icon: '📈', f: [] },
     { type: 'grounds', title: 'Ground & Sport Report', desc: 'Bookings and revenue for each ground and sport.', icon: '🏟️', f: [] },
+    { type: 'shop', title: 'Shop Sales Report', desc: 'Water, drinks and other sales, with totals for each product.', icon: '🥤', f: ['payment'] },
     { type: 'staff', title: 'Staff Report', desc: 'Staff list with salary totals (no date needed).', icon: '👔', f: ['staffStatus'], noDate: true },
 ]
 
@@ -138,7 +139,7 @@ const resetFilters = () => {
                             </div>
                             <div v-if="has('payment')">
                                 <label :class="lbl">Payment</label>
-                                <select v-model="q.payment_method" :class="[input, selectArrow]"><option value="">All</option><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option></select>
+                                <select v-model="q.payment_method" :class="[input, selectArrow]"><option value="">All</option><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option v-if="type === 'shop'" value="due">Due</option></select>
                             </div>
                             <div v-if="has('incomeCat')">
                                 <label :class="lbl">Income category</label>

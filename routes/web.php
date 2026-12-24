@@ -204,6 +204,7 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
         Route::controller(\App\Http\Controllers\Admin\ShopController::class)->prefix('shop')->name('shop.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('/sell', 'sell')->name('sell');
+            Route::post('/collect', 'collect')->name('collect');
             Route::delete('/sales/{sale}', 'destroySale')->name('sales.destroy');
             Route::post('/products', 'store')->name('products.store');
             Route::put('/products/{product}', 'update')->name('products.update');
@@ -218,7 +219,7 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
         // Reports (print-friendly, backend pagination)
         Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/{type}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])
-            ->where('type', 'bookings|income|expenses|daily|monthly|grounds|staff')->name('reports.show');
+            ->where('type', 'bookings|income|expenses|daily|monthly|grounds|staff|shop')->name('reports.show');
 
         // Settings
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');

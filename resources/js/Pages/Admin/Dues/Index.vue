@@ -2,10 +2,13 @@
 import { computed, ref, watch } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import ShopDues from '@/Components/ShopDues.vue'
 
 const props = defineProps({
     dues: { type: Object, required: true },
     summary: { type: Object, required: true },
+    shopDues: { type: Array, default: () => [] },
+    shopDueTotal: { type: Number, default: 0 },
     filters: { type: Object, default: () => ({}) },
 })
 
@@ -62,6 +65,8 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
             <div class="flex flex-wrap items-center gap-3">
                 <input v-model="search" type="search" placeholder="Search name, phone or code…" :class="[input, 'sm:max-w-xs']" />
             </div>
+
+            <ShopDues :dues="shopDues" :total="shopDueTotal" />
 
             <!-- list -->
             <div :class="[card, 'overflow-x-auto p-0']">

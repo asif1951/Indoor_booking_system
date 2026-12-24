@@ -26,7 +26,7 @@ class ShopController extends Controller
         $today = Carbon::now('Asia/Dhaka')->toDateString();
         $month = substr($today, 0, 8) . '01';
         // bikrir taka incomes theke (income_date = Dhaka date)
-        $sum = fn (string $from) => (float) Income::whereIn('id', ShopSale::query()->select('income_id'))
+        $sum = fn (string $from) => (float) Income::whereNotNull('shop_sale_id')
             ->whereBetween('income_date', [$from, $today])->sum('amount');
 
         return Inertia::render('Admin/Shop/Index', [
@@ -41,6 +41,8 @@ class ShopController extends Controller
                 'items'  => $this->summary($s->items),
                 'total'  => $s->total,
                 'method' => $s->payment_method,
+                'customer' => $s->customer_name,
+                'due'    => round($s->total - $s->paid, 2),
                 'by'     => $s->sold_by,
             ]),
             'purchases' => Expense::whereHas('category', fn ($q) => $q->where('name', self::EXPENSE_CATEGORY))
@@ -50,6 +52,7 @@ class ShopController extends Controller
                     'title'  => $e->title,
                     'amount' => (float) $e->amount,
                 ]),
+            'due'   => (float) ShopSale::whereColumn('total', '>', 'paid')->sum(DB::raw('total - paid')),
             'today' => $sum($today),
             'month' => $sum($month),
         ]);
@@ -61,7 +64,15 @@ class ShopController extends Controller
             'items'          => ['required', 'array', 'min:1', 'max:50'],
             'items.*.id'     => ['required', 'integer', 'distinct'],
             'items.*.qty'    => ['required', 'integer', 'min:1', 'max:1000'],
-            'payment_method' => ['required', 'in:cash,bkash,nagad'],
+            'payment_method' => ['required', 'in:cash,bkash,nagad,due'],
+            // baki rakhle naam + mobile lagbei
+            'customer_name'  => ['required_if:payment_method,due', 'nullable', 'string', 'max:100'],
+            'customer_phone' => ['required_if:payment_method,due', 'nullable', 'regex:/^01[3-9]\d{8}$/'],
+            'paid'           => ['nullable', 'numeric', 'min:0'],
+        ], [
+            'customer_name.required_if'  => 'Customer name is required for a due sale.',
+            'customer_phone.required_if' => 'Mobile number is required for a due sale.',
+            'customer_phone.regex'       => 'Enter a valid 11-digit mobile number (01XXXXXXXXX).',
         ]);
 
         $total = DB::transaction(function () use ($data, $request) {
@@ -85,30 +96,65 @@ class ShopController extends Controller
                 $total += $p->price * $line['qty']; // 🔒 dam DB theke
             }
 
-            $category = IncomeCategory::firstOrCreate(
-                ['name' => self::INCOME_CATEGORY],
-                ['icon' => '🥤', 'color' => '#06b6d4', 'is_active' => true]
-            );
-            $income = Income::create([
-                'income_category_id' => $category->id,
-                'source'             => $category->name,
-                'title'              => mb_strimwidth($this->summary($items), 0, 120, '…'),
-                'amount'             => $total,
-                'income_date'        => Carbon::now('Asia/Dhaka')->toDateString(),
-                'note'               => 'Shop sale (' . $data['payment_method'] . ')',
-            ]);
-            ShopSale::create([
+            $isDue = $data['payment_method'] === 'due';
+            $paid  = $isDue ? round((float) ($data['paid'] ?? 0), 2) : $total;
+            if ($isDue && $paid >= $total) {
+                throw ValidationException::withMessages(['paid' => 'Paid amount must be less than the total for a due sale.']);
+            }
+
+            $sale = ShopSale::create([
                 'items'          => $items,
                 'total'          => $total,
+                'paid'           => $paid,
                 'payment_method' => $data['payment_method'],
-                'income_id'      => $income->id,
+                'customer_name'  => $isDue ? $data['customer_name'] : null,
+                'customer_phone' => $isDue ? $data['customer_phone'] : null,
                 'sold_by'        => $request->user()->name,
             ]);
+            if ($paid > 0) {
+                $sale->update(['income_id' => $this->addIncome($sale, $paid, $isDue ? 'part payment' : $data['payment_method'])->id]);
+            }
 
             return $total;
         });
 
-        return back()->with('success', 'Sold ৳' . (float) $total . '.');
+        return back()->with('success', $data['payment_method'] === 'due' ? 'Sold on due.' : 'Sold ৳' . (float) $total . '.');
+    }
+
+    /** Baki joma: ek mobile number er purono sale age shodh hoy */
+    public function collect(Request $request)
+    {
+        $data = $request->validate([
+            'phone'          => ['required', 'string', 'max:20'],
+            'amount'         => ['required', 'numeric', 'min:1'],
+            'payment_method' => ['required', 'in:cash,bkash,nagad'],
+        ]);
+
+        $taken = DB::transaction(function () use ($data) {
+            $left  = round((float) $data['amount'], 2);
+            $taken = 0.0;
+            $sales = ShopSale::where('customer_phone', $data['phone'])->whereColumn('total', '>', 'paid')
+                ->orderBy('id')->lockForUpdate()->get();
+
+            foreach ($sales as $sale) {
+                $pay = min($left, round($sale->total - $sale->paid, 2));
+                if ($pay <= 0) {
+                    break;
+                }
+                $sale->update(['paid' => round($sale->paid + $pay, 2)]);
+                $this->addIncome($sale, $pay, 'due collected, ' . $data['payment_method']);
+                $left  = round($left - $pay, 2);
+                $taken = round($taken + $pay, 2);
+            }
+
+            return $taken;
+        });
+
+        if ($taken <= 0) {
+            throw ValidationException::withMessages(['amount' => 'No due left for this customer.']);
+        }
+
+        return back()->with('success', 'Collected ৳' . $taken . '.');
     }
 
     /** Bhul sale muchle stock ferot ashe ar income o muche jay (admin only) */
@@ -119,7 +165,7 @@ class ShopController extends Controller
             foreach ($sale->items as $line) {
                 Product::whereKey($line['id'])->whereNotNull('stock')->increment('stock', $line['qty']);
             }
-            Income::whereKey($sale->income_id)->delete();
+            Income::where('shop_sale_id', $sale->id)->delete();
             $sale->delete();
         });
 
@@ -180,6 +226,25 @@ class ShopController extends Controller
         });
 
         return back()->with('success', $addExpense ? 'Purchase saved. Stock and Expenses updated.' : 'Stock updated. Not added to Expenses.');
+    }
+
+    /** Hate pawa taka Income e */
+    private function addIncome(ShopSale $sale, float $amount, string $how): Income
+    {
+        $category = IncomeCategory::firstOrCreate(
+            ['name' => self::INCOME_CATEGORY],
+            ['icon' => '🥤', 'color' => '#06b6d4', 'is_active' => true]
+        );
+
+        return Income::create([
+            'income_category_id' => $category->id,
+            'source'             => $category->name,
+            'title'              => mb_strimwidth($this->summary($sale->items), 0, 120, '…'),
+            'amount'             => $amount,
+            'income_date'        => Carbon::now('Asia/Dhaka')->toDateString(),
+            'note'               => 'Shop sale (' . $how . ')' . ($sale->customer_name ? ' · ' . $sale->customer_name : ''),
+            'shop_sale_id'       => $sale->id,
+        ]);
     }
 
     private function stockExpense(Product $p, int $qty, float $amount): void

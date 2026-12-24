@@ -266,6 +266,7 @@ const reportLinks = [
     { type: 'daily', label: 'Daily Statement' },
     { type: 'monthly', label: 'Profit & Loss' },
     { type: 'grounds', label: 'Ground & Sport' },
+    { type: 'shop', label: 'Shop Report' },
     { type: 'staff', label: 'Staff Report' },
 ]
 const currentReport = computed(() => new URLSearchParams((page.url || '').split('?')[1] || '').get('type') || '')
@@ -274,7 +275,7 @@ const currentReport = computed(() => new URLSearchParams((page.url || '').split(
 const avatarUrl = computed(() => (page.props.auth?.user?.avatar ? '/storage/' + page.props.auth.user.avatar : ''))
 const isManager = computed(() => page.props.auth?.user?.role === 'manager')
 const managerMenu = ['Dashboard', 'Bookings', 'Book Slot', 'Dues', 'Shop', 'Manage Slots', 'Closed Dates', 'Gallery', 'Income', 'Expenses', 'Reports']
-const managerReports = ['bookings', 'daily', 'grounds']
+const managerReports = ['bookings', 'daily', 'grounds', 'shop']
 const visibleReportLinks = computed(() => (isManager.value ? reportLinks.filter((r) => managerReports.includes(r.type)) : reportLinks))
 const groupedMenu = computed(() =>
     groupedMenuAll.value

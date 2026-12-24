@@ -19,7 +19,7 @@ class AdminMiddleware
         'admin.bookings.index', 'admin.bookings.pending-count', 'admin.bookings.status',
         'admin.book-slot.create', 'admin.book-slot.store', 'admin.book-slot.check',
         'admin.dues.index', 'admin.dues.collect',
-        'admin.shop.index', 'admin.shop.sell', 'admin.shop.purchase',
+        'admin.shop.index', 'admin.shop.sell', 'admin.shop.purchase', 'admin.shop.collect',
         'admin.slots.index', 'admin.slots.update', 'admin.slots.bulk-status',
         'admin.closed-dates.index', 'admin.closed-dates.store', 'admin.closed-dates.destroy',
         'admin.gallery.index', 'admin.gallery.store', 'admin.gallery.update',

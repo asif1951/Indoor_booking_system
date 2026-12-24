@@ -11,6 +11,7 @@ const props = defineProps({
   purchases: { type: Array, default: () => [] },
   today: { type: Number, default: 0 },
   month: { type: Number, default: 0 },
+  due: { type: Number, default: 0 },
 })
 
 const isAdmin = computed(() => usePage().props.auth?.user?.role === 'admin')
@@ -22,6 +23,13 @@ const search = ref('')
 const cart = ref({}) // id => qty
 const method = ref('cash')
 const selling = ref(false)
+const customer = ref({ name: '', phone: '', paid: '' })
+const methods = ['cash', 'bkash', 'nagad', 'due']
+const clearCart = () => {
+  cart.value = {}
+  method.value = 'cash'
+  customer.value = { name: '', phone: '', paid: '' }
+}
 
 const forSale = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -47,16 +55,21 @@ const change = (p, step) => {
 
 const sell = () => {
   if (!lines.value.length || selling.value) return
+  const isDue = method.value === 'due'
+  if (isDue) {
+    if (!customer.value.name.trim()) return notify.error('Customer name is required for a due sale.')
+    if (!/^01[3-9]\d{8}$/.test(customer.value.phone.trim())) return notify.error('Enter a valid 11-digit mobile number.')
+    if (Number(customer.value.paid || 0) >= total.value) return notify.error('Paid amount must be less than the total.')
+  }
   selling.value = true
   router.post(
     route('admin.shop.sell'),
-    { items: lines.value.map((l) => ({ id: l.id, qty: l.qty })), payment_method: method.value },
     {
-      preserveScroll: true,
-      onSuccess: () => { cart.value = {}; method.value = 'cash' },
-      onError,
-      onFinish: () => { selling.value = false },
-    }
+      items: lines.value.map((l) => ({ id: l.id, qty: l.qty })),
+      payment_method: method.value,
+      ...(isDue ? { customer_name: customer.value.name.trim(), customer_phone: customer.value.phone.trim(), paid: customer.value.paid || 0 } : {}),
+    },
+    { preserveScroll: true, onSuccess: clearCart, onError, onFinish: () => { selling.value = false } }
   )
 }
 
@@ -129,7 +142,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
   <Head title="Shop" />
 
   <AuthenticatedLayout>
-    <div class="w-full space-y-5" :class="lines.length ? 'pb-48 sm:pb-32' : ''">
+    <div class="w-full space-y-5" :class="lines.length ? (method === 'due' ? 'pb-96 sm:pb-64' : 'pb-56 sm:pb-40') : ''">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="text-xl font-bold text-slate-800 sm:text-2xl dark:text-white">Shop</h1>
@@ -141,15 +154,19 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
         <div :class="card">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Today</p>
-          <p class="text-2xl font-extrabold text-emerald-600">{{ money(today) }}</p>
+          <p class="break-words text-lg font-extrabold text-emerald-600 sm:text-2xl">{{ money(today) }}</p>
         </div>
         <div :class="card">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">This month</p>
-          <p class="text-2xl font-extrabold text-slate-800 dark:text-white">{{ money(month) }}</p>
+          <p class="break-words text-lg font-extrabold text-slate-800 sm:text-2xl dark:text-white">{{ money(month) }}</p>
         </div>
+        <Link :href="route('admin.dues.index')" :class="card">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Due</p>
+          <p class="break-words text-lg font-extrabold text-rose-600 sm:text-2xl">{{ money(due) }}</p>
+        </Link>
       </div>
 
       <section :class="card">
@@ -177,7 +194,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
         <h2 class="mb-2 text-sm font-bold text-slate-800 dark:text-white">Products</h2>
         <ul class="divide-y divide-slate-100 dark:divide-slate-700">
           <li v-for="p in products" :key="p.id" class="flex items-center justify-between gap-3 py-2 text-sm">
-            <span class="min-w-0 truncate text-slate-700 dark:text-slate-200">
+            <span class="min-w-0 break-words text-slate-700 dark:text-slate-200">
               {{ p.name }} · {{ money(p.price) }}
               <span v-if="p.cost_price != null" class="text-[11px] text-slate-500">· buy {{ money(p.cost_price) }}</span>
               <span v-if="!p.is_active" class="ml-1 text-[11px] font-bold text-slate-400">(inactive)</span>
@@ -207,10 +224,11 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
           <li v-for="s in sales.data" :key="s.id" class="flex items-start justify-between gap-3 py-2.5">
             <div class="min-w-0">
               <p class="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{{ s.items }}</p>
-              <p class="text-[11px] text-slate-500">{{ s.time }} · {{ s.method }}<span v-if="s.by"> · {{ s.by }}</span></p>
+              <p class="text-[11px] text-slate-500">{{ s.time }} · {{ s.method }}<span v-if="s.customer"> · {{ s.customer }}</span><span v-if="s.by"> · {{ s.by }}</span></p>
             </div>
             <div class="shrink-0 text-right">
               <p class="text-sm font-extrabold text-slate-800 dark:text-white">{{ money(s.total) }}</p>
+              <p v-if="s.due > 0" class="text-[11px] font-bold text-rose-600">Due {{ money(s.due) }}</p>
               <button v-if="isAdmin" type="button" @click="removeSale(s)" class="text-[11px] font-bold text-rose-600">Delete</button>
             </div>
           </li>
@@ -227,7 +245,11 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
 
     <!-- cart bar -->
     <div v-if="lines.length" class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] lg:left-64 dark:border-slate-700 dark:bg-slate-900" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
-      <div class="mx-auto max-w-4xl">
+      <div class="mx-auto max-h-[70dvh] max-w-4xl overflow-y-auto">
+        <div class="mb-1 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Cart</span>
+          <button type="button" @click="clearCart" class="rounded-lg px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10">✕ Cancel</button>
+        </div>
         <div class="max-h-28 space-y-1 overflow-y-auto">
           <div v-for="l in lines" :key="l.id" class="flex items-center justify-between gap-2 text-sm">
             <span class="min-w-0 truncate font-semibold text-slate-700 dark:text-slate-200">{{ l.name }}</span>
@@ -239,12 +261,17 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
             </span>
           </div>
         </div>
+        <div v-if="method === 'due'" class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <input v-model="customer.name" type="text" maxlength="100" placeholder="Customer name *" aria-label="Customer name" :class="input" />
+          <input v-model="customer.phone" type="tel" inputmode="numeric" maxlength="11" placeholder="Mobile 01XXXXXXXXX *" aria-label="Mobile number" :class="input" />
+          <input v-model="customer.paid" type="number" min="0" step="any" placeholder="Paid now (optional)" aria-label="Paid now" :class="input" />
+        </div>
         <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div class="flex gap-1.5">
-            <button v-for="m in ['cash', 'bkash', 'nagad']" :key="m" type="button" @click="method = m" class="rounded-lg border px-3 py-2 text-xs font-bold capitalize" :class="method === m ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 text-slate-600 dark:border-slate-600 dark:text-slate-300'">{{ m }}</button>
+            <button v-for="m in methods" :key="m" type="button" @click="method = m" class="rounded-lg border px-3 py-2 text-xs font-bold capitalize" :class="method === m ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 text-slate-600 dark:border-slate-600 dark:text-slate-300'">{{ m }}</button>
           </div>
           <button type="button" @click="sell" :disabled="selling" class="grow rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white disabled:opacity-50 sm:grow-0">
-            {{ selling ? 'Selling…' : 'Sell · ' + money(total) }}
+            {{ selling ? 'Selling…' : method === 'due' ? 'Sell on due · ' + money(total - Number(customer.paid || 0)) : 'Sell · ' + money(total) }}
           </button>
         </div>
       </div>

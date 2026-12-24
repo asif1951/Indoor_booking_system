@@ -78,7 +78,7 @@ class IncomeController extends Controller
 
     private function assertNotShopSale(Income $income): void
     {
-        if (\App\Models\ShopSale::where('income_id', $income->id)->exists()) {
+        if ($income->shop_sale_id) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'amount' => 'This entry is a shop sale. Delete it from the Shop page instead.',
             ]);

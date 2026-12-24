@@ -37,7 +37,7 @@
 
         /* sheet */
         .sheet { position: relative; max-width: {{ $r['landscape'] ? '1123px' : '794px' }}; margin: 8px auto 24px; background: #fff; border: 1px solid #cfd4dc; box-shadow: 0 6px 24px rgba(0,0,0,.10); padding: 28px 32px 20px; overflow: hidden; min-height: 400px; }
-        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72%; max-width: 620px; opacity: .17; filter: grayscale(1) contrast(1.15); pointer-events: none; user-select: none; z-index: 0; }
+        .watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 72%; max-width: 620px; opacity: .17; filter: grayscale(1) contrast(1.15); pointer-events: none; user-select: none; z-index: 0; }
         .watermark img { width: 100%; height: auto; display: block; }
         .sheet > *:not(.watermark) { position: relative; z-index: 1; }
 
@@ -97,7 +97,7 @@
             .sheet { padding: 18px 14px; overflow-x: auto; }
             .head { flex-direction: column; }
             .doc { text-align: left; }
-            table { min-width: 560px; }
+            table.wide { min-width: 560px; } /* chhoto table phone e fit hoy */
         }
 
         @page { size: A4 {{ $r['landscape'] ? 'landscape' : 'portrait' }}; margin: 10mm 10mm 12mm; }
@@ -105,8 +105,8 @@
             html, body { background: #fff; }
             .no-print { display: none !important; }
             .sheet { max-width: none; margin: 0; border: 0; box-shadow: none; padding: 0; min-height: 0; overflow: visible; }
-            /* watermark: fixed => har printed page e logo */
-            .watermark { position: fixed; top: 50%; left: 50%; width: 68%; max-width: none; opacity: .16; }
+            /* watermark fixed => screen er majhe, ar har printed page e logo */
+            .watermark { width: 68%; max-width: none; opacity: .16; }
             td, th { font-size: 11px; }
             table.dense th, table.dense td { font-size: 9px; padding: 3px 3px; }
             table.dense th { font-size: 8px; }
@@ -180,7 +180,7 @@
     @endif
 
     @if (!empty($r['tableTitle']))<h2>{{ $r['tableTitle'] }}</h2>@endif
-    <table class="{{ count($r['cols']) > 8 ? 'dense' : '' }}" style="{{ empty($r['tableTitle']) ? 'margin-top:14px' : '' }}">
+    <table class="{{ count($r['cols']) > 8 ? 'dense' : '' }} {{ count($r['cols']) > 4 ? 'wide' : '' }}" style="{{ empty($r['tableTitle']) ? 'margin-top:14px' : '' }}">
         <thead><tr>@foreach ($r['cols'] as $c)<th class="{{ $c[1] ?? '' }}">{{ $c[0] }}</th>@endforeach</tr></thead>
         <tbody>
             @forelse ($r['rows'] as $row)
