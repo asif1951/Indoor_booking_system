@@ -682,8 +682,9 @@ const submit = () => {
           </div>
 
           <!-- Ground filter -->
-          <div v-if="grounds.length > 1" class="mb-3 flex flex-wrap gap-2">
+          <div v-if="grounds.length" class="mb-3 flex flex-wrap gap-2">
             <button
+              v-if="grounds.length > 1"
               type="button"
               @click="setGround('all')"
               class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
@@ -699,7 +700,7 @@ const submit = () => {
               type="button"
               @click="setGround(g.id)"
               class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
-              :class="selectedGround === String(g.id)
+              :class="selectedGround === String(g.id) || grounds.length === 1
                 ? 'border-blue-600 bg-blue-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
             >
