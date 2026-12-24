@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import { notify } from '@/toast'
@@ -61,13 +61,14 @@ const sell = () => {
 // ---------- product add / edit / stock ----------
 const modal = ref(null) // 'product' | 'stock'
 const current = ref(null)
-const form = useForm({ name: '', price: '', stock: '', is_active: true })
+const form = useForm({ name: '', cost_price: '', price: '', stock: '', is_active: true, add_expense: true })
 const stockForm = useForm({ qty: '', cost: '' })
 
 const openProduct = (p = null) => {
   current.value = p
   form.clearErrors()
   form.name = p?.name ?? ''
+  form.cost_price = p?.cost_price ?? ''
   form.price = p?.price ?? ''
   form.stock = p?.stock ?? ''
   form.is_active = p?.is_active ?? true
@@ -77,9 +78,20 @@ const openStock = (p) => {
   current.value = p
   stockForm.reset()
   stockForm.clearErrors()
+  stockCostTyped.value = false
   modal.value = 'stock'
 }
 const close = () => { modal.value = null }
+
+// kena dam jana thakle total cost nije boshe (hate likhle ar bodlay na)
+const stockCostTyped = ref(false)
+watch(() => stockForm.qty, (qty) => {
+  const unit = Number(current.value?.cost_price || 0)
+  if (!stockCostTyped.value && unit) stockForm.cost = qty ? Math.round(qty * unit * 100) / 100 : ''
+})
+const profit = computed(() =>
+  form.price !== '' && form.cost_price !== '' ? Math.round((form.price - form.cost_price) * 100) / 100 : null
+)
 
 const saveProduct = () => {
   const opts = { preserveScroll: true, onSuccess: close }
@@ -154,6 +166,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
           <li v-for="p in products" :key="p.id" class="flex items-center justify-between gap-3 py-2 text-sm">
             <span class="min-w-0 truncate text-slate-700 dark:text-slate-200">
               {{ p.name }} · {{ money(p.price) }}
+              <span v-if="p.cost_price != null" class="text-[11px] text-slate-500">· buy {{ money(p.cost_price) }}</span>
               <span v-if="!p.is_active" class="ml-1 text-[11px] font-bold text-slate-400">(inactive)</span>
             </span>
             <span class="flex shrink-0 gap-3 text-xs font-bold">
@@ -225,15 +238,27 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
             <p v-if="form.errors.name" class="mt-1 text-xs text-red-500">{{ form.errors.name }}</p>
           </div>
           <div>
+            <label :class="label">Purchase price per piece (৳)</label>
+            <input v-model="form.cost_price" type="number" required min="0" step="any" :class="input" />
+            <p v-if="form.errors.cost_price" class="mt-1 text-xs text-red-500">{{ form.errors.cost_price }}</p>
+          </div>
+          <div>
             <label :class="label">Sale price (৳)</label>
             <input v-model="form.price" type="number" required min="1" step="any" :class="input" />
             <p v-if="form.errors.price" class="mt-1 text-xs text-red-500">{{ form.errors.price }}</p>
+            <p v-if="profit !== null" class="mt-1 text-xs font-semibold" :class="profit < 0 ? 'text-rose-600' : 'text-emerald-600'">
+              {{ profit < 0 ? 'Loss' : 'Profit' }} {{ money(Math.abs(profit)) }} per piece
+            </p>
           </div>
           <div>
             <label :class="label">Stock (leave empty to skip counting)</label>
             <input v-model="form.stock" type="number" min="0" step="1" :class="input" />
             <p v-if="form.errors.stock" class="mt-1 text-xs text-red-500">{{ form.errors.stock }}</p>
           </div>
+          <label v-if="!current && form.stock > 0" class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+            <input v-model="form.add_expense" type="checkbox" class="rounded border-slate-300 text-blue-600" />
+            Add purchase cost {{ money(form.stock * form.cost_price) }} to Expenses
+          </label>
           <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
             <input v-model="form.is_active" type="checkbox" class="rounded border-slate-300 text-blue-600" /> Active (show for sale)
           </label>
@@ -248,7 +273,7 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
           </div>
           <div>
             <label :class="label">Total cost (৳, optional — saved to Expenses)</label>
-            <input v-model="stockForm.cost" type="number" min="0" step="any" :class="input" />
+            <input v-model="stockForm.cost" @input="stockCostTyped = true" type="number" min="0" step="any" :class="input" />
             <p v-if="stockForm.errors.cost" class="mt-1 text-xs text-red-500">{{ stockForm.errors.cost }}</p>
           </div>
         </template>

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
-    protected $fillable = ['name', 'price', 'stock', 'is_active'];
+    protected $fillable = ['name', 'cost_price', 'price', 'stock', 'is_active'];
 
-    protected $casts = ['price' => 'float', 'stock' => 'integer', 'is_active' => 'boolean'];
+    protected $casts = ['cost_price' => 'float', 'price' => 'float', 'stock' => 'integer', 'is_active' => 'boolean'];
 }

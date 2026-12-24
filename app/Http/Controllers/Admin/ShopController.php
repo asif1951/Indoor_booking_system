@@ -30,7 +30,11 @@ class ShopController extends Controller
             ->whereBetween('income_date', [$from, $today])->sum('amount');
 
         return Inertia::render('Admin/Shop/Index', [
-            'products' => Product::orderByDesc('is_active')->orderBy('name')->get(['id', 'name', 'price', 'stock', 'is_active']),
+            // kena dam shudhu admin dekhbe
+            'products' => Product::orderByDesc('is_active')->orderBy('name')->get(array_merge(
+                ['id', 'name', 'price', 'stock', 'is_active'],
+                request()->user()->role === 'admin' ? ['cost_price'] : []
+            )),
             'sales'    => ShopSale::latest('id')->paginate(10)->through(fn (ShopSale $s) => [
                 'id'     => $s->id,
                 'time'   => $s->created_at->timezone('Asia/Dhaka')->format('d M, g:i A'),
@@ -117,7 +121,16 @@ class ShopController extends Controller
 
     public function store(Request $request)
     {
-        Product::create($this->validated($request));
+        $data = $this->validated($request);
+        $request->validate(['add_expense' => ['boolean']]);
+
+        DB::transaction(function () use ($data, $request) {
+            $p = Product::create($data);
+            // shurur stock er kena dam Expense e (tick thakle)
+            if ($request->boolean('add_expense') && $p->stock > 0) {
+                $this->stockExpense($p, $p->stock, round($p->stock * $p->cost_price, 2));
+            }
+        });
 
         return back()->with('success', 'Product added.');
     }
@@ -146,29 +159,40 @@ class ShopController extends Controller
 
         DB::transaction(function () use ($data, $product) {
             $p = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
-            $p->update(['stock' => (int) $p->stock + $data['qty']]);
+            $cost = (float) ($data['cost'] ?? 0);
+            $p->update(['stock' => (int) $p->stock + $data['qty']]
+                + ($cost > 0 ? ['cost_price' => round($cost / $data['qty'], 2)] : [])); // shesh kena dam
 
-            if (($data['cost'] ?? 0) > 0) {
-                $category = ExpenseCategory::firstOrCreate(
-                    ['name' => self::EXPENSE_CATEGORY],
-                    ['icon' => '🥤', 'color' => '#06b6d4', 'is_active' => true]
-                );
-                Expense::create([
-                    'expense_category_id' => $category->id,
-                    'title'               => $p->name . ' × ' . $data['qty'],
-                    'amount'              => $data['cost'],
-                    'expense_date'        => Carbon::now('Asia/Dhaka')->toDateString(),
-                ]);
+            if ($cost > 0) {
+                $this->stockExpense($p, $data['qty'], $cost);
             }
         });
 
         return back()->with('success', 'Stock added.');
     }
 
+    private function stockExpense(Product $p, int $qty, float $amount): void
+    {
+        if ($amount <= 0) {
+            return;
+        }
+        $category = ExpenseCategory::firstOrCreate(
+            ['name' => self::EXPENSE_CATEGORY],
+            ['icon' => '🥤', 'color' => '#06b6d4', 'is_active' => true]
+        );
+        Expense::create([
+            'expense_category_id' => $category->id,
+            'title'               => $p->name . ' × ' . $qty,
+            'amount'              => $amount,
+            'expense_date'        => Carbon::now('Asia/Dhaka')->toDateString(),
+        ]);
+    }
+
     private function validated(Request $request, ?Product $product = null): array
     {
         $data = $request->validate([
             'name'      => ['required', 'string', 'max:80', Rule::unique('products', 'name')->ignore($product?->id)],
+            'cost_price' => ['required', 'numeric', 'min:0', 'max:999999'],
             'price'     => ['required', 'numeric', 'min:1', 'max:999999'],
             'stock'     => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'is_active' => ['required', 'boolean'],
