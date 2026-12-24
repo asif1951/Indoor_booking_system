@@ -206,6 +206,10 @@ const menuItems = [
         icon: 'M12 2a10 10 0 100 20 10 10 0 000-20z M12 6v6l4 2',
     },
     {
+        label: 'Shop', route: 'admin.shop.index', url: '/admin/shop',
+        icon: 'M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z M3 6h18 M16 10a4 4 0 01-8 0',
+    },
+    {
         label: 'Income', route: 'admin.income.index', url: '/admin/income',
         icon: 'M23 6l-9.5 9.5-5-5L1 18 M17 6h6v6',
     },
@@ -269,7 +273,7 @@ const currentReport = computed(() => new URLSearchParams((page.url || '').split(
 // group menu items into the right sections
 const avatarUrl = computed(() => (page.props.auth?.user?.avatar ? '/storage/' + page.props.auth.user.avatar : ''))
 const isManager = computed(() => page.props.auth?.user?.role === 'manager')
-const managerMenu = ['Dashboard', 'Bookings', 'Book Slot', 'Dues', 'Manage Slots', 'Closed Dates', 'Gallery', 'Income', 'Expenses', 'Reports']
+const managerMenu = ['Dashboard', 'Bookings', 'Book Slot', 'Dues', 'Shop', 'Manage Slots', 'Closed Dates', 'Gallery', 'Income', 'Expenses', 'Reports']
 const managerReports = ['bookings', 'daily', 'grounds']
 const visibleReportLinks = computed(() => (isManager.value ? reportLinks.filter((r) => managerReports.includes(r.type)) : reportLinks))
 const groupedMenu = computed(() =>
@@ -294,7 +298,7 @@ const groupedMenuAll = computed(() => [
     },
     {
         title: 'Finance',
-        items: menuItems.filter((i) => ['Income', 'Expenses', 'Reports'].includes(i.label)),
+        items: menuItems.filter((i) => ['Shop', 'Income', 'Expenses', 'Reports'].includes(i.label)),
     },
     {
         title: 'People',

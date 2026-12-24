@@ -200,6 +200,17 @@ Route::resource('grounds', GroundController::class)->only(['index', 'store', 'up
 //Staff
 Route::resource('staff', StaffController::class)->except(['create', 'show', 'edit']);
 
+        // 🥤 Shop (paani / cold drinks bikri)
+        Route::controller(\App\Http\Controllers\Admin\ShopController::class)->prefix('shop')->name('shop.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/sell', 'sell')->name('sell');
+            Route::delete('/sales/{sale}', 'destroySale')->name('sales.destroy');
+            Route::post('/products', 'store')->name('products.store');
+            Route::put('/products/{product}', 'update')->name('products.update');
+            Route::delete('/products/{product}', 'destroy')->name('products.destroy');
+            Route::post('/products/{product}/restock', 'restock')->name('restock');
+        });
+
         // Due (baki taka — confirmed booking)
         Route::get('/dues', [\App\Http\Controllers\Admin\DueController::class, 'index'])->name('dues.index');
         Route::post('/dues/{booking}/collect', [\App\Http\Controllers\Admin\DueController::class, 'collect'])->name('dues.collect');

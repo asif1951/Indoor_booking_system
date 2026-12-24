@@ -60,6 +60,7 @@ class IncomeController extends Controller
 
     public function update(Request $request, Income $income)
     {
+        $this->assertNotShopSale($income);
         $income->update($this->validated($request));
 
         return back()->with('success', 'Income updated.');
@@ -67,12 +68,22 @@ class IncomeController extends Controller
 
     public function destroy(Income $income)
     {
+        $this->assertNotShopSale($income);
         $income->delete();
 
         return back()->with('success', 'Income deleted.');
     }
 
     /* ---------------- helpers ---------------- */
+
+    private function assertNotShopSale(Income $income): void
+    {
+        if (\App\Models\ShopSale::where('income_id', $income->id)->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'amount' => 'This entry is a shop sale. Delete it from the Shop page instead.',
+            ]);
+        }
+    }
 
     private function validated(Request $request): array
     {
