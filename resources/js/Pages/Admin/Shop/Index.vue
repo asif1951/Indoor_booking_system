@@ -12,6 +12,7 @@ const props = defineProps({
   today: { type: Number, default: 0 },
   month: { type: Number, default: 0 },
   due: { type: Number, default: 0 },
+  profit: { type: Object, default: null },
 })
 
 const isAdmin = computed(() => usePage().props.auth?.user?.role === 'admin')
@@ -167,6 +168,16 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Due</p>
           <p class="break-words text-lg font-extrabold text-rose-600 sm:text-2xl">{{ money(due) }}</p>
         </Link>
+      </div>
+
+      <div v-if="profit" :class="card">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Profit (sale price − purchase price)</p>
+        <div class="mt-2 grid grid-cols-3 gap-2">
+          <div v-for="x in [['Today', profit.today], ['This month', profit.month], ['Total', profit.total]]" :key="x[0]">
+            <p class="text-[11px] font-semibold text-slate-500">{{ x[0] }}</p>
+            <p class="break-words text-lg font-extrabold sm:text-2xl" :class="x[1] < 0 ? 'text-rose-600' : 'text-emerald-600'">{{ money(x[1]) }}</p>
+          </div>
+        </div>
       </div>
 
       <section :class="card">

@@ -444,12 +444,16 @@ class ReportController extends Controller
         $count = 0;
         $total = 0.0;
         $paid = 0.0;
-        foreach ($base()->select(['id', 'items', 'total', 'paid'])->lazyById(500) as $sale) {
+        $cost = 0.0;
+        $admin = auth()->user()?->role === 'admin'; // profit shudhu admin
+        foreach ($base()->select(['id', 'items', 'total', 'paid', 'cost'])->lazyById(500) as $sale) {
             $count++;
             $total += $sale->total;
             $paid += $sale->paid;
+            $cost += $sale->cost;
             foreach ($sale->items as $i) {
-                $row = $products[$i['id']] ?? ['name' => $i['name'], 'qty' => 0, 'amount' => 0.0];
+                $row = $products[$i['id']] ?? ['name' => $i['name'], 'qty' => 0, 'amount' => 0.0, 'profit' => 0.0];
+                $row['profit'] += ($i['price'] - ($i['cost'] ?? 0)) * $i['qty'];
                 $row['qty']    += $i['qty'];
                 $row['amount'] += $i['price'] * $i['qty'];
                 $products[$i['id']] = $row;
@@ -476,6 +480,7 @@ class ReportController extends Controller
             'filters'   => array_filter(['Payment' => $pay ? ucfirst($pay) : null]),
             'cards'     => [
                 ['Total sales', $this->money($total)],
+                ...($admin ? [['Profit', $this->money($total - $cost, true)]] : []),
                 ['Received', $this->money($paid)],
                 ['Due (not paid yet)', $this->money($total - $paid)],
                 ['Number of sales', $count],
@@ -484,12 +489,16 @@ class ReportController extends Controller
             ],
             'blocks'    => $products->isEmpty() ? [] : [[
                 'title' => 'Sales by product',
-                'cols'  => [['Product'], ['Quantity', 'r'], ['Amount', 'r']],
-                'rows'  => $products->map(fn ($p) => [$p['name'], $p['qty'], $this->money($p['amount'])])->all(),
+                'cols'  => [['Product'], ['Quantity', 'r'], ['Amount', 'r'], ...($admin ? [['Profit', 'r']] : [])],
+                'rows'  => $products->map(fn ($p) => [$p['name'], $p['qty'], $this->money($p['amount']), ...($admin ? [$this->money($p['profit'], true)] : [])])->all(),
             ]],
             'cols'      => [['Date & time'], ['Items'], ['Payment'], ['Customer'], ['Sold by'], ['Amount', 'r'], ['Paid', 'r'], ['Due', 'r']],
             'rows'      => $rows,
-            'foot'      => [['Total sales (all pages)', $this->money($total)], ['Total due', $this->money($total - $paid)]],
+            'foot'      => [
+                ['Total sales (all pages)', $this->money($total)],
+                ['Total due', $this->money($total - $paid)],
+                ...($admin ? [['Total profit', $this->money($total - $cost, true)]] : []),
+            ],
             'paginator' => $page,
         ];
     }

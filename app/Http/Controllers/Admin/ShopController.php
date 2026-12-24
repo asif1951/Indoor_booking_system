@@ -29,7 +29,21 @@ class ShopController extends Controller
         $sum = fn (string $from) => (float) Income::whereNotNull('shop_sale_id')
             ->whereBetween('income_date', [$from, $today])->sum('amount');
 
+        // profit (bikri - kena dam) shudhu admin dekhbe; ekta query
+        $profit = null;
+        if (request()->user()->role === 'admin') {
+            $utc = fn (string $d) => Carbon::parse($d, 'Asia/Dhaka')->setTimezone(config('app.timezone'))->toDateTimeString();
+            $row = ShopSale::selectRaw(
+                'COALESCE(SUM(total - cost), 0) AS total,
+                 COALESCE(SUM(CASE WHEN created_at >= ? THEN total - cost END), 0) AS today,
+                 COALESCE(SUM(CASE WHEN created_at >= ? THEN total - cost END), 0) AS month',
+                [$utc($today), $utc($month)]
+            )->first();
+            $profit = ['today' => (float) $row->today, 'month' => (float) $row->month, 'total' => (float) $row->total];
+        }
+
         return Inertia::render('Admin/Shop/Index', [
+            'profit'   => $profit,
             // kena dam shudhu admin dekhbe
             'products' => Product::orderByDesc('is_active')->orderBy('name')->get(array_merge(
                 ['id', 'name', 'price', 'stock', 'is_active'],
@@ -81,6 +95,7 @@ class ShopController extends Controller
 
             $items = [];
             $total = 0;
+            $cost  = 0;
             foreach ($data['items'] as $line) {
                 $p = $products->get($line['id']);
                 if (! $p) {
@@ -92,7 +107,8 @@ class ShopController extends Controller
                     }
                     $p->decrement('stock', $line['qty']);
                 }
-                $items[] = ['id' => $p->id, 'name' => $p->name, 'price' => $p->price, 'qty' => (int) $line['qty']];
+                $items[] = ['id' => $p->id, 'name' => $p->name, 'price' => $p->price, 'cost' => (float) $p->cost_price, 'qty' => (int) $line['qty']];
+                $cost += (float) $p->cost_price * $line['qty'];
                 $total += $p->price * $line['qty']; // 🔒 dam DB theke
             }
 
@@ -105,6 +121,7 @@ class ShopController extends Controller
             $sale = ShopSale::create([
                 'items'          => $items,
                 'total'          => $total,
+                'cost'           => $cost,
                 'paid'           => $paid,
                 'payment_method' => $data['payment_method'],
                 'customer_name'  => $isDue ? $data['customer_name'] : null,
