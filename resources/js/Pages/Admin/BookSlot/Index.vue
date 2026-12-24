@@ -5,6 +5,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
   today:       { type: String,  default: '' },
+  canBackdate: { type: Boolean, default: false },
   advance:     { type: Object,  default: () => ({ mode: 'percent', value: 100 }) },
   date:        { type: String,  default: '' },
   closed:      { type: Boolean, default: false },
@@ -103,6 +104,8 @@ const emptyText = computed(() => {
 
 // ---------- live polling (5 sec) ----------
 const notice = ref('')
+const isPast = computed(() => !!form.date && form.date < props.today)
+
 const lastUpdated = ref(new Date())
 const checking = ref(false)
 let pollTimer = null
@@ -222,7 +225,7 @@ const stopBeat = () => {
 
 const syncHold = async () => {
   const ids = [...form.slot_ids]
-  if (!ids.length) return
+  if (!ids.length || isPast.value) return // ager date e hold lage na
   const date = form.date
   heldDate = date
   const r = await holdRequest('/slots/hold', date, ids)
@@ -579,12 +582,16 @@ const submit = () => {
             <input
               type="date"
               :value="form.date"
-              :min="today"
+              :min="canBackdate ? undefined : today"
               @change="changeDate"
               class="w-full min-w-0 bg-transparent text-base font-bold text-slate-800 outline-none md:w-auto sm:text-sm dark:text-white"
             />
           </div>
         </div>
+      </div>
+
+      <div v-if="isPast" class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+        Previous date ({{ form.date }}) — you can book it, no SMS will be sent to the customer.
       </div>
 
       <div

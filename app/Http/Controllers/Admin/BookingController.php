@@ -513,7 +513,8 @@ class BookingController extends Controller
         } catch (\Throwable $e) {
             $date = $today;
         }
-        if ($date < $today) {
+        // ager date shudhu admin dekhte / book korte parbe
+        if ($date < $today && ! $this->canBackdate()) {
             $date = $today;
         }
 
@@ -582,6 +583,7 @@ class BookingController extends Controller
 
         return Inertia::render('Admin/BookSlot/Index', [
             'today'       => $today,
+            'canBackdate' => $this->canBackdate(),
             'advance'     => \App\Services\AdvancePayment::rule(),
             'date'        => $date,
             'closed'      => $closed,
@@ -607,7 +609,7 @@ class BookingController extends Controller
             'slot_ids'       => ['required', 'array', 'min:1'],
             'slot_ids.*'     => ['integer', 'exists:recurring_slots,id'],
             'ground_id'      => ['nullable', 'integer'],
-            'date'           => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'date'           => ['required', 'date_format:Y-m-d', ...($this->canBackdate() ? [] : ['after_or_equal:today'])],
             'days'           => ['nullable', 'integer', 'min:1', 'max:14'],
             'hold_token'     => ['nullable', 'string', 'max:100'],
             'name'           => ['required', 'string', 'max:150'],
@@ -746,8 +748,13 @@ class BookingController extends Controller
         }
 
         // 📩 customer ke SMS (response er pore, tai admin ke wait korte hoy na)
-        $ids = $result['ids'];
-        dispatch(fn () => \App\Services\SmsService::bookingConfirmed($ids))->afterResponse();
+        // ager date er booking er jonno kono SMS jay na
+        $ids = Booking::whereIn('id', $result['ids'])
+            ->whereDate('booking_date', '>=', Carbon::now('Asia/Dhaka')->toDateString())
+            ->pluck('id')->all();
+        if ($ids) {
+            dispatch(fn () => \App\Services\SmsService::bookingConfirmed($ids))->afterResponse();
+        }
 
         $label = fn ($d) => Carbon::parse($d)->format('D d M');
         $nBook = count($result['booked']);
@@ -806,17 +813,21 @@ class BookingController extends Controller
 
         $bookedQ = Booking::whereIn('recurring_slot_id', $overlapIds)
             ->whereIn('status', ['pending', 'confirmed'])
-            ->whereBetween('booking_date', [$from, $to]);
+            ->whereDate('booking_date', '>=', $from)
+            ->whereDate('booking_date', '<=', $to);
         if ($lock) {
             $bookedQ->lockForUpdate();
         }
         $booked = $bookedQ->pluck('booking_date')
             ->mapWithKeys(fn ($d) => [Carbon::parse($d)->toDateString() => true])->all();
 
+        $today    = Carbon::now('Asia/Dhaka')->toDateString();
+        $backdate = $this->canBackdate();
+
         $out = [];
         foreach ($dates as $d) {
             $out[$d] = isset($closed[$d]) ? 'closed'
-                : ($this->anySlotPassed($sorted, $d) ? 'passed'
+                : (! ($backdate && $d < $today) && $this->anySlotPassed($sorted, $d) ? 'passed'
                 : (isset($booked[$d]) ? 'booked' : null));
         }
 
@@ -865,6 +876,11 @@ class BookingController extends Controller
     }
 
     // ---------------- helpers for Book Slot page ----------------
+
+    private function canBackdate(): bool
+    {
+        return auth()->user()?->role === 'admin';
+    }
 
     private function assertGroundsActive(array $slotIds): void
     {
@@ -1007,7 +1023,7 @@ class BookingController extends Controller
             }
 
             // ❌ Book hoy ni + shomoy chole gese → list theke hide (book kora jabe na)
-            if (! $active && ($isPastDate || ($isToday && $s <= $nowMin))) {
+            if (! $active && (($isPastDate && ! $this->canBackdate()) || ($isToday && $s <= $nowMin))) {
                 return null;
             }
 
