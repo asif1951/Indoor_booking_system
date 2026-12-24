@@ -1,4 +1,7 @@
 import '../css/app.css';
+
+// iPhone Safari CSS er touch-action mane na, tai pinch gesture ekhane atkano
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 import './bootstrap';
 
 import { createInertiaApp } from '@inertiajs/vue3';

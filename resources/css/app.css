@@ -7,7 +7,8 @@ html,
 body {
     max-width: 100%;
     overflow-x: clip;
-    overscroll-behavior-x: none;
+    overscroll-behavior: none; /* upor-niche bounce o bondho */
+    touch-action: pan-x pan-y; /* shudhu scroll; pinch zoom bondho */
 }
 
 /* Dark mode: date/time/month input er calendar + clock icon (native picker) dekha jabe */

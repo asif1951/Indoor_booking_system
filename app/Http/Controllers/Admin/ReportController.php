@@ -445,12 +445,14 @@ class ReportController extends Controller
         $total = 0.0;
         $paid = 0.0;
         $cost = 0.0;
+        $discount = 0.0;
         $admin = auth()->user()?->role === 'admin'; // profit shudhu admin
-        foreach ($base()->select(['id', 'items', 'total', 'paid', 'cost'])->lazyById(500) as $sale) {
+        foreach ($base()->select(['id', 'items', 'total', 'discount', 'paid', 'cost'])->lazyById(500) as $sale) {
             $count++;
             $total += $sale->total;
             $paid += $sale->paid;
             $cost += $sale->cost;
+            $discount += $sale->discount;
             foreach ($sale->items as $i) {
                 $row = $products[$i['id']] ?? ['name' => $i['name'], 'qty' => 0, 'amount' => 0.0, 'profit' => 0.0];
                 $row['profit'] += ($i['price'] - ($i['cost'] ?? 0)) * $i['qty'];
@@ -470,6 +472,7 @@ class ReportController extends Controller
             ucfirst($s->payment_method),
             $s->customer_name ? $s->customer_name . ' · ' . $s->customer_phone : '—',
             $s->sold_by ?: '—',
+            $this->money($s->discount),
             $this->money($s->total),
             $this->money($s->paid),
             $this->money($s->total - $s->paid),
@@ -480,6 +483,7 @@ class ReportController extends Controller
             'filters'   => array_filter(['Payment' => $pay ? ucfirst($pay) : null]),
             'cards'     => [
                 ['Total sales', $this->money($total)],
+                ['Discount given', $this->money($discount)],
                 ...($admin ? [['Profit', $this->money($total - $cost, true)]] : []),
                 ['Received', $this->money($paid)],
                 ['Due (not paid yet)', $this->money($total - $paid)],
@@ -488,14 +492,15 @@ class ReportController extends Controller
                 ['Stock bought (in Expenses)', $this->money($bought)],
             ],
             'blocks'    => $products->isEmpty() ? [] : [[
-                'title' => 'Sales by product',
+                'title' => $discount > 0 ? 'Sales by product (before discount)' : 'Sales by product',
                 'cols'  => [['Product'], ['Quantity', 'r'], ['Amount', 'r'], ...($admin ? [['Profit', 'r']] : [])],
                 'rows'  => $products->map(fn ($p) => [$p['name'], $p['qty'], $this->money($p['amount']), ...($admin ? [$this->money($p['profit'], true)] : [])])->all(),
             ]],
-            'cols'      => [['Date & time'], ['Items'], ['Payment'], ['Customer'], ['Sold by'], ['Amount', 'r'], ['Paid', 'r'], ['Due', 'r']],
+            'cols'      => [['Date & time'], ['Items'], ['Payment'], ['Customer'], ['Sold by'], ['Discount', 'r'], ['Amount', 'r'], ['Paid', 'r'], ['Due', 'r']],
             'rows'      => $rows,
             'foot'      => [
                 ['Total sales (all pages)', $this->money($total)],
+                ['Total discount', $this->money($discount)],
                 ['Total due', $this->money($total - $paid)],
                 ...($admin ? [['Total profit', $this->money($total - $cost, true)]] : []),
             ],

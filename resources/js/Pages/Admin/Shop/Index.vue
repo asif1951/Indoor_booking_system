@@ -1,53 +1,72 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import SearchSelect from '@/Components/SearchSelect.vue'
 import { notify } from '@/toast'
 
 const props = defineProps({
-  products: { type: Array, default: () => [] },
-  sales: { type: Object, required: true },
-  purchases: { type: Array, default: () => [] },
+  tab: { type: String, default: 'sell' },
+  filters: { type: Object, required: true },
+  list: { type: Object, required: true },
+  listTotal: { type: Number, default: null },
+  options: { type: Array, default: () => [] },
   today: { type: Number, default: 0 },
   month: { type: Number, default: 0 },
   due: { type: Number, default: 0 },
   profit: { type: Object, default: null },
 })
 
+const tabs = [['sell', 'Sell'], ['products', 'Products'], ['purchases', 'Purchases'], ['sales', 'Sales']]
+
+// ---------- filter (backend) ----------
+const f = ref({ ...props.filters })
+let timer = null
+const query = (extra = {}) =>
+  Object.fromEntries(Object.entries({ tab: props.tab, ...f.value, ...extra }).filter(([, v]) => v !== ''))
+const apply = () => {
+  clearTimeout(timer)
+  router.get(route('admin.shop.index'), query(), { preserveState: true, preserveScroll: true, replace: true })
+}
+const typed = () => { clearTimeout(timer); timer = setTimeout(apply, 350) }
+const openTab = (tab) => {
+  clearTimeout(timer)
+  f.value = { search: '', status: '', method: '', from: '', to: '' }
+  router.get(route('admin.shop.index'), tab === 'sell' ? {} : { tab }, { preserveState: true })
+}
+const filtered = computed(() => Object.values(f.value).some((v) => v !== ''))
+const reset = () => { f.value = { search: '', status: '', method: '', from: '', to: '' }; apply() }
+onBeforeUnmount(() => clearTimeout(timer))
+
 const isAdmin = computed(() => usePage().props.auth?.user?.role === 'admin')
 const money = (v) => '৳' + Number(v || 0).toLocaleString('en-IN')
 const onError = (errors) => notify.error(Object.values(errors)[0])
 
 // ---------- sell ----------
-const search = ref('')
-const cart = ref({}) // id => qty
+const cart = ref({}) // id => { id, name, price, stock, qty } (page / search bodlaleo thake)
 const method = ref('cash')
 const selling = ref(false)
 const customer = ref({ name: '', phone: '', paid: '' })
 const methods = ['cash', 'bkash', 'nagad', 'due']
 const clearCart = () => {
   cart.value = {}
+  discount.value = 0
   method.value = 'cash'
   customer.value = { name: '', phone: '', paid: '' }
 }
 
-const forSale = computed(() => {
-  const q = search.value.trim().toLowerCase()
-  return props.products.filter((p) => p.is_active && (!q || p.name.toLowerCase().includes(q)))
-})
-const lines = computed(() =>
-  props.products.filter((p) => cart.value[p.id]).map((p) => ({ ...p, qty: cart.value[p.id] }))
-)
-const total = computed(() => lines.value.reduce((s, l) => s + l.price * l.qty, 0))
+const lines = computed(() => Object.values(cart.value))
+const subtotal = computed(() => lines.value.reduce((s, l) => s + l.price * l.qty, 0))
+const discount = ref(0)
+const total = computed(() => Math.max(0, Math.round((subtotal.value - Number(discount.value || 0)) * 100) / 100))
 
 const change = (p, step) => {
-  let qty = (cart.value[p.id] || 0) + step
+  let qty = (cart.value[p.id]?.qty || 0) + step
   if (p.stock !== null && qty > p.stock) {
     notify.error(`Only ${p.stock} ${p.name} left.`)
     qty = p.stock
   }
-  if (qty > 0) cart.value = { ...cart.value, [p.id]: qty }
+  if (qty > 0) cart.value = { ...cart.value, [p.id]: { id: p.id, name: p.name, price: p.price, stock: p.stock, qty } }
   else {
     const { [p.id]: _, ...rest } = cart.value
     cart.value = rest
@@ -57,6 +76,7 @@ const change = (p, step) => {
 const sell = () => {
   if (!lines.value.length || selling.value) return
   const isDue = method.value === 'due'
+  if (Number(discount.value || 0) < 0 || Number(discount.value || 0) > subtotal.value) return notify.error('Discount cannot be more than the total.')
   if (isDue) {
     if (!customer.value.name.trim()) return notify.error('Customer name is required for a due sale.')
     if (!/^01[3-9]\d{8}$/.test(customer.value.phone.trim())) return notify.error('Enter a valid 11-digit mobile number.')
@@ -68,6 +88,7 @@ const sell = () => {
     {
       items: lines.value.map((l) => ({ id: l.id, qty: l.qty })),
       payment_method: method.value,
+      discount: discount.value || 0,
       ...(isDue ? { customer_name: customer.value.name.trim(), customer_phone: customer.value.phone.trim(), paid: customer.value.paid || 0 } : {}),
     },
     { preserveScroll: true, onSuccess: clearCart, onError, onFinish: () => { selling.value = false } }
@@ -100,17 +121,17 @@ const openPurchase = (p = null) => {
   modal.value = 'purchase'
 }
 const productOptions = computed(() =>
-  props.products.map((p) => ({ value: p.id, label: p.name + (p.stock === null ? '' : ` (${p.stock} in stock)`) }))
+  props.options.map((p) => ({ value: p.id, label: p.name + (p.stock === null ? '' : ` (${p.stock} in stock)`) }))
 )
 // kena dam jana thakle mot dam nije boshe (hate likhle ar bodlay na)
 const fillCost = (row) => {
-  const unit = Number(props.products.find((p) => p.id === row.id)?.cost_price || 0)
+  const unit = Number(props.options.find((p) => p.id === row.id)?.cost_price || 0)
   if (!row.typed) row.cost = unit && row.qty ? Math.round(row.qty * unit * 100) / 100 : ''
 }
 const buyTotal = computed(() => buy.items.reduce((s, r) => s + Number(r.cost || 0), 0))
 const close = () => { modal.value = null }
 
-const profit = computed(() =>
+const unitProfit = computed(() =>
   form.price !== '' && form.cost_price !== '' ? Math.round((form.price - form.cost_price) * 100) / 100 : null
 )
 
@@ -143,52 +164,90 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
   <Head title="Shop" />
 
   <AuthenticatedLayout>
-    <div class="w-full space-y-5" :class="lines.length ? (method === 'due' ? 'pb-96 sm:pb-64' : 'pb-56 sm:pb-40') : ''">
+    <div class="w-full space-y-5" :class="tab === 'sell' && lines.length ? (method === 'due' ? 'pb-[28rem] sm:pb-80' : 'pb-72 sm:pb-52') : ''">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 class="text-xl font-bold text-slate-800 sm:text-2xl dark:text-white">Shop</h1>
           <p class="mt-1 text-xs text-slate-500 sm:text-sm dark:text-slate-400">Water, cold drinks and other items. Tap a product to sell it.</p>
         </div>
         <div class="flex gap-2">
-          <button v-if="products.length" type="button" @click="openPurchase()" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">+ Purchase</button>
+          <button v-if="options.length" type="button" @click="openPurchase()" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">+ Purchase</button>
           <button v-if="isAdmin" type="button" @click="openProduct()" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700">+ Add product</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 sm:gap-3">
-        <div :class="card">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Today</p>
-          <p class="break-words text-lg font-extrabold text-emerald-600 sm:text-2xl">{{ money(today) }}</p>
-        </div>
-        <div :class="card">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">This month</p>
-          <p class="break-words text-lg font-extrabold text-slate-800 sm:text-2xl dark:text-white">{{ money(month) }}</p>
-        </div>
-        <Link :href="route('admin.dues.index')" :class="card">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Due</p>
-          <p class="break-words text-lg font-extrabold text-rose-600 sm:text-2xl">{{ money(due) }}</p>
-        </Link>
-      </div>
+      <nav class="flex gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700" aria-label="Shop sections">
+        <button v-for="t in tabs" :key="t[0]" type="button" @click="openTab(t[0])" :aria-current="tab === t[0] ? 'page' : undefined"
+          class="flex-1 whitespace-nowrap rounded-lg px-3 py-2.5 text-xs font-bold sm:text-sm"
+          :class="tab === t[0] ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'">
+          {{ t[1] }}
+        </button>
+      </nav>
 
-      <div v-if="profit" :class="card">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Profit (sale price − purchase price)</p>
-        <div class="mt-2 grid grid-cols-3 gap-2">
-          <div v-for="x in [['Today', profit.today], ['This month', profit.month], ['Total', profit.total]]" :key="x[0]">
-            <p class="text-[11px] font-semibold text-slate-500">{{ x[0] }}</p>
-            <p class="break-words text-lg font-extrabold sm:text-2xl" :class="x[1] < 0 ? 'text-rose-600' : 'text-emerald-600'">{{ money(x[1]) }}</p>
+      <template v-if="tab === 'sell' || tab === 'sales'">
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <div :class="card">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Today</p>
+            <p class="break-words text-lg font-extrabold text-emerald-600 sm:text-2xl">{{ money(today) }}</p>
+          </div>
+          <div :class="card">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">This month</p>
+            <p class="break-words text-lg font-extrabold text-slate-800 sm:text-2xl dark:text-white">{{ money(month) }}</p>
+          </div>
+          <Link :href="route('admin.dues.index')" :class="card">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Due</p>
+            <p class="break-words text-lg font-extrabold text-rose-600 sm:text-2xl">{{ money(due) }}</p>
+          </Link>
+        </div>
+
+        <div v-if="profit" :class="card">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Profit (sale price − purchase price)</p>
+          <div class="mt-2 grid grid-cols-3 gap-2">
+            <div v-for="x in [['Today', profit.today], ['This month', profit.month], ['Total', profit.total]]" :key="x[0]">
+              <p class="text-[11px] font-semibold text-slate-500">{{ x[0] }}</p>
+              <p class="break-words text-lg font-extrabold sm:text-2xl" :class="x[1] < 0 ? 'text-rose-600' : 'text-emerald-600'">{{ money(x[1]) }}</p>
+            </div>
           </div>
         </div>
-      </div>
+      </template>
 
       <section :class="card">
-        <input v-model="search" type="search" placeholder="Search product…" aria-label="Search product" :class="[input, 'mb-3 sm:max-w-xs']" />
+        <!-- filters -->
+        <div class="mb-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end">
+          <input v-model="f.search" @input="typed" type="search" aria-label="Search"
+            :placeholder="tab === 'sales' ? 'Search item, name, mobile…' : 'Search product…'"
+            :class="[input, 'col-span-2 sm:w-64']" />
+          <select v-if="tab === 'products'" v-model="f.status" @change="apply" aria-label="Status" :class="[input, 'col-span-2 sm:w-44']">
+            <option value="">All products</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="low">Low stock (5 or less)</option>
+          </select>
+          <select v-if="tab === 'sales'" v-model="f.method" @change="apply" aria-label="Payment" :class="[input, 'col-span-2 sm:w-36']">
+            <option value="">All payments</option>
+            <option value="cash">Cash</option>
+            <option value="bkash">bKash</option>
+            <option value="nagad">Nagad</option>
+            <option value="due">Due</option>
+          </select>
+          <template v-if="tab === 'sales' || tab === 'purchases'">
+            <label class="min-w-0 text-[11px] font-semibold text-slate-500">From<input v-model="f.from" @change="apply" type="date" :class="input" /></label>
+            <label class="min-w-0 text-[11px] font-semibold text-slate-500">To<input v-model="f.to" @change="apply" type="date" :class="input" /></label>
+          </template>
+          <button v-if="filtered" type="button" @click="reset" class="col-span-2 rounded-lg px-3 py-2 text-xs font-bold text-rose-600 sm:col-span-1">✕ Clear</button>
+        </div>
 
-        <p v-if="!forSale.length" class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-600">
-          {{ products.length ? 'No product found.' : 'No products yet. Add water, cold drinks and so on.' }}
+        <p v-if="listTotal !== null" class="mb-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+          {{ list.total }} record(s) · Total {{ money(listTotal) }}
         </p>
 
-        <div class="grid grid-cols-2 gap-2.5 sm:[grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]">
-          <div v-for="p in forSale" :key="p.id" class="overflow-hidden rounded-xl border" :class="cart[p.id] ? 'border-blue-600 ring-2 ring-blue-600' : 'border-slate-200 dark:border-slate-600'">
+        <p v-if="!list.data.length" class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-600">
+          {{ filtered ? 'Nothing found.' : tab === 'sell' || tab === 'products' ? 'No products yet. Add water, cold drinks and so on.' : 'Nothing here yet.' }}
+        </p>
+
+        <!-- sell -->
+        <div v-if="tab === 'sell'" class="grid grid-cols-2 gap-2.5 sm:[grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]">
+          <div v-for="p in list.data" :key="p.id" class="overflow-hidden rounded-xl border" :class="cart[p.id] ? 'border-blue-600 ring-2 ring-blue-600' : 'border-slate-200 dark:border-slate-600'">
             <button type="button" @click="change(p, 1)" :disabled="p.stock === 0" class="block w-full p-3 text-left active:bg-blue-50 disabled:opacity-50 dark:active:bg-slate-700">
               <span class="block truncate text-sm font-bold text-slate-800 dark:text-white">{{ p.name }}</span>
               <span class="block text-lg font-extrabold text-blue-600 dark:text-blue-400">{{ money(p.price) }}</span>
@@ -199,63 +258,63 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
             <button type="button" @click="openPurchase(p)" class="w-full border-t border-slate-200 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700">+ Purchase</button>
           </div>
         </div>
-      </section>
 
-      <section v-if="isAdmin && products.length" :class="card">
-        <h2 class="mb-2 text-sm font-bold text-slate-800 dark:text-white">Products</h2>
-        <ul class="divide-y divide-slate-100 dark:divide-slate-700">
-          <li v-for="p in products" :key="p.id" class="flex items-center justify-between gap-3 py-2 text-sm">
-            <span class="min-w-0 break-words text-slate-700 dark:text-slate-200">
-              {{ p.name }} · {{ money(p.price) }}
-              <span v-if="p.cost_price != null" class="text-[11px] text-slate-500">· buy {{ money(p.cost_price) }}</span>
-              <span v-if="!p.is_active" class="ml-1 text-[11px] font-bold text-slate-400">(inactive)</span>
-            </span>
-            <span class="flex shrink-0 gap-3 text-xs font-bold">
-              <button type="button" @click="openProduct(p)" class="text-blue-600">Edit</button>
-              <button type="button" @click="removeProduct(p)" class="text-rose-600">Delete</button>
+        <!-- products -->
+        <ul v-else-if="tab === 'products'" class="divide-y divide-slate-100 dark:divide-slate-700">
+          <li v-for="p in list.data" :key="p.id" class="flex flex-wrap items-center justify-between gap-2 py-2.5">
+            <div class="min-w-0">
+              <p class="break-words text-sm font-bold text-slate-800 dark:text-white">{{ p.name }}
+                <span v-if="!p.is_active" class="ml-1 text-[11px] text-slate-400">(inactive)</span>
+              </p>
+              <p class="text-[11px] text-slate-500">
+                Sale {{ money(p.price) }}<span v-if="p.cost_price != null"> · Buy {{ money(p.cost_price) }}</span>
+                · <span :class="p.stock !== null && p.stock <= 5 ? 'font-bold text-rose-600' : ''">{{ p.stock === null ? 'No stock count' : p.stock + ' in stock' }}</span>
+              </p>
+            </div>
+            <span class="flex shrink-0 gap-4 text-xs font-bold">
+              <button type="button" @click="openPurchase(p)" class="text-emerald-600">Purchase</button>
+              <button v-if="isAdmin" type="button" @click="openProduct(p)" class="text-blue-600">Edit</button>
+              <button v-if="isAdmin" type="button" @click="removeProduct(p)" class="text-rose-600">Delete</button>
             </span>
           </li>
         </ul>
-      </section>
 
-      <section v-if="purchases.length" :class="card">
-        <h2 class="mb-2 text-sm font-bold text-slate-800 dark:text-white">Recent purchases (saved to Expenses)</h2>
-        <ul class="divide-y divide-slate-100 dark:divide-slate-700">
-          <li v-for="b in purchases" :key="b.id" class="flex items-center justify-between gap-3 py-2 text-sm">
-            <span class="min-w-0 truncate text-slate-700 dark:text-slate-200">{{ b.title }} <span class="text-[11px] text-slate-500">· {{ b.date }}</span></span>
+        <!-- purchases -->
+        <ul v-else-if="tab === 'purchases'" class="divide-y divide-slate-100 dark:divide-slate-700">
+          <li v-for="b in list.data" :key="b.id" class="flex items-center justify-between gap-3 py-2.5 text-sm">
+            <span class="min-w-0 break-words text-slate-700 dark:text-slate-200">{{ b.title }}<span class="block text-[11px] text-slate-500">{{ b.date }}</span></span>
             <span class="shrink-0 font-bold text-rose-600">{{ money(b.amount) }}</span>
           </li>
         </ul>
-      </section>
 
-      <section :class="card">
-        <h2 class="mb-2 text-sm font-bold text-slate-800 dark:text-white">Recent sales</h2>
-        <p v-if="!sales.data.length" class="py-4 text-center text-sm text-slate-500">No sales yet.</p>
-        <ul class="divide-y divide-slate-100 dark:divide-slate-700">
-          <li v-for="s in sales.data" :key="s.id" class="flex items-start justify-between gap-3 py-2.5">
+        <!-- sales -->
+        <ul v-else class="divide-y divide-slate-100 dark:divide-slate-700">
+          <li v-for="s in list.data" :key="s.id" class="flex items-start justify-between gap-3 py-2.5">
             <div class="min-w-0">
-              <p class="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{{ s.items }}</p>
-              <p class="text-[11px] text-slate-500">{{ s.time }} · {{ s.method }}<span v-if="s.customer"> · {{ s.customer }}</span><span v-if="s.by"> · {{ s.by }}</span></p>
+              <p class="break-words text-sm font-semibold text-slate-700 dark:text-slate-200">{{ s.items }}</p>
+              <p class="break-words text-[11px] text-slate-500">{{ s.time }} · {{ s.method }}<span v-if="s.customer"> · {{ s.customer }} ({{ s.phone }})</span><span v-if="s.by"> · {{ s.by }}</span></p>
             </div>
             <div class="shrink-0 text-right">
               <p class="text-sm font-extrabold text-slate-800 dark:text-white">{{ money(s.total) }}</p>
+              <p v-if="s.discount > 0" class="text-[11px] font-semibold text-amber-600">Discount {{ money(s.discount) }}</p>
               <p v-if="s.due > 0" class="text-[11px] font-bold text-rose-600">Due {{ money(s.due) }}</p>
               <button v-if="isAdmin" type="button" @click="removeSale(s)" class="text-[11px] font-bold text-rose-600">Delete</button>
             </div>
           </li>
         </ul>
-        <div v-if="sales.last_page > 1" class="mt-3 flex items-center justify-between text-xs font-bold">
-          <Link v-if="sales.prev_page_url" :href="sales.prev_page_url" preserve-scroll preserve-state class="text-blue-600">← Newer</Link>
+
+        <div v-if="list.last_page > 1" class="mt-4 flex items-center justify-between gap-2 text-xs font-bold">
+          <Link v-if="list.prev_page_url" :href="list.prev_page_url" preserve-state class="rounded-lg border border-slate-200 px-3 py-2 text-blue-600 dark:border-slate-600">← Previous</Link>
           <span v-else></span>
-          <span class="text-slate-500">{{ sales.current_page }} / {{ sales.last_page }}</span>
-          <Link v-if="sales.next_page_url" :href="sales.next_page_url" preserve-scroll preserve-state class="text-blue-600">Older →</Link>
+          <span class="text-slate-500">Page {{ list.current_page }} / {{ list.last_page }}</span>
+          <Link v-if="list.next_page_url" :href="list.next_page_url" preserve-state class="rounded-lg border border-slate-200 px-3 py-2 text-blue-600 dark:border-slate-600">Next →</Link>
           <span v-else></span>
         </div>
       </section>
     </div>
 
     <!-- cart bar -->
-    <div v-if="lines.length" class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] lg:left-64 dark:border-slate-700 dark:bg-slate-900" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
+    <div v-if="tab === 'sell' && lines.length" class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] lg:left-64 dark:border-slate-700 dark:bg-slate-900" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
       <div class="mx-auto max-h-[70dvh] max-w-4xl overflow-y-auto">
         <div class="mb-1 flex items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Cart</span>
@@ -271,6 +330,12 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
               <span class="w-16 text-right font-bold dark:text-white">{{ money(l.price * l.qty) }}</span>
             </span>
           </div>
+        </div>
+        <div class="mt-2 flex items-center justify-between gap-3 border-t border-slate-200 pt-2 text-sm dark:border-slate-700">
+          <span class="text-slate-500">Subtotal <b class="text-slate-800 dark:text-white">{{ money(subtotal) }}</b></span>
+          <label class="flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-300">Discount ৳
+            <input v-model="discount" @focus="$event.target.select()" type="number" min="0" :max="subtotal" step="any" inputmode="decimal" :class="[input, '!w-24 text-right']" />
+          </label>
         </div>
         <div v-if="method === 'due'" class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <input v-model="customer.name" type="text" maxlength="100" placeholder="Customer name *" aria-label="Customer name" :class="input" />
@@ -307,8 +372,8 @@ const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-4
             <label :class="label">Sale price (৳)</label>
             <input v-model="form.price" type="number" required min="1" step="any" :class="input" />
             <p v-if="form.errors.price" class="mt-1 text-xs text-red-500">{{ form.errors.price }}</p>
-            <p v-if="profit !== null" class="mt-1 text-xs font-semibold" :class="profit < 0 ? 'text-rose-600' : 'text-emerald-600'">
-              {{ profit < 0 ? 'Loss' : 'Profit' }} {{ money(Math.abs(profit)) }} per piece
+            <p v-if="unitProfit !== null" class="mt-1 text-xs font-semibold" :class="unitProfit < 0 ? 'text-rose-600' : 'text-emerald-600'">
+              {{ unitProfit < 0 ? 'Loss' : 'Profit' }} {{ money(Math.abs(unitProfit)) }} per piece
             </p>
           </div>
           <div v-if="current">

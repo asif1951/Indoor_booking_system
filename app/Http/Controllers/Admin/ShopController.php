@@ -21,55 +21,119 @@ class ShopController extends Controller
     private const INCOME_CATEGORY = 'Shop (Water & Drinks)';
     private const EXPENSE_CATEGORY = 'Shop Stock';
 
-    public function index()
+    private const TABS = ['sell', 'products', 'purchases', 'sales'];
+
+    /** Protita tab er nijer list: filter + pagination backend e */
+    public function index(Request $request)
     {
         $today = Carbon::now('Asia/Dhaka')->toDateString();
         $month = substr($today, 0, 8) . '01';
+        $admin = $request->user()->role === 'admin';
+        $tab   = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'sell';
+
+        $date = fn (string $k) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query($k)) ? $request->query($k) : '';
+        $filters = [
+            'search' => mb_substr(trim((string) $request->query('search', '')), 0, 80),
+            'status' => in_array($request->query('status'), ['active', 'inactive', 'low'], true) ? $request->query('status') : '',
+            'method' => in_array($request->query('method'), ['cash', 'bkash', 'nagad', 'due'], true) ? $request->query('method') : '',
+            'from'   => $date('from'),
+            'to'     => $date('to'),
+        ];
+
+        [$list, $listTotal] = match ($tab) {
+            'sell', 'products' => [$this->productList($tab, $filters, $admin), null],
+            'purchases'        => $this->purchaseList($filters),
+            'sales'            => $this->saleList($filters),
+        };
+
         // bikrir taka incomes theke (income_date = Dhaka date)
         $sum = fn (string $from) => (float) Income::whereNotNull('shop_sale_id')
             ->whereBetween('income_date', [$from, $today])->sum('amount');
 
         // profit (bikri - kena dam) shudhu admin dekhbe; ekta query
         $profit = null;
-        if (request()->user()->role === 'admin') {
-            $utc = fn (string $d) => Carbon::parse($d, 'Asia/Dhaka')->setTimezone(config('app.timezone'))->toDateTimeString();
+        if ($admin) {
             $row = ShopSale::selectRaw(
                 'COALESCE(SUM(total - cost), 0) AS total,
                  COALESCE(SUM(CASE WHEN created_at >= ? THEN total - cost END), 0) AS today,
                  COALESCE(SUM(CASE WHEN created_at >= ? THEN total - cost END), 0) AS month',
-                [$utc($today), $utc($month)]
+                [$this->dayStart($today), $this->dayStart($month)]
             )->first();
             $profit = ['today' => (float) $row->today, 'month' => (float) $row->month, 'total' => (float) $row->total];
         }
 
         return Inertia::render('Admin/Shop/Index', [
-            'profit'   => $profit,
-            // kena dam shudhu admin dekhbe
-            'products' => Product::orderByDesc('is_active')->orderBy('name')->get(array_merge(
-                ['id', 'name', 'price', 'stock', 'is_active'],
-                request()->user()->role === 'admin' ? ['cost_price'] : []
-            )),
-            'sales'    => ShopSale::latest('id')->paginate(10)->through(fn (ShopSale $s) => [
-                'id'     => $s->id,
-                'time'   => $s->created_at->timezone('Asia/Dhaka')->format('d M, g:i A'),
-                'items'  => $this->summary($s->items),
-                'total'  => $s->total,
-                'method' => $s->payment_method,
-                'customer' => $s->customer_name,
-                'due'    => round($s->total - $s->paid, 2),
-                'by'     => $s->sold_by,
-            ]),
-            'purchases' => Expense::whereHas('category', fn ($q) => $q->where('name', self::EXPENSE_CATEGORY))
-                ->latest('id')->limit(10)->get()->map(fn (Expense $e) => [
-                    'id'     => $e->id,
-                    'date'   => $e->expense_date->format('d M Y'),
-                    'title'  => $e->title,
-                    'amount' => (float) $e->amount,
-                ]),
-            'due'   => (float) ShopSale::whereColumn('total', '>', 'paid')->sum(DB::raw('total - paid')),
-            'today' => $sum($today),
-            'month' => $sum($month),
+            'tab'       => $tab,
+            'filters'   => $filters,
+            'list'      => $list,
+            'listTotal' => $listTotal,
+            // purchase form er dropdown (kena dam shudhu admin)
+            'options'   => Product::orderBy('name')->get(array_merge(['id', 'name', 'stock'], $admin ? ['cost_price'] : [])),
+            'profit'    => $profit,
+            'due'       => (float) ShopSale::whereColumn('total', '>', 'paid')->sum(DB::raw('total - paid')),
+            'today'     => $sum($today),
+            'month'     => $sum($month),
         ]);
+    }
+
+    private function productList(string $tab, array $f, bool $admin)
+    {
+        return Product::query()
+            ->when($tab === 'sell', fn ($q) => $q->where('is_active', true))
+            ->when($f['search'] !== '', fn ($q) => $q->where('name', 'like', '%' . $f['search'] . '%'))
+            ->when($tab === 'products' && $f['status'] === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($tab === 'products' && $f['status'] === 'inactive', fn ($q) => $q->where('is_active', false))
+            ->when($tab === 'products' && $f['status'] === 'low', fn ($q) => $q->whereNotNull('stock')->where('stock', '<=', 5))
+            ->orderByDesc('is_active')->orderBy('name')
+            ->paginate($tab === 'sell' ? 24 : 20, array_merge(['id', 'name', 'price', 'stock', 'is_active'], $admin ? ['cost_price'] : []))
+            ->withQueryString();
+    }
+
+    private function purchaseList(array $f): array
+    {
+        $q = Expense::whereHas('category', fn ($c) => $c->where('name', self::EXPENSE_CATEGORY))
+            ->when($f['search'] !== '', fn ($q) => $q->where('title', 'like', '%' . $f['search'] . '%'))
+            ->when($f['from'], fn ($q, $v) => $q->whereDate('expense_date', '>=', $v))
+            ->when($f['to'], fn ($q, $v) => $q->whereDate('expense_date', '<=', $v));
+        $total = (float) (clone $q)->sum('amount');
+
+        return [$q->latest('id')->paginate(20)->withQueryString()->through(fn (Expense $e) => [
+            'id'     => $e->id,
+            'date'   => $e->expense_date->format('d M Y'),
+            'title'  => $e->title,
+            'amount' => (float) $e->amount,
+        ]), $total];
+    }
+
+    private function saleList(array $f): array
+    {
+        $like = '%' . $f['search'] . '%';
+        $q = ShopSale::query()
+            ->when($f['search'] !== '', fn ($q) => $q->where(fn ($w) => $w->where('customer_name', 'like', $like)
+                ->orWhere('customer_phone', 'like', $like)->orWhere('items', 'like', $like)))
+            ->when($f['method'], fn ($q, $v) => $q->where('payment_method', $v))
+            ->when($f['from'], fn ($q, $v) => $q->where('created_at', '>=', $this->dayStart($v)))
+            ->when($f['to'], fn ($q, $v) => $q->where('created_at', '<', $this->dayStart(Carbon::parse($v)->addDay()->toDateString())));
+        $total = (float) (clone $q)->sum('total');
+
+        return [$q->latest('id')->paginate(20)->withQueryString()->through(fn (ShopSale $s) => [
+            'id'       => $s->id,
+            'time'     => $s->created_at->timezone('Asia/Dhaka')->format('d M Y, g:i A'),
+            'items'    => $this->summary($s->items),
+            'total'    => $s->total,
+            'discount' => $s->discount,
+            'method'   => $s->payment_method,
+            'customer' => $s->customer_name,
+            'phone'    => $s->customer_phone,
+            'due'      => round($s->total - $s->paid, 2),
+            'by'       => $s->sold_by,
+        ]), $total];
+    }
+
+    /** Dhaka date er shuru -> DB (app timezone) */
+    private function dayStart(string $date): string
+    {
+        return Carbon::parse($date, 'Asia/Dhaka')->startOfDay()->setTimezone(config('app.timezone'))->toDateTimeString();
     }
 
     public function sell(Request $request)
@@ -83,6 +147,7 @@ class ShopController extends Controller
             'customer_name'  => ['required_if:payment_method,due', 'nullable', 'string', 'max:100'],
             'customer_phone' => ['required_if:payment_method,due', 'nullable', 'regex:/^01[3-9]\d{8}$/'],
             'paid'           => ['nullable', 'numeric', 'min:0'],
+            'discount'       => ['nullable', 'numeric', 'min:0'],
         ], [
             'customer_name.required_if'  => 'Customer name is required for a due sale.',
             'customer_phone.required_if' => 'Mobile number is required for a due sale.',
@@ -112,6 +177,12 @@ class ShopController extends Controller
                 $total += $p->price * $line['qty']; // 🔒 dam DB theke
             }
 
+            $discount = round((float) ($data['discount'] ?? 0), 2);
+            if ($discount > $total) {
+                throw ValidationException::withMessages(['discount' => 'Discount cannot be more than the total.']);
+            }
+            $total = round($total - $discount, 2);
+
             $isDue = $data['payment_method'] === 'due';
             $paid  = $isDue ? round((float) ($data['paid'] ?? 0), 2) : $total;
             if ($isDue && $paid >= $total) {
@@ -121,6 +192,7 @@ class ShopController extends Controller
             $sale = ShopSale::create([
                 'items'          => $items,
                 'total'          => $total,
+                'discount'       => $discount,
                 'cost'           => $cost,
                 'paid'           => $paid,
                 'payment_method' => $data['payment_method'],
