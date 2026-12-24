@@ -3,6 +3,7 @@ import { notify } from '@/toast'
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import SearchSelect from '@/Components/SearchSelect.vue'
 
 const props = defineProps({
     closedDates: { type: Object, required: true },
@@ -642,13 +643,11 @@ function pageLinkVisibility(link, i) {
 
                             <div>
                                 <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Ground</label>
-                                <select
+                                <SearchSelect
                                     v-model="form.ground_id"
                                     class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-medium text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                                >
-                                    <option value="">All grounds</option>
-                                    <option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }} only</option>
-                                </select>
+                                    :options="[{ value: '', label: 'All grounds' }, ...grounds.map((g) => ({ value: g.id, label: g.name + ' only' }))]"
+                                />
                                 <p v-if="form.errors.ground_id" class="mt-2 text-xs font-medium text-red-600 dark:text-red-400">{{ form.errors.ground_id }}</p>
                             </div>
 

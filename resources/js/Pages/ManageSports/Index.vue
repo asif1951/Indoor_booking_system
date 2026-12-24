@@ -3,6 +3,7 @@ import { notify } from '@/toast'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import SearchSelect from '@/Components/SearchSelect.vue'
 
 const props = defineProps({
     sports: { type: Object, required: true },
@@ -373,14 +374,12 @@ const modalInput =
                             Clear filters
                         </button>
 
-                        <select
+                        <SearchSelect
                             v-model="filter.ground"
                             aria-label="Filter by ground"
                             :class="[inputBase, 'w-auto pr-9']"
-                        >
-                            <option value="">All grounds</option>
-                            <option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }}</option>
-                        </select>
+                            :options="[{ value: '', label: 'All grounds' }, ...grounds.map((g) => ({ value: g.id, label: g.name }))]"
+                        />
 
                         <select
                             v-model="filter.per_page"
@@ -619,14 +618,12 @@ const modalInput =
                                 <label for="sport-ground" class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">
                                     Ground <span class="font-normal text-stone-400">(optional)</span>
                                 </label>
-                                <select
+                                <SearchSelect
                                     id="sport-ground"
                                     v-model="form.ground_id"
                                     :class="[modalInput, form.errors.ground_id ? '!border-red-400 focus:!ring-red-500/30' : '']"
-                                >
-                                    <option value="">No ground (standalone sport)</option>
-                                    <option v-for="g in grounds" :key="g.id" :value="g.id">{{ g.name }}</option>
-                                </select>
+                                    :options="[{ value: '', label: 'No ground (standalone sport)' }, ...grounds.map((g) => ({ value: g.id, label: g.name }))]"
+                                />
                                 <p v-if="form.errors.ground_id" class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ form.errors.ground_id }}</p>
                             </div>
 
