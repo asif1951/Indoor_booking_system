@@ -144,7 +144,8 @@ const hourLabel = (h) => {
 const mapIsIframe = computed(() => (footer.value.map_embed || '').includes('<iframe'))
 
 // Map ache kina (map ekhon alada full-width row e dekhay)
-const hasMap = computed(() => !!footer.value.map_embed)
+// Contact page e nijer map ache, tai footer e abar dekhay na
+const hasMap = computed(() => !!footer.value.map_embed && page.component !== 'Contact')
 
 const year = new Date().getFullYear()
 

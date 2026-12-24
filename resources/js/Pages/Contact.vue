@@ -192,7 +192,7 @@ const firstPhone = computed(() => {
 })
 
 const mapUrl = computed(() => {
-  const u = String(settings.value.map_embed || '')
+  const u = String(page.props.footer?.map_embed || '') // map na thakle address theke ashe
   return /^https:\/\/(www\.google\.com\/maps|maps\.google\.com)\//.test(u) ? u : ''
 })
 

@@ -85,7 +85,10 @@ class Setting extends Model
                     unset($m['logo']);
                     return $m;
                 }, $json('payment_methods')),
-                'map_embed'       => $s['map_embed'] ?? null,
+                // map set na thakle address theke map
+                'map_embed'       => ($s['map_embed'] ?? '') ?: (! empty($s['address'])
+                    ? 'https://maps.google.com/maps?q=' . rawurlencode($s['address']) . '&z=15&output=embed'
+                    : null),
             ];
         });
     }

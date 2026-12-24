@@ -295,13 +295,38 @@ const addSocial = (key) => form.social_links.push({ id: uid(), platform: key, la
 const removeSocial = (idx) => form.social_links.splice(idx, 1)
 
 /* ---------- Map ---------- */
+// embed code, Google Maps link, "lat,lng" ba jaygar naam: shob theke embed URL banay
+const embedFor = (q) => 'https://maps.google.com/maps?q=' + encodeURIComponent(q).replace(/'/g, '%27') + '&z=17&output=embed'
 const mapSrc = computed(() => {
   const v = (form.map_embed || '').trim()
   if (!v) return ''
   const m = v.match(/src=["']([^"']+)["']/i)
   const url = m ? m[1] : v
-  return /^https:\/\/(www\.google\.com\/maps|maps\.google\.com)\//.test(url) ? url : ''
+  const isGoogle = /^https:\/\/(www\.google\.com\/maps|maps\.google\.com)\//.test(url)
+  if (isGoogle && /\/maps\/embed|output=embed/.test(url)) return url
+  const at = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || url.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/)
+  if (at) return embedFor(at[1] + ',' + at[2])
+  if (isGoogle) return url
+  return /^(https?:|<)/i.test(v) ? '' : embedFor(v)
 })
+const locating = ref(false)
+const locateError = ref('')
+const useMyLocation = () => {
+  locateError.value = ''
+  if (!navigator.geolocation) return (locateError.value = 'This browser cannot read your location.')
+  locating.value = true
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      form.map_embed = coords.latitude.toFixed(6) + ',' + coords.longitude.toFixed(6)
+      locating.value = false
+    },
+    (e) => {
+      locating.value = false
+      locateError.value = e.code === 1 ? 'Location permission is blocked. Allow it in the browser and try again.' : 'Could not get your location. Turn on GPS and try again.'
+    },
+    { enableHighAccuracy: true, timeout: 15000 },
+  )
+}
 const mapInvalid = computed(() => !!(form.map_embed || '').trim() && !mapSrc.value)
 
 /* ---------- Images ---------- */
@@ -1144,12 +1169,17 @@ const chipBtn =
             <div class="min-w-0">
               <h2 class="text-base font-semibold text-gray-900 dark:text-white">Map</h2>
               <p class="mt-0.5 break-words text-sm text-gray-500 dark:text-slate-400">
-                Google Maps → Share → <strong class="font-semibold">Embed a map</strong> → copy and paste the code.
+                Stand at your venue and press <strong class="font-semibold">Use my current location</strong>, or type the place name, or paste a Google Maps embed code. Then Save.
               </p>
             </div>
           </div>
 
-          <label :class="labelClass" for="map_embed">Embed code or URL</label>
+          <button type="button" @click="useMyLocation" :disabled="locating" class="mb-3 w-full rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-60 sm:w-auto">
+            📍 {{ locating ? 'Finding your location…' : 'Use my current location' }}
+          </button>
+          <p v-if="locateError" :class="errClass">{{ locateError }}</p>
+
+          <label :class="labelClass" for="map_embed">Place name, location or embed code</label>
           <textarea
             id="map_embed"
             v-model="form.map_embed"
@@ -1158,7 +1188,7 @@ const chipBtn =
             :class="inputClass + ' font-mono text-xs'"
           ></textarea>
           <p v-if="mapInvalid" :class="errClass">
-            ⚠ No valid Google Maps embed link found. Saving will clear the map.
+            ⚠ This link cannot be shown on a map. Type the place name instead. Saving now will clear the map.
           </p>
 
           <div v-if="mapSrc" class="mt-4 overflow-hidden rounded-2xl ring-1 ring-gray-200 dark:ring-slate-700">
@@ -1168,7 +1198,7 @@ const chipBtn =
             v-else
             class="mt-4 flex h-32 items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 px-4 text-center text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400"
           >
-            Map preview will appear here
+            Map preview will appear here. If left empty, the website shows a map of your address.
           </div>
         </div>
       </div>
