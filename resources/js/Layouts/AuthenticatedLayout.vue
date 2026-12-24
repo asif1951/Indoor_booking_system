@@ -297,8 +297,12 @@ const groupedMenuAll = computed(() => [
         ),
     },
     {
+        title: 'Shop',
+        items: menuItems.filter((i) => ['Shop'].includes(i.label)),
+    },
+    {
         title: 'Finance',
-        items: menuItems.filter((i) => ['Shop', 'Income', 'Expenses', 'Reports'].includes(i.label)),
+        items: menuItems.filter((i) => ['Income', 'Expenses', 'Reports'].includes(i.label)),
     },
     {
         title: 'People',
