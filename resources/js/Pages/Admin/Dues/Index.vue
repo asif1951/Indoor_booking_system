@@ -125,19 +125,19 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
 
         <!-- collect modal -->
         <div v-if="target" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="close">
-            <form @submit.prevent="submitCollect" class="w-full max-w-sm space-y-4 rounded-2xl bg-white p-5 shadow-xl dark:bg-slate-900">
+            <form @submit.prevent="submitCollect" class="w-full max-h-full max-w-sm space-y-4 overflow-y-auto rounded-2xl bg-white p-5 text-stone-800 shadow-xl dark:bg-slate-900 dark:text-slate-100 dark:ring-1 dark:ring-slate-700">
                 <div>
                     <h3 class="text-lg font-extrabold text-stone-900 dark:text-white">Collect due</h3>
                     <p class="text-sm text-stone-500 dark:text-slate-400">{{ target.name }} · {{ target.phone }}</p>
                 </div>
-                <div class="rounded-xl bg-stone-50 p-3 text-sm dark:bg-slate-800">
+                <div class="space-y-1 rounded-xl bg-stone-50 p-3 text-sm text-stone-700 dark:bg-slate-800 dark:text-slate-200">
                     <div class="flex justify-between"><span>Total</span><b>{{ money(target.total) }}</b></div>
-                    <div class="flex justify-between"><span>Paid</span><b class="text-emerald-600">{{ money(target.paid) }}</b></div>
-                    <div class="flex justify-between"><span>Due</span><b class="text-rose-600">{{ money(target.due) }}</b></div>
+                    <div class="flex justify-between"><span>Paid</span><b class="text-emerald-600 dark:text-emerald-400">{{ money(target.paid) }}</b></div>
+                    <div class="flex justify-between"><span>Due</span><b class="text-rose-600 dark:text-rose-400">{{ money(target.due) }}</b></div>
                 </div>
                 <div>
                     <label :class="lbl">Discount (৳)</label>
-                    <input v-model="pay.discount" @input="onDiscount" type="number" min="0" :max="target.due" step="any" placeholder="0" :class="input" />
+                    <input v-model="pay.discount" @input="onDiscount" type="number" min="0" :max="target.due" step="any" placeholder="0" :class="[input, 'dark:placeholder-slate-500']" />
                     <p v-if="pay.errors.discount" class="mt-1 text-xs text-red-500">{{ pay.errors.discount }}</p>
                 </div>
                 <div>
@@ -145,7 +145,7 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
                     <input v-model="pay.amount" type="number" min="0" :max="payable" step="any" :class="input" autofocus />
                     <p v-if="pay.errors.amount" class="mt-1 text-xs text-red-500">{{ pay.errors.amount }}</p>
                     <p class="mt-1 text-xs text-stone-500 dark:text-slate-400">Full due is filled in. Lower it if the customer pays only part now.</p>
-                    <p class="mt-1 text-xs font-bold" :class="remaining > 0 ? 'text-rose-600' : 'text-emerald-600'">Due after this: {{ money(remaining) }}</p>
+                    <p class="mt-1 text-xs font-bold" :class="remaining > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'">Due after this: {{ money(remaining) }}</p>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" @click="close" class="flex-1 rounded-xl bg-stone-100 px-4 py-2.5 text-sm font-semibold text-stone-800 dark:bg-slate-800 dark:text-slate-100">Cancel</button>
