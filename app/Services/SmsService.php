@@ -40,7 +40,10 @@ class SmsService
                 ? Carbon::parse($dates->first())->format('d M') . ' - ' . Carbon::parse($dates->last())->format('d M Y') . ' (' . $dates->count() . ' days)'
                 : Carbon::parse($first->booking_date)->format('d M Y');
 
-            $msg = self::render($cfg->template ?: SmsSetting::DEFAULT_TEMPLATE, [
+            $paid = (float) $bookings->sum('paid_amount');
+            $due = max(0, (float) $bookings->sum('price') - $paid);
+
+            $msg = self::renderOneSms($cfg->template ?: SmsSetting::DEFAULT_TEMPLATE, [
                 'indoor' => Setting::get('site_name', config('app.name')),
                 'date'   => $dateText,
                 'start'  => $starts->isNotEmpty() ? self::t($starts->first()) : '',
@@ -48,6 +51,8 @@ class SmsService
                 'phone'  => Setting::get('contact_phone', ''),
                 'name'   => $first->customer_name,
                 'code'   => $first->booking_code,
+                'paid'   => self::money($paid),
+                'due'    => self::money($due),
             ]);
 
             self::send($cfg, $first->customer_phone, $msg, $first->id);
@@ -107,6 +112,48 @@ class SmsService
         }
 
         return trim(strtr($tpl, $pairs));
+    }
+
+    /**
+     * Message ta 1 ta SMS er moddhe rakhe (provider 1 SMS er taka katbe).
+     * English (GSM) = 160 character, Bangla / onno unicode = 70.
+     * Boro hole age naam, tarpor indoor er naam chhoto hoy; taka / date / time / phone thik thake.
+     */
+    public static function renderOneSms(string $tpl, array $vars): string
+    {
+        // Bangla naam thakle puro SMS unicode hoye 70 character e neme jay
+        if (! self::isGsm((string) ($vars['name'] ?? ''))) {
+            $vars['name'] = 'Customer';
+        }
+
+        $msg = self::render($tpl, $vars);
+        foreach (['name' => 3, 'indoor' => 8] as $key => $min) {
+            $over = self::smsLength($msg) - (self::isGsm($msg) ? 160 : 70);
+            if ($over <= 0) {
+                break;
+            }
+            $value = (string) ($vars[$key] ?? '');
+            $vars[$key] = rtrim(mb_substr($value, 0, max($min, mb_strlen($value) - $over)));
+            $msg = self::render($tpl, $vars);
+        }
+
+        return $msg;
+    }
+
+    private static function isGsm(string $text): bool
+    {
+        return preg_match('/^[A-Za-z0-9 \r\n@£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&\'()*+,\-.\/:;<=>?¡ÄÖÑÜ§¿äöñüà^{}\\\\\[\]~|€]*$/u', $text) === 1;
+    }
+
+    /** GSM er kichu chinho 2 character dhore */
+    private static function smsLength(string $text): int
+    {
+        return mb_strlen($text) + (self::isGsm($text) ? preg_match_all('/[\^{}\\\\\[\]~|€]/u', $text) : 0);
+    }
+
+    public static function money(float $amount): string
+    {
+        return rtrim(rtrim(number_format($amount, 2, '.', ''), '0'), '.');
     }
 
     /** 01XXXXXXXXX -> 8801XXXXXXXXX */

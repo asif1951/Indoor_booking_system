@@ -45,7 +45,7 @@ const preview = computed(() => {
         indoor: props.sample.indoor || 'Indoor',
         date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
         start: '5:00 PM', end: '6:00 PM',
-        phone: props.sample.phone || '01XXXXXXXXX', name: 'Customer', code: 'ABC123',
+        phone: props.sample.phone || '01XXXXXXXXX', name: 'Customer', code: 'ABC123', paid: '500', due: '500',
     }
     return (form.template || '').replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m))
 })
@@ -120,7 +120,7 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month:
                         <label :class="lbl">Message</label>
                         <textarea v-model="form.template" rows="4" maxlength="500" :class="input"></textarea>
                         <div class="mt-2 flex flex-wrap gap-1.5">
-                            <button v-for="v in ['indoor', 'date', 'start', 'end', 'phone', 'name', 'code']" :key="v" type="button" @click="insertVar(v)"
+                            <button v-for="v in ['indoor', 'date', 'start', 'end', 'phone', 'name', 'code', 'paid', 'due']" :key="v" type="button" @click="insertVar(v)"
                                 class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-emerald-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">{{ '{' + v + '}' }}</button>
                         </div>
                         <p v-if="form.errors.template" class="mt-1 text-sm text-red-600">{{ form.errors.template }}</p>

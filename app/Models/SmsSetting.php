@@ -10,7 +10,7 @@ class SmsSetting extends Model
 
     protected $casts = ['enabled' => 'boolean', 'api_key' => 'encrypted'];
 
-    public const DEFAULT_TEMPLATE = 'Dear {name}, {indoor} booking confirmed: {date}, {start}-{end}. Help: {phone}';
+    public const DEFAULT_TEMPLATE = 'Dear {name}, {indoor} booking confirmed: {date}, {start}-{end}. Paid: Tk{paid}, Due: Tk{due}. Help: {phone}';
 
     public const PRESETS = [
         'bulksmsbd' => ['label' => 'BulkSMSBD', 'method' => 'GET',
