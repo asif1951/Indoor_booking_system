@@ -13,10 +13,8 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SlotController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
-use App\Models\Booking;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -66,31 +64,6 @@ Route::get('/voucher/{code}', [\App\Http\Controllers\VoucherController::class, '
     ->where('code', 'BK-[A-Za-z0-9]{10}')
     ->middleware('throttle:30,1')
     ->name('voucher.show');
-
-Route::get('/booking-slots', [BookingController::class, 'index'])
-    ->name('booking.index');
-
-Route::get('/booking-slots/available', [BookingController::class, 'available'])
-    ->middleware('throttle:120,1')
-    ->name('booking.available');
-
-Route::post('/booking-slots/{slot}/book', [BookingController::class, 'store'])
-    ->middleware('throttle:20,1')
-    ->name('booking.store');
-
-Route::get('/booking-confirmation/{code}', function ($code) {
-    $booking = Booking::where('booking_code', $code)->firstOrFail();
-
-    return Inertia::render('Booking/Confirmation', [
-        'booking' => [
-            'booking_code' => $booking->booking_code,
-            'booking_date' => $booking->booking_date->toDateString(),
-            'price' => $booking->price,
-            'status' => $booking->status,
-            'slot' => $booking->slot()->first(['id', 'start_time', 'end_time']),
-        ],
-    ]);
-})->name('booking.confirmation');
 
 // ============ DASHBOARD (Breeze Default) ============
 // URL: /dashboard → resources/js/Pages/Dashboard.vue
