@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import SearchSelect from '@/Components/SearchSelect.vue'
+import ShopSaleEdit from '@/Components/ShopSaleEdit.vue'
 import { notify } from '@/toast'
 
 const props = defineProps({
@@ -149,6 +150,7 @@ const savePurchase = () =>
 const removeProduct = (p) => {
   if (confirm(`Delete ${p.name}?`)) router.delete(route('admin.shop.products.destroy', p.id), { preserveScroll: true, onError })
 }
+const editing = ref(null) // je sale edit hocche
 const removeSale = (s) => {
   if (confirm(`Delete this sale (${money(s.total)})? Stock will be restored.`)) {
     router.delete(route('admin.shop.sales.destroy', s.id), { preserveScroll: true, onError })
@@ -315,12 +317,18 @@ const field = 'h-11 w-full min-w-0 rounded-xl border-slate-200 bg-white px-3 tex
             <div class="min-w-0">
               <p class="break-words text-sm font-semibold text-slate-700 dark:text-slate-200">{{ s.items }}</p>
               <p class="break-words text-xs text-slate-500 dark:text-slate-300">{{ s.time }} · {{ s.method }}<span v-if="s.customer"> · {{ s.customer }} ({{ s.phone }})</span><span v-if="s.by"> · {{ s.by }}</span></p>
+              <p v-if="s.edited" class="mt-0.5 break-words text-xs text-amber-700 dark:text-amber-400">
+                Edited by {{ s.edited.by }}, {{ s.edited.at }} · was {{ s.edited.before.items }}, total {{ money(s.edited.before.total) }}, paid {{ money(s.edited.before.paid) }}<template v-if="s.edited.note"> · {{ s.edited.note }}</template>
+              </p>
             </div>
             <div class="shrink-0 text-right">
               <p class="text-sm font-extrabold text-slate-800 dark:text-white">{{ money(s.total) }}</p>
               <p v-if="s.discount > 0" class="text-xs font-semibold text-amber-600 dark:text-amber-400">Discount {{ money(s.discount) }}</p>
               <p v-if="s.due > 0" class="text-xs font-bold text-rose-600 dark:text-rose-400">Due {{ money(s.due) }}</p>
-              <button v-if="isAdmin" type="button" @click="removeSale(s)" class="text-xs font-bold text-rose-600 dark:text-rose-400">Delete</button>
+              <span v-if="isAdmin" class="mt-1 flex justify-end gap-3 text-xs font-bold">
+                <button type="button" @click="editing = s" class="text-blue-600 dark:text-blue-400">Edit</button>
+                <button type="button" @click="removeSale(s)" class="text-rose-600 dark:text-rose-400">Delete</button>
+              </span>
             </div>
           </li>
         </ul>
@@ -374,6 +382,8 @@ const field = 'h-11 w-full min-w-0 rounded-xl border-slate-200 bg-white px-3 tex
         </div>
       </div>
     </div>
+
+    <ShopSaleEdit v-if="editing" :sale="editing" :products="options" @close="editing = null" />
 
     <!-- add / edit / stock -->
     <div v-if="modal" class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 sm:items-center sm:p-4" @click.self="close">

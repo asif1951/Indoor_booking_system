@@ -179,6 +179,7 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
             Route::post('/sell', 'sell')->name('sell');
             Route::post('/collect', 'collect')->name('collect');
             Route::delete('/sales/{sale}', 'destroySale')->name('sales.destroy');
+            Route::put('/sales/{sale}', 'updateSale')->name('sales.update'); // admin only
             Route::post('/products', 'store')->name('products.store');
             Route::put('/products/{product}', 'update')->name('products.update');
             Route::delete('/products/{product}', 'destroy')->name('products.destroy');
