@@ -139,7 +139,7 @@ const resetFilters = () => {
                             </div>
                             <div v-if="has('payment')">
                                 <label :class="lbl">Payment</label>
-                                <select v-model="q.payment_method" :class="[input, selectArrow]"><option value="">All</option><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option v-if="type === 'shop'" value="due">Due</option></select>
+                                <select v-model="q.payment_method" :class="[input, selectArrow]"><option value="">All</option><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option v-if="type === 'bookings'" value="free">Free</option><option v-if="type === 'shop'" value="due">Due</option></select>
                             </div>
                             <div v-if="has('incomeCat')">
                                 <label :class="lbl">Income category</label>

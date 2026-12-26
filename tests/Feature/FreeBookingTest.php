@@ -39,6 +39,9 @@ class FreeBookingTest extends TestCase
         $this->assertEquals([0, 0, 0], [(float) $b->price, (float) $b->paid_amount, (float) $b->due_amount]);
         $this->assertSame(['free', 'Owner guest', $admin->name, 'confirmed'], [$b->payment_method, $b->free_reason, $b->free_by, $b->status]);
 
+        // report e Free filter diye pawa jay
+        $this->actingAs($admin)->get('/admin/reports/bookings?from=2031-03-01&to=2031-04-30&payment_method=free')->assertOk()->assertSee($b->booking_code);
+
         SmsSetting::create(['enabled' => true, 'provider' => 'custom', 'method' => 'GET', 'url' => 'http://sms.test/?n={number}&m={message}', 'template' => SmsSetting::DEFAULT_TEMPLATE]);
         SmsService::bookingConfirmed([$b->id]);
         $message = DB::table('sms_logs')->value('message');
