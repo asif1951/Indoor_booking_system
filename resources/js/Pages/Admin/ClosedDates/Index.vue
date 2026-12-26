@@ -604,11 +604,11 @@ function pageLinkVisibility(link, i) {
             <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
                 <div class="absolute inset-0 bg-stone-950/60" @click="closeAddModal"></div>
 
-                <div class="modal-pop relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-slate-900">
+                <div class="modal-pop relative max-h-[96dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-slate-900">
                     <div class="sticky top-0 z-10 h-1.5 w-full bg-emerald-700"></div>
 
-                    <div class="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-8">
-                        <div class="mb-5 flex items-start justify-between gap-4 sm:mb-6">
+                    <div class="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5">
+                        <div class="mb-3 flex items-start justify-between gap-4">
                             <div>
                                 <h2 class="text-xl font-bold tracking-tight text-stone-900 dark:text-white">Add closed date</h2>
                                 <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Close a full day or some hours, for one day or many.</p>
@@ -623,77 +623,61 @@ function pageLinkVisibility(link, i) {
                             </button>
                         </div>
 
-                        <form @submit.prevent="submit" class="space-y-5">
+                        <form @submit.prevent="submit" class="space-y-3">
                             <div class="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1 dark:bg-slate-800">
                                 <button v-for="t in [['full', 'Full day'], ['hours', 'Specific hours']]" :key="t[0]" type="button" @click="form.type = t[0]" :aria-pressed="form.type === t[0]"
-                                    class="rounded-lg px-3 py-2 text-sm font-semibold transition"
+                                    class="rounded-lg px-3 py-1.5 text-sm font-semibold transition"
                                     :class="form.type === t[0] ? 'bg-white text-stone-900 shadow-sm dark:bg-slate-600 dark:text-white' : 'text-stone-500 dark:text-slate-400'">{{ t[1] }}</button>
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
                                 <label class="min-w-0">
-                                    <span class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">From date <span class="text-red-500">*</span></span>
-                                    <input v-model="form.closed_date" type="date" :min="todayIso" required class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
+                                    <span class="mb-1 block text-sm font-medium text-stone-700 dark:text-slate-300">From date <span class="text-red-500">*</span></span>
+                                    <input v-model="form.closed_date" type="date" :min="todayIso" required class="w-full rounded-xl border-stone-200 bg-stone-50 px-3 py-2 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
                                 </label>
                                 <label class="min-w-0">
-                                    <span class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">To date <span class="font-normal text-stone-400">(optional)</span></span>
-                                    <input v-model="form.to_date" type="date" :min="form.closed_date || todayIso" class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
+                                    <span class="mb-1 block text-sm font-medium text-stone-700 dark:text-slate-300">To date <span class="font-normal text-stone-400">(optional)</span></span>
+                                    <input v-model="form.to_date" type="date" :min="form.closed_date || todayIso" class="w-full rounded-xl border-stone-200 bg-stone-50 px-3 py-2 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
                                 </label>
                             </div>
-                            <p v-if="form.closed_date" class="!mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                                {{ formatDate(form.closed_date) }}<template v-if="form.to_date && form.to_date !== form.closed_date"> → {{ formatDate(form.to_date) }}</template>
-                            </p>
-                            <p v-if="form.errors.closed_date || form.errors.to_date" class="!mt-2 text-xs font-medium text-red-600 dark:text-red-400">{{ form.errors.closed_date || form.errors.to_date }}</p>
+                            <p v-if="form.errors.closed_date || form.errors.to_date" class="!mt-1 text-xs font-medium text-red-600 dark:text-red-400">{{ form.errors.closed_date || form.errors.to_date }}</p>
 
                             <div v-if="form.type === 'hours'">
                                 <div class="grid grid-cols-2 gap-3">
                                     <label class="min-w-0">
-                                        <span class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Closed from <span class="text-red-500">*</span></span>
-                                        <input v-model="form.start_time" type="time" required class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
+                                        <span class="mb-1 block text-sm font-medium text-stone-700 dark:text-slate-300">Closed from <span class="text-red-500">*</span></span>
+                                        <input v-model="form.start_time" type="time" required class="w-full rounded-xl border-stone-200 bg-stone-50 px-3 py-2 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
                                     </label>
                                     <label class="min-w-0">
-                                        <span class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Until <span class="text-red-500">*</span></span>
-                                        <input v-model="form.end_time" type="time" required class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
+                                        <span class="mb-1 block text-sm font-medium text-stone-700 dark:text-slate-300">Until <span class="text-red-500">*</span></span>
+                                        <input v-model="form.end_time" type="time" required class="w-full rounded-xl border-stone-200 bg-stone-50 px-3 py-2 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
                                     </label>
                                 </div>
-                                <p class="mt-2 text-xs text-stone-500 dark:text-slate-400">Any slot touching this time is closed. With a date range, it applies to every day. 12:00 AM as the end means midnight.</p>
+                                <p class="mt-1 text-xs text-stone-500 dark:text-slate-400">Slots touching this time close, on every chosen day. 12:00 AM as the end means midnight.</p>
                                 <p v-if="form.errors.start_time || form.errors.end_time" class="mt-1 text-xs font-medium text-red-600 dark:text-red-400">{{ form.errors.start_time || form.errors.end_time }}</p>
                             </div>
 
+                            <div class="grid gap-3 sm:grid-cols-2">
                             <div>
-                                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Ground</label>
+                                <label class="mb-1 block text-sm font-medium text-stone-700 dark:text-slate-300">Ground</label>
                                 <SearchSelect
                                     v-model="form.ground_id"
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-medium text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-3 py-2 text-base font-medium text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                                     :options="[{ value: '', label: 'All grounds' }, ...grounds.map((g) => ({ value: g.id, label: g.name + ' only' }))]"
                                 />
                                 <p v-if="form.errors.ground_id" class="mt-2 text-xs font-medium text-red-600 dark:text-red-400">{{ form.errors.ground_id }}</p>
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">
+                                <label class="mb-1 block text-sm font-medium text-stone-700 dark:text-slate-300">
                                     Reason <span class="font-normal text-stone-400">(optional)</span>
                                 </label>
                                 <input
                                     v-model="form.reason"
                                     type="text"
                                     placeholder="e.g. Holiday, Maintenance"
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-3 py-2 text-base text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
                                 />
-                                <div class="mt-2.5 flex flex-wrap gap-2">
-                                    <button
-                                        v-for="r in quickReasons"
-                                        :key="r"
-                                        type="button"
-                                        @click="form.reason = r"
-                                        class="rounded-full px-3 py-1.5 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                                        :class="form.reason === r
-                                            ? 'bg-emerald-700 text-white shadow'
-                                            : 'bg-stone-100 text-stone-600 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'"
-                                    >
-                                        {{ r }}
-                                    </button>
-                                </div>
                                 <p v-if="form.errors.reason" class="mt-2 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
                                     <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -701,20 +685,35 @@ function pageLinkVisibility(link, i) {
                                     {{ form.errors.reason }}
                                 </p>
                             </div>
+                                <div class="flex flex-wrap gap-1.5 sm:col-span-2">
+                                    <button
+                                        v-for="r in quickReasons"
+                                        :key="r"
+                                        type="button"
+                                        @click="form.reason = r"
+                                        class="rounded-full px-2.5 py-1 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                        :class="form.reason === r
+                                            ? 'bg-emerald-700 text-white shadow'
+                                            : 'bg-stone-100 text-stone-600 hover:bg-emerald-50 hover:text-emerald-800 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'"
+                                    >
+                                        {{ r }}
+                                    </button>
+                                </div>
+                            </div>
 
-                            <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
+                            <div class="flex gap-3 pt-1">
                                 <button
                                     type="button"
                                     @click="closeAddModal"
                                     :disabled="form.processing"
-                                    class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    class="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     :disabled="form.processing"
-                                    class="w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-[1.4] dark:focus-visible:ring-offset-slate-900"
+                                    class="w-full rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-[1.4] dark:focus-visible:ring-offset-slate-900"
                                 >
                                     <span class="flex items-center justify-center gap-2">
                                         <svg v-if="form.processing" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
