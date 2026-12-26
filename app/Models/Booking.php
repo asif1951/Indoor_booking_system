@@ -21,6 +21,8 @@ class Booking extends Model
         'booking_code',
         'status',
         'payment_method',
+        'free_reason',
+        'free_by',
         'transaction_id',
         'screenshot_path',
     ];

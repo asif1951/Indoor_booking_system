@@ -155,7 +155,7 @@
     $due      = max(0, (float) $total - $paid);
     $paidText = $status === 'cancelled' ? '—' : $money($paid) . ($status === 'pending' ? ' (verification pending)' : '');
     $dueText  = $status === 'cancelled' ? '—' : ($due > 0 ? $money($due) . ' (pay at the venue)' : '৳ 0 (No due)');
-    $payLabel = $status === 'cancelled' ? 'Cancelled' : ($due > 0 ? 'Partially paid' : ($status === 'pending' ? 'Awaiting verification' : 'Paid in full'));
+    $payLabel = $status === 'cancelled' ? 'Cancelled' : (strtolower((string) $b->payment_method) === 'free' ? 'Free booking' : $due > 0 ? 'Partially paid' : ($status === 'pending' ? 'Awaiting verification' : 'Paid in full')));
 @endphp
 
 <div class="toolbar">
@@ -299,7 +299,7 @@
 
     <div class="statement">
         @if ($status === 'confirmed')
-            <strong>Booking confirmed.</strong> {{ $due > 0 ? 'Advance payment has been verified. Remaining due ' . $money($due) . ' is payable at the venue.' : 'Payment has been verified.' }} Please present this voucher or the booking code at the venue.
+            <strong>Booking confirmed.</strong> {{ $due > 0 ? 'Advance payment has been verified. Remaining due ' . $money($due) . ' is payable at the venue.' : (strtolower((string) $b->payment_method) === 'free' ? 'This is a free booking.' : 'Payment has been verified.') }} Please present this voucher or the booking code at the venue.
         @elseif ($status === 'pending')
             <strong>Pending verification.</strong> This booking will be confirmed once the payment is verified. Please keep this voucher and open the same link later to check the updated status.
         @else

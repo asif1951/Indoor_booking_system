@@ -6,6 +6,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 const props = defineProps({
   today:       { type: String,  default: '' },
   canBackdate: { type: Boolean, default: false },
+  canFree:     { type: Boolean, default: false },
   advance:     { type: Object,  default: () => ({ mode: 'percent', value: 100 }) },
   date:        { type: String,  default: '' },
   closed:      { type: Boolean, default: false },
@@ -42,14 +43,17 @@ const form = useForm({
   payment_method: 'cash',
   transaction_id: '',
   amount: '',
+  free_reason: '',
 })
 
-const paymentOptions = [
+const paymentOptions = computed(() => [
   { value: 'cash',  label: 'Cash' },
   { value: 'bkash', label: 'bKash' },
   { value: 'nagad', label: 'Nagad' },
   { value: 'other', label: 'Other' },
-]
+  ...(props.canFree ? [{ value: 'free', label: 'Free' }] : []),
+])
+const isFree = computed(() => form.payment_method === 'free')
 
 // ---------- backend filter (status + sport + ground + date) ----------
 const statusFilter   = computed(() => props.filters?.status || 'all')
@@ -475,7 +479,7 @@ watch(
 // amount e prothome minimum advance boshe; admin chaile bodlate pare
 watch(
   () => (form.slot_ids.length ? `${grandTotal.value}|${requiredAdvance.value}` : ''),
-  (v) => { if (v) form.amount = requiredAdvance.value }
+  (v) => { if (v) form.amount = form.payment_method === 'free' ? 0 : requiredAdvance.value }
 )
 
 const fmt12 = (t) => {
@@ -488,12 +492,14 @@ const fmt12 = (t) => {
   return `${h}:${m[2]} ${ap}`
 }
 
+watch(isFree, (free) => { if (form.slot_ids.length) form.amount = free ? 0 : requiredAdvance.value })
+
 // ---------- Submit ----------
 const doPost = () => {
   form.post(route('admin.book-slot.store'), {
     preserveScroll: true,
     onSuccess: () => {
-      form.reset('name', 'phone', 'transaction_id', 'amount')
+      form.reset('name', 'phone', 'transaction_id', 'amount', 'free_reason')
       form.days = 1
       dayChecks.value = []
       showForm.value = false
@@ -856,8 +862,8 @@ const submit = () => {
                   </p>
                 </div>
                 <div class="flex flex-col items-end gap-1">
-                  <p class="shrink-0 text-lg font-extrabold text-blue-600 dark:text-blue-400">৳{{ grandTotal }}</p>
-                  <p v-if="form.days > 1" class="-mt-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">৳{{ totalPrice }} × {{ okDayCount }} day{{ okDayCount > 1 ? 's' : '' }}</p>
+                  <p class="shrink-0 text-lg font-extrabold text-blue-600 dark:text-blue-400">৳{{ isFree ? 0 : grandTotal }}</p>
+                  <p v-if="form.days > 1 && !isFree" class="-mt-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">৳{{ totalPrice }} × {{ okDayCount }} day{{ okDayCount > 1 ? 's' : '' }}</p>
                   <button type="button" @click="clearSelection" class="text-[11px] font-semibold text-red-500 hover:underline">
                     Clear
                   </button>
@@ -948,7 +954,7 @@ const submit = () => {
 
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Payment method</label>
-              <div class="grid grid-cols-2 gap-2 min-[380px]:grid-cols-4">
+              <div class="grid grid-cols-2 gap-2" :class="canFree ? 'min-[380px]:grid-cols-5' : 'min-[380px]:grid-cols-4'">
                 <button
                   v-for="p in paymentOptions"
                   :key="p.value"
@@ -965,7 +971,7 @@ const submit = () => {
               <p v-if="form.errors.payment_method" class="mt-1 text-xs text-red-500">{{ form.errors.payment_method }}</p>
             </div>
 
-            <div v-if="form.payment_method !== 'cash'">
+            <div v-if="form.payment_method !== 'cash' && !isFree">
               <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Transaction ID (optional)</label>
               <input
                 v-model="form.transaction_id"
@@ -975,7 +981,21 @@ const submit = () => {
               <p v-if="form.errors.transaction_id" class="mt-1 text-xs text-red-500">{{ form.errors.transaction_id }}</p>
             </div>
 
-            <div>
+            <div v-if="isFree" class="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+              <p class="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">Free booking · ৳0</p>
+              <p class="text-xs text-emerald-800 dark:text-emerald-200">No money is counted in income, dues or reports. The slot stays booked.</p>
+              <input
+                v-model="form.free_reason"
+                type="text"
+                maxlength="200"
+                placeholder="Reason (optional), e.g. owner's guest"
+                aria-label="Reason for free booking"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-800 placeholder-slate-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+              />
+              <p v-if="form.errors.amount" class="text-xs text-red-500">{{ form.errors.amount }}</p>
+            </div>
+
+            <div v-else>
               <label class="mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400">Amount received (৳)</label>
               <input
                 v-model="form.amount"
@@ -1025,7 +1045,7 @@ const submit = () => {
               :disabled="form.processing || checking || checkingDays || !form.slot_ids.length || closed || (form.days > 1 && dayChecks.length > 0 && !okDayCount)"
               class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
             >
-              {{ checking ? 'Checking…' : form.processing ? 'Booking…' : form.days > 1 ? 'Confirm booking · ' + okDayCount + ' days' : 'Confirm booking' }}
+              {{ checking ? 'Checking…' : form.processing ? 'Booking…' : (isFree ? 'Confirm free booking' : 'Confirm booking') + (form.days > 1 ? ' · ' + okDayCount + ' days' : '') }}
             </button>
           </form>
         </section>
@@ -1045,7 +1065,7 @@ const submit = () => {
               {{ selectedSlotIds.length }} slot{{ selectedSlotIds.length > 1 ? 's' : '' }} · {{ fmt12(rangeStart.start_time) }} – {{ fmt12(rangeEnd.end_time) }}
               <span v-if="selectedGroundName" class="font-semibold text-slate-500"> · {{ selectedGroundName }}</span>
             </p>
-            <p class="text-base font-extrabold text-blue-600 dark:text-blue-400">৳{{ grandTotal }}</p>
+            <p class="text-base font-extrabold text-blue-600 dark:text-blue-400">৳{{ isFree ? 0 : grandTotal }}</p>
           </div>
           <div class="flex shrink-0 items-center gap-2">
             <button type="button" @click="clearSelection" class="rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 sm:px-3 dark:text-slate-300 dark:hover:bg-slate-800">Clear</button>

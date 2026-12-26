@@ -324,6 +324,7 @@ const cardBorder = {
 }
 
 function paymentBadge(method) {
+    if (method === 'free') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
     if (method === 'bkash') return 'bg-[#e2136e]/10 text-[#e2136e] dark:bg-[#e2136e]/20 dark:text-pink-300'
     if (method === 'nagad') return 'bg-[#f26522]/10 text-[#d4521a] dark:bg-[#f26522]/20 dark:text-orange-300'
     return 'bg-stone-100 text-stone-600 dark:bg-slate-700 dark:text-slate-300'
@@ -551,7 +552,8 @@ function statTone(card, active) {
                                     <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                         <span v-if="booking.payment_method" class="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize" :class="paymentBadge(booking.payment_method)">{{ booking.payment_method }}</span>
                                         <span v-else class="text-stone-400">—</span>
-                                        <template v-if="booking.status !== 'cancelled'">
+                                        <span v-if="booking.payment_method === 'free'" class="font-semibold text-emerald-600 dark:text-emerald-400">৳0<span class="font-normal text-stone-500 dark:text-slate-400"><template v-if="booking.free_by"> · by {{ booking.free_by }}</template><template v-if="booking.free_reason"> · {{ booking.free_reason }}</template></span></span>
+                                        <template v-else-if="booking.status !== 'cancelled'">
                                             <span v-if="dueOf(booking) > 0" class="font-semibold">
                                                 <span class="text-emerald-600 dark:text-emerald-400">৳{{ formatPrice(paidOf(booking)) }}</span>
                                                 <span class="text-stone-400"> / </span>

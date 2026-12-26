@@ -589,6 +589,7 @@ class BookingController extends Controller
         return Inertia::render('Admin/BookSlot/Index', [
             'today'       => $today,
             'canBackdate' => $this->canBackdate(),
+            'canFree'     => $request->user()->role === 'admin',
             'advance'     => \App\Services\AdvancePayment::rule(),
             'date'        => $date,
             'closed'      => $closed,
@@ -620,7 +621,8 @@ class BookingController extends Controller
             'hold_token'     => ['nullable', 'string', 'max:100'],
             'name'           => ['required', 'string', 'max:150'],
             'phone'          => ['required', 'regex:/^01[3-9]\d{8}$/'],
-            'payment_method' => ['required', 'in:cash,bkash,nagad,other'],
+            'payment_method' => ['required', 'in:cash,bkash,nagad,other,free'],
+            'free_reason'    => ['nullable', 'string', 'max:200'],
             'transaction_id' => ['nullable', 'string', 'max:100'],
             'amount'         => ['required', 'numeric', 'min:0'],
         ], [
@@ -628,6 +630,12 @@ class BookingController extends Controller
             'days.max'          => 'You can book up to 14 days at once.',
             'phone.regex'       => 'Enter a valid 11-digit mobile number (01XXXXXXXXX).',
         ]);
+
+        // free booking shudhu admin dite pare; taka 0, tai income / due te kichu jog hoy na
+        $free = $data['payment_method'] === 'free';
+        if ($free && $request->user()->role !== 'admin') {
+            throw ValidationException::withMessages(['payment_method' => 'Only an admin can give a free booking.']);
+        }
 
         $holdSvc   = app(\App\Services\SlotHoldService::class);
         $holdToken = (string) ($data['hold_token'] ?? '');
@@ -644,7 +652,7 @@ class BookingController extends Controller
         // transaction id na dile nijer ref: ek booking er shob slot Due / Bookings e ek sathe thake
         $reference = ($data['transaction_id'] ?? null) ?: 'ADM-' . Str::upper(Str::random(8));
 
-        DB::transaction(function () use ($data, $reference, &$result) {
+        DB::transaction(function () use ($data, $reference, &$result, $free, $request) {
             // ১. Selected slot গুলো lock
             $slots = RecurringSlot::whereIn('id', $data['slot_ids'])
                 ->orderBy('start_time')
@@ -716,7 +724,7 @@ class BookingController extends Controller
             $manualPrices = [];
             foreach ($okDates as $_d) {
                 foreach ($sorted as $_s) {
-                    $manualPrices[] = (float) $_s->price;
+                    $manualPrices[] = $free ? 0.0 : (float) $_s->price;
                 }
             }
             $manualPaid = \App\Services\AdvancePayment::split((float) $data['amount'], $manualPrices);
@@ -735,9 +743,11 @@ class BookingController extends Controller
                         'recurring_slot_id' => $slot->id,
                         'sport_id'          => $slot->sport_id,
                         'booking_date'      => $date,
-                        'price'             => $slot->price,
+                        'price'             => $free ? 0 : $slot->price,
                         'paid_amount'       => $manualPaid[$rowNo++] ?? 0,
                         'payment_method'    => $data['payment_method'],
+                        'free_reason'       => $free ? ($data['free_reason'] ?? null) : null,
+                        'free_by'           => $free ? $request->user()->name : null,
                         'transaction_id'    => $reference,
                         'booking_code'      => $code,
                         'status'            => 'confirmed',

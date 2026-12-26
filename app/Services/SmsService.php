@@ -43,7 +43,12 @@ class SmsService
             $paid = (float) $bookings->sum('paid_amount');
             $due = max(0, (float) $bookings->sum('price') - $paid);
 
-            $msg = self::renderOneSms($cfg->template ?: SmsSetting::DEFAULT_TEMPLATE, [
+            $template = $cfg->template ?: SmsSetting::DEFAULT_TEMPLATE;
+            if ($first->payment_method === 'free') {
+                $template = preg_replace('/Paid:\s*Tk\{paid\},?\s*Due:\s*Tk\{due\}/i', 'Free booking', $template);
+            }
+
+            $msg = self::renderOneSms($template, [
                 'indoor' => Setting::get('site_name', config('app.name')),
                 'date'   => $dateText,
                 'start'  => $starts->isNotEmpty() ? self::t($starts->first()) : '',
