@@ -372,7 +372,7 @@ class BookingController extends Controller
             }
 
             // 3) Closed date kina
-            if (ClosedDate::isClosedFor($data['date'], $slots->first()->ground_id)) {
+            if (ClosedDate::isClosedFor($data['date'], $slots->first()->ground_id, $slots)) {
                 throw ValidationException::withMessages([
                     'date' => 'এই তারিখে booking বন্ধ।',
                 ]);
@@ -550,6 +550,11 @@ class BookingController extends Controller
             ->reject(fn ($s) => $closedG['ids'] && in_array((int) ($s['ground_id'] ?? 0), $closedG['ids'], true))
             ->values();
 
+        // kichu somoy bondho: booking nai emon slot gulo bad
+        $partial = ClosedDate::partial($date);
+        $full = $full->reject(fn ($s) => ! $s['booked']
+            && $partial->contains(fn ($c) => $c->covers($s['ground_id'] ?? null, $s['start_time'], $s['end_time'])))->values();
+
         $groundTotals = ['all' => $full->count()];
         foreach ($grounds as $g) {
             $groundTotals[$g->id] = $full->where('ground_id', $g->id)->count();
@@ -587,6 +592,7 @@ class BookingController extends Controller
             'advance'     => \App\Services\AdvancePayment::rule(),
             'date'        => $date,
             'closed'      => $closed,
+            'closedHours' => $partial->load('ground:id,name')->map(fn ($c) => ($c->ground->name ?? 'All grounds') . ': ' . $c->hoursLabel() . ($c->reason ? ' (' . $c->reason . ')' : ''))->values(),
             'slots'       => $slots->values()->all(),
             'counts'      => $counts,
             'sportTotals' => $sportTotals,
@@ -806,9 +812,10 @@ class BookingController extends Controller
         }
         $overlapIds = $overlapQ->pluck('id')->map(fn ($id) => (int) $id)->all();
 
-        $closed = ClosedDate::whereBetween('closed_date', [$from, $to])
+        $closed = ClosedDate::whereDate('closed_date', '>=', $from)->whereDate('closed_date', '<=', $to)
             ->where(fn ($q) => $q->whereNull('ground_id')->when($groundId, fn ($w) => $w->orWhere('ground_id', $groundId)))
             ->get()
+            ->filter(fn ($c) => $sorted->contains(fn ($s) => $c->covers($groundId, $s->start_time, $s->end_time)))
             ->mapWithKeys(fn ($c) => [Carbon::parse($c->closed_date)->toDateString() => true])->all();
 
         $bookedQ = Booking::whereIn('recurring_slot_id', $overlapIds)

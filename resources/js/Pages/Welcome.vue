@@ -13,6 +13,7 @@ const props = defineProps({
   closed:         { type: Boolean, default: false },
   closedReason:   { type: String,  default: '' },
   closures:       { type: Array,   default: () => [] },
+  closedHours:    { type: Array,   default: () => [] }, // shudhu kichu somoy bondho
   slots:          { type: Array,   default: () => [] },
   availableCount: { type: Number,  default: 0 },
   galleryImages:  { type: Array,   default: () => [] },
@@ -235,6 +236,7 @@ const localSlots    = shallowRef(props.slots || []) // ⚡ shallow — boro list
 const localClosed   = ref(props.closed)
 const localClosedReason = ref(props.closedReason)
 const localClosures = ref(props.closures || [])
+const localClosedHours = ref(props.closedHours || [])
 const localCount    = ref(props.availableCount || 0)
 const displayLabel  = ref(props.today)
 
@@ -383,6 +385,7 @@ watch(() => props.serverTime, (val) => setServerTime(val), { immediate: true })
 watch(() => props.closed, (val) => { localClosed.value = !!val })
 watch(() => props.closedReason, (val) => { localClosedReason.value = val || '' })
 watch(() => props.closures, (val) => { localClosures.value = val || [] })
+watch(() => props.closedHours, (val) => { localClosedHours.value = val || [] })
 watch(() => props.availableCount, (val) => { localCount.value = Number(val) || 0 })
 watch(() => props.selectedDate, (val) => { if (val) currentDate.value = val })
 watch(() => props.selectedLocation, (val) => { currentLocation.value = val || '' })
@@ -502,6 +505,7 @@ const fetchSlots = async (dateStr, quiet = false) => {
     localClosed.value = !!data.closed
     localClosedReason.value = data.closedReason || ''
     localClosures.value = data.closures || []
+    localClosedHours.value = data.closedHours || []
     localCount.value  = Number(data.availableCount) || 0
     displayLabel.value = data.label || formatLabel(dateStr)
     setServerClock(data.serverToday, data.nowMinutes)
@@ -514,7 +518,7 @@ const fetchSlots = async (dateStr, quiet = false) => {
 
 // Date / location change e backend theke je props gulo refresh hobe (partial reload)
 const REFRESH_PROPS = [
-  'slots', 'closed', 'closedReason', 'closures', 'selectedDate', 'selectedLocation', 'today', 'availableCount',
+  'slots', 'closed', 'closedReason', 'closures', 'closedHours', 'selectedDate', 'selectedLocation', 'today', 'availableCount',
   'playersLabel', 'startingPrice', // players / futsal size + starting price (location onujayi)
   'serverToday', 'nowMinutes', 'serverTime',
 ]
@@ -1539,6 +1543,13 @@ const submitBooking = () => {
               Select {{ nextDateLabel }}
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
             </button>
+          </div>
+
+          <div v-if="!localClosed && localClosedHours.length" class="cf-state cf-state-warn mb-6 rounded-2xl p-4 text-center text-sm">
+            <p class="font-bold">Closed for some hours on this date</p>
+            <ul class="mt-1 space-y-0.5">
+              <li v-for="(h, i) in localClosedHours" :key="i"><b>{{ h.name }}</b>: {{ h.time }}<span v-if="h.reason"> — {{ h.reason }}</span></li>
+            </ul>
           </div>
 
           <div v-if="loadingSlots" class="cf-state cf-loading rounded-2xl p-6 text-center text-sm text-white/80 min-[425px]:p-8 sm:p-10">

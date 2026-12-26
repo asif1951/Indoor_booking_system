@@ -9,6 +9,7 @@ const props = defineProps({
   advance:     { type: Object,  default: () => ({ mode: 'percent', value: 100 }) },
   date:        { type: String,  default: '' },
   closed:      { type: Boolean, default: false },
+  closedHours: { type: Array, default: () => [] },
   slots:       { type: Array,   default: () => [] },
   sports:      { type: Array,   default: () => [] },
   grounds:     { type: Array,   default: () => [] },   // ✅ [{ id, name }]
@@ -56,7 +57,7 @@ const selectedSport  = computed(() => String(props.filters?.sport || 'all'))
 const selectedGround = computed(() => String(props.filters?.ground || 'all'))
 const filtering      = ref(false)
 
-const LIST_PROPS = ['slots', 'closed', 'date', 'counts', 'sportTotals', 'groundTotals', 'serverTime', 'filters']
+const LIST_PROPS = ['slots', 'closed', 'closedHours', 'date', 'counts', 'sportTotals', 'groundTotals', 'serverTime', 'filters']
 
 const applyFilter = (status, sport, date = form.date, ground = selectedGround.value) => {
   clearSelection()
@@ -122,7 +123,7 @@ const refreshSlots = (extra = {}) => {
   inFlight = true
 
   router.reload({
-    only: ['slots', 'closed', 'counts', 'sportTotals', 'groundTotals', 'serverTime'],
+    only: ['slots', 'closed', 'closedHours', 'counts', 'sportTotals', 'groundTotals', 'serverTime'],
     preserveScroll: true,
     preserveState: true,
     headers: { 'Cache-Control': 'no-cache', ...HOLD_HEADERS },   // ✅ browser cache bypass
@@ -520,7 +521,7 @@ const submit = () => {
   checking.value = true
 
   router.reload({
-    only: ['slots', 'closed', 'counts', 'sportTotals', 'groundTotals', 'serverTime'],
+    only: ['slots', 'closed', 'closedHours', 'counts', 'sportTotals', 'groundTotals', 'serverTime'],
     preserveScroll: true,
     preserveState: true,
     headers: { 'Cache-Control': 'no-cache', ...HOLD_HEADERS },
@@ -610,6 +611,10 @@ const submit = () => {
       </div>
 
       <!-- Live status (click to filter — backend) -->
+      <div v-if="!closed && closedHours.length" class="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/30">
+        <b>Closed for some hours:</b> {{ closedHours.join(' · ') }}
+      </div>
+
       <div v-if="!closed" class="grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
         <button
           type="button"

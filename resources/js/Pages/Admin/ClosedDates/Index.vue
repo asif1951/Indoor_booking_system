@@ -92,11 +92,16 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 /* ---------- Form ---------- */
 const form = useForm({
     closed_date: '',
+    to_date: '',
+    type: 'full',
+    start_time: '',
+    end_time: '',
     ground_id: '',
     reason: '',
 })
 
-const todayIso = new Date().toISOString().slice(0, 10)
+// browser er nijer tarikh (UTC na, nahole raate ager din ashe)
+const todayIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 
 /* ---------- Add Modal ---------- */
 const showAddModal = ref(false)
@@ -134,12 +139,12 @@ function remove(cd) {
     deleteTarget.value = cd
 }
 
-function confirmDelete() {
+function confirmDelete(scope) {
     if (!deleteTarget.value) return
     const id = deleteTarget.value.id
     deletingId.value = id
 
-    deleteForm.delete(route('admin.closed-dates.destroy', id), {
+    deleteForm.delete(route('admin.closed-dates.destroy', scope === 'batch' ? { closedDate: id, scope } : id), {
         preserveScroll: true,
         onSuccess: () => {
             deleteTarget.value = null
@@ -484,6 +489,9 @@ function pageLinkVisibility(link, i) {
                                             class="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold"
                                             :class="cd.ground ? 'bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300' : 'bg-stone-100 text-stone-600 dark:bg-slate-800 dark:text-slate-300'"
                                         >{{ cd.ground ? cd.ground.name : 'All grounds' }}</span>
+                                        <span class="ml-1.5 inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                                            :class="cd.hours ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'">{{ cd.hours || 'Full day' }}</span>
+                                        <span v-if="cd.batch_size > 1" class="ml-1.5 inline-flex items-center rounded-md bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">{{ cd.batch_size }}-day range</span>
                                     </p>
                                     <p class="mt-1 text-xs sm:text-sm" :class="cd.reason ? 'text-stone-600 dark:text-slate-400' : 'italic text-stone-400 dark:text-slate-500'">
                                         <span class="truncate">{{ cd.reason || 'No reason added' }}</span>
@@ -603,7 +611,7 @@ function pageLinkVisibility(link, i) {
                         <div class="mb-5 flex items-start justify-between gap-4 sm:mb-6">
                             <div>
                                 <h2 class="text-xl font-bold tracking-tight text-stone-900 dark:text-white">Add closed date</h2>
-                                <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Customers won't be able to book on this day.</p>
+                                <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Close a full day or some hours, for one day or many.</p>
                             </div>
                             <button
                                 type="button"
@@ -616,29 +624,40 @@ function pageLinkVisibility(link, i) {
                         </div>
 
                         <form @submit.prevent="submit" class="space-y-5">
-                            <div>
-                                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">
-                                    Date <span class="text-red-500">*</span>
+                            <div class="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1 dark:bg-slate-800">
+                                <button v-for="t in [['full', 'Full day'], ['hours', 'Specific hours']]" :key="t[0]" type="button" @click="form.type = t[0]" :aria-pressed="form.type === t[0]"
+                                    class="rounded-lg px-3 py-2 text-sm font-semibold transition"
+                                    :class="form.type === t[0] ? 'bg-white text-stone-900 shadow-sm dark:bg-slate-600 dark:text-white' : 'text-stone-500 dark:text-slate-400'">{{ t[1] }}</button>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="min-w-0">
+                                    <span class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">From date <span class="text-red-500">*</span></span>
+                                    <input v-model="form.closed_date" type="date" :min="todayIso" required class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
                                 </label>
-                                <input
-                                    v-model="form.closed_date"
-                                    type="date"
-                                    :min="todayIso"
-                                    required
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
-                                />
-                                <p v-if="form.closed_date" class="mt-2 flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                                    <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                    </svg>
-                                    {{ formatDate(form.closed_date) }}
-                                </p>
-                                <p v-if="form.errors.closed_date" class="mt-2 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
-                                    <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    {{ form.errors.closed_date }}
-                                </p>
+                                <label class="min-w-0">
+                                    <span class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">To date <span class="font-normal text-stone-400">(optional)</span></span>
+                                    <input v-model="form.to_date" type="date" :min="form.closed_date || todayIso" class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
+                                </label>
+                            </div>
+                            <p v-if="form.closed_date" class="!mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                                {{ formatDate(form.closed_date) }}<template v-if="form.to_date && form.to_date !== form.closed_date"> → {{ formatDate(form.to_date) }}</template>
+                            </p>
+                            <p v-if="form.errors.closed_date || form.errors.to_date" class="!mt-2 text-xs font-medium text-red-600 dark:text-red-400">{{ form.errors.closed_date || form.errors.to_date }}</p>
+
+                            <div v-if="form.type === 'hours'">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="min-w-0">
+                                        <span class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Closed from <span class="text-red-500">*</span></span>
+                                        <input v-model="form.start_time" type="time" required class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
+                                    </label>
+                                    <label class="min-w-0">
+                                        <span class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Until <span class="text-red-500">*</span></span>
+                                        <input v-model="form.end_time" type="time" required class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]" />
+                                    </label>
+                                </div>
+                                <p class="mt-2 text-xs text-stone-500 dark:text-slate-400">Any slot touching this time is closed. With a date range, it applies to every day. 12:00 AM as the end means midnight.</p>
+                                <p v-if="form.errors.start_time || form.errors.end_time" class="mt-1 text-xs font-medium text-red-600 dark:text-red-400">{{ form.errors.start_time || form.errors.end_time }}</p>
                             </div>
 
                             <div>
@@ -738,6 +757,11 @@ function pageLinkVisibility(link, i) {
                             will open for bookings again. This can't be undone.
                         </p>
 
+                        <button v-if="deleteTarget.batch_size > 1" type="button" @click="confirmDelete('batch')" :disabled="!!deletingId"
+                            class="mt-5 w-full rounded-xl border border-red-200 px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10">
+                            Remove the whole range ({{ deleteTarget.batch_size }} days)
+                        </button>
+
                         <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
                             <button
                                 type="button"
@@ -748,7 +772,7 @@ function pageLinkVisibility(link, i) {
                             </button>
                             <button
                                 type="button"
-                                @click="confirmDelete"
+                                @click="confirmDelete()"
                                 :disabled="!!deletingId"
                                 class="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1 dark:focus-visible:ring-offset-slate-900"
                             >

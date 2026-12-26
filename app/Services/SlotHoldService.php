@@ -102,7 +102,7 @@ class SlotHoldService
             return $this->fail('You can only book slots from one ground at a time.');
         }
 
-        if (ClosedDate::isClosedFor($date, $slots->first()->ground_id)) {
+        if (ClosedDate::isClosedFor($date, $slots->first()->ground_id, $slots)) {
             return $this->fail('Booking is closed on this date.');
         }
 
