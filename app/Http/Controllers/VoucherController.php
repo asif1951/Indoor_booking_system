@@ -67,7 +67,7 @@ class VoucherController extends Controller
 
         $items = $rows->map(fn ($b) => [
             'time'  => $this->fmt($this->toMin($b->slot->start_time)) . ' – ' . $this->fmt($this->endMin($b->slot->start_time, $b->slot->end_time)),
-            'price' => (float) $b->price,
+            'price' => (float) $b->price + (float) $b->discount_amount,
         ])->all();
 
         $startMin = $rows->isNotEmpty() ? $this->toMin($rows->first()->slot->start_time) : 0;
@@ -93,6 +93,7 @@ class VoucherController extends Controller
                 'codes'    => $group->pluck('booking_code')->sort()->values()->all(),
                 'items'    => $items,
                 'total'    => (float) $group->sum('price'),
+                'discount' => (float) $group->sum('discount_amount'),
                 'paid'     => (float) $group->sum('paid_amount'),
                 'range'    => $rows->isNotEmpty() ? $this->fmt($startMin) . ' – ' . $this->fmt($endMin) : '—',
                 'duration' => $duration ?: '—',

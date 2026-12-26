@@ -31,8 +31,13 @@ watch(search, () => { clearTimeout(timer); timer = setTimeout(go, 350) })
 
 // ---- collect modal ----
 const target = ref(null)
-const pay = useForm({ amount: '' })
-const openCollect = (d) => { target.value = d; pay.amount = d.due; pay.clearErrors() }
+const pay = useForm({ amount: '', discount: '' })
+const openCollect = (d) => { target.value = d; pay.amount = d.due; pay.discount = ''; pay.clearErrors() }
+const round2 = (n) => Math.round(n * 100) / 100
+const payable = computed(() => Math.max(0, round2((target.value?.due || 0) - (Number(pay.discount) || 0))))
+const remaining = computed(() => Math.max(0, round2(payable.value - (Number(pay.amount) || 0))))
+// discount likhle "received" nijei kome jay
+const onDiscount = () => { pay.amount = payable.value }
 const close = () => { target.value = null }
 const submitCollect = () => pay.post(route('admin.dues.collect', target.value.id), { preserveScroll: true, onSuccess: close })
 
@@ -90,7 +95,10 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
                                     {{ d.ground || '—' }} · {{ d.slots }} slot<template v-if="d.slots > 1">s</template>
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-right tabular-nums">{{ money(d.total) }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums">
+                                {{ money(d.total) }}
+                                <div v-if="d.discount > 0" class="text-xs text-amber-600">− {{ money(d.discount) }} discount</div>
+                            </td>
                             <td class="px-4 py-3 text-right tabular-nums text-emerald-600">{{ money(d.paid) }}</td>
                             <td class="px-4 py-3 text-right font-extrabold tabular-nums text-rose-600">{{ money(d.due) }}</td>
                             <td class="px-4 py-3 text-right">
@@ -128,10 +136,16 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
                     <div class="flex justify-between"><span>Due</span><b class="text-rose-600">{{ money(target.due) }}</b></div>
                 </div>
                 <div>
+                    <label :class="lbl">Discount (৳)</label>
+                    <input v-model="pay.discount" @input="onDiscount" type="number" min="0" :max="target.due" step="any" placeholder="0" :class="input" />
+                    <p v-if="pay.errors.discount" class="mt-1 text-xs text-red-500">{{ pay.errors.discount }}</p>
+                </div>
+                <div>
                     <label :class="lbl">Amount received (৳)</label>
-                    <input v-model="pay.amount" type="number" min="1" :max="target.due" step="1" :class="input" autofocus />
+                    <input v-model="pay.amount" type="number" min="0" :max="payable" step="any" :class="input" autofocus />
                     <p v-if="pay.errors.amount" class="mt-1 text-xs text-red-500">{{ pay.errors.amount }}</p>
                     <p class="mt-1 text-xs text-stone-500 dark:text-slate-400">Full due is filled in. Lower it if the customer pays only part now.</p>
+                    <p class="mt-1 text-xs font-bold" :class="remaining > 0 ? 'text-rose-600' : 'text-emerald-600'">Due after this: {{ money(remaining) }}</p>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" @click="close" class="flex-1 rounded-xl bg-stone-100 px-4 py-2.5 text-sm font-semibold text-stone-800 dark:bg-slate-800 dark:text-slate-100">Cancel</button>

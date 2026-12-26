@@ -246,6 +246,12 @@
                 @endforeach
             </tbody>
             <tfoot>
+                @if (($discount ?? 0) > 0)
+                <tr class="sub">
+                    <td colspan="2" class="r">Discount</td>
+                    <td class="r">− {{ $money($discount) }}</td>
+                </tr>
+                @endif
                 <tr>
                     <td colspan="2" class="r">Total amount</td>
                     <td class="r total">{{ $money($total) }}</td>

@@ -17,6 +17,7 @@ class Booking extends Model
         'booking_date',
         'price',
         'paid_amount',
+        'discount_amount',
         'booking_code',
         'status',
         'payment_method',
@@ -42,6 +43,7 @@ class Booking extends Model
             'booking_date' => 'date',
             'price'        => 'decimal:2',
             'paid_amount'  => 'decimal:2',
+            'discount_amount' => 'decimal:2',
             'due_amount'   => 'decimal:2',
         ];
     }

@@ -8,6 +8,7 @@ use App\Models\ShopSale;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 /**
@@ -45,7 +46,7 @@ class DueController extends Controller
         $groups = $base()
             ->selectRaw(self::GROUP . ' AS gk, MIN(customer_name) name, MIN(customer_phone) phone, MIN(booking_date) bdate,
                 MIN(payment_method) method, MAX(id) last_id, GROUP_CONCAT(id) ids, COUNT(*) slots,
-                SUM(price) total, SUM(paid_amount) paid, SUM(due_amount) due,
+                SUM(price) total, SUM(paid_amount) paid, SUM(due_amount) due, SUM(discount_amount) discount,
                 0 has_pending')
             ->groupBy('gk')
             ->orderBy('bdate')->orderByDesc('last_id')
@@ -75,6 +76,7 @@ class DueController extends Controller
                 'total'    => (float) $g->total,
                 'paid'     => (float) $g->paid,
                 'due'      => (float) $g->due,
+                'discount' => (float) $g->discount,
                 'pending'  => (bool) $g->has_pending,
             ];
         });
@@ -114,12 +116,20 @@ class DueController extends Controller
         ]);
     }
 
-    /** Due collect: group er due e taka joma (earliest row age). Taka due er beshi hole due porjonto. */
+    /**
+     * Due collect (chaile discount soho). Discount dile row er price kome jay, tai due / report / voucher
+     * sob nijei mile. Discount age boshe, tarpor taka joma (earliest row age).
+     */
     public function collect(Request $request, Booking $booking)
     {
         $data = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
+            'amount'   => ['nullable', 'numeric', 'min:0'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        if ((float) ($data['amount'] ?? 0) <= 0 && (float) ($data['discount'] ?? 0) <= 0) {
+            return back()->withErrors(['amount' => 'Enter an amount or a discount.']);
+        }
 
         $group = $booking->transaction_id
             ? Booking::where('transaction_id', $booking->transaction_id)
@@ -133,28 +143,44 @@ class DueController extends Controller
             $group = collect([$booking]);
         }
 
-        $left = round((float) $data['amount'], 2);
+        $left = round((float) ($data['amount'] ?? 0), 2);
+        $off = round((float) ($data['discount'] ?? 0), 2);
         $taken = 0.0;
+        $given = 0.0;
 
-        DB::transaction(function () use ($group, &$left, &$taken) {
-            foreach (Booking::whereIn('id', $group->pluck('id'))->orderBy('id')->lockForUpdate()->get() as $row) {
-                $due = round((float) $row->price - (float) $row->paid_amount, 2);
-                if ($due <= 0 || $left <= 0) {
+        DB::transaction(function () use ($group, &$left, &$off, &$taken, &$given) {
+            $rows = Booking::whereIn('id', $group->pluck('id'))->orderBy('id')->lockForUpdate()->get();
+            $dueOf = fn ($row) => max(0, round((float) $row->price - (float) $row->paid_amount, 2));
+
+            if ($off > round($rows->sum($dueOf), 2)) {
+                throw ValidationException::withMessages(['discount' => 'Discount cannot be more than the due.']);
+            }
+
+            foreach ($rows as $row) {
+                $due = $dueOf($row);
+                $cut = min($due, $off);
+                $pay = min(round($due - $cut, 2), $left);
+                if ($cut <= 0 && $pay <= 0) {
                     continue;
                 }
-                $pay = min($due, $left);
+                $row->price = round((float) $row->price - $cut, 2);
+                $row->discount_amount = round((float) $row->discount_amount + $cut, 2);
                 $row->paid_amount = round((float) $row->paid_amount + $pay, 2);
                 $row->save();
+                $off   = round($off - $cut, 2);
+                $given = round($given + $cut, 2);
                 $left  = round($left - $pay, 2);
                 $taken = round($taken + $pay, 2);
             }
         });
 
-        if ($taken <= 0) {
+        if ($taken <= 0 && $given <= 0) {
             return back()->withErrors(['amount' => 'No due left on this booking.']);
         }
 
-        return back()->with('success', 'Collected ৳' . rtrim(rtrim(number_format($taken, 2, '.', ''), '0'), '.') . '.');
+        $tk = fn (float $n) => '৳' . rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
+
+        return back()->with('success', 'Collected ' . $tk($taken) . ($given > 0 ? ' with ' . $tk($given) . ' discount' : '') . '.');
     }
 
 }

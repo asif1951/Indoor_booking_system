@@ -122,12 +122,12 @@ class ReportController extends Controller
             ->when($pay, fn ($q, $v) => $q->where('payment_method', $v));
 
         // grand summary — ekta grouped query
-        $sum = $base()->selectRaw('status, COUNT(*) c, COALESCE(SUM(price),0) t, COALESCE(SUM(paid_amount),0) p, COALESCE(SUM(due_amount),0) d')->groupBy('status')->get()->keyBy('status');
+        $sum = $base()->selectRaw('status, COUNT(*) c, COALESCE(SUM(price),0) t, COALESCE(SUM(paid_amount),0) p, COALESCE(SUM(due_amount),0) d, COALESCE(SUM(discount_amount),0) x')->groupBy('status')->get()->keyBy('status');
         $get = fn ($s, $f) => (float) ($sum[$s]->$f ?? 0);
 
         $page = $base()
             ->with(['slot:id,start_time,end_time', 'ground:id,name', 'sport:id,name'])
-            ->select(['id', 'booking_code', 'booking_date', 'customer_name', 'customer_phone', 'recurring_slot_id', 'ground_id', 'sport_id', 'price', 'paid_amount', 'due_amount', 'status', 'payment_method'])
+            ->select(['id', 'booking_code', 'booking_date', 'customer_name', 'customer_phone', 'recurring_slot_id', 'ground_id', 'sport_id', 'price', 'discount_amount', 'paid_amount', 'due_amount', 'status', 'payment_method'])
             ->orderBy('booking_date')->orderBy('id')
             ->paginate($perPage)->withQueryString();
 
@@ -142,7 +142,7 @@ class ReportController extends Controller
             $b->slot ? $this->t($b->slot->start_time) . ' – ' . $this->t($b->slot->end_time) : '—',
             ucfirst((string) ($b->payment_method ?: 'cash')),
             ucfirst($b->status),
-            $this->money($b->price),
+            $this->money($b->price) . ($b->discount_amount > 0 ? ' (disc. ' . $this->money($b->discount_amount) . ')' : ''),
             $this->money($b->paid_amount),
             $this->money($b->due_amount),
         ])->all();
@@ -168,6 +168,7 @@ class ReportController extends Controller
             'foot'      => [
                 ['Confirmed income collected (all pages)', $this->money($get('confirmed', 'p'))],
                 ['Total due (confirmed bookings)', $this->money($get('confirmed', 'd'))],
+                ['Total discount given (confirmed bookings)', $this->money($get('confirmed', 'x'))],
             ],
             'paginator' => $page,
         ];
