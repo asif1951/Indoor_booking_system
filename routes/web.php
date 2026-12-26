@@ -55,6 +55,11 @@ Route::post('/booking/quick', [AdminBookingController::class, 'store'])
     ->middleware(['throttle:8,1', \App\Http\Middleware\EnsureSlotHold::class])   // fake booking spam atkay
     ->name('booking.quick');
 
+// 💳 bKash / Nagad automatic payment
+Route::post('/pay/start', [\App\Http\Controllers\OnlinePaymentController::class, 'start'])->middleware('throttle:8,1')->name('pay.start');
+Route::get('/pay/{gateway}/callback/{token}', [\App\Http\Controllers\OnlinePaymentController::class, 'callback'])
+    ->where('gateway', 'bkash|nagad')->middleware('throttle:30,1')->name('pay.callback');
+
 // ✅ NOTUN — slot hold / release
 Route::post('/slots/hold', [HomeController::class, 'holdSlots'])->name('slots.hold')->middleware('throttle:60,1');
 Route::post('/slots/release', [HomeController::class, 'releaseSlots'])->name('slots.release')->middleware('throttle:60,1');
@@ -199,6 +204,7 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
         // Settings
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::put('/payment-gateways/{gateway}', [\App\Http\Controllers\Admin\PaymentGatewayController::class, 'update'])->name('payment-gateways.update'); // admin only
 
         // SMS (booking confirm hole customer ke)
         Route::get('/sms', [\App\Http\Controllers\Admin\SmsController::class, 'index'])->name('sms.index');

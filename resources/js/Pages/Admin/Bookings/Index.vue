@@ -552,7 +552,8 @@ function statTone(card, active) {
                                     <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                         <span v-if="booking.payment_method" class="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize" :class="paymentBadge(booking.payment_method)">{{ booking.payment_method }}</span>
                                         <span v-else class="text-stone-400">—</span>
-                                        <span v-if="booking.payment_method === 'free'" class="font-semibold text-emerald-600 dark:text-emerald-400">৳0<span class="font-normal text-stone-500 dark:text-slate-400"><template v-if="booking.free_by"> · by {{ booking.free_by }}</template><template v-if="booking.free_reason"> · {{ booking.free_reason }}</template></span></span>
+                                        <span v-if="booking.status === 'pending' && ['bkash', 'nagad'].includes(booking.payment_method) && !booking.transaction_id" class="font-semibold text-amber-600 dark:text-amber-400">Waiting for online payment</span>
+                                        <span v-else-if="booking.payment_method === 'free'" class="font-semibold text-emerald-600 dark:text-emerald-400">৳0<span class="font-normal text-stone-500 dark:text-slate-400"><template v-if="booking.free_by"> · by {{ booking.free_by }}</template><template v-if="booking.free_reason"> · {{ booking.free_reason }}</template></span></span>
                                         <template v-else-if="booking.status !== 'cancelled'">
                                             <span v-if="dueOf(booking) > 0" class="font-semibold">
                                                 <span class="text-emerald-600 dark:text-emerald-400">৳{{ formatPrice(paidOf(booking)) }}</span>

@@ -259,6 +259,9 @@ class BookingController extends Controller
      */
     public function store(Request $request)
     {
+        // online payment (OnlinePaymentController) server theke set kore; customer pathate pare na
+        $gateway = $request->attributes->get('gateway');
+
         $data = $request->validate([
             'slot_id'        => ['required', 'integer', 'exists:recurring_slots,id'],
             'slot_ids'       => ['nullable', 'array', 'max:48'],
@@ -268,7 +271,7 @@ class BookingController extends Controller
             'name'           => ['required', 'string', 'max:100'],
             'phone'          => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'payment_method' => ['required', 'in:bkash,nagad'],
-            'transaction_id' => ['required', 'string', 'min:6', 'max:50'],
+            'transaction_id' => [$gateway ? 'nullable' : 'required', 'string', 'min:6', 'max:50'],
             'amount'         => ['required', 'numeric', 'min:0'],
             'screenshot'     => ['nullable', 'image', 'max:10240'],
         ]);
@@ -280,8 +283,14 @@ class BookingController extends Controller
             ->values()
             ->all();
 
+        if (! $gateway && in_array($data['payment_method'], \App\Models\PaymentGateway::active(), true)) {
+            throw ValidationException::withMessages(['payment_method' => 'Please pay with the online payment button.']);
+        }
+
         $voucherCode = null;
         $pushInfo    = null;
+        $madeIds     = [];
+        $payNow      = 0.0;
 
         // Screenshot compress DB lock er BAIRE (boro chobi hole lock ber somoy atke thakbe na)
         $screenshotPath = null;
@@ -290,7 +299,7 @@ class BookingController extends Controller
         }
 
         try {
-        DB::transaction(function () use ($data, $request, $slotIds, $screenshotPath, &$voucherCode, &$pushInfo) {
+        DB::transaction(function () use ($data, $request, $slotIds, $screenshotPath, $gateway, &$voucherCode, &$pushInfo, &$madeIds, &$payNow) {
             // 🔒 Selected slot gulo + tader same ground er overlapping slot lock
             $all      = RecurringSlot::get(['id', 'ground_id', 'start_time', 'end_time']);
             $selected = $all->whereIn('id', $slotIds);
@@ -404,7 +413,8 @@ class BookingController extends Controller
                     'amount' => 'Minimum advance payment is ৳' . rtrim(rtrim(number_format($required, 2, '.', ''), '0'), '.') . '.',
                 ]);
             }
-            $paidSplit = \App\Services\AdvancePayment::split($paying, $prices);
+            $paidSplit = \App\Services\AdvancePayment::split($gateway ? 0 : $paying, $prices);
+            $payNow = $paying;
 
             // 6) Prottek slot er jonno ekta booking row (pending)
             foreach ($slots->values() as $idx => $slot) {
@@ -412,7 +422,7 @@ class BookingController extends Controller
                     $code = 'BK-' . strtoupper(Str::random(10));
                 } while (Booking::where('booking_code', $code)->exists());
 
-                Booking::create([
+                $madeIds[] = Booking::create([
                     'ground_id'         => $slot->ground_id,
                     'customer_name'     => $data['name'],
                     'customer_phone'    => $data['phone'],
@@ -424,9 +434,9 @@ class BookingController extends Controller
                     'booking_code'      => $code,
                     'status'            => 'pending',
                     'payment_method'    => $data['payment_method'],
-                    'transaction_id'    => $data['transaction_id'],
+                    'transaction_id'    => $gateway ? null : $data['transaction_id'],
                     'screenshot_path'   => $screenshotPath,
-                ]);
+                ])->id;
 
                 // 🧾 prothom booking er code — voucher page ei code diye sob slot (group) dekhabe
                 $voucherCode ??= $code;
@@ -446,6 +456,13 @@ class BookingController extends Controller
             // booking hoy ni (slot nea / validation) — upload kora chobi ar rakhbo na
             \App\Services\ImageStore::delete($screenshotPath);
             throw $e;
+        }
+
+        if ($gateway) {
+            // taka verify hoyar por confirm + notification (OnlinePaymentService)
+            $request->attributes->set('gateway_booking', ['ids' => $madeIds, 'amount' => $payNow, 'code' => $voucherCode]);
+
+            return back();
         }
 
         // 🔔 Response pathanor PORE notification jabe — booking er speed e kono prabhab nai

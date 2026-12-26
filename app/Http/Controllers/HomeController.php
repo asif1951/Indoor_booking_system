@@ -496,8 +496,16 @@ class HomeController extends Controller
     /**
      * Home page
      */
+    /** Payment shesh na kora booking er slot chhere dey, response pathanor pore (page slow hoy na) */
+    private function expirePayments(): void
+    {
+        dispatch(fn () => app(\App\Services\OnlinePaymentService::class)->expireOld())->afterResponse();
+    }
+
     public function index(Request $request)
     {
+        $this->expirePayments();
+
         // 👥 visitor counter (response er pore DB write, tai speed e prabhab nai)
         $visitors = app(\App\Services\VisitorCounter::class);
         $visitors->record($request);
@@ -539,6 +547,7 @@ class HomeController extends Controller
 
             // 👥 Players / Futsal size (location select korle oi ground er) + 💰 Starting From price
             'advance'        => \App\Services\AdvancePayment::rule(),
+            'gateways'       => \App\Models\PaymentGateway::active(),
             'playersLabel'   => $this->playersLabel($grounds, $location),
             'startingPrice'  => $this->startingPrice($grounds, $location),
 
@@ -572,6 +581,8 @@ class HomeController extends Controller
      */
     public function slots(Request $request)
     {
+        $this->expirePayments();
+
         $request->validate([
             'date'     => 'required|date_format:Y-m-d',
             'location' => 'nullable|string|max:255',

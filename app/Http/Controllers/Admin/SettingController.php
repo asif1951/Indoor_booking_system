@@ -28,6 +28,7 @@ class SettingController extends Controller
     {
         return Inertia::render('Admin/Settings/Index', [
             'settings' => Setting::select('key', 'value')->get(),
+            'gateways' => PaymentGatewayController::summary(),
         ]);
     }
 

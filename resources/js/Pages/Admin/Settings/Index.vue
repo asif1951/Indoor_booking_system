@@ -3,8 +3,10 @@ import { notify } from '@/toast'
 import { computed, reactive, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import GatewaySettings from '@/Components/GatewaySettings.vue'
 
 const props = defineProps({
+  gateways: { type: Object, default: () => ({ config: {}, problems: [] }) },
   settings: { type: Array, default: () => [] },
 })
 
@@ -1271,6 +1273,11 @@ const chipBtn =
           </div>
 
           <div class="space-y-4">
+            <div v-if="gateways.problems?.length" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+              <p class="font-semibold">Paid online but not booked. Refund or rebook these:</p>
+              <p v-for="p in gateways.problems" :key="p.order_id" class="mt-1 break-all">{{ p.gateway }} · ৳{{ p.amount }} · TrxID {{ p.trx_id }} · booking {{ p.voucher_code }}</p>
+            </div>
+
             <div
               v-for="(m, idx) in form.payment_methods"
               :key="m.id"
@@ -1356,6 +1363,9 @@ const chipBtn =
                 <div class="sm:col-span-6">
                   <label :class="labelClass">Instructions (optional)</label>
                   <textarea v-model="m.instructions" rows="2" placeholder="e.g. Send Money and provide Transaction ID during booking." :class="inputClass"></textarea>
+                </div>
+                <div v-if="gateways.config?.[m.provider]" class="sm:col-span-6">
+                  <GatewaySettings :gateway="m.provider" :config="gateways.config[m.provider]" />
                 </div>
               </div>
             </div>
