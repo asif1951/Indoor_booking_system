@@ -22,22 +22,24 @@ class ShopController extends Controller
     private const EXPENSE_CATEGORY = 'Shop Stock';
 
     private const TABS = ['sell', 'products', 'purchases', 'sales'];
+    private const RANGES = ['today', 'week', 'month', 'all', 'custom'];
 
     /** Protita tab er nijer list: filter + pagination backend e */
     public function index(Request $request)
     {
-        $today = Carbon::now('Asia/Dhaka')->toDateString();
-        $month = substr($today, 0, 8) . '01';
         $admin = $request->user()->role === 'admin';
         $tab   = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'sell';
 
         $date = fn (string $k) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->query($k)) ? $request->query($k) : '';
+        $range = in_array($request->query('range'), self::RANGES, true) ? $request->query('range') : 'today';
+        [$from, $to] = $this->rangeDates($range, $date('from'), $date('to'));
         $filters = [
+            'range'  => $range,
             'search' => mb_substr(trim((string) $request->query('search', '')), 0, 80),
             'status' => in_array($request->query('status'), ['active', 'inactive', 'low'], true) ? $request->query('status') : '',
             'method' => in_array($request->query('method'), ['cash', 'bkash', 'nagad', 'due'], true) ? $request->query('method') : '',
-            'from'   => $date('from'),
-            'to'     => $date('to'),
+            'from'   => $from,
+            'to'     => $to,
         ];
 
         [$list, $listTotal] = match ($tab) {
@@ -46,21 +48,26 @@ class ShopController extends Controller
             'sales'            => $this->saleList($filters),
         };
 
-        // bikrir taka incomes theke (income_date = Dhaka date)
-        $sum = fn (string $from) => (float) Income::whereNotNull('shop_sale_id')
-            ->whereBetween('income_date', [$from, $today])->sum('amount');
-
-        // profit (bikri - kena dam) shudhu admin dekhbe; ekta query
-        $profit = null;
-        if ($admin) {
-            $row = ShopSale::selectRaw(
-                'COALESCE(SUM(total - cost), 0) AS total,
-                 COALESCE(SUM(CASE WHEN created_at >= ? THEN total - cost END), 0) AS today,
-                 COALESCE(SUM(CASE WHEN created_at >= ? THEN total - cost END), 0) AS month',
-                [$this->dayStart($today), $this->dayStart($month)]
-            )->first();
-            $profit = ['today' => (float) $row->today, 'month' => (float) $row->month, 'total' => (float) $row->total];
-        }
+        // Period er hisab: bikri / profit / due ek query te, hate pawa taka incomes theke
+        $row = ShopSale::query()
+            ->when($from, fn ($q, $v) => $q->where('created_at', '>=', $this->dayStart($v)))
+            ->when($to, fn ($q, $v) => $q->where('created_at', '<', $this->dayStart(Carbon::parse($v)->addDay()->toDateString())))
+            ->selectRaw('COUNT(*) AS c, COALESCE(SUM(total), 0) AS sold, COALESCE(SUM(total - cost), 0) AS profit,
+                COALESCE(SUM(discount), 0) AS discount, COALESCE(SUM(total - paid), 0) AS due')
+            ->first();
+        $received = (float) Income::whereNotNull('shop_sale_id')
+            ->when($from, fn ($q, $v) => $q->where('income_date', '>=', $v))
+            // date column e time thakleo din ta jeno bad na jay
+            ->when($to, fn ($q, $v) => $q->where('income_date', '<', Carbon::parse($v)->addDay()->toDateString()))
+            ->sum('amount');
+        $stats = [
+            'count'    => (int) $row->c,
+            'sold'     => (float) $row->sold,
+            'received' => $received,
+            'discount' => (float) $row->discount,
+            'due'      => (float) $row->due,
+            'profit'   => $admin ? (float) $row->profit : null, // profit shudhu admin
+        ];
 
         return Inertia::render('Admin/Shop/Index', [
             'tab'       => $tab,
@@ -69,11 +76,23 @@ class ShopController extends Controller
             'listTotal' => $listTotal,
             // purchase form er dropdown (kena dam shudhu admin)
             'options'   => Product::orderBy('name')->get(array_merge(['id', 'name', 'stock', 'price', 'is_active'], $admin ? ['cost_price'] : [])),
-            'profit'    => $profit,
+            'stats'     => $stats,
             'due'       => (float) ShopSale::whereColumn('total', '>', 'paid')->sum(DB::raw('total - paid')),
-            'today'     => $sum($today),
-            'month'     => $sum($month),
         ]);
+    }
+
+    /** Range -> [from, to] Dhaka date ('' = shima nai). Week dashboard er motoi. */
+    private function rangeDates(string $range, string $from, string $to): array
+    {
+        $now = Carbon::now('Asia/Dhaka');
+
+        return match ($range) {
+            'today'  => [$now->toDateString(), $now->toDateString()],
+            'week'   => [$now->copy()->startOfWeek()->toDateString(), $now->copy()->endOfWeek()->toDateString()],
+            'month'  => [$now->copy()->startOfMonth()->toDateString(), $now->copy()->endOfMonth()->toDateString()],
+            'custom' => $from && $to && $from > $to ? [$to, $from] : [$from, $to],
+            default  => ['', ''],
+        };
     }
 
     private function productList(string $tab, array $f, bool $admin)

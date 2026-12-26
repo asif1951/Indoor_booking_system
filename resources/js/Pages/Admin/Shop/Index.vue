@@ -12,10 +12,8 @@ const props = defineProps({
   list: { type: Object, required: true },
   listTotal: { type: Number, default: null },
   options: { type: Array, default: () => [] },
-  today: { type: Number, default: 0 },
-  month: { type: Number, default: 0 },
-  due: { type: Number, default: 0 },
-  profit: { type: Object, default: null },
+  due: { type: Number, default: 0 }, // shob somoyer mot baki
+  stats: { type: Object, required: true }, // bachai kora period er hisab
 })
 
 const tabs = [['sell', 'Sell'], ['products', 'Products'], ['purchases', 'Purchases'], ['sales', 'Sales']]
@@ -23,20 +21,34 @@ const tabs = [['sell', 'Sell'], ['products', 'Products'], ['purchases', 'Purchas
 // ---------- filter (backend) ----------
 const f = ref({ ...props.filters })
 let timer = null
-const query = (extra = {}) =>
-  Object.fromEntries(Object.entries({ tab: props.tab, ...f.value, ...extra }).filter(([, v]) => v !== ''))
+// date shudhu custom range e jay; baki range backend nijei hisab kore
+const query = (extra = {}) => {
+  const q = { tab: props.tab, ...f.value, ...extra }
+  if (q.range !== 'custom') { delete q.from; delete q.to }
+  if (q.range === 'today') delete q.range
+  return Object.fromEntries(Object.entries(q).filter(([, v]) => v !== ''))
+}
 const apply = () => {
   clearTimeout(timer)
   router.get(route('admin.shop.index'), query(), { preserveState: true, preserveScroll: true, replace: true })
 }
 const typed = () => { clearTimeout(timer); timer = setTimeout(apply, 350) }
+const blank = () => ({ search: '', status: '', method: '' })
 const openTab = (tab) => {
   clearTimeout(timer)
-  f.value = { search: '', status: '', method: '', from: '', to: '' }
-  router.get(route('admin.shop.index'), tab === 'sell' ? {} : { tab }, { preserveState: true })
+  f.value = { ...f.value, ...blank() } // period tab bodlaleo thake
+  router.get(route('admin.shop.index'), query({ tab: tab === 'sell' ? '' : tab }), { preserveState: true })
 }
-const filtered = computed(() => Object.values(f.value).some((v) => v !== ''))
-const reset = () => { f.value = { search: '', status: '', method: '', from: '', to: '' }; apply() }
+const filtered = computed(() => Object.keys(blank()).some((k) => f.value[k] !== ''))
+const reset = () => { f.value = { ...f.value, ...blank() }; apply() }
+
+// ---------- period ----------
+const ranges = [['today', 'Today'], ['week', 'This Week'], ['month', 'This Month'], ['all', 'All Time'], ['custom', 'Custom']]
+const periodName = computed(() => ranges.find((r) => r[0] === props.filters.range)?.[1] ?? '')
+const setRange = (range) => {
+  f.value.range = range
+  apply()
+}
 onBeforeUnmount(() => clearTimeout(timer))
 
 const isAdmin = computed(() => usePage().props.auth?.user?.role === 'admin')
@@ -187,38 +199,53 @@ const field = 'h-11 w-full min-w-0 rounded-xl border-slate-200 bg-white px-3 tex
         </button>
       </nav>
 
-      <template v-if="tab === 'sell' || tab === 'sales'">
-        <div class="grid grid-cols-3 gap-2 sm:gap-3">
-          <div :class="card">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Today</p>
-            <p class="break-words text-lg font-extrabold text-emerald-600 dark:text-emerald-400 sm:text-2xl">{{ money(today) }}</p>
-          </div>
-          <div :class="card">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">This month</p>
-            <p class="break-words text-lg font-extrabold text-slate-800 sm:text-2xl dark:text-white">{{ money(month) }}</p>
-          </div>
-          <Link :href="route('admin.dues.index')" :class="card">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Due</p>
-            <p class="break-words text-lg font-extrabold text-rose-600 dark:text-rose-400 sm:text-2xl">{{ money(due) }}</p>
-          </Link>
+      <!-- period filter -->
+      <div v-if="tab !== 'products'" class="flex flex-wrap items-end gap-2">
+        <div class="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700" role="group" aria-label="Period">
+          <button v-for="r in ranges" :key="r[0]" type="button" @click="setRange(r[0])" :aria-pressed="f.range === r[0]"
+            class="whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold sm:text-sm"
+            :class="f.range === r[0] ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'">{{ r[1] }}</button>
         </div>
+        <div v-if="f.range === 'custom'" class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <label class="min-w-0">
+            <span :class="label">From</span>
+            <input v-model="f.from" @change="apply" type="date" :max="f.to || undefined" :class="[field, 'appearance-none']" />
+          </label>
+          <label class="min-w-0">
+            <span :class="label">To</span>
+            <input v-model="f.to" @change="apply" type="date" :min="f.from || undefined" :class="[field, 'appearance-none']" />
+          </label>
+        </div>
+      </div>
 
-        <div v-if="profit" :class="card">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Profit (sale price − purchase price)</p>
-          <div class="mt-2 grid grid-cols-3 gap-2">
-            <div v-for="x in [['Today', profit.today], ['This month', profit.month], ['Total', profit.total]]" :key="x[0]">
-              <p class="text-xs font-semibold text-slate-500 dark:text-slate-300">{{ x[0] }}</p>
-              <p class="break-words text-lg font-extrabold sm:text-2xl" :class="x[1] < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'">{{ money(x[1]) }}</p>
-            </div>
-          </div>
+      <div v-if="tab === 'sell' || tab === 'sales'" class="grid grid-cols-2 gap-2 sm:gap-3" :class="stats.profit === null ? 'lg:grid-cols-3' : 'lg:grid-cols-4'">
+        <div :class="card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Sales · {{ periodName }}</p>
+          <p class="break-words text-lg font-extrabold text-slate-800 sm:text-2xl dark:text-white">{{ money(stats.sold) }}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">{{ stats.count }} sale(s)<template v-if="stats.discount > 0"> · discount {{ money(stats.discount) }}</template></p>
         </div>
-      </template>
+        <div :class="card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Money received</p>
+          <p class="break-words text-lg font-extrabold text-emerald-600 dark:text-emerald-400 sm:text-2xl">{{ money(stats.received) }}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">includes due collected</p>
+        </div>
+        <Link :href="route('admin.dues.index')" :class="card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Due</p>
+          <p class="break-words text-lg font-extrabold text-rose-600 dark:text-rose-400 sm:text-2xl">{{ money(stats.due) }}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">all time {{ money(due) }}</p>
+        </Link>
+        <div v-if="stats.profit !== null" :class="card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Profit</p>
+          <p class="break-words text-lg font-extrabold sm:text-2xl" :class="stats.profit < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'">{{ money(stats.profit) }}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">sale price − purchase price</p>
+        </div>
+      </div>
 
       <section :class="card">
         <!-- filters: phone e 2 column, tablet / desktop e ek shari -->
         <div class="mb-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-900/40">
           <div class="grid grid-cols-2 gap-2.5 md:grid-cols-12">
-            <div class="col-span-2 min-w-0" :class="{ sell: 'md:col-span-12 lg:col-span-6', products: 'md:col-span-8 lg:col-span-9', purchases: 'md:col-span-6', sales: 'md:col-span-12 xl:col-span-5' }[tab]">
+            <div class="col-span-2 min-w-0" :class="{ sell: 'md:col-span-12 lg:col-span-6', products: 'md:col-span-8 lg:col-span-9', purchases: 'md:col-span-12', sales: 'md:col-span-8 lg:col-span-9' }[tab]">
               <label for="shop-search" :class="label">Search</label>
               <div class="relative">
                 <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.3-4.3M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" /></svg>
@@ -235,7 +262,7 @@ const field = 'h-11 w-full min-w-0 rounded-xl border-slate-200 bg-white px-3 tex
                 <option value="low">Low stock (5 or less)</option>
               </select>
             </label>
-            <label v-if="tab === 'sales'" class="col-span-2 min-w-0 md:col-span-4 xl:col-span-3">
+            <label v-if="tab === 'sales'" class="col-span-2 min-w-0 md:col-span-4 lg:col-span-3">
               <span :class="label">Payment</span>
               <select v-model="f.method" @change="apply" :class="field">
                 <option value="">All payments</option>
@@ -245,16 +272,6 @@ const field = 'h-11 w-full min-w-0 rounded-xl border-slate-200 bg-white px-3 tex
                 <option value="due">Due</option>
               </select>
             </label>
-            <template v-if="tab === 'sales' || tab === 'purchases'">
-              <label class="col-span-2 min-w-0 min-[400px]:col-span-1" :class="tab === 'sales' ? 'md:col-span-4 xl:col-span-2' : 'md:col-span-3'">
-                <span :class="label">From</span>
-                <input v-model="f.from" @change="apply" type="date" :max="f.to || undefined" :class="[field, 'appearance-none']" />
-              </label>
-              <label class="col-span-2 min-w-0 min-[400px]:col-span-1" :class="tab === 'sales' ? 'md:col-span-4 xl:col-span-2' : 'md:col-span-3'">
-                <span :class="label">To</span>
-                <input v-model="f.to" @change="apply" type="date" :min="f.from || undefined" :class="[field, 'appearance-none']" />
-              </label>
-            </template>
           </div>
           <div v-if="filtered" class="mt-2 flex justify-end">
             <button type="button" @click="reset" class="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:border-rose-500/30 dark:hover:bg-rose-500/10">✕ Clear filter</button>
@@ -266,7 +283,7 @@ const field = 'h-11 w-full min-w-0 rounded-xl border-slate-200 bg-white px-3 tex
         </p>
 
         <p v-if="!list.data.length" class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:text-slate-300 dark:border-slate-600">
-          {{ filtered ? 'Nothing found.' : tab === 'sell' || tab === 'products' ? 'No products yet. Add water, cold drinks and so on.' : 'Nothing here yet.' }}
+          {{ filtered ? 'Nothing found.' : tab === 'sell' || tab === 'products' ? 'No products yet. Add water, cold drinks and so on.' : filters.range === 'all' ? 'Nothing here yet.' : 'Nothing in this period. Try “All Time”.' }}
         </p>
 
         <!-- sell -->
