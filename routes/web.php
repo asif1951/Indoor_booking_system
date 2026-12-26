@@ -188,6 +188,7 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
         // Due (baki taka — confirmed booking)
         Route::get('/dues', [\App\Http\Controllers\Admin\DueController::class, 'index'])->name('dues.index');
         Route::post('/dues/{booking}/collect', [\App\Http\Controllers\Admin\DueController::class, 'collect'])->name('dues.collect');
+        Route::put('/dues/{booking}/payment', [\App\Http\Controllers\Admin\DueController::class, 'adjust'])->name('dues.adjust'); // admin only
 
         // Reports (print-friendly, backend pagination)
         Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');

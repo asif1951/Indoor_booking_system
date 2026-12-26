@@ -3,10 +3,14 @@ import { computed, ref, watch } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import ShopDues from '@/Components/ShopDues.vue'
+import PaidBookings from '@/Components/PaidBookings.vue'
 
 const props = defineProps({
-    dues: { type: Object, required: true },
-    summary: { type: Object, required: true },
+    tab: { type: String, default: 'due' },
+    canEdit: { type: Boolean, default: false },
+    paid: { type: Object, default: null },
+    dues: { type: Object, default: () => ({ data: [], links: [], last_page: 1 }) },
+    summary: { type: Object, default: () => ({ persons: 0, due: 0, paid: 0, total: 0 }) },
     shopDues: { type: Array, default: () => [] },
     shopDueTotal: { type: Number, default: 0 },
     filters: { type: Object, default: () => ({}) },
@@ -26,7 +30,8 @@ const dateFmt = (d) => new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDa
 // ---- filters (backend) ----
 const search = ref(props.filters.search || '')
 let timer = null
-const go = () => router.get(route('admin.dues.index'), { search: search.value || undefined }, { preserveState: true, replace: true })
+const go = () => router.get(route('admin.dues.index'), { search: search.value || undefined, tab: props.tab === 'paid' ? 'paid' : undefined }, { preserveState: true, replace: true })
+const openTab = (t) => { clearTimeout(timer); router.get(route('admin.dues.index'), { tab: t === 'paid' ? 'paid' : undefined, search: search.value || undefined }, { preserveState: true }) }
 watch(search, () => { clearTimeout(timer); timer = setTimeout(go, 350) })
 
 // ---- collect modal ----
@@ -59,7 +64,13 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
 
             <div v-if="flash" class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30">{{ flash }}</div>
 
-            <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div v-if="canEdit" class="inline-flex gap-1 rounded-xl bg-stone-100 p-1 dark:bg-slate-800">
+                <button v-for="t in [['due', 'Due'], ['paid', 'Paid / Collected']]" :key="t[0]" type="button" @click="openTab(t[0])"
+                    class="rounded-lg px-4 py-2 text-sm font-bold transition"
+                    :class="tab === t[0] ? 'bg-white text-emerald-700 shadow-sm dark:bg-slate-900 dark:text-emerald-400' : 'text-stone-600 hover:text-stone-900 dark:text-slate-300 dark:hover:text-white'">{{ t[1] }}</button>
+            </div>
+
+            <div v-if="tab === 'due'" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <div :class="card"><div class="text-xs font-bold uppercase text-stone-500 dark:text-slate-400">Customers with due</div><div class="mt-1 text-2xl font-extrabold text-amber-600">{{ summary.persons }}</div></div>
                 <div :class="card"><div class="text-xs font-bold uppercase text-stone-500 dark:text-slate-400">Total due</div><div class="mt-1 text-2xl font-extrabold text-rose-600">{{ money(summary.due) }}</div></div>
                 <div :class="card"><div class="text-xs font-bold uppercase text-stone-500 dark:text-slate-400">Already paid</div><div class="mt-1 text-2xl font-extrabold text-emerald-600">{{ money(summary.paid) }}</div></div>
@@ -71,10 +82,12 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
                 <input v-model="search" type="search" placeholder="Search name, phone or code…" :class="[input, 'sm:max-w-xs']" />
             </div>
 
-            <ShopDues :dues="shopDues" :total="shopDueTotal" />
+            <ShopDues v-if="tab === 'due'" :dues="shopDues" :total="shopDueTotal" />
+
+            <PaidBookings v-if="tab === 'paid' && paid" :list="paid" />
 
             <!-- list -->
-            <div :class="[card, 'overflow-x-auto p-0']">
+            <div v-if="tab === 'due'" :class="[card, 'overflow-x-auto p-0']">
                 <table class="w-full min-w-[760px] text-left text-sm">
                     <thead class="bg-stone-50 text-xs uppercase tracking-wider text-stone-500 dark:bg-slate-800 dark:text-slate-400">
                         <tr>
@@ -112,7 +125,7 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
                 </table>
             </div>
 
-            <nav v-if="dues.last_page > 1" class="flex flex-wrap gap-1.5">
+            <nav v-if="tab === 'due' && dues.last_page > 1" class="flex flex-wrap gap-1.5">
                 <template v-for="l in dues.links" :key="l.label">
                     <Link v-if="l.url" :href="l.url" preserve-scroll
                         class="rounded-lg px-3 py-1.5 text-sm font-semibold ring-1 ring-stone-200 dark:ring-slate-700"
