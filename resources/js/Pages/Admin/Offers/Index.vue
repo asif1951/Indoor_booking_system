@@ -17,11 +17,11 @@ const editing = ref(null)
 const timeMode = ref('day')
 
 const presets = [
-    { key: 'day', label: 'Full day', start: '', end: '' },
-    { key: 'morning', label: 'Morning 6–12', start: '06:00', end: '12:00' },
-    { key: 'noon', label: 'Afternoon 12–6', start: '12:00', end: '18:00' },
-    { key: 'evening', label: 'Evening 6–12', start: '18:00', end: '00:00' },
-    { key: 'custom', label: 'Custom hours' },
+    { key: 'day', label: 'Full day', hint: 'All slots', start: '', end: '' },
+    { key: 'morning', label: 'Morning', hint: '6 AM – 12 PM', start: '06:00', end: '12:00' },
+    { key: 'noon', label: 'Afternoon', hint: '12 PM – 6 PM', start: '12:00', end: '18:00' },
+    { key: 'evening', label: 'Evening', hint: '6 PM – 12 AM', start: '18:00', end: '00:00' },
+    { key: 'custom', label: 'Custom', hint: 'Pick hours' },
 ]
 const pickTime = (p) => {
     timeMode.value = p.key
@@ -110,8 +110,13 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
 
                     <div>
                         <label :class="lbl">Time</label>
-                        <div class="flex flex-wrap gap-1.5">
-                            <button v-for="p in presets" :key="p.key" type="button" :class="chip(timeMode === p.key)" @click="pickTime(p)">{{ p.label }}</button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button v-for="p in presets" :key="p.key" type="button" :aria-pressed="timeMode === p.key" @click="pickTime(p)"
+                                class="rounded-xl px-3 py-2 text-center ring-1 transition first:col-span-2"
+                                :class="timeMode === p.key ? 'bg-emerald-700 text-white ring-emerald-700' : 'bg-white text-stone-800 ring-stone-200 hover:ring-emerald-500 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700'">
+                                <span class="block text-sm font-bold">{{ p.label }}</span>
+                                <span class="block text-[11px] font-medium opacity-70">{{ p.hint }}</span>
+                            </button>
                         </div>
                         <div v-if="timeMode === 'custom'" class="mt-3 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
                             <input v-model="form.start_time" type="time" :class="input" aria-label="Start time" />
