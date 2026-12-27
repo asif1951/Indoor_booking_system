@@ -95,7 +95,8 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
                         <p v-if="form.errors.percent" class="mt-1 text-sm text-red-600">{{ form.errors.percent }}</p>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
+                    <!-- jayga kom hole date field niche niche jabe, icon lekhar upore uthbe na -->
+                    <div class="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3">
                         <div class="min-w-0">
                             <label :class="lbl">From date</label>
                             <input v-model="form.start_date" type="date" :class="input" @change="form.end_date < form.start_date && (form.end_date = form.start_date)" />
@@ -112,7 +113,7 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
                         <div class="flex flex-wrap gap-1.5">
                             <button v-for="p in presets" :key="p.key" type="button" :class="chip(timeMode === p.key)" @click="pickTime(p)">{{ p.label }}</button>
                         </div>
-                        <div v-if="timeMode === 'custom'" class="mt-3 grid grid-cols-2 gap-3">
+                        <div v-if="timeMode === 'custom'" class="mt-3 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
                             <input v-model="form.start_time" type="time" :class="input" aria-label="Start time" />
                             <input v-model="form.end_time" type="time" :class="input" aria-label="End time" />
                         </div>

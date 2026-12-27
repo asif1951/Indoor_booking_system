@@ -1545,22 +1545,31 @@ const submitBooking = () => {
           </div>
 
           <!-- 🏷️ Offers (admin theke dewa) — click korle oi date er slot -->
-          <div v-if="offers.length" class="mb-3 grid gap-2.5 sm:mb-5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+          <div v-if="offers.length" class="mb-4 grid gap-3 sm:mb-6 sm:gap-5" :class="offers.length > 1 ? 'xl:grid-cols-2' : ''">
             <button
               v-for="o in offers"
               :key="o.id"
               type="button"
               @click="changeDate(o.go)"
-              class="flex min-w-0 items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#0B1634] shadow-[0_14px_30px_-16px_rgba(0,0,0,0.7)] transition hover:-translate-y-0.5 sm:p-4"
+              class="group flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white text-left text-[#0B1634] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] transition hover:-translate-y-0.5 sm:flex-row"
             >
-              <span class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-[#9F1D2D] leading-none text-white">
-                <b class="cf-display text-xl font-black">{{ o.percent }}%</b>
-                <span class="mt-0.5 text-[10px] font-extrabold">OFF</span>
+              <span class="flex shrink-0 items-center justify-center gap-2 bg-gradient-to-br from-[#B4233A] to-[#7A1220] px-6 py-4 leading-none text-white sm:w-44 sm:flex-col sm:gap-1.5 sm:py-6">
+                <b class="cf-display text-5xl font-black sm:text-6xl">{{ o.percent }}%</b>
+                <span class="text-lg font-extrabold uppercase tracking-[0.3em] sm:text-xl">Off</span>
               </span>
-              <span class="min-w-0">
-                <b class="block break-words text-sm font-extrabold">{{ o.title || 'Special Offer' }}</b>
-                <span class="block text-xs font-semibold text-slate-600">{{ o.dates }} · {{ o.hours || 'Full day' }}</span>
-                <span class="block break-words text-xs text-slate-500">{{ o.ground }} — tap to book</span>
+              <span class="flex min-w-0 flex-1 flex-col gap-4 border-t-2 border-dashed border-slate-200 p-4 sm:border-l-2 sm:border-t-0 sm:p-6 md:flex-row md:items-center md:justify-between">
+                <span class="min-w-0">
+                  <span class="block text-xs font-extrabold uppercase tracking-[0.18em] text-[#9F1D2D]">Limited time offer</span>
+                  <b class="cf-display mt-1 block break-words text-2xl font-black uppercase leading-tight sm:text-3xl">{{ o.title || 'Special Offer' }}</b>
+                  <span class="mt-3 flex flex-wrap gap-2 text-[13px] font-bold text-slate-700 sm:text-sm">
+                    <span class="rounded-full bg-slate-100 px-3 py-1.5">📅 {{ o.dates }}</span>
+                    <span class="rounded-full bg-slate-100 px-3 py-1.5">🕒 {{ o.hours || 'Full day' }}</span>
+                    <span class="break-all rounded-full bg-slate-100 px-3 py-1.5">📍 {{ o.ground }}</span>
+                  </span>
+                </span>
+                <span class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#9F1D2D] px-6 py-3 text-sm font-extrabold text-white transition group-hover:bg-[#7A1220] sm:self-start sm:text-base md:self-center">
+                  Book now <span aria-hidden="true">→</span>
+                </span>
               </span>
             </button>
           </div>
@@ -2503,6 +2512,12 @@ const submitBooking = () => {
 }
 .cf-tile-on .cf-tile-top { background: linear-gradient(180deg, rgb(var(--cf-or) / 0.1), transparent 75%); }
 .cf-tile-off { opacity: 0.6; filter: saturate(0.35); }
+
+/* 🌙 Dark mode: card ar pichoner court er rong prae ek chhilo — card ke ujjol + border */
+:root.dark .cf-tile-on, :root.dark .cf-tile-off { background: rgb(36 54 108); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 22px 40px -22px rgb(0 0 0 / 0.85); }
+:root.dark .cf-tile-on:hover { box-shadow: 0 0 0 2px rgb(232 149 157), 0 28px 46px -24px rgb(0 0 0 / 0.85); }
+:root.dark .cf-tile-on .cf-tile-top { background: linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 75%); }
+:root.dark .cf-tile .cf-price { color: rgb(255 176 184); }
 
 /* ============ BOOKED / PENDING TILE (light + dark e clear) ============ */
 .cf-tile-booked {
