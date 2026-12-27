@@ -206,6 +206,14 @@ const menuItems = [
         icon: 'M12 2a10 10 0 100 20 10 10 0 000-20z M12 6v6l4 2',
     },
     {
+        label: 'Offers', route: 'admin.offers.index', url: '/admin/offers',
+        icon: 'M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z M7 7h.01',
+    },
+    {
+        label: 'Customers', route: 'admin.customers.index', url: '/admin/customers',
+        icon: 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2 M12 11a4 4 0 100-8 4 4 0 000 8z',
+    },
+    {
         label: 'Shop', route: 'admin.shop.index', url: '/admin/shop',
         icon: 'M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z M3 6h18 M16 10a4 4 0 01-8 0',
     },
@@ -289,7 +297,7 @@ const groupedMenuAll = computed(() => [
     },
     {
         title: 'Bookings',
-        items: menuItems.filter((i) => ['Bookings', 'Book Slot', 'Dues'].includes(i.label)),
+        items: menuItems.filter((i) => ['Bookings', 'Book Slot', 'Dues', 'Offers', 'Customers'].includes(i.label)),
     },
     {
         title: 'Management',

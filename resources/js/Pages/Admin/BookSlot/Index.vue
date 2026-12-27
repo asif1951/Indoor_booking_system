@@ -371,7 +371,11 @@ const totalPrice = computed(() =>
 )
 
 // ek din er dam × koyta din book hobe
-const grandTotal = computed(() => totalPrice.value * okDayCount.value)
+// offer onno din e alada hote pare, tai multi-day te server er per-day total
+const grandTotal = computed(() => {
+  const ok = form.days > 1 ? dayChecks.value.filter((d) => d.ok) : []
+  return ok.length ? ok.reduce((sum, d) => sum + Number(d.total || 0), 0) : totalPrice.value * okDayCount.value
+})
 
 // 💰 home page er moto: settings er minimum advance (fixed = proti ghonta, percent = total er)
 const requiredAdvance = computed(() => {
@@ -815,7 +819,10 @@ const submit = () => {
               <p v-if="slot.is_held" class="mt-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">Someone is booking this now</p>
 
               <div class="mt-2 flex items-center justify-between gap-2">
-                <p class="text-sm font-extrabold text-blue-600 dark:text-blue-400" :class="locked(slot) ? 'opacity-60' : ''">৳{{ slot.price }}</p>
+                <p class="text-sm font-extrabold text-blue-600 dark:text-blue-400" :class="locked(slot) ? 'opacity-60' : ''">
+                  <s v-if="slot.old_price" class="mr-1 text-xs font-semibold text-slate-400">৳{{ slot.old_price }}</s>৳{{ slot.price }}
+                  <span v-if="slot.offer_percent" class="ml-1 rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">{{ slot.offer_percent }}% OFF</span>
+                </p>
                 <p v-if="slot.booked && slot.booked_by_name" class="min-w-0 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   👤 {{ slot.booked_by_name }}<span v-if="slot.blocked_by_other_sport"> · other sport</span>
                 </p>
@@ -863,7 +870,7 @@ const submit = () => {
                 </div>
                 <div class="flex flex-col items-end gap-1">
                   <p class="shrink-0 text-lg font-extrabold text-blue-600 dark:text-blue-400">৳{{ isFree ? 0 : grandTotal }}</p>
-                  <p v-if="form.days > 1 && !isFree" class="-mt-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">৳{{ totalPrice }} × {{ okDayCount }} day{{ okDayCount > 1 ? 's' : '' }}</p>
+                  <p v-if="form.days > 1 && !isFree" class="-mt-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400"><template v-if="grandTotal === totalPrice * okDayCount">৳{{ totalPrice }} × </template>{{ okDayCount }} day{{ okDayCount > 1 ? 's' : '' }}</p>
                   <button type="button" @click="clearSelection" class="text-[11px] font-semibold text-red-500 hover:underline">
                     Clear
                   </button>

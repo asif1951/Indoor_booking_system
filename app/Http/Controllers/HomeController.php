@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\ClosedDate;
 use App\Models\Gallery;
 use App\Models\Ground;
+use App\Models\Offer;
 use App\Models\RecurringSlot;
 use App\Services\SlotHoldService;
 use Carbon\Carbon;
@@ -322,8 +323,10 @@ class HomeController extends Controller
             ? array_values(array_filter($allBookings, fn ($b) => in_array($b['ground_id'], array_map('intval', $groundIds), true)))
             : $allBookings;
 
+        $offers = Offer::forDate($date);
+
         return $slots
-            ->map(function ($slot) use ($bookings, $isToday, $nowMin, $groundMap, $holds, $closedHours) {
+            ->map(function ($slot) use ($offers, $bookings, $isToday, $nowMin, $groundMap, $holds, $closedHours) {
                 $slotStart = $this->toMinutes($slot->start_time);
                 $slotEnd   = $this->endMinutes($slot->start_time, $slot->end_time);
 
@@ -387,12 +390,15 @@ class HomeController extends Controller
                 }
 
                 $ground = $slot->ground_id ? $groundMap->get($slot->ground_id) : null;
+                $percent = Offer::percentFor($offers, $slot);
 
                 return [
                     'id'             => $slot->id,
                     'start_time'     => substr((string) $slot->start_time, 0, 5),
                     'end_time'       => substr((string) $slot->end_time, 0, 5),
-                    'price'          => (float) $slot->price,
+                    'price'          => Offer::apply((float) $slot->price, $percent),
+                    'old_price'      => $percent ? (float) $slot->price : null,
+                    'offer_percent'  => $percent ?: null,
                     'is_booked'      => $isBooked,
                     // 🔒 onno keu booking korche (hold) — click kora jabe na
                     'is_held'        => $isHeld,
@@ -493,6 +499,30 @@ class HomeController extends Controller
         return [$allClosed, $ids, ['reason' => '', 'courts' => array_values($courts)] + $extra];
     }
 
+    /** Home page er offer banner: ajke ba samne cholbe emon offer (location onujayi) */
+    private function offerList($grounds, string $location): array
+    {
+        $today = Carbon::now('Asia/Dhaka')->toDateString();
+        $scope = $location !== ''
+            ? $grounds->filter(fn ($g) => trim((string) $g->location) === $location)
+            : $grounds;
+        $names = $scope->pluck('name', 'id');
+
+        return Offer::where('is_active', true)
+            ->whereDate('end_date', '>=', $today)
+            ->where(fn ($q) => $q->whereNull('ground_id')->orWhereIn('ground_id', $names->keys()))
+            ->orderBy('start_date')->orderByDesc('percent')->limit(6)->get()
+            ->map(fn (Offer $o) => [
+                'id'      => $o->id,
+                'title'   => $o->title,
+                'percent' => $o->percent,
+                'ground'  => $o->ground_id ? $names[$o->ground_id] : 'All grounds',
+                'dates'   => $o->dateLabel(),
+                'hours'   => $o->timeLabel(),
+                'go'      => max($today, $o->start_date->toDateString()),
+            ])->all();
+    }
+
     /**
      * Home page
      */
@@ -540,6 +570,7 @@ class HomeController extends Controller
             'closedHours'    => $closedInfo['hours'],
             'slots'          => $slots,
             'availableCount' => $availableCount,
+            'offers'         => $this->offerList($grounds, $location),
 
             // LOCATION
             'locations'        => $locations,

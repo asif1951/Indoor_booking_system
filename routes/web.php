@@ -206,6 +206,17 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
         Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
         Route::put('/payment-gateways/{gateway}', [\App\Http\Controllers\Admin\PaymentGatewayController::class, 'update'])->name('payment-gateways.update'); // admin only
 
+        // 🏷️ Offers (admin only)
+        Route::get('/offers', [\App\Http\Controllers\Admin\OfferController::class, 'index'])->name('offers.index');
+        Route::post('/offers', [\App\Http\Controllers\Admin\OfferController::class, 'store'])->name('offers.store');
+        Route::put('/offers/{offer}', [\App\Http\Controllers\Admin\OfferController::class, 'update'])->name('offers.update');
+        Route::patch('/offers/{offer}/toggle', [\App\Http\Controllers\Admin\OfferController::class, 'toggle'])->name('offers.toggle');
+        Route::delete('/offers/{offer}', [\App\Http\Controllers\Admin\OfferController::class, 'destroy'])->name('offers.destroy');
+
+        // 👥 Customers + offer SMS (admin only)
+        Route::get('/customers', [\App\Http\Controllers\Admin\CustomerController::class, 'index'])->name('customers.index');
+        Route::post('/customers/sms', [\App\Http\Controllers\Admin\CustomerController::class, 'sms'])->middleware('throttle:120,1')->name('customers.sms');
+
         // SMS (booking confirm hole customer ke)
         Route::get('/sms', [\App\Http\Controllers\Admin\SmsController::class, 'index'])->name('sms.index');
         Route::post('/sms', [\App\Http\Controllers\Admin\SmsController::class, 'update'])->name('sms.update');

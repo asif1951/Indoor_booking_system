@@ -36,6 +36,12 @@ class Booking extends Model
             }
         };
         static::saved($forget);
+        // confirm howa customer list e joma (ek number ek bar)
+        static::saved(function (Booking $b) {
+            if ($b->status === 'confirmed' && ($b->wasRecentlyCreated || $b->wasChanged(['status', 'customer_name', 'customer_phone']))) {
+                Customer::remember([$b]);
+            }
+        });
         static::deleted($forget);
     }
 

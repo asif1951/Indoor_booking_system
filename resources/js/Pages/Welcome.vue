@@ -28,6 +28,7 @@ const props = defineProps({
   // PLAYERS / FUTSAL SIZE + STARTING PRICE: backend theke (location select korle oi ground er)
   playersLabel:   { type: String,            default: '' },
   startingPrice:  { type: [Number, String],  default: null },
+  offers:         { type: Array,   default: () => [] },
   // server er (Asia/Dhaka) ajker date + ekhon koyta minute (shomoy chole gele slot remove korar jonno)
   serverToday:    { type: String,  default: '' },
   nowMinutes:     { type: Number,  default: 0 },
@@ -520,7 +521,7 @@ const fetchSlots = async (dateStr, quiet = false) => {
 // Date / location change e backend theke je props gulo refresh hobe (partial reload)
 const REFRESH_PROPS = [
   'slots', 'closed', 'closedReason', 'closures', 'closedHours', 'selectedDate', 'selectedLocation', 'today', 'availableCount',
-  'playersLabel', 'startingPrice', // players / futsal size + starting price (location onujayi)
+  'offers', 'playersLabel', 'startingPrice', // players / futsal size + starting price (location onujayi)
   'serverToday', 'nowMinutes', 'serverTime',
 ]
 
@@ -796,6 +797,10 @@ const rangeEnd = computed(() => {
 })
 const totalPrice = computed(() =>
   selectedSlots.value.reduce((sum, s) => sum + (Number(s.price) || 0), 0)
+)
+// offer chhara ager dam (cross kore dekhanor jonno)
+const totalOldPrice = computed(() =>
+  selectedSlots.value.reduce((sum, s) => sum + (Number(s.old_price ?? s.price) || 0), 0)
 )
 // ---------- 💰 ADVANCE PAYMENT ----------
 const totalHours = computed(() => {
@@ -1539,6 +1544,27 @@ const submitBooking = () => {
             </div>
           </div>
 
+          <!-- 🏷️ Offers (admin theke dewa) — click korle oi date er slot -->
+          <div v-if="offers.length" class="mb-3 grid gap-2.5 sm:mb-5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+            <button
+              v-for="o in offers"
+              :key="o.id"
+              type="button"
+              @click="changeDate(o.go)"
+              class="flex min-w-0 items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#0B1634] shadow-[0_14px_30px_-16px_rgba(0,0,0,0.7)] transition hover:-translate-y-0.5 sm:p-4"
+            >
+              <span class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-[#9F1D2D] leading-none text-white">
+                <b class="cf-display text-xl font-black">{{ o.percent }}%</b>
+                <span class="mt-0.5 text-[10px] font-extrabold">OFF</span>
+              </span>
+              <span class="min-w-0">
+                <b class="block break-words text-sm font-extrabold">{{ o.title || 'Special Offer' }}</b>
+                <span class="block text-xs font-semibold text-slate-600">{{ o.dates }} · {{ o.hours || 'Full day' }}</span>
+                <span class="block break-words text-xs text-slate-500">{{ o.ground }} — tap to book</span>
+              </span>
+            </button>
+          </div>
+
           <!-- 🌙 Late-night slot note -->
           <div
             v-if="hasLateSlots && nextDateIso"
@@ -1699,7 +1725,13 @@ const submitBooking = () => {
                   </div>
 
                   <div class="flex flex-wrap items-center justify-between gap-2 p-3 min-[425px]:p-3.5 sm:gap-3 sm:p-5 lg:p-6">
-                    <p class="cf-display cf-price text-[1.3rem] font-extrabold leading-none min-[425px]:text-[1.4rem] sm:text-2xl lg:text-3xl">৳{{ slot.price }}</p>
+                    <div class="min-w-0">
+                      <p v-if="slot.old_price" class="mb-1.5 flex flex-wrap items-center gap-1.5">
+                        <s class="cf-t-50 text-sm font-bold sm:text-base">৳{{ slot.old_price }}</s>
+                        <span class="rounded-full bg-[#9F1D2D] px-2 py-0.5 text-[10px] font-extrabold text-white sm:text-[11px]">{{ slot.offer_percent }}% OFF</span>
+                      </p>
+                      <p class="cf-display cf-price text-[1.3rem] font-extrabold leading-none min-[425px]:text-[1.4rem] sm:text-2xl lg:text-3xl">৳{{ slot.price }}</p>
+                    </div>
 
                     <button
                       v-if="slotState(slot).key === 'available'"
@@ -1998,6 +2030,7 @@ const submitBooking = () => {
                   </div>
                   <div class="text-right">
                     <span class="cf-t-60 block text-[10px] font-semibold uppercase tracking-wide">Total</span>
+                    <s v-if="totalOldPrice > totalPrice" class="cf-t-50 mr-1.5 text-sm font-bold">৳{{ totalOldPrice }}</s>
                     <span class="cf-display cf-price text-xl font-extrabold leading-none">৳{{ totalPrice }}</span>
                   </div>
                 </div>

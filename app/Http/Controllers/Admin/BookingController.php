@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\ClosedDate;
+use App\Models\Customer;
+use App\Models\Offer;
 use App\Models\Ground;
 use App\Models\ManageSports;
 use App\Models\RecurringSlot;
@@ -403,7 +405,9 @@ class BookingController extends Controller
             // 5) Screenshot ager-i compress hoye geche, shob row te same path
 
             // 5.5) 💰 Advance payment: backend rule onujayi minimum koto dite hobe (customer beshi / pura dite pare)
-            $prices   = $slots->map(fn ($s) => (float) $s->price)->values()->all();
+            $offers   = Offer::forDate($data['date']);
+            $list     = $slots->map(fn ($s) => (float) $s->price)->values()->all();
+            $prices   = $slots->values()->map(fn ($s) => Offer::apply((float) $s->price, Offer::percentFor($offers, $s)))->all();
             $total    = array_sum($prices);
             $minutes  = $slots->sum(fn ($s) => $this->bsEndMinutes($s->start_time, $s->end_time) - $this->bsToMinutes($s->start_time));
             $required = \App\Services\AdvancePayment::required($total, null, $minutes / 60);
@@ -429,7 +433,8 @@ class BookingController extends Controller
                     'recurring_slot_id' => $slot->id,
                     'sport_id'          => $data['sport_id'] ?? $slot->sport_id,
                     'booking_date'      => $data['date'],
-                    'price'             => $slot->price, // 🔒 price DB theke
+                    'price'             => $prices[$idx], // 🔒 price DB theke (offer thakle komano)
+                    'discount_amount'   => $list[$idx] - $prices[$idx],
                     'paid_amount'       => $paidSplit[$idx] ?? 0,
                     'booking_code'      => $code,
                     'status'            => 'pending',
@@ -485,25 +490,18 @@ class BookingController extends Controller
         $group    = $this->groupSiblings($booking);
         $groupIds = $group->pluck('id')->all();
 
-        if ($data['status'] !== 'cancelled') {
-            foreach ($group as $item) {
-                $conflict = Booking::where('recurring_slot_id', $item->recurring_slot_id)
-                    ->whereDate('booking_date', $item->booking_date)
-                    ->whereNotIn('id', $groupIds)
-                    ->whereIn('status', ['pending', 'confirmed'])
-                    ->exists();
-
-                if ($conflict) {
-                    return back()->withErrors([
-                        'status' => 'এই তারিখের slot ইতিমধ্যে অন্য booking-এর জন্য ব্যবহৃত।',
-                    ]);
-                }
-            }
+        if ($data['status'] !== 'cancelled' && $this->overlapsOtherBooking($group, $groupIds)) {
+            return back()->withErrors([
+                'status' => 'এই তারিখের slot ইতিমধ্যে অন্য booking-এর জন্য ব্যবহৃত।',
+            ]);
         }
 
         $wasConfirmed = $group->every(fn ($b) => $b->status === 'confirmed');
 
         Booking::whereIn('id', $groupIds)->update(['status' => $data['status']]);
+        if ($data['status'] === 'confirmed') {
+            Customer::remember($group);
+        }
 
         // 📩 Pending -> Confirmed hole customer ke SMS (response er pore, tai admin ke wait korte hoy na)
         if ($data['status'] === 'confirmed' && ! $wasConfirmed) {
@@ -511,6 +509,45 @@ class BookingController extends Controller
         }
 
         return back()->with('success', 'Booking status update হয়েছে।');
+    }
+
+    /** Same ground e same / overlapping somoye onno kono pending ba confirmed booking ache kina */
+    private function overlapsOtherBooking($group, array $groupIds): bool
+    {
+        $group = \Illuminate\Database\Eloquent\Collection::make($group)->load('slot:id,ground_id,start_time,end_time');
+
+        foreach ($group->groupBy(fn ($b) => $b->booking_date->toDateString()) as $date => $mine) {
+            $others = Booking::with('slot:id,ground_id,start_time,end_time')
+                ->whereDate('booking_date', $date)
+                ->whereIn('status', ['pending', 'confirmed'])
+                ->whereNotIn('id', $groupIds)
+                ->get();
+
+            foreach ($mine as $item) {
+                if (! $item->slot) {
+                    continue;
+                }
+                [$s, $e] = ClosedDate::range($item->slot->start_time, $item->slot->end_time);
+
+                $hit = $others->contains(function ($o) use ($item, $s, $e) {
+                    if ($o->recurring_slot_id === $item->recurring_slot_id) {
+                        return true;
+                    }
+                    if (! $o->slot || (int) $o->slot->ground_id !== (int) $item->slot->ground_id) {
+                        return false;
+                    }
+                    [$os, $oe] = ClosedDate::range($o->slot->start_time, $o->slot->end_time);
+
+                    return $os < $e && $oe > $s;
+                });
+
+                if ($hit) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // =====================================================================
@@ -739,9 +776,14 @@ class BookingController extends Controller
             // ৬. প্রতিটি available date-এর প্রতিটি slot-এর জন্য আলাদা booking
             // 💰 admin je taka nilo ta shob row te price onupate bhag hobe (beshi hole price porjonto)
             $manualPrices = [];
-            foreach ($okDates as $_d) {
-                foreach ($sorted as $_s) {
-                    $manualPrices[] = $free ? 0.0 : (float) $_s->price;
+            $manualCuts = [];
+            foreach ($okDates as $d) {
+                $offers = $free ? collect() : Offer::forDate($d);
+                foreach ($sorted as $s) {
+                    $list = $free ? 0.0 : (float) $s->price;
+                    $price = Offer::apply($list, Offer::percentFor($offers, $s));
+                    $manualPrices[] = $price;
+                    $manualCuts[] = $list - $price;
                 }
             }
             $manualPaid = \App\Services\AdvancePayment::split((float) $data['amount'], $manualPrices);
@@ -760,7 +802,8 @@ class BookingController extends Controller
                         'recurring_slot_id' => $slot->id,
                         'sport_id'          => $slot->sport_id,
                         'booking_date'      => $date,
-                        'price'             => $free ? 0 : $slot->price,
+                        'price'             => $manualPrices[$rowNo],
+                        'discount_amount'   => $manualCuts[$rowNo],
                         'paid_amount'       => $manualPaid[$rowNo++] ?? 0,
                         'payment_method'    => $data['payment_method'],
                         'free_reason'       => $free ? ($data['free_reason'] ?? null) : null,
@@ -825,19 +868,21 @@ class BookingController extends Controller
         $from  = $dates[0];
         $to    = $dates[count($dates) - 1];
 
+        // PHP te minute diye milai: end 00:00 (raat 12 ta) SQL compare e dhora porto na
+        [$from_, $to_] = [$this->bsToMinutes($first->start_time), $this->bsEndMinutes($last->start_time, $last->end_time)];
         $overlapQ = RecurringSlot::query()
             ->when(
                 $groundId,
                 fn ($q) => $q->where('ground_id', $groundId),
                 fn ($q) => $q->whereNull('ground_id')
             )
-            ->where('start_time', '<', $last->end_time)
-            ->where('end_time', '>', $first->start_time)
             ->orderBy('id');
         if ($lock) {
             $overlapQ->lockForUpdate();
         }
-        $overlapIds = $overlapQ->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $overlapIds = $overlapQ->get(['id', 'start_time', 'end_time'])
+            ->filter(fn ($s) => $this->bsToMinutes($s->start_time) < $to_ && $this->bsEndMinutes($s->start_time, $s->end_time) > $from_)
+            ->map(fn ($s) => (int) $s->id)->values()->all();
 
         $closed = ClosedDate::whereDate('closed_date', '>=', $from)->whereDate('closed_date', '<=', $to)
             ->where(fn ($q) => $q->whereNull('ground_id')->when($groundId, fn ($w) => $w->orWhere('ground_id', $groundId)))
@@ -899,8 +944,15 @@ class BookingController extends Controller
 
         $status = $this->manualDayStatuses($sorted, $groundIds->first(), $dates, false);
 
+        $total = function ($d) use ($sorted) {
+            $offers = Offer::forDate($d);
+
+            return $sorted->sum(fn ($s) => Offer::apply((float) $s->price, Offer::percentFor($offers, $s)));
+        };
+
         return response()->json([
             'days' => collect($dates)->map(fn ($d) => [
+                'total'  => $total($d),
                 'date'   => $d,
                 'label'  => Carbon::parse($d)->format('D, d M'),
                 'ok'     => $status[$d] === null,
@@ -1005,6 +1057,7 @@ class BookingController extends Controller
         }
 
         $groundNames = Ground::pluck('name', 'id');
+        $offers      = Offer::forDate($date);
 
         $rows = Booking::query()
             ->join('recurring_slots', 'recurring_slots.id', '=', 'bookings.recurring_slot_id')
@@ -1039,7 +1092,7 @@ class BookingController extends Controller
         // 🔒 Public site e kew book e click kore rakhle (hold) — admin page e-o "On hold" dekhabe (nijer hold bad)
         $holds = $isPastDate ? [] : app(\App\Services\SlotHoldService::class)->othersHolds($date, $holdToken);
 
-        return $slots->map(function ($slot) use ($bySlot, $byGround, $groundNames, $isToday, $isPastDate, $nowMin, $holds) {
+        return $slots->map(function ($slot) use ($offers, $bySlot, $byGround, $groundNames, $isToday, $isPastDate, $nowMin, $holds) {
             $s          = $this->bsToMinutes($slot->start_time);
             $e          = $this->bsEndMinutes($slot->start_time, $slot->end_time);
             $slotGround = $slot->ground_id ? (int) $slot->ground_id : null;
@@ -1070,6 +1123,8 @@ class BookingController extends Controller
                 }
             }
 
+            $percent = Offer::percentFor($offers, $slot);
+
             return [
                 'id'                     => $slot->id,
                 'sport_id'               => $slot->sport_id,
@@ -1080,7 +1135,9 @@ class BookingController extends Controller
                 'ground_name'            => $slotGround ? ($groundNames[$slotGround] ?? null) : null,
                 'start_time'             => substr((string) $slot->start_time, 0, 5),
                 'end_time'               => substr((string) $slot->end_time, 0, 5),
-                'price'                  => (float) $slot->price,
+                'price'                  => Offer::apply((float) $slot->price, $percent),
+                'old_price'              => $percent ? (float) $slot->price : null,
+                'offer_percent'          => $percent ?: null,
                 'booked'                 => (bool) $active,
                 'booking_status'         => $active['status'] ?? null,
                 'booked_by_name'         => $active['name'] ?? null,
