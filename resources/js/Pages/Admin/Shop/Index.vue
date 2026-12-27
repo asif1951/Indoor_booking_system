@@ -414,6 +414,7 @@ const cards = computed(() => {
               <span class="w-7 text-center font-bold dark:text-white">{{ l.qty }}</span>
               <button type="button" @click="change(l, 1)" class="h-7 w-7 rounded-lg border border-slate-300 font-bold dark:border-slate-600 dark:text-white" aria-label="More">+</button>
               <span class="w-16 text-right font-bold dark:text-white">{{ money(l.price * l.qty) }}</span>
+              <button type="button" @click="change(l, -l.qty)" class="h-7 w-7 rounded-lg text-sm font-bold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10" :aria-label="`Remove ${l.name}`" title="Remove">✕</button>
             </span>
           </div>
         </div>
