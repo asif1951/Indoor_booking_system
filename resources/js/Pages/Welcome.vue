@@ -2585,10 +2585,10 @@ const submitBooking = () => {
 .cf-photo:hover { transform: rotate(-1.2deg) scale(1.03); z-index: 5; box-shadow: 0 24px 40px -18px rgb(0 0 0 / 0.55); }
 
 @keyframes cf-rise {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(14px); }
+  to { transform: translateY(0); }
 }
-.cf-rise { animation: cf-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.cf-rise { animation: cf-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .cf-delay { animation-delay: 0.15s; }
 .cf-d1 { animation-delay: 0.05s; }
 .cf-d2 { animation-delay: 0.18s; }

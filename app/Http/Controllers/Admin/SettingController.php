@@ -119,9 +119,9 @@ class SettingController extends Controller
             if ($request->hasFile($key)) {
                 // notun chobi compress kore save, tarpor purono file muche felo
                 [$w, $kb] = match ($key) {
-                    'logo'       => [600, 80],
-                    'hero_image' => [1920, 400],
-                    default      => [1400, 300],
+                    'logo'       => [360, 30],
+                    'hero_image' => [1600, 130],
+                    default      => [1100, 110],
                 };
                 $upload = $request->file($key);
                 if ($key === 'logo') {
