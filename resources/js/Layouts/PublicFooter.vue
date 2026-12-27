@@ -141,12 +141,6 @@ const hourLabel = (h) => {
   return `${fmt(h.open)} - ${fmt(h.close)}`
 }
 
-const mapIsIframe = computed(() => (footer.value.map_embed || '').includes('<iframe'))
-
-// Map ache kina (map ekhon alada full-width row e dekhay)
-// Home page e map dekhano hoy na (owner er kotha, page-o halka); Contact page e nijer map ache
-const hasMap = computed(() => !!footer.value.map_embed && !['Welcome', 'Contact'].includes(page.component))
-
 const year = new Date().getFullYear()
 
 // Background grid pattern (decorative)
@@ -315,15 +309,6 @@ const gridStyle = {
               </span>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Map -->
-      <div v-if="hasMap" class="mt-10">
-        <h3 :class="h3Class">Find Us</h3>
-        <div class="mt-4 overflow-hidden rounded-xl border border-[#1b3166]">
-          <div v-if="mapIsIframe" class="aspect-[4/3] w-full sm:aspect-[16/8] lg:aspect-[16/6] [&>iframe]:h-full [&>iframe]:w-full" v-html="footer.map_embed" />
-          <iframe v-else :src="footer.map_embed" class="aspect-[4/3] w-full sm:aspect-[16/8] lg:aspect-[16/6]" loading="lazy" />
         </div>
       </div>
 
