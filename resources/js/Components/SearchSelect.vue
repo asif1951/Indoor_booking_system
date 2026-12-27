@@ -7,6 +7,7 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps({
   modelValue: { type: [String, Number, null], default: '' },
   options: { type: Array, default: () => [] }, // [{ value, label }]
+  placeholder: { type: String, default: 'Select…' },
 })
 const emit = defineEmits(['update:modelValue'])
 
@@ -96,7 +97,7 @@ onBeforeUnmount(() => listen(false))
     autocomplete="off"
     :aria-expanded="open"
     :value="open ? query : selected?.label ?? ''"
-    :placeholder="open ? 'Type to search…' : 'Select…'"
+    :placeholder="open ? 'Type to search…' : placeholder"
     @focus="show"
     @click="show"
     @blur="hide"

@@ -86,6 +86,17 @@ const change = (p, step) => {
   }
 }
 
+// cart theke-i aro product add (stock shesh / inactive bad)
+const addOptions = computed(() =>
+  props.options
+    .filter((p) => p.is_active && p.stock !== 0)
+    .map((p) => ({ value: p.id, label: `${p.name} · ${money(p.price)}` + (p.stock === null ? '' : ` (${p.stock} in stock)`) }))
+)
+const addToCart = (id) => {
+  const p = props.options.find((o) => o.id === id)
+  if (p) change(p, 1)
+}
+
 const sell = () => {
   if (!lines.value.length || selling.value) return
   const isDue = method.value === 'due'
@@ -211,7 +222,7 @@ const cards = computed(() => {
   <Head title="Shop" />
 
   <AuthenticatedLayout>
-    <div class="w-full space-y-5" :class="tab === 'sell' && lines.length ? (method === 'due' ? 'pb-[28rem] sm:pb-80' : 'pb-72 sm:pb-52') : ''">
+    <div class="w-full space-y-5" :class="tab === 'sell' && lines.length ? (method === 'due' ? 'pb-[31rem] sm:pb-[23rem]' : 'pb-[21rem] sm:pb-64') : ''">
       <!-- header -->
       <header class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
@@ -406,6 +417,7 @@ const cards = computed(() => {
             </span>
           </div>
         </div>
+        <SearchSelect :model-value="''" :options="addOptions" placeholder="+ Add another product" aria-label="Add another product" :class="[input, 'mt-2']" @update:model-value="addToCart" />
         <div class="mt-2 flex items-center justify-between gap-3 border-t border-slate-200 pt-2 text-sm dark:border-slate-700">
           <span class="text-slate-500 dark:text-slate-300">Subtotal <b class="text-slate-800 dark:text-white">{{ money(subtotal) }}</b></span>
           <label class="flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-300">Discount ৳
