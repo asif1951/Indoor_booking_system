@@ -1544,32 +1544,30 @@ const submitBooking = () => {
             </div>
           </div>
 
-          <!-- 🏷️ Offers (admin theke dewa) — click korle oi date er slot -->
-          <div v-if="offers.length" class="mb-4 grid gap-3 sm:mb-6 sm:gap-5" :class="offers.length > 1 ? 'xl:grid-cols-2' : ''">
+          <!-- 🏷️ Offers (admin theke dewa) — nichu, ek line er card; click korle oi date er slot -->
+          <div v-if="offers.length" class="mb-3 grid gap-2.5 sm:mb-5 sm:gap-4" :class="offers.length > 1 ? 'xl:grid-cols-2' : ''">
             <button
               v-for="o in offers"
               :key="o.id"
               type="button"
               @click="changeDate(o.go)"
-              class="group flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white text-left text-[#0B1634] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.75)] transition hover:-translate-y-0.5 sm:flex-row"
+              class="group flex min-w-0 overflow-hidden rounded-xl bg-white text-left text-[#0B1634] shadow-[0_14px_30px_-18px_rgba(0,0,0,0.75)] transition hover:-translate-y-0.5"
             >
-              <span class="flex shrink-0 items-center justify-center gap-2 bg-gradient-to-br from-[#B4233A] to-[#7A1220] px-6 py-4 leading-none text-white sm:w-44 sm:flex-col sm:gap-1.5 sm:py-6">
-                <b class="cf-display text-5xl font-black sm:text-6xl">{{ o.percent }}%</b>
-                <span class="text-lg font-extrabold uppercase tracking-[0.3em] sm:text-xl">Off</span>
+              <span class="flex w-20 shrink-0 flex-col items-center justify-center bg-gradient-to-br from-[#B4233A] to-[#7A1220] leading-none text-white sm:w-24">
+                <b class="cf-display text-[1.7rem] font-black sm:text-3xl">{{ o.percent }}%</b>
+                <span class="mt-1 text-[11px] font-extrabold uppercase tracking-[0.25em]">Off</span>
               </span>
-              <span class="flex min-w-0 flex-1 flex-col gap-4 border-t-2 border-dashed border-slate-200 p-4 sm:border-l-2 sm:border-t-0 sm:p-6 md:flex-row md:items-center md:justify-between">
+              <span class="flex min-w-0 flex-1 items-center justify-between gap-3 px-3 py-2.5 sm:px-5 sm:py-3">
                 <span class="min-w-0">
-                  <span class="block text-xs font-extrabold uppercase tracking-[0.18em] text-[#9F1D2D]">Limited time offer</span>
-                  <b class="cf-display mt-1 block break-words text-2xl font-black uppercase leading-tight sm:text-3xl">{{ o.title || 'Special Offer' }}</b>
-                  <span class="mt-3 flex flex-wrap gap-2 text-[13px] font-bold text-slate-700 sm:text-sm">
-                    <span class="rounded-full bg-slate-100 px-3 py-1.5">📅 {{ o.dates }}</span>
-                    <span class="rounded-full bg-slate-100 px-3 py-1.5">🕒 {{ o.hours || 'Full day' }}</span>
-                    <span class="break-all rounded-full bg-slate-100 px-3 py-1.5">📍 {{ o.ground }}</span>
+                  <b class="cf-display block break-words text-lg font-black uppercase leading-tight sm:text-2xl">{{ o.title || 'Special Offer' }}</b>
+                  <span class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs font-semibold text-slate-600 sm:text-sm">
+                    <span>📅 {{ o.dates }}</span>
+                    <span>🕒 {{ o.hours || 'Full day' }}</span>
+                    <span class="break-all">📍 {{ o.ground }}</span>
                   </span>
                 </span>
-                <span class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#9F1D2D] px-6 py-3 text-sm font-extrabold text-white transition group-hover:bg-[#7A1220] sm:self-start sm:text-base md:self-center">
-                  Book now <span aria-hidden="true">→</span>
-                </span>
+                <span class="hidden shrink-0 rounded-full bg-[#9F1D2D] px-5 py-2 text-sm font-extrabold text-white transition group-hover:bg-[#7A1220] sm:inline-block">Book now →</span>
+                <span class="shrink-0 text-lg font-black text-[#9F1D2D] sm:hidden" aria-hidden="true">→</span>
               </span>
             </button>
           </div>

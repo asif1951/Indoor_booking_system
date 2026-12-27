@@ -82,8 +82,6 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
                 <input v-model="search" type="search" placeholder="Search name, phone or code…" :class="[input, 'sm:max-w-xs']" />
             </div>
 
-            <ShopDues v-if="tab === 'due'" :dues="shopDues" :total="shopDueTotal" />
-
             <PaidBookings v-if="tab === 'paid' && paid" :list="paid" />
 
             <!-- list -->
@@ -134,6 +132,9 @@ const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-s
                     <span v-else class="rounded-lg px-3 py-1.5 text-sm text-stone-400 ring-1 ring-stone-200 dark:ring-slate-700" v-html="l.label" />
                 </template>
             </nav>
+
+            <!-- shop er baki booking er pore -->
+            <ShopDues v-if="tab === 'due'" :dues="shopDues" :total="shopDueTotal" />
         </div>
 
         <!-- collect modal -->
