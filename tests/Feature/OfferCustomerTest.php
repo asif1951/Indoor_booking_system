@@ -51,6 +51,7 @@ class OfferCustomerTest extends TestCase
         $this->book($slot, '2031-04-28')->assertSessionHasNoErrors();
         $b = Booking::firstOrFail();
         $this->assertEquals([300, 300, 300], [(float) $b->price, (float) $b->discount_amount, (float) $b->due_amount]);
+        $this->get('/voucher/' . $b->booking_code)->assertOk()->assertSee('Partially paid');
     }
 
     public function test_offer_of_another_ground_does_not_apply(): void
@@ -116,7 +117,7 @@ class OfferCustomerTest extends TestCase
         $new = $this->slot('17:30', '18:30', $old->ground);
         $this->book($new, '2031-04-01');
         $cancelled = Booking::create(['ground_id' => $old->ground_id, 'recurring_slot_id' => $old->id, 'booking_date' => '2031-04-01',
-            'customer_name' => 'Karim', 'customer_phone' => '01722222222', 'price' => 600, 'status' => 'cancelled', 'booking_code' => 'BK-OLD']);
+            'customer_name' => 'Karim', 'customer_phone' => '01722222222', 'price' => 600, 'status' => 'cancelled', 'booking_code' => 'BK-OLD0000000']);
 
         $this->patch(route('admin.bookings.status', $cancelled), ['status' => 'confirmed'])->assertSessionHasErrors('status');
         $this->assertSame('cancelled', $cancelled->fresh()->status);

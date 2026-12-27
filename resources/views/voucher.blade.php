@@ -155,7 +155,13 @@
     $due      = max(0, (float) $total - $paid);
     $paidText = $status === 'cancelled' ? '—' : $money($paid) . ($status === 'pending' ? ' (verification pending)' : '');
     $dueText  = $status === 'cancelled' ? '—' : ($due > 0 ? $money($due) . ' (pay at the venue)' : '৳ 0 (No due)');
-    $payLabel = $status === 'cancelled' ? 'Cancelled' : (strtolower((string) $b->payment_method) === 'free' ? 'Free booking' : $due > 0 ? 'Partially paid' : ($status === 'pending' ? 'Awaiting verification' : 'Paid in full')));
+    $payLabel = match (true) {
+        $status === 'cancelled' => 'Cancelled',
+        strtolower((string) $b->payment_method) === 'free' => 'Free booking',
+        $due > 0 => 'Partially paid',
+        $status === 'pending' => 'Awaiting verification',
+        default => 'Paid in full',
+    };
 @endphp
 
 <div class="toolbar">
