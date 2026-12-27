@@ -275,6 +275,9 @@ const reportLinks = [
     { type: 'monthly', label: 'Profit & Loss' },
     { type: 'grounds', label: 'Ground & Sport' },
     { type: 'shop', label: 'Shop Report' },
+    { type: 'customers', label: 'Customer Report' },
+    { type: 'dues', label: 'Due Report' },
+    { type: 'discounts', label: 'Discount Report' },
     { type: 'staff', label: 'Staff Report' },
 ]
 const currentReport = computed(() => new URLSearchParams((page.url || '').split('?')[1] || '').get('type') || '')
@@ -283,41 +286,26 @@ const currentReport = computed(() => new URLSearchParams((page.url || '').split(
 const avatarUrl = computed(() => (page.props.auth?.user?.avatar ? '/storage/' + page.props.auth.user.avatar : ''))
 const isManager = computed(() => page.props.auth?.user?.role === 'manager')
 const managerMenu = ['Dashboard', 'Bookings', 'Book Slot', 'Dues', 'Shop', 'Manage Slots', 'Closed Dates', 'Gallery', 'Income', 'Expenses', 'Reports']
-const managerReports = ['bookings', 'daily', 'grounds', 'shop']
+const managerReports = ['bookings', 'daily', 'grounds', 'shop', 'dues']
 const visibleReportLinks = computed(() => (isManager.value ? reportLinks.filter((r) => managerReports.includes(r.type)) : reportLinks))
 const groupedMenu = computed(() =>
     groupedMenuAll.value
         .map((g) => ({ ...g, items: isManager.value ? g.items.filter((i) => managerMenu.includes(i.label)) : g.items }))
         .filter((g) => g.items.length)
 )
-const groupedMenuAll = computed(() => [
-    {
-        title: 'Overview',
-        items: menuItems.filter((i) => ['Dashboard'].includes(i.label)),
-    },
-    {
-        title: 'Bookings',
-        items: menuItems.filter((i) => ['Bookings', 'Book Slot', 'Dues', 'Offers', 'Customers'].includes(i.label)),
-    },
-    {
-        title: 'Management',
-        items: menuItems.filter((i) =>
-            ['Manage Grounds', 'Manage Slots', 'Manage Sports', 'Closed Dates', 'Gallery'].includes(i.label)
-        ),
-    },
-    {
-        title: 'Finance',
-        items: menuItems.filter((i) => ['Shop', 'Income', 'Expenses', 'Reports'].includes(i.label)),
-    },
-    {
-        title: 'People',
-        items: menuItems.filter((i) => ['Staff', 'Users'].includes(i.label)),
-    },
-    {
-        title: 'System',
-        items: menuItems.filter((i) => ['SMS Alerts', 'Website Settings'].includes(i.label)),
-    },
-].filter((g) => g.items.length > 0))
+// sidebar er sequence: roj er kaj age, setup pore
+const sections = [
+    ['Overview', ['Dashboard']],
+    ['Bookings', ['Book Slot', 'Bookings', 'Dues']],
+    ['Marketing', ['Offers', 'Customers', 'SMS Alerts']],
+    ['Finance', ['Shop', 'Income', 'Expenses', 'Reports']],
+    ['Setup', ['Manage Grounds', 'Manage Sports', 'Manage Slots', 'Closed Dates', 'Gallery']],
+    ['System', ['Staff', 'Users', 'Website Settings']],
+]
+const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
+    title,
+    items: labels.map((label) => menuItems.find((i) => i.label === label)).filter(Boolean),
+})))
 </script>
 
 <template>

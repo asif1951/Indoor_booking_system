@@ -199,7 +199,7 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
         // Reports (print-friendly, backend pagination)
         Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/{type}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])
-            ->where('type', 'bookings|income|expenses|daily|monthly|grounds|staff|shop')->name('reports.show');
+            ->where('type', 'bookings|income|expenses|daily|monthly|grounds|staff|shop|customers|dues|discounts')->name('reports.show');
 
         // Settings
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');

@@ -33,13 +33,16 @@ class ReportController extends Controller
         'grounds'  => 'Ground & Sport Report',
         'staff'    => 'Staff Report',
         'shop'     => 'Shop Sales Report',
+        'customers' => 'Customer Report',
+        'dues'     => 'Due Report',
+        'discounts' => 'Discount & Offer Report',
     ];
 
     private const PER_PAGE = [25, 50, 100];
 
     /** Reports hub (Inertia) — report choose + filter, tarpor print page new tab e khole */
     /** Manager shudhu ei report gulo dekhte pare. */
-    private const MANAGER_TYPES = ['bookings', 'daily', 'grounds', 'shop'];
+    private const MANAGER_TYPES = ['bookings', 'daily', 'grounds', 'shop', 'dues'];
 
     private function allowedType(?string $type): bool
     {
@@ -85,6 +88,9 @@ class ReportController extends Controller
             'grounds'  => $this->grounds($from, $to, $perPage),
             'staff'    => $this->staff($request, $perPage),
             'shop'     => $this->shop($request, $from, $to, $perPage),
+            'customers' => $this->customers($from, $to, $perPage),
+            'dues'     => $this->bookingMoney($request, $from, $to, $perPage, 'due_amount'),
+            'discounts' => $this->bookingMoney($request, $from, $to, $perPage, 'discount_amount'),
         };
 
         $r['title']  = self::TYPES[$type];
@@ -505,6 +511,88 @@ class ReportController extends Controller
                 ['Total due', $this->money($total - $paid)],
                 ...($admin ? [['Total profit', $this->money($total - $cost, true)]] : []),
             ],
+            'paginator' => $page,
+        ];
+    }
+
+    /** Customer onujayi confirmed booking er hisab (ek number = ek row) */
+    private function customers(string $from, string $to, int $perPage): array
+    {
+        $base = fn () => Booking::where('status', 'confirmed')->whereBetween('booking_date', [$from, $to]);
+
+        $page = $base()
+            ->selectRaw('customer_phone, MAX(customer_name) name, COUNT(*) c, SUM(price) t, SUM(paid_amount) p, SUM(due_amount) d, MAX(booking_date) last')
+            ->groupBy('customer_phone')->orderByDesc('p')->orderBy('customer_phone')
+            ->paginate($perPage)->withQueryString();
+
+        $sum = $base()->selectRaw('COUNT(DISTINCT customer_phone) n, COUNT(*) c, COALESCE(SUM(paid_amount),0) p, COALESCE(SUM(due_amount),0) d')->first();
+
+        $n = ($page->currentPage() - 1) * $perPage;
+        $rows = collect($page->items())->values()->map(fn ($x, $k) => [
+            $n + $k + 1, $x->name, $x->customer_phone, (int) $x->c, Carbon::parse($x->last)->format('d M Y'),
+            $this->money($x->t), $this->money($x->p), $this->money($x->d),
+        ])->all();
+
+        return [
+            'landscape' => false,
+            'filters'   => [],
+            'cards'     => [
+                ['Customers', (int) $sum->n],
+                ['Confirmed bookings', (int) $sum->c],
+                ['Collected', $this->money($sum->p)],
+                ['Due', $this->money($sum->d)],
+            ],
+            'cols'      => [['#', 'n'], ['Customer'], ['Phone'], ['Bookings', 'r'], ['Last booking'], ['Total', 'r'], ['Paid', 'r'], ['Due', 'r']],
+            'rows'      => $rows,
+            'foot'      => [['Collected (all pages)', $this->money($sum->p)], ['Due (all pages)', $this->money($sum->d)]],
+            'paginator' => $page,
+        ];
+    }
+
+    /** Due ba discount ache emon confirmed booking ($column = due_amount / discount_amount) */
+    private function bookingMoney(Request $request, string $from, string $to, int $perPage, string $column): array
+    {
+        $ground = (int) $request->query('ground_id') ?: null;
+
+        $base = fn () => Booking::where('status', 'confirmed')->whereBetween('booking_date', [$from, $to])
+            ->where($column, '>', 0)
+            ->when($ground, fn ($q, $v) => $q->where('ground_id', $v));
+
+        $page = $base()->with(['slot:id,start_time,end_time', 'ground:id,name'])
+            ->orderBy('booking_date')->orderBy('id')
+            ->paginate($perPage)->withQueryString();
+
+        $sum = $base()->selectRaw('COUNT(*) c, COALESCE(SUM(price),0) t, COALESCE(SUM(paid_amount),0) p, COALESCE(SUM(due_amount),0) d, COALESCE(SUM(discount_amount),0) x')->first();
+        $isDue = $column === 'due_amount';
+
+        $n = ($page->currentPage() - 1) * $perPage;
+        $rows = $page->getCollection()->values()->map(fn ($b, $k) => [
+            $n + $k + 1,
+            $b->booking_date->format('d M Y'),
+            $b->booking_code,
+            $b->customer_name,
+            $b->customer_phone,
+            $b->ground->name ?? '—',
+            $b->slot ? $this->t($b->slot->start_time) . ' – ' . $this->t($b->slot->end_time) : '—',
+            ...($isDue
+                ? [$this->money($b->price), $this->money($b->paid_amount), $this->money($b->due_amount)]
+                : [$this->money($b->price + $b->discount_amount), $this->money($b->discount_amount), $this->money($b->price)]),
+        ])->all();
+
+        $total = $isDue ? $sum->d : $sum->x;
+
+        return [
+            'landscape' => false,
+            'filters'   => array_filter(['Ground' => $ground ? Ground::whereKey($ground)->value('name') : null]),
+            'cards'     => [
+                ['Bookings', (int) $sum->c],
+                [$isDue ? 'Total due' : 'Total discount', $this->money($total)],
+                ['Collected', $this->money($sum->p)],
+            ],
+            'cols'      => [['#', 'n'], ['Date'], ['Code'], ['Customer'], ['Phone'], ['Ground'], ['Time'],
+                ...($isDue ? [['Price', 'r'], ['Paid', 'r'], ['Due', 'r']] : [['Regular', 'r'], ['Discount', 'r'], ['Price', 'r']])],
+            'rows'      => $rows,
+            'foot'      => [[($isDue ? 'Total due' : 'Total discount') . ' (all pages)', $this->money($total)]],
             'paginator' => $page,
         ];
     }

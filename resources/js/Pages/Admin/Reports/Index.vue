@@ -20,6 +20,9 @@ const reports = [
     { type: 'monthly', title: 'Profit & Loss', desc: 'Month-by-month income, expense and net profit / loss.', icon: '📈', f: [] },
     { type: 'grounds', title: 'Ground & Sport Report', desc: 'Bookings and revenue for each ground and sport.', icon: '🏟️', f: [] },
     { type: 'shop', title: 'Shop Sales Report', desc: 'Water, drinks and other sales, with totals for each product.', icon: '🥤', f: ['payment'] },
+    { type: 'customers', title: 'Customer Report', desc: 'Bookings, payments and due for each customer.', icon: '👥', f: [] },
+    { type: 'dues', title: 'Due Report', desc: 'Confirmed bookings with money still to be collected.', icon: '⏳', f: ['ground'] },
+    { type: 'discounts', title: 'Discount & Offer Report', desc: 'Every discount given, from offers and at collection.', icon: '🏷️', f: ['ground'] },
     { type: 'staff', title: 'Staff Report', desc: 'Staff list with salary totals (no date needed).', icon: '👔', f: ['staffStatus'], noDate: true },
 ]
 

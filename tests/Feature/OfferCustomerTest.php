@@ -87,8 +87,13 @@ class OfferCustomerTest extends TestCase
         Http::assertSentCount(7);
 
         $offer = $this->offer();
-        $this->get('/admin/customers?offer=' . $offer->id . '&search=C1')->assertOk()->assertSee('50% OFF on 28 Apr');
+        $this->get('/admin/customers?offer=' . $offer->id . '&search=C1')->assertOk()->assertSee('Date: 28 Apr');
         $this->get('/admin/offers')->assertOk();
+        $this->get('/admin/customers?per_page=10&sort=name&ground=1&from=2031-01-01')->assertOk()
+            ->assertInertia(fn ($p) => $p->where('customers.total', 0)->where('filters.per_page', 10));
+        foreach (['customers', 'dues', 'discounts'] as $type) {
+            $this->get('/admin/reports/' . $type . '?from=2031-04-01&to=2031-04-30')->assertOk();
+        }
     }
 
     public function test_offers_and_customers_are_admin_only(): void

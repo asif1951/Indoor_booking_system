@@ -58,7 +58,7 @@ class Offer extends Model
     {
         $from = $this->start_date->format('d M');
 
-        return $this->start_date->equalTo($this->end_date) ? $from : $from . ' - ' . $this->end_date->format('d M');
+        return $this->start_date->equalTo($this->end_date) ? $from : $from . ' to ' . $this->end_date->format('d M');
     }
 
     public function timeLabel(): string
