@@ -9,6 +9,7 @@ use App\Models\Income;
 use App\Models\IncomeCategory;
 use App\Models\Product;
 use App\Models\ShopSale;
+use App\Services\ShopStats;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ class ShopController extends Controller
     private const INCOME_CATEGORY = 'Shop (Water & Drinks)';
     private const EXPENSE_CATEGORY = 'Shop Stock';
 
-    private const TABS = ['sell', 'products', 'purchases', 'sales'];
+    private const TABS = ['sell', 'products', 'purchases', 'sales', 'dues'];
     private const RANGES = ['today', 'week', 'month', 'all', 'custom'];
 
     /** Protita tab er nijer list: filter + pagination backend e */
@@ -46,28 +47,10 @@ class ShopController extends Controller
             'sell', 'products' => [$this->productList($tab, $filters, $admin), null],
             'purchases'        => $this->purchaseList($filters),
             'sales'            => $this->saleList($filters),
+            'dues'             => $this->dueList($filters['search'], (int) $request->query('page', 1)),
         };
-
-        // Period er hisab: bikri / profit / due ek query te, hate pawa taka incomes theke
-        $row = ShopSale::query()
-            ->when($from, fn ($q, $v) => $q->where('created_at', '>=', $this->dayStart($v)))
-            ->when($to, fn ($q, $v) => $q->where('created_at', '<', $this->dayStart(Carbon::parse($v)->addDay()->toDateString())))
-            ->selectRaw('COUNT(*) AS c, COALESCE(SUM(total), 0) AS sold, COALESCE(SUM(total - cost), 0) AS profit,
-                COALESCE(SUM(discount), 0) AS discount, COALESCE(SUM(total - paid), 0) AS due')
-            ->first();
-        $received = (float) Income::whereNotNull('shop_sale_id')
-            ->when($from, fn ($q, $v) => $q->where('income_date', '>=', $v))
-            // date column e time thakleo din ta jeno bad na jay
-            ->when($to, fn ($q, $v) => $q->where('income_date', '<', Carbon::parse($v)->addDay()->toDateString()))
-            ->sum('amount');
-        $stats = [
-            'count'    => (int) $row->c,
-            'sold'     => (float) $row->sold,
-            'received' => $received,
-            'discount' => (float) $row->discount,
-            'due'      => (float) $row->due,
-            'profit'   => $admin ? (float) $row->profit : null, // profit shudhu admin
-        ];
+        // tab er badge: koyjon customer er baki ache (period er upor nirbhor kore na)
+        $open = $this->openSales()->selectRaw('COUNT(DISTINCT customer_phone) AS c, COALESCE(SUM(total - paid), 0) AS due')->first();
 
         return Inertia::render('Admin/Shop/Index', [
             'tab'       => $tab,
@@ -76,8 +59,9 @@ class ShopController extends Controller
             'listTotal' => $listTotal,
             // purchase form er dropdown (kena dam shudhu admin)
             'options'   => Product::orderBy('name')->get(array_merge(['id', 'name', 'stock', 'price', 'is_active'], $admin ? ['cost_price'] : [])),
-            'stats'     => $stats,
-            'due'       => (float) ShopSale::whereColumn('total', '>', 'paid')->sum(DB::raw('total - paid')),
+            'stats'     => in_array($tab, ['sell', 'sales'], true) ? ShopStats::totals($from, $to, $admin) : null,
+            'due'       => (float) $open->due,
+            'dueCount'  => (int) $open->c,
         ]);
     }
 
@@ -127,12 +111,10 @@ class ShopController extends Controller
     private function saleList(array $f): array
     {
         $like = '%' . $f['search'] . '%';
-        $q = ShopSale::query()
+        $q = ShopStats::sales($f['from'], $f['to'])
             ->when($f['search'] !== '', fn ($q) => $q->where(fn ($w) => $w->where('customer_name', 'like', $like)
                 ->orWhere('customer_phone', 'like', $like)->orWhere('items', 'like', $like)))
-            ->when($f['method'], fn ($q, $v) => $q->where('payment_method', $v))
-            ->when($f['from'], fn ($q, $v) => $q->where('created_at', '>=', $this->dayStart($v)))
-            ->when($f['to'], fn ($q, $v) => $q->where('created_at', '<', $this->dayStart(Carbon::parse($v)->addDay()->toDateString())));
+            ->when($f['method'], fn ($q, $v) => $q->where('payment_method', $v));
         $total = (float) (clone $q)->sum('total');
 
         $page = $q->latest('id')->paginate(20)->withQueryString();
@@ -161,10 +143,42 @@ class ShopController extends Controller
         ]), $total];
     }
 
-    /** Dhaka date er shuru -> DB (app timezone) */
-    private function dayStart(string $date): string
+    /** Baki ache emon sale. Baki rakhle mobile lagbei, tai phone index diye khoja jay. */
+    private function openSales()
     {
-        return Carbon::parse($date, 'Asia/Dhaka')->startOfDay()->setTimezone(config('app.timezone'))->toDateTimeString();
+        return ShopSale::whereNotNull('customer_phone')->whereColumn('total', '>', 'paid');
+    }
+
+    /** Dues tab: ek mobile number = ek row, beshi baki age. Puro collect hole row chole jay. */
+    private function dueList(string $search, int $page): array
+    {
+        $like = '%' . $search . '%';
+        $base = fn () => $this->openSales()->when($search !== '', fn ($q) => $q->whereIn('customer_phone', $this->openSales()
+            ->where(fn ($w) => $w->where('customer_name', 'like', $like)->orWhere('customer_phone', 'like', $like))
+            ->select('customer_phone')));
+
+        $sum = $base()->selectRaw('COUNT(DISTINCT customer_phone) AS c, COALESCE(SUM(total - paid), 0) AS due')->first();
+        // shesh page er shob collect hoye gele ager page dekhay
+        $page = max(1, min($page, (int) ceil($sum->c / 20)));
+
+        $list = $base()->selectRaw('customer_phone AS phone, SUM(total - paid) AS due')
+            ->groupBy('customer_phone')->orderByDesc('due')->orderBy('phone')
+            ->paginate(20, ['*'], 'page', $page, (int) $sum->c)->withQueryString();
+        $sales = $this->openSales()->whereIn('customer_phone', $list->pluck('phone'))->orderByDesc('id')->get()->groupBy('customer_phone');
+
+        return [$list->through(function ($r) use ($sales) {
+            $mine = $sales[$r->phone];
+
+            return [
+                'phone' => (string) $r->phone,
+                'name'  => $mine->first()->customer_name,
+                'due'   => round((float) $r->due, 2),
+                'paid'  => round((float) $mine->sum('paid'), 2),
+                'since' => $mine->last()->created_at->timezone('Asia/Dhaka')->format('d M Y'),
+                'items' => $this->summary($mine->flatMap(fn ($s) => $s->items)->groupBy('name')
+                    ->map(fn ($g, $name) => ['name' => $name, 'qty' => $g->sum('qty')])->values()->all()),
+            ];
+        }), (float) $sum->due];
     }
 
     public function sell(Request $request)

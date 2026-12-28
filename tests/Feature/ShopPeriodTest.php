@@ -37,4 +37,25 @@ class ShopPeriodTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'manager']))->get(route('admin.shop.index'))
             ->assertInertia(fn ($p) => $p->where('filters.range', 'today')->where('stats.profit', null));
     }
+
+    public function test_due_count_drops_only_when_a_customer_is_fully_collected(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        // A er 2 ta sale (50 + 30), B er 1 ta (20)
+        foreach ([['A', '01700000001', 50], ['A', '01700000001', 30], ['B', '01700000002', 20]] as [$name, $phone, $total]) {
+            ShopSale::create(['items' => [['id' => 1, 'name' => 'Water', 'price' => 10, 'cost' => 0, 'qty' => $total / 10]], 'total' => $total, 'cost' => 0, 'paid' => 0,
+                'payment_method' => 'due', 'customer_name' => $name, 'customer_phone' => $phone]);
+        }
+        $see = fn (array $q = []) => $this->actingAs($admin)->get(route('admin.shop.index', ['tab' => 'dues'] + $q))->assertOk();
+        $collect = fn (float $amount) => $this->post(route('admin.shop.collect'), ['phone' => '01700000001', 'amount' => $amount, 'payment_method' => 'cash'])->assertSessionHasNoErrors();
+
+        $see()->assertInertia(fn ($p) => $p->where('dueCount', 2)->where('due', 100)->where('list.total', 2)
+            ->where('list.data.0.name', 'A')->where('list.data.0.due', 80)->where('list.data.0.items', 'Water × 8'));
+        $see(['search' => 'B'])->assertInertia(fn ($p) => $p->where('dueCount', 2)->where('list.total', 1)->where('listTotal', 20));
+
+        $collect(60);
+        $see()->assertInertia(fn ($p) => $p->where('dueCount', 2)->where('due', 40));
+        $collect(20);
+        $see(['page' => 2])->assertInertia(fn ($p) => $p->where('dueCount', 1)->where('list.total', 1)->where('list.data.0.name', 'B'));
+    }
 }

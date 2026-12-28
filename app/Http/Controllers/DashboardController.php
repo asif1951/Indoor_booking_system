@@ -197,6 +197,9 @@ class DashboardController extends Controller
                 'year'  => $this->summary($now->copy()->startOfYear(), $now->copy()->endOfYear()),
             ],
 
+            // 🥤 Shop er hisab (upor er period onujayi)
+            'shop' => \App\Services\ShopStats::overview($from->toDateString(), $to->toDateString(), auth()->user()?->role === 'admin'),
+
             'chart' => $chart,
 
             // 👥 Website visitor counter (home page er footer er number gulo)

@@ -2,6 +2,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
+import ShopOverview from '@/Components/ShopOverview.vue';
 
 const isManager = computed(() => usePage().props.auth?.user?.role === 'manager');
 
@@ -17,6 +18,7 @@ const props = defineProps({
     sportCounts:       { type: Array, default: () => [] },
     groundCounts:      { type: Array, default: () => [] },   // ✅ NEW: [{ ground_id, name, total, pending, confirmed }]
     expenseByCategory: { type: Array, default: () => [] },
+    shop:              { type: Object, default: null },
     visitors:          { type: Object, default: () => ({ today: 0, week: 0, month: 0, year: 0, total: 0, days: [] }) },
 });
 
@@ -412,6 +414,9 @@ const payTotal = computed(
                         </div>
                     </div>
                 </div>
+
+                <!-- ============ SHOP ============ -->
+                <ShopOverview v-if="shop?.hasShop" :shop="shop" :filters="filters" />
 
                 <!-- ============ ALL-TIME SUMMARY ============ -->
                 <div v-if="!isManager" class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">

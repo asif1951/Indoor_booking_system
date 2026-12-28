@@ -4,6 +4,7 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import SearchSelect from '@/Components/SearchSelect.vue'
 import ShopSaleEdit from '@/Components/ShopSaleEdit.vue'
+import ShopCollect from '@/Components/ShopCollect.vue'
 import { notify } from '@/toast'
 
 const props = defineProps({
@@ -13,10 +14,12 @@ const props = defineProps({
   listTotal: { type: Number, default: null },
   options: { type: Array, default: () => [] },
   due: { type: Number, default: 0 }, // shob somoyer mot baki
-  stats: { type: Object, required: true }, // bachai kora period er hisab
+  dueCount: { type: Number, default: 0 }, // koyjon er baki ache
+  stats: { type: Object, default: null }, // bachai kora period er hisab (Sell / Sales tab)
 })
 
-const tabs = [['sell', 'Sell'], ['products', 'Products'], ['purchases', 'Purchases'], ['sales', 'Sales']]
+const tabs = [['sell', 'Sell'], ['products', 'Products'], ['purchases', 'Purchases'], ['sales', 'Sales'], ['dues', 'Dues']]
+const collecting = ref(null) // jar baki collect hocche
 
 // ---------- filter (backend) ----------
 const f = ref({ ...props.filters })
@@ -210,7 +213,7 @@ const cards = computed(() => {
       tone: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400', icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z' },
     { key: 'received', title: 'Money received', value: s.received, note: 'Includes due collected',
       tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z' },
-    { key: 'due', title: 'Due', value: s.due, note: `All time ${money(props.due)}`, href: route('admin.dues.index'),
+    { key: 'due', title: 'Due', value: s.due, note: `All time ${money(props.due)}`, href: route('admin.shop.index', { tab: 'dues' }),
       tone: 'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
     ...(s.profit === null ? [] : [{ key: 'profit', title: 'Profit', value: s.profit, note: 'Sale price − purchase price',
       tone: 'bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400', icon: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6' }]),
@@ -236,16 +239,17 @@ const cards = computed(() => {
       </header>
 
       <!-- tabs -->
-      <nav class="flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-slate-700" aria-label="Shop sections">
+      <nav class="flex overflow-x-auto sm:gap-1 border-b border-slate-200 dark:border-slate-700" aria-label="Shop sections">
         <button v-for="t in tabs" :key="t[0]" type="button" @click="openTab(t[0])" :aria-current="tab === t[0] ? 'page' : undefined"
-          class="-mb-px flex-1 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-bold transition sm:flex-none"
+          class="-mb-px flex-1 whitespace-nowrap border-b-2 px-1.5 sm:px-4 py-2.5 text-sm font-bold transition sm:flex-none"
           :class="tab === t[0] ? 'border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'">
           {{ t[1] }}
+          <span v-if="t[0] === 'dues' && dueCount" class="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[11px] font-bold tabular-nums text-white" :aria-label="`${dueCount} customers with due`">{{ dueCount }}</span>
         </button>
       </nav>
 
       <!-- period filter -->
-      <div v-if="tab !== 'products'" class="flex flex-wrap items-center justify-between gap-3">
+      <div v-if="tab !== 'products' && tab !== 'dues'" class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-200/60 p-1 dark:bg-slate-800" role="group" aria-label="Period">
           <button v-for="r in ranges" :key="r[0]" type="button" @click="setRange(r[0])" :aria-pressed="f.range === r[0]"
             class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition sm:px-4 sm:text-sm"
@@ -275,13 +279,13 @@ const cards = computed(() => {
       <section :class="[card, 'overflow-hidden']">
         <div class="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700">
           <div class="min-w-0">
-            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">{{ { sell: 'Tap a product to sell', products: 'Products', purchases: 'Purchase history', sales: 'Sales history' }[tab] }}</h2>
-            <p :class="muted">{{ list.total }} record(s)<template v-if="listTotal !== null"> · Total {{ money(listTotal) }}</template></p>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">{{ { sell: 'Tap a product to sell', products: 'Products', purchases: 'Purchase history', sales: 'Sales history', dues: 'Customers with due' }[tab] }}</h2>
+            <p :class="muted">{{ list.total }} {{ tab === 'dues' ? 'customer(s)' : 'record(s)' }}<template v-if="listTotal !== null"> · Total {{ money(listTotal) }}</template></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative min-w-0 flex-1 basis-48 sm:w-64 sm:flex-none">
               <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.3-4.3M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" /></svg>
-              <input v-model="f.search" @input="typed" type="search" enterkeyhint="search" aria-label="Search" :placeholder="tab === 'sales' ? 'Item, name or mobile' : 'Product name'" :class="[field, 'pl-9']" />
+              <input v-model="f.search" @input="typed" type="search" enterkeyhint="search" aria-label="Search" :placeholder="tab === 'sales' ? 'Item, name or mobile' : tab === 'dues' ? 'Name or mobile' : 'Product name'" :class="[field, 'pl-9']" />
             </div>
             <select v-if="tab === 'products'" v-model="f.status" @change="apply" aria-label="Status" :class="[field, '!w-auto pr-8']">
               <option value="">All products</option>
@@ -301,8 +305,8 @@ const cards = computed(() => {
         </div>
 
         <div v-if="!list.data.length" class="px-4 py-14 text-center">
-          <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">{{ filtered ? 'Nothing found.' : tab === 'sell' || tab === 'products' ? 'No products yet.' : filters.range === 'all' ? 'Nothing here yet.' : 'Nothing in this period.' }}</p>
-          <p class="mt-1" :class="muted">{{ filtered ? 'Try a different search.' : tab === 'sell' || tab === 'products' ? 'Add water, cold drinks and so on.' : filters.range === 'all' ? '' : 'Choose “All Time” to see older records.' }}</p>
+          <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">{{ filtered ? 'Nothing found.' : tab === 'dues' ? 'No dues left.' : tab === 'sell' || tab === 'products' ? 'No products yet.' : filters.range === 'all' ? 'Nothing here yet.' : 'Nothing in this period.' }}</p>
+          <p class="mt-1" :class="muted">{{ filtered ? 'Try a different search.' : tab === 'dues' ? 'Every shop sale is fully paid.' : tab === 'sell' || tab === 'products' ? 'Add water, cold drinks and so on.' : filters.range === 'all' ? '' : 'Choose “All Time” to see older records.' }}</p>
         </div>
 
         <!-- sell -->
@@ -353,6 +357,30 @@ const cards = computed(() => {
           </ul>
         </template>
 
+        <!-- dues -->
+        <template v-else-if="tab === 'dues'">
+          <div :class="[head, 'md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_7rem_7rem_6rem]']">
+            <span>Customer</span><span>Items</span><span class="text-right">Paid</span><span class="text-right">Due</span><span></span>
+          </div>
+          <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+            <li v-for="d in list.data" :key="d.phone" class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-slate-50 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_7rem_7rem_6rem] md:px-5 dark:hover:bg-slate-800/40">
+              <div class="min-w-0">
+                <p class="break-words text-sm font-bold text-slate-800 dark:text-slate-100">{{ d.name }}</p>
+                <a :href="`tel:${d.phone}`" class="hover:underline" :class="muted">{{ d.phone }}</a>
+              </div>
+              <div class="order-3 min-w-0 md:order-none">
+                <p class="break-words text-sm text-slate-600 dark:text-slate-300">{{ d.items }}</p>
+                <p :class="muted">Since {{ d.since }}<span v-if="d.paid > 0" class="md:hidden"> · paid {{ money(d.paid) }}</span></p>
+              </div>
+              <p class="hidden text-right text-sm tabular-nums text-slate-500 md:block dark:text-slate-400">{{ money(d.paid) }}</p>
+              <p class="order-2 text-right text-base font-extrabold tabular-nums text-rose-600 md:order-none md:text-sm dark:text-rose-400">{{ money(d.due) }}</p>
+              <div class="order-4 text-right md:order-none">
+                <button type="button" @click="collecting = d" class="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700">Collect</button>
+              </div>
+            </li>
+          </ul>
+        </template>
+
         <!-- sales -->
         <template v-else>
           <div :class="[head, 'md:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_5rem_7rem_9rem]']">
@@ -398,6 +426,8 @@ const cards = computed(() => {
         </div>
       </section>
     </div>
+
+    <ShopCollect :target="collecting" @close="collecting = null" />
 
     <!-- cart bar -->
     <div v-if="tab === 'sell' && lines.length" class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] lg:left-64 dark:border-slate-700 dark:bg-slate-900" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
