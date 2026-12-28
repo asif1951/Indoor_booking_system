@@ -200,6 +200,8 @@ onMounted(() => {
 
                             <Link
                                 :href="route('about')"
+                                prefetch="hover"
+                                :cache-for="30000"
                                 class="pl-link pl-ul relative px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
                                 :class="page.url.startsWith('/about') ? 'pl-active text-blue-700' : 'text-slate-600'"
                             >
@@ -216,6 +218,8 @@ onMounted(() => {
 
                             <Link
                                 :href="route('gallery')"
+                                prefetch="hover"
+                                :cache-for="30000"
                                 class="pl-link pl-ul relative px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
                                 :class="page.url.startsWith('/gallery') ? 'pl-active text-blue-700' : 'text-slate-600'"
                             >
@@ -224,6 +228,8 @@ onMounted(() => {
 
                             <Link
                                 :href="route('contact')"
+                                prefetch="hover"
+                                :cache-for="30000"
                                 class="pl-link pl-ul relative whitespace-nowrap px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
                                 :class="page.url.startsWith('/contact') ? 'pl-active text-blue-700' : 'text-slate-600'"
                             >
@@ -407,6 +413,8 @@ onMounted(() => {
 
                         <Link
                             :href="route('about')"
+                                prefetch="hover"
+                                :cache-for="30000"
                             class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
                             :class="page.url.startsWith('/about') ? 'pl-active text-blue-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"
@@ -433,6 +441,8 @@ onMounted(() => {
 
                         <Link
                             :href="route('gallery')"
+                                prefetch="hover"
+                                :cache-for="30000"
                             class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
                             :class="page.url.startsWith('/gallery') ? 'pl-active text-blue-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"
@@ -446,6 +456,8 @@ onMounted(() => {
 
                         <Link
                             :href="route('contact')"
+                                prefetch="hover"
+                                :cache-for="30000"
                             class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
                             :class="page.url.startsWith('/contact') ? 'pl-active text-blue-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"

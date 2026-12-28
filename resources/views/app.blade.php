@@ -32,7 +32,14 @@
         </style>
 
         <!-- Scripts -->
-        @routes
+        @php
+            // customer er page: shudhu public route, ar admin er code pichone download hoy na
+            $__public = in_array($page['component'], ['Welcome', 'About', 'Contact', 'PublicGallery'], true) && ! auth()->check();
+            if (! $__public) {
+                \Illuminate\Support\Facades\Vite::prefetch(concurrency: 3);
+            }
+        @endphp
+        @routes($__public ? 'public' : null)
         @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
         @inertiaHead
     </head>
