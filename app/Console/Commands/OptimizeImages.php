@@ -81,7 +81,7 @@ class OptimizeImages extends Command
             }
 
             $save($new);
-            $disk->delete($path);
+            ImageStore::delete($path);
             $after += $disk->size($new);
             $this->info(sprintf('%-24s %d KB -> %d KB', $label, $size / 1024, $disk->size($new) / 1024));
         }

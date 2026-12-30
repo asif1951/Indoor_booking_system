@@ -42,7 +42,10 @@ Route::get('/_deploy/{token}', function (string $token) {
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // 🔍 SEO / brand: Google er jonno logo icon, robots, sitemap
-Route::get('/brand/icon/{size}.png', [\App\Http\Controllers\BrandController::class, 'icon'])->whereNumber('size')->name('brand.icon');
+Route::get('/brand/icon/{name}.png', [\App\Http\Controllers\BrandController::class, 'icon'])->whereIn('name', array_map('strval', array_keys(\App\Services\BrandIcons::FILES)))->name('brand.icon');
+// browser / phone nije theke ei duita link khoje: client er ekhonkar logo
+Route::get('/favicon.ico', [\App\Http\Controllers\BrandController::class, 'icon'])->defaults('name', '48');
+Route::get('/apple-touch-icon.png', [\App\Http\Controllers\BrandController::class, 'icon'])->defaults('name', 'apple');
 Route::get('/robots.txt', [\App\Http\Controllers\BrandController::class, 'robots']);
 Route::get('/sitemap.xml', [\App\Http\Controllers\BrandController::class, 'sitemap']);
 

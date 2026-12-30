@@ -38,6 +38,39 @@ class SettingSaveTest extends TestCase
         $this->assertSame('My Indoor', Setting::allCached()['site_name']);
     }
 
+    public function test_changing_or_removing_logo_leaves_nothing_of_the_old_one(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $icons = function () {
+            foreach (['48', '96', '192', '512', 'apple', 'share'] as $n) {
+                $this->get("/brand/icon/{$n}.png")->assertOk()->assertHeader('Content-Type', 'image/png');
+            }
+            $this->get('/favicon.ico')->assertOk();
+            $this->get('/apple-touch-icon.png')->assertOk();
+        };
+
+        $this->save(['logo' => UploadedFile::fake()->image('a.png', 900, 300)])->assertSessionHasNoErrors();
+        $a = Setting::allCached()['logo'];
+        $icons();
+        $this->assertCount(7, $disk->allFiles());   // logo + 6 ta icon
+
+        $this->save(['logo' => UploadedFile::fake()->image('b.png', 300, 900)])->assertSessionHasNoErrors();
+        $b = Setting::allCached()['logo'];
+        $this->assertNotSame($a, $b);
+        $this->assertSame([$b], $disk->allFiles());
+        $this->assertSame([$b], Setting::where('key', 'logo')->pluck('value')->all());
+
+        $icons();
+        $this->assertCount(7, $disk->allFiles());
+        $this->get('/')->assertOk()->assertSee('/storage/brand/' . md5($b) . '-share.png', false)->assertDontSee(md5($a), false);
+
+        $this->save(['remove_logo' => 1])->assertSessionHasNoErrors();
+        $this->assertSame([], $disk->allFiles());
+        $this->get('/favicon.ico')->assertRedirect('/icons/icon-192.png');
+        $this->get('/')->assertOk();
+    }
+
     public function test_save_keeps_logo_removes_dropped_rows_and_uses_few_writes(): void
     {
         Storage::fake('public');

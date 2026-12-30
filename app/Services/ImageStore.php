@@ -85,7 +85,8 @@ class ImageStore
     public static function delete(?string $path): void
     {
         if ($path && ! str_starts_with($path, 'http')) {
-            Storage::disk('public')->delete($path);
+            // chobi + logo hole tar theke banano icon gulo o
+            Storage::disk('public')->delete([$path, ...BrandIcons::files($path)]);
         }
     }
 }

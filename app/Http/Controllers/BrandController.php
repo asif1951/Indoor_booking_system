@@ -10,51 +10,17 @@ use Illuminate\Support\Facades\Storage;
  */
 class BrandController extends Controller
 {
-    private const SIZES = [48, 96, 192, 512];
-
-    /** Backend logo theke square transparent PNG (cache kora). */
-    public function icon(int $size)
+    /** Ekhonkar logo theke icon / share chobi. favicon.ico er moto version chara link e cache kom somoy */
+    public function icon(string $name)
     {
-        abort_unless(in_array($size, self::SIZES, true), 404);
-
-        $logo = Setting::allCached()['logo'] ?? '';
-        $disk = Storage::disk('public');
-        if (! $logo || ! $disk->exists($logo)) {
+        $png = \App\Services\BrandIcons::get($name);
+        if ($png === null) {
             return redirect('/icons/icon-192.png');
         }
 
-        $cache = 'brand/' . md5($logo) . "-{$size}.png";
-        if (! $disk->exists($cache)) {
-            $img = @imagecreatefromstring($disk->get($logo));
-            if (! $img) {
-                return redirect('/icons/icon-192.png');
-            }
-            $w = imagesx($img);
-            $h = imagesy($img);
-            $pad = (int) round($size * 0.06);
-            $box = $size - 2 * $pad;
-            $scale = min($box / $w, $box / $h);
-            $nw = max(1, (int) round($w * $scale));
-            $nh = max(1, (int) round($h * $scale));
-
-            $out = imagecreatetruecolor($size, $size);
-            imagealphablending($out, false);
-            imagesavealpha($out, true);
-            imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
-            imagealphablending($out, true);
-            imagecopyresampled($out, $img, intdiv($size - $nw, 2), intdiv($size - $nh, 2), 0, 0, $nw, $nh, $w, $h);
-            imagesavealpha($out, true);
-
-            ob_start();
-            imagepng($out, null, 7);
-            $disk->put($cache, ob_get_clean());
-            imagedestroy($img);
-            imagedestroy($out);
-        }
-
-        return response($disk->get($cache), 200, [
+        return response($png, 200, [
             'Content-Type'  => 'image/png',
-            'Cache-Control' => 'public, max-age=604800',
+            'Cache-Control' => 'public, max-age=' . (request()->has('v') ? 604800 : 3600),
         ]);
     }
 
