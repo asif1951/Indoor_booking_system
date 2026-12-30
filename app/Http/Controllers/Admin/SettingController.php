@@ -7,6 +7,7 @@ use App\Services\ImageStore;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -62,7 +63,13 @@ class SettingController extends Controller
             'extra'                       => ['nullable', 'json'],
         ]);
 
-        $put = fn (string $k, $v) => Setting::updateOrCreate(['key' => $k], ['value' => $v]);
+        // ⚡ Ager value ekbar-e niye ashi; notun value gulo joma kore sheshe ek query te save hoy
+        $current = Setting::pluck('value', 'key')->all();
+        $values  = [];
+        $trash   = [];   // purono chobi: DB save howar pore muchi
+        $put = function (string $k, $v) use (&$values) {
+            $values[$k] = (string) $v;
+        };
 
         // Basic
         foreach (['site_name', 'contact_email', 'address', 'mission', 'vision'] as $k) {
@@ -114,10 +121,10 @@ class SettingController extends Controller
             'about_image'          => 'remove_about_image',
             'featured_venue_image' => 'remove_featured_venue_image',
         ] as $key => $flag) {
-            $old = Setting::where('key', $key)->value('value');
+            $old = $current[$key] ?? null;
 
             if ($request->hasFile($key)) {
-                // notun chobi compress kore save, tarpor purono file muche felo
+                // notun chobi compress kore save
                 [$w, $kb] = match ($key) {
                     'logo'       => [360, 30],
                     'hero_image' => [1600, 130],
@@ -129,9 +136,9 @@ class SettingController extends Controller
                     $upload = \App\Services\LogoCleaner::clean($upload);
                 }
                 $put($key, ImageStore::store($upload, 'settings', $w, $kb));
-                ImageStore::delete($old);
+                $trash[] = $old;
             } elseif ($request->boolean($flag) && $old) {
-                ImageStore::delete($old);
+                $trash[] = $old;
                 $put($key, '');
             }
         }
@@ -160,12 +167,12 @@ class SettingController extends Controller
         $put('advance_value', (string) $advVal);
 
         // Payment methods (optional logo: PNG / SVG / JPG / WEBP)
-        $oldMethods = collect(json_decode((string) Setting::where('key', 'payment_methods')->value('value'), true) ?: [])
+        $oldMethods = collect(json_decode((string) ($current['payment_methods'] ?? ''), true) ?: [])
             ->keyBy(fn ($m) => (string) ($m['id'] ?? ''));
         $logoFiles = (array) $request->file('payment_logos', []);
 
         $methods = collect(json_decode($data['payment_methods'] ?? '[]', true) ?: [])
-            ->map(function ($m) use ($oldMethods, $logoFiles) {
+            ->map(function ($m) use ($oldMethods, $logoFiles, &$trash) {
                 $id  = (string) ($m['id'] ?? Str::random(7));
                 $old = $oldMethods->get($id)['logo'] ?? '';   // client er pathano path bishwash kori na
                 $logo = $old;
@@ -173,11 +180,11 @@ class SettingController extends Controller
                 if (! empty($logoFiles[$id])) {
                     $new = self::storePaymentLogo($logoFiles[$id]);
                     if ($new) {
-                        ImageStore::delete($old);
+                        $trash[] = $old;
                         $logo = $new;
                     }
                 } elseif (! empty($m['remove_logo']) && $old) {
-                    ImageStore::delete($old);
+                    $trash[] = $old;
                     $logo = '';
                 }
 
@@ -202,7 +209,7 @@ class SettingController extends Controller
         $keep = $methods->pluck('logo')->filter()->all();
         foreach ($oldMethods as $om) {
             if (! empty($om['logo']) && ! in_array($om['logo'], $keep, true)) {
-                ImageStore::delete($om['logo']);
+                $trash[] = $om['logo'];
             }
         }
         $put('payment_methods', $methods->toJson());
@@ -212,13 +219,30 @@ class SettingController extends Controller
             ->filter(fn ($r) => !empty($r['key']) && !in_array($r['key'], self::RESERVED, true))
             ->values();
 
-        Setting::whereNotIn('key', array_merge(self::RESERVED, $extra->pluck('key')->all()))->delete();
         foreach ($extra as $r) {
             $put($r['key'], $r['value'] ?? '');
         }
 
-        // query-builder delete() model event fire kore na, tai cache nije clear kori
+        // shudhu bodlano value gulo, ek query te
+        $rows = [];
+        foreach ($values as $k => $v) {
+            if (! array_key_exists($k, $current) || (string) $current[$k] !== $v) {
+                $rows[] = ['key' => (string) $k, 'value' => $v];
+            }
+        }
+        DB::transaction(function () use ($extra, $rows) {
+            Setting::whereNotIn('key', array_merge(self::RESERVED, $extra->pluck('key')->all()))->delete();
+            if ($rows) {
+                Setting::upsert($rows, ['key'], ['value']);
+            }
+        });
+
+        // upsert / query-builder delete() model event fire kore na, tai cache nije clear kori
         Setting::flushCache();
+
+        foreach (array_unique(array_filter($trash)) as $path) {
+            ImageStore::delete($path);
+        }
 
         return back()->with('success', 'Settings saved.');
     }

@@ -1003,6 +1003,13 @@ const copyNumber = async () => {
 const onScreenshot = (e) => {
   const file = e.target.files && e.target.files[0]
   screenshotFile.value = file || null
+  // browser e chhoto kore, tai booking submit fast (code ta shudhu dorkar hole load hoy)
+  if (file) {
+    import('@/utils/shrinkImage')
+      .then(({ shrinkImage }) => shrinkImage(file, 1280))
+      .then((small) => { if (screenshotFile.value === file) screenshotFile.value = small })
+      .catch(() => {})
+  }
 }
 
 // bKash / Nagad gateway chalu thakle Transaction ID lage na

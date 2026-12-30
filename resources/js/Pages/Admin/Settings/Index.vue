@@ -2,6 +2,7 @@
 import { notify } from '@/toast'
 import { computed, reactive, ref } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
+import { shrinkImage } from '@/utils/shrinkImage'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import GatewaySettings from '@/Components/GatewaySettings.vue'
 
@@ -350,6 +351,15 @@ const PREVIEWS = {
   venue: venuePreview,
 }
 
+// browser e chhoto korar kaj; Save chaple shesh howa porjonto opekkha kore
+const MAX_SIDE = { logo: 480, hero: 1600, about: 1100, venue: 1100 }
+const shrinking = new Set()
+const preparing = ref(false)
+function track(job) {
+  shrinking.add(job)
+  job.finally(() => shrinking.delete(job))
+}
+
 function pickFile(kind, file) {
   if (!file || !file.type.startsWith('image/')) return
   const field = FILE_FIELDS[kind]
@@ -357,6 +367,9 @@ function pickFile(kind, file) {
   form[field] = file
   form['remove_' + field] = false
   PREVIEWS[kind].value = URL.createObjectURL(file)
+  track(shrinkImage(file, MAX_SIDE[kind], kind === 'logo' ? 0.95 : 0.86).then((small) => {
+    if (form[field] === file) form[field] = small
+  }))
 }
 const onInput = (kind, e) => pickFile(kind, e.target.files?.[0])
 const onDrop = (kind, e) => pickFile(kind, e.dataTransfer?.files?.[0])
@@ -401,6 +414,9 @@ function pickMethodLogo(m, e) {
   methodFiles[m.id] = f
   methodPreviews[m.id] = URL.createObjectURL(f)
   m.remove_logo = false
+  track(shrinkImage(f, 480, 0.92).then((small) => {
+    if (methodFiles[m.id] === f) methodFiles[m.id] = small
+  }))
 }
 function clearMethodLogo(m) {
   if (methodPreviews[m.id]) URL.revokeObjectURL(methodPreviews[m.id])
@@ -455,7 +471,13 @@ form.transform((data) => {
   return out
 })
 
-function save() {
+async function save() {
+  if (preparing.value || form.processing) return
+  if (shrinking.size) {
+    preparing.value = true
+    await Promise.all(shrinking)
+    preparing.value = false
+  }
   form.post(route('admin.settings.update'), {
     preserveScroll: true,
     forceFormData: true,
@@ -1452,17 +1474,17 @@ const chipBtn =
 
           <button
             type="submit"
-            :disabled="form.processing"
+            :disabled="form.processing || preparing"
             class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <svg v-if="form.processing" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <svg v-if="form.processing || preparing" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
             </svg>
             <svg v-else class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
-            {{ form.processing ? 'Saving...' : 'Save changes' }}
+            {{ form.processing || preparing ? 'Saving...' : 'Save changes' }}
           </button>
         </div>
       </div>

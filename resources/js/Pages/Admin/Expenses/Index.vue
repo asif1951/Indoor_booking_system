@@ -4,6 +4,7 @@ import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import PeriodTotals from '@/Components/PeriodTotals.vue'
+import { shrinkImage } from '@/utils/shrinkImage'
 
 const props = defineProps({
     expenses: Object,
@@ -312,7 +313,12 @@ function pageLinkVisibility(link, i) {
 }
 
 function onReceiptChange(e) {
-    expenseForm.receipt = e.target.files?.[0] || null
+    const file = e.target.files?.[0] || null
+    expenseForm.receipt = file
+    // browser e chhoto kore, tai save fast (ready na hole original-i jabe)
+    shrinkImage(file, 1280).then((small) => {
+        if (file && expenseForm.receipt === file) expenseForm.receipt = small
+    })
 }
 </script>
 

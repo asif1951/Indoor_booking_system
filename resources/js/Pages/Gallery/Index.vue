@@ -2,6 +2,7 @@
 import { notify } from '@/toast'
 import { ref, watch } from 'vue'
 import { useForm, router, usePage, Link, Head } from '@inertiajs/vue3'
+import { shrinkImage } from '@/utils/shrinkImage'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 
 const props = defineProps({
@@ -35,15 +36,26 @@ const form = useForm({
 
 const previewUrl = ref(null)
 
+// browser e chhoto kore tarpor upload, tai fast
+let ready = Promise.resolve()
+const shrinkInto = (target, file) => {
+    ready = shrinkImage(file, 1600).then((small) => {
+        if (target.image === file) target.image = small
+    })
+}
+
 const handleFileChange = (e) => {
     const file = e.target.files[0]
     if (file) {
         form.image = file
         previewUrl.value = URL.createObjectURL(file)
+        shrinkInto(form, file)
     }
 }
 
-const submit = () => {
+const submit = async () => {
+    await ready
+    if (form.processing) return
     form.post(route('admin.gallery.store'), {
         preserveScroll: true,
         onSuccess: () => {
@@ -98,10 +110,13 @@ const handleEditFile = (e) => {
     if (file) {
         editForm.image = file
         editPreviewUrl.value = URL.createObjectURL(file)
+        shrinkInto(editForm, file)
     }
 }
 
-const submitEdit = () => {
+const submitEdit = async () => {
+    await ready
+    if (editForm.processing || !editingImage.value) return
     editForm.transform((data) => ({
         ...data,
         _method: 'put',

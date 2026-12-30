@@ -160,7 +160,7 @@ onMounted(() => {
     <div class="pl-root min-h-screen flex flex-col overflow-x-clip bg-gradient-to-b from-slate-50 via-white to-blue-50/40 text-slate-800">
         <!-- Navbar (editorial / luxury) -->
         <nav
-            class="pl-nav sticky top-0 z-50 backdrop-blur-xl transition-shadow duration-300"
+            class="pl-nav sticky top-0 z-50"
             :class="scrolled ? 'pl-scrolled' : ''"
         >
             <!-- Top info strip (desktop only, scroll korle collapse hoy) -->
@@ -181,11 +181,28 @@ onMounted(() => {
             </div>
 
             <!-- Main bar -->
-            <div class="mx-auto w-full px-3 min-[375px]:px-4 sm:px-6 lg:px-[50px]">
+            <div class="mx-auto w-full px-2 py-2 sm:px-4 lg:px-6">
                 <div
-                    class="grid grid-cols-[1fr_auto_1fr] items-center transition-all duration-300"
+                    class="pl-bar relative isolate grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-2.5 transition-[height] duration-300 sm:px-4 lg:px-6"
                     :class="scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[72px] md:h-20'"
                 >
+                    <!-- Background art: waves + diagonal stripes (inline SVG, kono extra download nai) -->
+                    <div class="pl-art pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+                        <svg class="absolute bottom-0 left-0 h-[62%] w-[260px] lg:w-[380px]" viewBox="0 0 460 80" preserveAspectRatio="none">
+                            <path class="pl-wave-b" d="M60 80C170-16 330-6 460 80Z" />
+                            <path class="pl-wave-a" d="M0 48C90 14 190 26 310 80H0Z" />
+                        </svg>
+                        <svg class="absolute bottom-0 right-0 h-[70%] w-[180px] lg:w-[260px]" viewBox="0 0 260 100" preserveAspectRatio="none">
+                            <path class="pl-wave-b" d="M0 100C70 30 160 6 260 4V100Z" />
+                            <path class="pl-wave-c" d="M70 100C130 60 190 40 260 38V100Z" />
+                        </svg>
+                        <svg class="pl-stripes absolute right-0 top-0 h-full md:right-[190px] lg:right-[225px]" viewBox="0 0 360 190" preserveAspectRatio="xMaxYMid meet">
+                            <path class="pl-stripe-a" d="M0 190 95 150 240 0H285L105 190Z" />
+                            <path class="pl-stripe-b" d="M143 156 292 0H345L190 156Z" />
+                            <path class="pl-stripe-c" d="M172 190 352 0H360L186 190Z" />
+                        </svg>
+                    </div>
+
                     <!-- Left: desktop links / mobile hamburger -->
                     <div class="flex items-center justify-self-start">
                         <!-- Desktop Navigation -->
@@ -235,6 +252,7 @@ onMounted(() => {
                             >
                                 Contact
                             </Link>
+                            <span class="pl-vline ml-3 hidden h-9 w-px xl:block" aria-hidden="true"></span>
                         </div>
 
                         <!-- Mobile Hamburger Button -->
@@ -286,12 +304,13 @@ onMounted(() => {
                         class="group flex min-w-0 items-center gap-2 justify-self-center sm:gap-3"
                     >
                         <!-- Backend logo image (puro logo dekhay, circle e kete na) -->
-                        <span v-if="logoUrl && !logoFailed" class="pl-logo-chip flex shrink-0 items-center rounded-lg">
+                        <span v-if="logoUrl && !logoFailed" class="pl-logo-chip flex shrink-0 items-center rounded-xl px-1.5 py-1 sm:rounded-2xl sm:px-2.5">
                             <img
                                 :src="logoUrl"
                                 :alt="siteName"
                                 decoding="async"
-                                class="h-8 w-auto max-w-[80px] object-contain transition duration-300 group-hover:scale-105 sm:h-11 sm:max-w-[120px]"
+                                class="w-auto object-contain transition-all duration-300 group-hover:scale-105"
+                                :class="scrolled ? 'h-8 max-w-[84px] sm:h-10 sm:max-w-[120px]' : 'h-8 max-w-[84px] sm:h-11 sm:max-w-[132px] lg:h-[52px] lg:max-w-[156px]'"
                                 @error="logoFailed = true"
                             />
                         </span>
@@ -304,12 +323,15 @@ onMounted(() => {
                             <span class="font-serif text-[10px] font-bold italic tracking-tight sm:text-sm">{{ brandInitials }}</span>
                         </span>
 
-                        <span class="flex min-w-0 flex-col items-start leading-none">
-                            <span class="pl-logo-text max-w-[7.5rem] font-serif text-[13px] font-bold leading-[1.15] tracking-wide min-[375px]:max-w-[9rem] min-[375px]:text-sm min-[425px]:max-w-[12rem] min-[425px]:text-[15px] sm:max-w-none sm:text-xl sm:leading-none lg:text-[22px]">
+                        <span class="pl-vline hidden h-9 w-px shrink-0 xl:block" aria-hidden="true"></span>
+
+                        <!-- md–xl e jayga kom: logo tei nam ache, tai lekha lukano -->
+                        <span class="flex min-w-0 flex-col items-start leading-none" :class="logoUrl && !logoFailed ? 'md:hidden xl:flex' : ''">
+                            <span class="pl-logo-text max-w-[7.5rem] text-[13px] font-extrabold leading-[1.15] tracking-tight min-[375px]:max-w-[9rem] min-[375px]:text-sm min-[425px]:max-w-[12rem] min-[425px]:text-[15px] sm:max-w-none sm:text-lg sm:leading-none lg:whitespace-nowrap lg:text-2xl xl:text-[28px]">
                                 {{ brandParts.first }}
-                                <span v-if="brandParts.rest" class="pl-brand-accent italic">{{ brandParts.rest }}</span>
+                                <span v-if="brandParts.rest" class="pl-brand-accent pr-1 italic">{{ brandParts.rest }}</span>
                             </span>
-                            <span class="pl-tag mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.36em] sm:block lg:tracking-[0.42em]">
+                            <span class="pl-tag mt-1.5 hidden text-[9px] font-semibold uppercase tracking-[0.36em] sm:block lg:text-[10px] lg:tracking-[0.42em]">
                                 Premium Slots
                             </span>
                         </span>
@@ -363,7 +385,7 @@ onMounted(() => {
                         <a
                             :href="slotsHref"
                             @click.prevent="goToSlots"
-                            class="pl-cta group hidden items-center gap-2 whitespace-nowrap rounded-md px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.1em] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 md:inline-flex lg:gap-2.5 lg:px-5 lg:py-3 lg:text-[13px] lg:tracking-[0.16em]"
+                            class="pl-cta group hidden items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.1em] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 md:inline-flex lg:gap-2.5 lg:px-5 lg:py-3 lg:text-[13px] lg:tracking-[0.16em]"
                         >
                             Book a Slot
                             <svg
@@ -381,9 +403,6 @@ onMounted(() => {
                 </div>
             </div>
 
-            <!-- Hairline accent -->
-            <div class="pl-hairline pointer-events-none absolute inset-x-0 bottom-0 h-px"></div>
-
             <!-- Mobile Menu (full-width panel) -->
             <Transition
                 enter-active-class="transition duration-250 ease-out"
@@ -395,7 +414,7 @@ onMounted(() => {
             >
                 <div
                     v-show="mobileMenuOpen"
-                    class="pl-panel pl-divider absolute inset-x-0 top-full max-h-[calc(100vh-3.5rem)] overflow-y-auto border-b border-t backdrop-blur-2xl md:hidden"
+                    class="pl-panel pl-divider absolute inset-x-2 top-full max-h-[calc(100vh-6rem)] overflow-y-auto rounded-3xl border sm:inset-x-4 md:hidden"
                 >
                     <div class="mx-auto flex w-full flex-col px-4 pb-6 pt-2 sm:px-6 lg:px-[50px] sm:pt-3">
                         <Link
@@ -405,7 +424,7 @@ onMounted(() => {
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">01</span>
-                            <span class="flex-1 font-serif text-base font-semibold min-[425px]:text-lg sm:text-2xl">Home</span>
+                            <span class="flex-1 text-base font-bold min-[425px]:text-lg sm:text-2xl">Home</span>
                             <svg class="h-5 w-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
@@ -420,7 +439,7 @@ onMounted(() => {
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">02</span>
-                            <span class="flex-1 font-serif text-base font-semibold min-[425px]:text-lg sm:text-2xl">About</span>
+                            <span class="flex-1 text-base font-bold min-[425px]:text-lg sm:text-2xl">About</span>
                             <svg class="h-5 w-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
@@ -433,7 +452,7 @@ onMounted(() => {
                             @click.prevent="goToSlots"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">03</span>
-                            <span class="flex-1 font-serif text-base font-semibold min-[425px]:text-lg sm:text-2xl">Booking Slots</span>
+                            <span class="flex-1 text-base font-bold min-[425px]:text-lg sm:text-2xl">Booking Slots</span>
                             <svg class="h-5 w-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
@@ -448,7 +467,7 @@ onMounted(() => {
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">04</span>
-                            <span class="flex-1 font-serif text-base font-semibold min-[425px]:text-lg sm:text-2xl">Gallery</span>
+                            <span class="flex-1 text-base font-bold min-[425px]:text-lg sm:text-2xl">Gallery</span>
                             <svg class="h-5 w-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
@@ -463,7 +482,7 @@ onMounted(() => {
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">05</span>
-                            <span class="flex-1 font-serif text-base font-semibold min-[425px]:text-lg sm:text-2xl">Contact</span>
+                            <span class="flex-1 text-base font-bold min-[425px]:text-lg sm:text-2xl">Contact</span>
                             <svg class="h-5 w-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                             </svg>
@@ -472,7 +491,7 @@ onMounted(() => {
                         <!-- Mobile CTA → Available Time Slots section -->
                         <a
                             :href="slotsHref"
-                            class="pl-cta mt-5 flex items-center justify-center gap-2 rounded-md px-4 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] transition active:scale-95 min-[425px]:text-[13px] min-[425px]:tracking-[0.16em] sm:mt-6 sm:py-4 sm:tracking-[0.2em]"
+                            class="pl-cta mt-5 flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] transition active:scale-95 min-[425px]:text-[13px] min-[425px]:tracking-[0.16em] sm:mt-6 sm:py-4 sm:tracking-[0.2em]"
                             @click.prevent="goToSlots"
                         >
                             Book a Slot
@@ -625,22 +644,45 @@ html .pl-root {
 
 /* ---------- Navbar ---------- */
 html .pl-root .pl-nav {
-    background: var(--pl-nav-bg);
-    border-bottom: 1px solid var(--pl-nav-line);
+    font-family: 'Hanken Grotesk', Figtree, ui-sans-serif, system-ui, sans-serif;
 }
 
-html .pl-root .pl-nav.pl-scrolled {
-    box-shadow: var(--pl-shadow);
+/* gol "pill" bar: glow border + art. Blur nai, tai scroll smooth thake */
+html .pl-root .pl-bar {
+    border-radius: 1.75rem;
+    background: var(--pl-nav-bg);
+    border: 1.5px solid var(--pl-bar-line);
+    box-shadow: var(--pl-bar-glow);
+}
+
+html .pl-root .pl-art {
+    border-radius: calc(1.75rem - 1.5px);
+}
+
+html .pl-root .pl-nav.pl-scrolled .pl-bar {
+    box-shadow: var(--pl-bar-glow), var(--pl-shadow);
+}
+
+html .pl-root .pl-vline {
+    background: linear-gradient(to bottom, transparent, var(--pl-bar-line) 25%, var(--pl-bar-line) 75%, transparent);
+}
+
+.pl-wave-a { fill: var(--pl-wave-a); }
+.pl-wave-b { fill: var(--pl-wave-b); }
+.pl-wave-c { fill: var(--pl-wave-c); }
+.pl-stripes { opacity: var(--pl-stripe-op); }
+.pl-stripe-a { fill: var(--pl-stripe-a); }
+.pl-stripe-b { fill: var(--pl-stripe-b); }
+.pl-stripe-c { fill: var(--pl-stripe-c); }
+
+/* phone e stripe halka, jate lekha porte oshubidha na hoy */
+@media (max-width: 1023px) {
+    .pl-stripes { opacity: calc(var(--pl-stripe-op) * 0.35); }
 }
 
 html .pl-root .pl-strip {
     background: var(--pl-strip-bg);
     color: var(--pl-strip-fg);
-}
-
-html .pl-root .pl-hairline {
-    background: linear-gradient(90deg, transparent, var(--pl-accent), transparent);
-    opacity: 0.55;
 }
 
 html .pl-root .pl-panel {
@@ -769,96 +811,133 @@ html .pl-root .pl-footer {
 }
 
 /* =========================================================
-   NAVBAR BRAND THEME — logo er rong (navy + red)
+   NAVBAR BRAND THEME — logo er rong (navy + blue + cyan)
    Sudhu navbar e lage (.pl-nav), baki page e noy.
    ========================================================= */
 html .pl-root .pl-nav {
-    --pl-nav-bg: rgb(255 255 255 / 0.92);
-    --pl-nav-line: rgb(11 42 102 / 0.12);
-    --pl-logo: #0b2a66;
-    --pl-link: #1e3a6e;
-    --pl-link-hover-bg: rgb(159 29 45 / 0.08);
-    --pl-link-hover-fg: #9f1d2d;
-    --pl-active-bg: rgb(159 29 45 / 0.08);
-    --pl-active-fg: #9f1d2d;
-    --pl-icon: #0b2a66;
-    --pl-icon-hover-bg: rgb(11 42 102 / 0.07);
-    --pl-icon-hover-fg: #9f1d2d;
-    --pl-cta-bg: linear-gradient(135deg, #9f1d2d, #7f1626);
+    --pl-nav-bg: linear-gradient(100deg, #ffffff, #f5f8ff 60%, #e6eeff);
+    --pl-nav-line: rgb(37 99 235 / 0.16);
+    --pl-bar-line: #4aa8fb;
+    --pl-bar-glow: 0 8px 24px -14px rgb(37 99 235 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.8);
+    --pl-wave-a: rgb(96 170 250 / 0.5);
+    --pl-wave-b: rgb(147 180 253 / 0.32);
+    --pl-wave-c: rgb(255 255 255 / 0.55);
+    --pl-stripe-a: #5cc8fb;
+    --pl-stripe-b: #0b6bf0;
+    --pl-stripe-c: #1d7bf5;
+    --pl-stripe-op: 1;
+    --pl-chip-bg: #ffffff;
+    --pl-chip-line: #9fd2fd;
+    --pl-chip-glow: 0 6px 16px -8px rgb(37 99 235 / 0.45);
+    --pl-logo: #0b0f45;
+    --pl-link: #14184f;
+    --pl-link-hover-fg: #0b5be0;
+    --pl-active-fg: #0b5be0;
+    --pl-icon: #14184f;
+    --pl-icon-bg: #ffffff;
+    --pl-icon-hover-bg: #e8f1ff;
+    --pl-icon-hover-fg: #0b5be0;
+    --pl-cta-bg: linear-gradient(135deg, #0b6bf0, #1230c9);
     --pl-cta-fg: #ffffff;
-    --pl-cta-shadow: 0 10px 24px -8px rgb(159 29 45 / 0.55);
-    --pl-shadow: 0 18px 45px -18px rgb(11 42 102 / 0.35);
-    --pl-emblem-bg: linear-gradient(135deg, #0b2a66, #9f1d2d);
+    --pl-cta-shadow: 0 8px 20px -8px rgb(18 48 201 / 0.6);
+    --pl-shadow: 0 18px 40px -20px rgb(11 42 102 / 0.45);
+    --pl-emblem-bg: linear-gradient(135deg, #0b6bf0, #1230c9);
     --pl-emblem-fg: #ffffff;
-    --pl-brand-grad: linear-gradient(to right, #0b2a66, #9f1d2d);
-    --pl-tag: #64748b;
-    --pl-strip-bg: linear-gradient(90deg, #0b2a66, #14377f, #0b2a66);
-    --pl-strip-fg: #dbe4f5;
-    --pl-accent: #9f1d2d;
-    --pl-panel-bg: rgb(255 255 255 / 0.98);
+    --pl-brand-grad: linear-gradient(to right, #0b8df5, #0a1fd6);
+    --pl-tag: #5f6d92;
+    --pl-strip-bg: linear-gradient(90deg, #0b1a52, #1240b0, #0b1a52);
+    --pl-strip-fg: #dbe9ff;
+    --pl-accent: #0b6bf0;
+    --pl-panel-bg: #ffffff;
 }
 
-html .pl-root .pl-logo-chip {
-    padding: 0;
-    background: transparent;
-}
-
-/* dark mode: navy logo dark bg te haray na — logo ekta halka chip er upor boshe */
-:root.dark .pl-nav {
-    --pl-nav-bg: rgb(7 18 48 / 0.9);
-    --pl-nav-line: rgb(255 255 255 / 0.1);
+:root.dark .pl-root .pl-nav {
+    --pl-nav-bg: linear-gradient(100deg, #041029, #020817 35%, #020817 65%, #06204a);
+    --pl-nav-line: rgb(56 189 248 / 0.22);
+    --pl-bar-line: #0aa5f5;
+    --pl-bar-glow: 0 0 18px -4px rgb(14 165 233 / 0.6), inset 0 0 22px -6px rgb(14 165 233 / 0.6);
+    --pl-wave-a: rgb(14 165 233 / 0.3);
+    --pl-wave-b: rgb(37 99 235 / 0.2);
+    --pl-wave-c: rgb(14 165 233 / 0.22);
+    --pl-stripe-a: #0a3f9e;
+    --pl-stripe-b: #0b6bf0;
+    --pl-stripe-c: #22b8f5;
+    --pl-stripe-op: 0.7;
+    --pl-chip-bg: #030d24;
+    --pl-chip-line: #12b5e8;
+    --pl-chip-glow: 0 0 14px -4px rgb(34 211 238 / 0.55);
     --pl-logo: #ffffff;
-    --pl-link: rgb(255 255 255 / 0.8);
-    --pl-link-hover-bg: rgb(255 255 255 / 0.08);
-    --pl-link-hover-fg: #e8959d;
-    --pl-active-bg: rgb(255 255 255 / 0.08);
-    --pl-active-fg: #e8959d;
-    --pl-icon: rgb(255 255 255 / 0.85);
-    --pl-icon-hover-bg: rgb(255 255 255 / 0.1);
-    --pl-icon-hover-fg: #e8959d;
-    --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75);
-    --pl-emblem-bg: linear-gradient(135deg, #14377f, #9f1d2d);
-    --pl-brand-grad: linear-gradient(to right, #ffffff, #ebb9be);
-    --pl-tag: rgb(255 255 255 / 0.55);
-    --pl-strip-bg: linear-gradient(90deg, #050d24, #0b2a66, #050d24);
-    --pl-strip-fg: rgb(255 255 255 / 0.75);
-    --pl-accent: #e8959d;
-    --pl-panel-bg: rgb(7 18 48 / 0.98);
-}
-
-:root.dark html .pl-root .pl-logo-chip,
-:root.dark .pl-nav .pl-logo-chip {
-    background: #ffffff;
-    padding: 3px 7px;
-    box-shadow: 0 2px 10px -2px rgb(0 0 0 / 0.45);
+    --pl-link: rgb(255 255 255 / 0.88);
+    --pl-link-hover-fg: #22d3ee;
+    --pl-active-fg: #22d3ee;
+    --pl-icon: #e0f2fe;
+    --pl-icon-bg: #071a3d;
+    --pl-icon-hover-bg: #0c2a5c;
+    --pl-icon-hover-fg: #22d3ee;
+    --pl-cta-bg: linear-gradient(135deg, #22d3ee, #0ea5e9);
+    --pl-cta-fg: #021024;
+    --pl-cta-shadow: 0 8px 22px -8px rgb(34 211 238 / 0.6);
+    --pl-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8);
+    --pl-emblem-bg: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+    --pl-emblem-fg: #ffffff;
+    --pl-brand-grad: linear-gradient(to right, #22d3ee, #2ee6f6);
+    --pl-tag: #a3b3cf;
+    --pl-strip-bg: linear-gradient(90deg, #020817, #06204a, #020817);
+    --pl-strip-fg: rgb(224 242 254 / 0.8);
+    --pl-accent: #22d3ee;
+    --pl-panel-bg: #030d24;
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not(.light) .pl-nav {
-        --pl-nav-bg: rgb(7 18 48 / 0.9);
-        --pl-nav-line: rgb(255 255 255 / 0.1);
+    :root:not(.light) .pl-root .pl-nav {
+        --pl-nav-bg: linear-gradient(100deg, #041029, #020817 35%, #020817 65%, #06204a);
+        --pl-nav-line: rgb(56 189 248 / 0.22);
+        --pl-bar-line: #0aa5f5;
+        --pl-bar-glow: 0 0 18px -4px rgb(14 165 233 / 0.6), inset 0 0 22px -6px rgb(14 165 233 / 0.6);
+        --pl-wave-a: rgb(14 165 233 / 0.3);
+        --pl-wave-b: rgb(37 99 235 / 0.2);
+        --pl-wave-c: rgb(14 165 233 / 0.22);
+        --pl-stripe-a: #0a3f9e;
+        --pl-stripe-b: #0b6bf0;
+        --pl-stripe-c: #22b8f5;
+        --pl-stripe-op: 0.7;
+        --pl-chip-bg: #030d24;
+        --pl-chip-line: #12b5e8;
+        --pl-chip-glow: 0 0 14px -4px rgb(34 211 238 / 0.55);
         --pl-logo: #ffffff;
-        --pl-link: rgb(255 255 255 / 0.8);
-        --pl-link-hover-bg: rgb(255 255 255 / 0.08);
-        --pl-link-hover-fg: #e8959d;
-        --pl-active-bg: rgb(255 255 255 / 0.08);
-        --pl-active-fg: #e8959d;
-        --pl-icon: rgb(255 255 255 / 0.85);
-        --pl-icon-hover-bg: rgb(255 255 255 / 0.1);
-        --pl-icon-hover-fg: #e8959d;
-        --pl-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.75);
-        --pl-emblem-bg: linear-gradient(135deg, #14377f, #9f1d2d);
-        --pl-brand-grad: linear-gradient(to right, #ffffff, #ebb9be);
-        --pl-tag: rgb(255 255 255 / 0.55);
-        --pl-strip-bg: linear-gradient(90deg, #050d24, #0b2a66, #050d24);
-        --pl-strip-fg: rgb(255 255 255 / 0.75);
-        --pl-accent: #e8959d;
-        --pl-panel-bg: rgb(7 18 48 / 0.98);
+        --pl-link: rgb(255 255 255 / 0.88);
+        --pl-link-hover-fg: #22d3ee;
+        --pl-active-fg: #22d3ee;
+        --pl-icon: #e0f2fe;
+        --pl-icon-bg: #071a3d;
+        --pl-icon-hover-bg: #0c2a5c;
+        --pl-icon-hover-fg: #22d3ee;
+        --pl-cta-bg: linear-gradient(135deg, #22d3ee, #0ea5e9);
+        --pl-cta-fg: #021024;
+        --pl-cta-shadow: 0 8px 22px -8px rgb(34 211 238 / 0.6);
+        --pl-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8);
+        --pl-emblem-bg: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+        --pl-emblem-fg: #ffffff;
+        --pl-brand-grad: linear-gradient(to right, #22d3ee, #2ee6f6);
+        --pl-tag: #a3b3cf;
+        --pl-strip-bg: linear-gradient(90deg, #020817, #06204a, #020817);
+        --pl-strip-fg: rgb(224 242 254 / 0.8);
+        --pl-accent: #22d3ee;
+        --pl-panel-bg: #030d24;
     }
-    :root:not(.light) .pl-nav .pl-logo-chip {
-        background: #ffffff;
-        padding: 3px 7px;
-        box-shadow: 0 2px 10px -2px rgb(0 0 0 / 0.45);
-    }
+}
+
+html .pl-root .pl-logo-chip {
+    background: var(--pl-chip-bg);
+    border: 1.5px solid var(--pl-chip-line);
+    box-shadow: var(--pl-chip-glow);
+}
+
+html .pl-root .pl-nav .pl-icon-btn {
+    background: var(--pl-icon-bg);
+}
+
+html .pl-root .pl-nav .pl-icon-btn:hover {
+    background: var(--pl-icon-hover-bg);
 }
 </style>

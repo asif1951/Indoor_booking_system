@@ -13,7 +13,7 @@ use Illuminate\Http\UploadedFile;
  */
 class LogoCleaner
 {
-    private const MAX_SIDE = 900;   // processing size (fast + low memory)
+    private const MAX_SIDE = 480;   // processing size (fast + low memory)
     private const BG_MAX   = 38;    // eta ba tar kom max(R,G,B) = background
     private const EDGE_MAX = 120;   // edge e ei porjonto soft alpha
 
@@ -41,6 +41,17 @@ class LogoCleaner
 
             $w = imagesx($src);
             $h = imagesy($src);
+            imagepalettetotruecolor($src);
+
+            // 4 kon-i agei transparent hole korar kichu nai (fast)
+            $clearCorners = 0;
+            foreach ([[0, 0], [$w - 1, 0], [0, $h - 1], [$w - 1, $h - 1]] as [$cx, $cy]) {
+                $clearCorners += ((imagecolorat($src, $cx, $cy) >> 24) & 0x7F) > 100 ? 1 : 0;
+            }
+            if ($clearCorners === 4) {
+                return $file;
+            }
+
             if (max($w, $h) > self::MAX_SIDE) {
                 $scaled = imagescale($src, $w >= $h ? self::MAX_SIDE : (int) round($w * self::MAX_SIDE / $h));
                 if ($scaled) {
@@ -149,7 +160,7 @@ class LogoCleaner
             }
 
             $tmp = tempnam(sys_get_temp_dir(), 'logo');
-            imagepng($out, $tmp, 6);
+            imagepng($out, $tmp, 1);
             imagedestroy($src);
             imagedestroy($out);
 
