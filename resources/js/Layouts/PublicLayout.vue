@@ -168,7 +168,7 @@ onMounted(() => {
                 class="pl-strip hidden overflow-hidden transition-all duration-300 md:block"
                 :class="scrolled ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'"
             >
-                <div class="mx-auto flex w-full items-center justify-between px-6 lg:px-[50px] py-2 text-[11px] font-semibold uppercase tracking-[0.2em] lg:tracking-[0.28em]">
+                <div class="mx-auto flex w-full items-center justify-between px-6 lg:px-[50px] py-1 text-[10px] font-semibold uppercase tracking-[0.2em] lg:tracking-[0.28em]">
                     <span class="flex items-center gap-2">
                         <span class="relative flex h-2 w-2">
                             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
@@ -181,10 +181,10 @@ onMounted(() => {
             </div>
 
             <!-- Main bar -->
-            <div class="mx-auto w-full px-2 py-2 sm:px-4 lg:px-6">
+            <div class="w-full">
                 <div
-                    class="pl-bar relative isolate grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-2.5 transition-[height] duration-300 sm:px-4 lg:px-6"
-                    :class="scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[72px] md:h-20'"
+                    class="pl-bar relative isolate grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 transition-[height] duration-300 min-[375px]:px-4 sm:px-6 lg:px-[50px]"
+                    :class="scrolled ? 'h-[52px] md:h-14' : 'h-14 md:h-16'"
                 >
                     <!-- Background art: waves + diagonal stripes (inline SVG, kono extra download nai) -->
                     <div class="pl-art pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
@@ -196,7 +196,7 @@ onMounted(() => {
                             <path class="pl-wave-b" d="M0 100C70 30 160 6 260 4V100Z" />
                             <path class="pl-wave-c" d="M70 100C130 60 190 40 260 38V100Z" />
                         </svg>
-                        <svg class="pl-stripes absolute right-0 top-0 h-full md:right-[190px] lg:right-[225px]" viewBox="0 0 360 190" preserveAspectRatio="xMaxYMid meet">
+                        <svg class="pl-stripes absolute right-0 top-0 h-full md:right-[200px] lg:right-[255px]" viewBox="0 0 360 190" preserveAspectRatio="xMaxYMid meet">
                             <path class="pl-stripe-a" d="M0 190 95 150 240 0H285L105 190Z" />
                             <path class="pl-stripe-b" d="M143 156 292 0H345L190 156Z" />
                             <path class="pl-stripe-c" d="M172 190 352 0H360L186 190Z" />
@@ -304,13 +304,13 @@ onMounted(() => {
                         class="group flex min-w-0 items-center gap-2 justify-self-center sm:gap-3"
                     >
                         <!-- Backend logo image (puro logo dekhay, circle e kete na) -->
-                        <span v-if="logoUrl && !logoFailed" class="pl-logo-chip flex shrink-0 items-center rounded-xl px-1.5 py-1 sm:rounded-2xl sm:px-2.5">
+                        <span v-if="logoUrl && !logoFailed" class="pl-logo-chip flex shrink-0 items-center rounded-lg px-1.5 py-0.5 sm:rounded-xl sm:px-2.5">
                             <img
                                 :src="logoUrl"
                                 :alt="siteName"
                                 decoding="async"
                                 class="w-auto object-contain transition-all duration-300 group-hover:scale-105"
-                                :class="scrolled ? 'h-8 max-w-[84px] sm:h-10 sm:max-w-[120px]' : 'h-8 max-w-[84px] sm:h-11 sm:max-w-[132px] lg:h-[52px] lg:max-w-[156px]'"
+                                :class="scrolled ? 'h-7 max-w-[84px] sm:h-8 sm:max-w-[108px]' : 'h-7 max-w-[84px] sm:h-9 sm:max-w-[120px] lg:h-10 lg:max-w-[126px]'"
                                 @error="logoFailed = true"
                             />
                         </span>
@@ -327,11 +327,11 @@ onMounted(() => {
 
                         <!-- md–xl e jayga kom: logo tei nam ache, tai lekha lukano -->
                         <span class="flex min-w-0 flex-col items-start leading-none" :class="logoUrl && !logoFailed ? 'md:hidden xl:flex' : ''">
-                            <span class="pl-logo-text max-w-[7.5rem] text-[13px] font-extrabold leading-[1.15] tracking-tight min-[375px]:max-w-[9rem] min-[375px]:text-sm min-[425px]:max-w-[12rem] min-[425px]:text-[15px] sm:max-w-none sm:text-lg sm:leading-none lg:whitespace-nowrap lg:text-2xl xl:text-[28px]">
+                            <span class="pl-logo-text max-w-[7.5rem] text-[13px] font-extrabold leading-[1.15] tracking-tight min-[375px]:max-w-[9rem] min-[375px]:text-sm min-[425px]:max-w-[12rem] min-[425px]:text-[15px] sm:max-w-none sm:text-lg sm:leading-none lg:whitespace-nowrap lg:text-xl xl:text-[22px]">
                                 {{ brandParts.first }}
                                 <span v-if="brandParts.rest" class="pl-brand-accent pr-1 italic">{{ brandParts.rest }}</span>
                             </span>
-                            <span class="pl-tag mt-1.5 hidden text-[9px] font-semibold uppercase tracking-[0.36em] sm:block lg:text-[10px] lg:tracking-[0.42em]">
+                            <span class="pl-tag mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.36em] sm:block lg:tracking-[0.42em]">
                                 Premium Slots
                             </span>
                         </span>
@@ -385,7 +385,7 @@ onMounted(() => {
                         <a
                             :href="slotsHref"
                             @click.prevent="goToSlots"
-                            class="pl-cta group hidden items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.1em] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 md:inline-flex lg:gap-2.5 lg:px-5 lg:py-3 lg:text-[13px] lg:tracking-[0.16em]"
+                            class="pl-cta group hidden items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.1em] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 md:inline-flex lg:gap-2.5 lg:px-5 lg:text-[13px] lg:tracking-[0.16em]"
                         >
                             Book a Slot
                             <svg
@@ -414,7 +414,7 @@ onMounted(() => {
             >
                 <div
                     v-show="mobileMenuOpen"
-                    class="pl-panel pl-divider absolute inset-x-2 top-full max-h-[calc(100vh-6rem)] overflow-y-auto rounded-3xl border sm:inset-x-4 md:hidden"
+                    class="pl-panel pl-divider absolute inset-x-0 top-full max-h-[calc(100vh-3.5rem)] overflow-y-auto border-b md:hidden"
                 >
                     <div class="mx-auto flex w-full flex-col px-4 pb-6 pt-2 sm:px-6 lg:px-[50px] sm:pt-3">
                         <Link
@@ -647,16 +647,11 @@ html .pl-root .pl-nav {
     font-family: 'Hanken Grotesk', Figtree, ui-sans-serif, system-ui, sans-serif;
 }
 
-/* gol "pill" bar: glow border + art. Blur nai, tai scroll smooth thake */
+/* full-width bar: niche glow line + art. Blur nai, tai scroll smooth thake */
 html .pl-root .pl-bar {
-    border-radius: 1.75rem;
     background: var(--pl-nav-bg);
-    border: 1.5px solid var(--pl-bar-line);
+    border-bottom: 1.5px solid var(--pl-bar-line);
     box-shadow: var(--pl-bar-glow);
-}
-
-html .pl-root .pl-art {
-    border-radius: calc(1.75rem - 1.5px);
 }
 
 html .pl-root .pl-nav.pl-scrolled .pl-bar {
