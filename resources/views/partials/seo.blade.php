@@ -5,9 +5,12 @@
     $ver = $hasLogo ? substr(md5($f['logo']), 0, 8) : '1';
     // Static icon pack (public/): favicon, apple-touch, android-chrome, og-image
     $asset = fn ($file) => url('/' . $file) . '?v=' . (@filemtime(public_path($file)) ?: 1);
-    $icon = fn ($s) => $asset('android-chrome-512x512.png');
-    $hasLogo = true;
-    $ogImage = $asset('og-image-1200x630.png');
+    // SaaS: notun client er icon / share chobi tar nijer logo theke; main site er ready icon pack
+    $isMain = \App\Support\Tenancy::id() === \App\Support\Tenancy::DEFAULT_ID;
+    $clientIcon = fn ($s) => url('/brand/icon/' . $s . '.png') . '?v=' . $ver;
+    $icon = fn ($s) => $isMain ? $asset('android-chrome-512x512.png') : $clientIcon(512);
+    $hasLogo = $isMain || $hasLogo;
+    $ogImage = $isMain ? $asset('og-image-1200x630.png') : $clientIcon(512);
     $desc = 'Book indoor football, badminton and other sports slots online at ' . $name
         . (! empty($f['address']) ? ', ' . $f['address'] : '') . '. Instant slot confirmation, open every day.';
     $canonical = url(request()->path() === '/' ? '/' : '/' . request()->path());
@@ -49,10 +52,16 @@
         <meta name="apple-mobile-web-app-title" content="{{ $name }}">
 
         {{-- Google: square, 48 er multiple (48/96/192) --}}
+        @if ($isMain)
         <link rel="icon" href="/favicon.ico" sizes="48x48">
         <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
         <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @else
+        <link rel="icon" type="image/png" sizes="48x48" href="{{ $clientIcon(48) }}">
+        <link rel="icon" type="image/png" sizes="192x192" href="{{ $clientIcon(192) }}">
+        <link rel="apple-touch-icon" href="{{ $clientIcon(192) }}">
+        @endif
 
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{{ $name }}">
@@ -60,8 +69,8 @@
         <meta property="og:description" content="{{ $desc }}">
         <meta property="og:url" content="{{ $canonical }}">
         <meta property="og:image" content="{{ $ogImage }}">
-        <meta property="og:image:width" content="1200">
-        <meta property="og:image:height" content="630">
+        <meta property="og:image:width" content="{{ $isMain ? 1200 : 512 }}">
+        <meta property="og:image:height" content="{{ $isMain ? 630 : 512 }}">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $name }}">
         <meta name="twitter:description" content="{{ $desc }}">

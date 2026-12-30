@@ -21,6 +21,9 @@ class OptimizeImages extends Command
 
     public function handle(): int
     {
+        // Purono (default) client er chobi; baki client er chobi upload er somoy-i chhoto hoy
+        \App\Support\Tenancy::set(\App\Models\Tenant::find(\App\Support\Tenancy::DEFAULT_ID));
+
         $before = $after = 0;
         $disk   = Storage::disk('public');
 
@@ -87,8 +90,8 @@ class OptimizeImages extends Command
             $this->prune($disk, (bool) $this->option('dry'));
         }
 
-        Cache::forget('all_settings');
-        Cache::forget('footer_settings');
+        Cache::forget(\App\Support\Tenancy::key('all_settings'));
+        Cache::forget(\App\Support\Tenancy::key('footer_settings'));
 
         $this->line(sprintf('Total: %.2f MB -> %.2f MB', $before / 1048576, $after / 1048576));
 

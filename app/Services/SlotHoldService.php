@@ -44,7 +44,7 @@ class SlotHoldService
     private function load(string $date): array
     {
         $now = time();
-        $all = Cache::get($this->key($date), []);
+        $all = Cache::get(\App\Support\Tenancy::key($this->key($date)), []);
 
         return array_filter(
             is_array($all) ? $all : [],
@@ -55,10 +55,10 @@ class SlotHoldService
     private function save(string $date, array $all): void
     {
         if (empty($all)) {
-            Cache::forget($this->key($date));
+            Cache::forget(\App\Support\Tenancy::key($this->key($date)));
             return;
         }
-        Cache::put($this->key($date), $all, now()->addHour());
+        Cache::put(\App\Support\Tenancy::key($this->key($date)), $all, now()->addHour());
     }
 
     private function overlap(array $hold, int $ground, int $start, int $end): bool
@@ -153,7 +153,7 @@ class SlotHoldService
         }
 
         try {
-            return Cache::lock($this->lockKey($date), 5)->block(3, function () use ($date, $token, $ground, $start, $end, $ids) {
+            return Cache::lock(\App\Support\Tenancy::key($this->lockKey($date)), 5)->block(3, function () use ($date, $token, $ground, $start, $end, $ids) {
                 $all  = $this->load($date);
                 $time = time();
 
@@ -199,7 +199,7 @@ class SlotHoldService
     public function release(string $date, string $token): void
     {
         try {
-            Cache::lock($this->lockKey($date), 5)->block(3, function () use ($date, $token) {
+            Cache::lock(\App\Support\Tenancy::key($this->lockKey($date)), 5)->block(3, function () use ($date, $token) {
                 $all = $this->load($date);
                 if (isset($all[$token])) {
                     unset($all[$token]);

@@ -8,6 +8,8 @@ use Illuminate\Support\Collection;
 
 class Offer extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     protected $fillable = ['title', 'ground_id', 'start_date', 'end_date', 'start_time', 'end_time', 'percent', 'is_active'];
 
     protected function casts(): array
@@ -23,6 +25,10 @@ class Offer extends Model
     /** Ei date e cholche emon offer */
     public static function forDate(string $date): Collection
     {
+        if (! \App\Support\Tenancy::can('offers')) {
+            return collect();
+        }
+
         return static::where('is_active', true)
             ->whereDate('start_date', '<=', $date)->whereDate('end_date', '>=', $date)
             ->get();

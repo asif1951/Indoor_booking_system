@@ -41,6 +41,7 @@ class CustomerController extends Controller
             // ground / date filter: oi somoye confirmed booking ache emon customer
             ->when($ground || $from || $to, fn ($q) => $q->whereExists(fn ($b) => $b->selectRaw('1')->from('bookings')
                 ->whereColumn('bookings.customer_phone', 'customers.phone')
+                ->where('bookings.tenant_id', \App\Support\Tenancy::id())
                 ->where('bookings.status', 'confirmed')
                 ->when($ground, fn ($x) => $x->where('bookings.ground_id', $ground))
                 ->when($from, fn ($x) => $x->whereDate('bookings.booking_date', '>=', $from))

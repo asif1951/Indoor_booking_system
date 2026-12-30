@@ -286,6 +286,7 @@ const payTotal = computed(
                     </a>
 
                     <Link
+                        v-if="($page.props.features || []).includes('dues')"
                         :href="route('admin.dues.index')"
                         class="group rounded-2xl border border-rose-200 bg-rose-50/70 p-4 transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 sm:p-5 dark:border-rose-500/25 dark:bg-rose-500/5"
                     >

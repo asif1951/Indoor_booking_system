@@ -240,9 +240,9 @@ class BookingController extends Controller
         ]);
 
         $key     = $this->seenCacheKey($request);
-        $current = (int) Cache::get($key, 0);
+        $current = (int) Cache::get(\App\Support\Tenancy::key($key), 0);
 
-        Cache::forever($key, max($current, (int) $data['latest_id']));
+        Cache::forever(\App\Support\Tenancy::key($key), max($current, (int) $data['latest_id']));
 
         return back();
     }

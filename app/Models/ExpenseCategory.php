@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ExpenseCategory extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     use HasFactory;
 
     protected $fillable = [

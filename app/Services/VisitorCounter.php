@@ -43,10 +43,10 @@ class VisitorCounter
                 // MySQL (live) e ager-i query; SQLite (test) e ON CONFLICT
                 $upsert = DB::getDriverName() === 'mysql'
                     ? 'ON DUPLICATE KEY UPDATE visits = visits + 1, updated_at = VALUES(updated_at)'
-                    : 'ON CONFLICT(visit_date) DO UPDATE SET visits = visits + 1, updated_at = excluded.updated_at';
+                    : 'ON CONFLICT(tenant_id, visit_date) DO UPDATE SET visits = visits + 1, updated_at = excluded.updated_at';
                 DB::statement(
-                    'INSERT INTO visitor_days (visit_date, visits, created_at, updated_at) VALUES (?, 1, ?, ?) ' . $upsert,
-                    [$today, $ts, $ts]
+                    'INSERT INTO visitor_days (tenant_id, visit_date, visits, created_at, updated_at) VALUES (?, ?, 1, ?, ?) ' . $upsert,
+                    [\App\Support\Tenancy::id(), $today, $ts, $ts]
                 );
             })->afterResponse();
         } catch (\Throwable $e) {
@@ -57,7 +57,7 @@ class VisitorCounter
     /** @return array{today:int,week:int,month:int,year:int,total:int,days:array<int,array{date:string,label:string,visits:int}>} */
     public function stats(): array
     {
-        return Cache::remember('visitor.stats.v2:' . Carbon::now('Asia/Dhaka')->toDateString(), 30, function () {
+        return Cache::remember(\App\Support\Tenancy::key('visitor.stats.v2:' . Carbon::now('Asia/Dhaka')->toDateString()), 30, function () {
             $now   = Carbon::now('Asia/Dhaka');
             $today = $now->toDateString();
 
@@ -68,18 +68,19 @@ class VisitorCounter
                     COALESCE(SUM(CASE WHEN visit_date >= ? THEN visits END), 0) AS month,
                     COALESCE(SUM(CASE WHEN visit_date >= ? THEN visits END), 0) AS year,
                     COALESCE(SUM(visits), 0) AS total
-                 FROM visitor_days',
+                 FROM visitor_days WHERE tenant_id = ?',
                 [
                     $today,
                     $now->copy()->subDays(6)->toDateString(),   // last 7 din (aj shoho), Monday reset hoy na
                     $now->copy()->startOfMonth()->toDateString(),
                     $now->copy()->startOfYear()->toDateString(),
+                    \App\Support\Tenancy::id(),
                 ]
             );
 
             // last 7 din (admin chart er jonno)
             $from = $now->copy()->subDays(6)->toDateString();
-            $rows = DB::table('visitor_days')->where('visit_date', '>=', $from)->pluck('visits', 'visit_date');
+            $rows = \App\Support\Tenancy::table('visitor_days')->where('visit_date', '>=', $from)->pluck('visits', 'visit_date');
             $days = [];
             for ($i = 6; $i >= 0; $i--) {
                 $d      = $now->copy()->subDays($i);

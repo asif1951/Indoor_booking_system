@@ -10,7 +10,8 @@ import { createApp, h } from 'vue';
 import { ZiggyVue, route } from '../../vendor/tightenco/ziggy';
 import { vReveal } from './utils/reveal';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// SaaS: title e nijer client er site name
+let appName = import.meta.env.VITE_APP_NAME || 'Indoor Booking';
 
 window.route = route;
 
@@ -35,6 +36,7 @@ createInertiaApp({
             pages,
         ),
     setup({ el, App, props, plugin }) {
+        appName = props.initialPage.props?.settings?.site_name || appName;
         warmPublicPages(props.initialPage.component);
         return createApp({ render: () => h(App, props) })
             .use(plugin)

@@ -22,7 +22,8 @@ class ImageStore
      */
     public static function store(UploadedFile $file, string $dir, int $maxWidth = 1600, int $maxKb = 300, int $quality = 82): string
     {
-        $path = trim($dir, '/') . '/' . Str::random(24) . '.webp';
+        $dir  = \App\Support\Tenancy::dir($dir);
+        $path = $dir . '/' . Str::random(24) . '.webp';
 
         try {
             @ini_set('memory_limit', '768M');
@@ -51,7 +52,7 @@ class ImageStore
             // compress na hole (jemon odhorjo format) — original e save, kintu upload bondho hobe na
             Log::warning('Image compress failed, storing original: ' . $e->getMessage());
 
-            return $file->store(trim($dir, '/'), 'public');
+            return $file->store($dir, 'public');
         }
     }
 

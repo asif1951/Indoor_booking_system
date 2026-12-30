@@ -16,7 +16,12 @@ class SmsController extends Controller
     {
         $c = SmsSetting::current();
 
+        $period = \App\Services\SmsStats::period(request()->query('period'));
+
         return Inertia::render('Admin/Sms/Index', [
+            'period'   => $period,
+            'overview' => \App\Services\SmsStats::overview(\App\Support\Tenancy::id()),
+            'history'  => \App\Services\SmsStats::history(\App\Support\Tenancy::id(), $period),
             'config' => [
                 'enabled'   => (bool) $c->enabled,
                 'provider'  => $c->provider,
@@ -31,7 +36,7 @@ class SmsController extends Controller
                 'indoor' => Setting::get('site_name', config('app.name')),
                 'phone'  => Setting::get('contact_phone', ''),
             ],
-            'logs' => DB::table('sms_logs')->orderByDesc('id')->limit(15)
+            'logs' => \App\Support\Tenancy::table('sms_logs')->orderByDesc('id')->limit(15)
                 ->get(['id', 'phone', 'message', 'status', 'response', 'created_at']),
         ]);
     }

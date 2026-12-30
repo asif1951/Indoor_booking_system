@@ -70,7 +70,7 @@ class AccountController extends Controller
             throw ValidationException::withMessages(['avatar' => 'This image could not be processed. Try a JPG or PNG.']);
         }
 
-        $path = 'avatars/' . Str::random(24) . '.webp';
+        $path = \App\Support\Tenancy::dir('avatars') . '/' . Str::random(24) . '.webp';
         Storage::disk('public')->put($path, $bin);
 
         $user = $request->user();

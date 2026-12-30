@@ -29,7 +29,8 @@ class BookingPushService
                 SUM(CASE WHEN transaction_id IS NULL OR transaction_id IN ('', '0') THEN 1 ELSE 0 END) AS single,
                 COUNT(DISTINCT CASE WHEN transaction_id IS NOT NULL AND transaction_id NOT IN ('', '0')
                     THEN CONCAT_WS('|', customer_phone, DATE(booking_date), payment_method, transaction_id) END) AS grouped
-             FROM bookings WHERE status = 'pending'"
+             FROM bookings WHERE tenant_id = ? AND status = 'pending'",
+            [\App\Support\Tenancy::id()]
         );
 
         return (int) ($r->single ?? 0) + (int) ($r->grouped ?? 0);
@@ -51,7 +52,7 @@ class BookingPushService
      */
     public function newBooking(array $info): void
     {
-        if (! $this->configured()) {
+        if (! $this->configured() || ! \App\Support\Tenancy::can('push')) {
             return;
         }
 

@@ -27,7 +27,7 @@ const h3Class =
 
 // ---------- Quick links (navbar er moto) ----------
 const quickLinks = computed(() =>
-  navLinks.map(l => ({
+  navLinks.filter(l => l.key !== 'gallery' || (page.props.features || []).includes('gallery')).map(l => ({
     ...l,
     href: route(l.routeName) + (l.hash ? `#${l.hash}` : ''),
   }))

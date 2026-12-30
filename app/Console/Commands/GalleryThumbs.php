@@ -13,6 +13,9 @@ class GalleryThumbs extends Command
 
     public function handle(): int
     {
+        // Purono (default) client er chobi; baki client er chobi upload er somoy-i chhoto hoy
+        \App\Support\Tenancy::set(\App\Models\Tenant::find(\App\Support\Tenancy::DEFAULT_ID));
+
         $n = 0;
         Gallery::whereNull('thumb_path')->each(function (Gallery $g) use (&$n) {
             if ($t = ImageStore::thumb($g->image_path)) {

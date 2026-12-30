@@ -59,9 +59,10 @@ class HomeController extends Controller
     /** Public gallery page — sob chobi, 24 ta kore page, shudhu thumbnail + boro url */
     public function gallery(Request $request)
     {
+        abort_unless(\App\Support\Tenancy::can('gallery'), 404);
         $page = min(30, max(1, (int) $request->query('page', 1)));
 
-        $images = Cache::remember('public.gallery.p' . $page, self::STATIC_CACHE_TTL, fn () => Gallery::query()
+        $images = Cache::remember(\App\Support\Tenancy::key('public.gallery.p' . $page), self::STATIC_CACHE_TTL, fn () => Gallery::query()
             ->latest('id')
             ->paginate(24, ['*'], 'page', $page)
             ->through(fn ($g) => ['id' => $g->id, 'title' => $g->title, 'url' => $g->url, 'thumb' => $g->thumb_url])
@@ -75,7 +76,7 @@ class HomeController extends Controller
         if (self::STATIC_CACHE_TTL <= 0) {
             return $callback();
         }
-        return Cache::remember($key, self::STATIC_CACHE_TTL, $callback);
+        return Cache::remember(\App\Support\Tenancy::key($key), self::STATIC_CACHE_TTL, $callback);
     }
 
     /**
@@ -132,7 +133,7 @@ class HomeController extends Controller
      */
     private function defaultPlayers(): string
     {
-        return (string) $this->remember('home.default_players', fn () => trim((string) DB::table('settings')
+        return (string) $this->remember('home.default_players', fn () => trim((string) \App\Support\Tenancy::table('settings')
             ->where('key', 'default_players')
             ->value('value')));
     }
@@ -182,7 +183,7 @@ class HomeController extends Controller
         // ground_id (0 = ground chhara purono slot) => oi ground er shobcheye kom per-hour price
         $minByGround = $this->remember('home.min_prices.v1', function () {
             $out = [];
-            $rows = DB::table('recurring_slots')
+            $rows = \App\Support\Tenancy::table('recurring_slots')
                 ->where('is_active', 1)
                 ->get(['ground_id', 'start_time', 'end_time', 'price']);
 
@@ -293,7 +294,7 @@ class HomeController extends Controller
         // 🔒 Ei date er sob active booking (pending/confirmed) — MAATRO 1 ta query
         // ⚡ Ei date er booking list 3 second cache (hajar user ekshathe dhukleo DB te 1 bar-i query jabe).
         //    Booking hole/change hole Booking model nije ei cache muche dey. Final check booking er shomoy DB te-i hoy.
-        $allBookings = Cache::remember('home.bookings.v1:' . $date, 3, function () use ($date) {
+        $allBookings = Cache::remember(\App\Support\Tenancy::key('home.bookings.v1:' . $date), 3, function () use ($date) {
             return Booking::query()
                 ->join('recurring_slots', 'recurring_slots.id', '=', 'bookings.recurring_slot_id')
                 ->where('bookings.booking_date', $date)
@@ -589,9 +590,9 @@ class HomeController extends Controller
             'serverTime'     => time(),
 
             // ⚡ gallery te limit + cache (page halka hoy)
-            'galleryImages'  => $this->remember('home.gallery', fn () => Gallery::latest()->limit(30)->get()),
+            'galleryImages'  => $this->remember('home.gallery', fn () => \App\Support\Tenancy::can('gallery') ? Gallery::latest()->limit(30)->get() : collect()),
             // ✅ booking drawer er optional category list (manage_sports table theke)
-            'sports'         => $this->remember('home.sports', fn () => DB::table('manage_sports')
+            'sports'         => $this->remember('home.sports', fn () => \App\Support\Tenancy::table('manage_sports')
                                     ->where('is_active', 1)
                                     ->orderBy('name')
                                     ->get(['id', 'name'])),

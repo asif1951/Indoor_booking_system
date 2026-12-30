@@ -34,6 +34,9 @@ class AdminMiddleware
         $user = $request->user();
         $role = $user?->role;
 
+        // Client er plan e feature na thakle URL likheo dhuka jay na
+        abort_unless(\App\Support\Features::routeAllowed($request->route()?->getName()), 403, 'This feature is not in your plan.');
+
         if ($role === 'admin') {
             return $next($request);
         }

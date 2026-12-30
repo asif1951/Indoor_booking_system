@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Models\Tenant;
+use App\Support\Tenancy;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
+
+/** Domain dekhe client chine. Session er pore, auth / route binding er age chole. */
+class ResolveTenant
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $host = $request->getHost();
+        $tenant = Tenant::forHost($host);
+        abort_if(! $tenant, 404);
+
+        // Super admin "Open panel" diye client er panel dekhche
+        $viewing = false;
+        if (Tenant::isCentral($host) && ($id = $request->session()->get('tenant_view')) && Auth::guard('super')->check()) {
+            if ($client = Tenant::lookup('id', (string) $id)) {
+                $tenant = $client;
+                $viewing = true;
+            }
+        }
+
+        Tenancy::set($tenant);
+        $request->attributes->set('tenant_viewing', $viewing);
+
+        if (! $viewing && ! $tenant->isLive() && ! $request->routeIs('super.*')) {
+            return $request->expectsJson() && ! $request->header('X-Inertia')
+                ? response()->json(['message' => 'This site is not available right now.'], 503)
+                : response()->view('site-unavailable', ['name' => $tenant->name], 503);
+        }
+
+        return $next($request);
+    }
+}

@@ -1,0 +1,213 @@
+<?php
+
+namespace App\Http\Controllers\Super;
+
+use App\Http\Controllers\Controller;
+use App\Models\Plan;
+use App\Models\Tenant;
+use App\Models\TenantPayment;
+use App\Models\User;
+use App\Services\TenantProvisioner;
+use App\Support\Tenancy;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+
+class ClientController extends Controller
+{
+    private const PER_PAGE = 20;
+
+    public function index(Request $request)
+    {
+        $today = now()->toDateString();
+        $f = [
+            'search' => mb_substr(trim((string) $request->query('search', '')), 0, 100),
+            'plan' => (int) $request->query('plan') ?: '',
+            'status' => in_array($request->query('status'), ['live', 'expired', 'suspended', 'expiring'], true) ? $request->query('status') : '',
+        ];
+        $like = addcslashes($f['search'], '%_\\') . '%';   // shuru theke mile, tai index kaje lage
+
+        $page = Tenant::query()
+            ->when($f['search'] !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', $like)
+                ->orWhere('domain', 'like', $like)->orWhere('slug', 'like', $like)->orWhere('owner_phone', 'like', $like)))
+            ->when($f['plan'], fn ($q) => $q->where('plan_id', $f['plan']))
+            ->when($f['status'] === 'suspended', fn ($q) => $q->where('status', 'suspended'))
+            ->when($f['status'] === 'live', fn ($q) => $q->where('status', 'active')->where(fn ($w) => $w->whereNull('expires_at')->orWhere('expires_at', '>=', $today)))
+            ->when($f['status'] === 'expired', fn ($q) => $q->where('status', 'active')->where('expires_at', '<', $today))
+            ->when($f['status'] === 'expiring', fn ($q) => $q->where('status', 'active')->whereBetween('expires_at', [$today, now()->addDays(10)->toDateString()]))
+            ->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
+
+        $ids = $page->getCollection()->pluck('id');
+        $grounds = DB::table('grounds')->whereIn('tenant_id', $ids)->selectRaw('tenant_id, COUNT(*) c')->groupBy('tenant_id')->pluck('c', 'tenant_id');
+        $plans = Plan::cached();
+
+        return Inertia::render('Super/Clients', [
+            'filters' => $f,
+            'plans' => Plan::orderBy('id')->get(['id', 'name', 'price_monthly', 'price_yearly']),
+            'baseDomain' => config('app.tenant_domain'),
+            'serverIp' => config('app.server_ip'),
+            'clients' => $page->through(fn ($t) => $t->only(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'owner_name', 'owner_email', 'owner_phone', 'note']) + [
+                'plan' => $plans[$t->plan_id]['name'] ?? '',
+                'state' => $t->status === 'suspended' ? 'suspended' : ($t->isLive() ? 'live' : 'expired'),
+                'expires' => $t->expires_at?->format('d M Y'),
+                'expires_at' => $t->expires_at?->toDateString(),
+                'grounds' => (int) ($grounds[$t->id] ?? 0),
+                'url' => $t->url(),
+                'login_url' => $t->url() . '/' . ltrim((string) config('app.admin_login_path'), '/'),
+                'is_main' => (int) $t->id === Tenancy::DEFAULT_ID,
+            ]),
+        ]);
+    }
+
+    private function rules(?Tenant $tenant = null): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:120'],
+            'slug' => ['nullable', 'string', 'max:50', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/', Rule::notIn(['www', 'mail', 'ftp', 'cpanel', 'webmail', 'main']), Rule::unique('tenants', 'slug')->ignore($tenant?->id)],
+            'domain' => ['nullable', 'string', 'max:190', 'regex:/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/', Rule::unique('tenants', 'domain')->ignore($tenant?->id),
+                function ($attr, $value, $fail) {
+                    $base = config('app.tenant_domain');
+                    if ($value === $base || str_ends_with($value, '.' . $base)) {
+                        $fail('Use the client\'s own domain here.');
+                    }
+                }],
+            'plan_id' => ['required', 'integer', Rule::exists('plans', 'id')],
+            'expires_at' => ['nullable', 'date_format:Y-m-d'],
+            'owner_name' => ['required', 'string', 'max:120'],
+            'owner_phone' => ['nullable', 'string', 'max:30'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
+    /** "https://www.Client.com/" -> "client.com" */
+    private function cleanInput(Request $request): void
+    {
+        $domain = preg_replace(['#^https?://#', '#/.*$#', '#^www\.#'], '', Str::lower(trim((string) $request->input('domain'))));
+        $request->merge(['domain' => $domain ?: null, 'slug' => Str::lower(trim((string) $request->input('slug'))) ?: null]);
+    }
+
+    public function store(Request $request)
+    {
+        $this->cleanInput($request);
+        $data = $request->validate($this->rules() + [
+            'owner_email' => ['required', 'lowercase', 'email', 'max:190'],
+            'password' => ['required', 'string', Password::min(10)->mixedCase()->numbers()],
+        ]);
+        $password = $data['password'];
+        unset($data['password']);
+        $data['slug'] = $data['slug'] ?? $this->freeSlug($data['name']);
+        TenantProvisioner::create($data, $password);
+
+        return redirect()->route('super.clients.index')->with('success', $data['name'] . ' is ready.');
+    }
+
+    private function freeSlug(string $name): string
+    {
+        $base = trim(mb_substr(Str::slug($name), 0, 40), '-') ?: 'client';
+        $slug = $base;
+        while (Tenant::where('slug', $slug)->exists() || $slug === 'www') {
+            $slug = $base . '-' . Str::lower(Str::random(4));
+        }
+
+        return $slug;
+    }
+
+    public function update(Request $request, Tenant $client)
+    {
+        $this->cleanInput($request);
+        $main = (int) $client->id === Tenancy::DEFAULT_ID;
+        $data = $request->validate($this->rules($client));
+        $data['slug'] = $main ? $client->slug : ($data['slug'] ?? $client->slug);
+        if ($main) {
+            $data['domain'] = null;
+            $data['expires_at'] = null;
+        }
+        $client->update($data);
+
+        return back()->with('success', $client->name . ' saved.');
+    }
+
+    /** Off / on. Client er data muche jay na. */
+    public function status(Tenant $client)
+    {
+        abort_if((int) $client->id === Tenancy::DEFAULT_ID, 422, 'The main site cannot be turned off.');
+        $client->update(['status' => $client->status === 'active' ? 'suspended' : 'active']);
+
+        return back()->with('success', $client->name . ($client->status === 'active' ? ' is on.' : ' is off.'));
+    }
+
+    public function renew(Request $request, Tenant $client)
+    {
+        abort_if((int) $client->id === Tenancy::DEFAULT_ID, 422, 'The main site has no expiry.');
+        $data = $request->validate([
+            'plan_id' => ['required', 'integer', Rule::exists('plans', 'id')],
+            'months' => ['required', 'integer', 'min:1', 'max:60'],
+            'amount' => ['required', 'numeric', 'min:0', 'max:10000000'],
+            'method' => ['nullable', 'string', 'max:30'],
+            'note' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        DB::transaction(function () use ($client, $data) {
+            $t = Tenant::whereKey($client->id)->lockForUpdate()->first();
+            // meyad baki thakle tar por theke, na hole aj theke
+            $from = $t->expires_at && $t->expires_at->isFuture() ? $t->expires_at : Carbon::today();
+            $until = $from->copy()->addMonthsNoOverflow((int) $data['months']);
+            $t->update(['plan_id' => $data['plan_id'], 'status' => 'active', 'expires_at' => $until]);
+            TenantPayment::create($data + ['tenant_id' => $t->id, 'expires_at' => $until]);
+        });
+
+        return back()->with('success', $client->name . ' renewed.');
+    }
+
+    public function payments(Tenant $client)
+    {
+        $plans = Plan::cached();
+
+        return response()->json(TenantPayment::where('tenant_id', $client->id)->orderByDesc('id')->limit(24)->get()->map(fn ($p) => [
+            'id' => $p->id, 'date' => $p->created_at->format('d M Y'), 'plan' => $plans[$p->plan_id]['name'] ?? '', 'months' => $p->months,
+            'amount' => $p->amount, 'method' => $p->method, 'until' => $p->expires_at?->format('d M Y'),
+        ]));
+    }
+
+    /** Client password vule gele notun password */
+    public function password(Request $request, Tenant $client)
+    {
+        $data = $request->validate(['password' => ['required', 'string', Password::min(10)->mixedCase()->numbers()]]);
+        $email = Tenancy::run($client, function () use ($data) {
+            $user = User::where('role', 'admin')->orderBy('id')->firstOrFail();
+            $user->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
+
+            return $user->email;
+        });
+
+        return back()->with('success', 'New password saved for ' . $email . '.');
+    }
+
+    /** Client er admin panel khola (support / setup er jonno) */
+    public function open(Request $request, Tenant $client)
+    {
+        $user = Tenancy::run($client, fn () => User::where('role', 'admin')->orderBy('id')->first());
+        if (! $user) {
+            throw ValidationException::withMessages(['client' => 'This client has no admin user.']);
+        }
+        Auth::guard('web')->login($user);
+        $request->session()->put('tenant_view', (int) $client->id);
+
+        return Inertia::location('/dashboard');
+    }
+
+    public function leave(Request $request)
+    {
+        abort_unless(Auth::guard('super')->check(), 404);
+        Auth::guard('web')->logout();
+        $request->session()->forget('tenant_view');
+
+        return redirect()->route('super.clients.index');
+    }
+}

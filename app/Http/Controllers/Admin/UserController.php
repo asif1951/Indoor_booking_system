@@ -61,6 +61,11 @@ class UserController extends Controller
             'role'     => ['required', Rule::in(['admin', 'manager'])],
         ]);
 
+        $max = \App\Support\Tenancy::limit('max_users');
+        if ($max !== null && User::count() >= $max) {
+            return back()->withErrors(['name' => "Your plan allows {$max} users. Upgrade the plan to add more."]);
+        }
+
         $user = new User();
         $user->forceFill([
             'name'              => $data['name'],

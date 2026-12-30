@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class SmsSetting extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     protected $fillable = ['enabled', 'provider', 'method', 'url', 'api_key', 'sender_id', 'template'];
 
     protected $casts = ['enabled' => 'boolean', 'api_key' => 'encrypted'];

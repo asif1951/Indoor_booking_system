@@ -1386,7 +1386,7 @@ const chipBtn =
                   <label :class="labelClass">Instructions (optional)</label>
                   <textarea v-model="m.instructions" rows="2" placeholder="e.g. Send Money and provide Transaction ID during booking." :class="inputClass"></textarea>
                 </div>
-                <div v-if="gateways.config?.[m.provider]" class="sm:col-span-6">
+                <div v-if="gateways.config?.[m.provider] && ($page.props.features || []).includes('gateway')" class="sm:col-span-6">
                   <GatewaySettings :gateway="m.provider" :config="gateways.config[m.provider]" />
                 </div>
               </div>

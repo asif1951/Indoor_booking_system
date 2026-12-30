@@ -287,10 +287,19 @@ const avatarUrl = computed(() => (page.props.auth?.user?.avatar ? '/storage/' + 
 const isManager = computed(() => page.props.auth?.user?.role === 'manager')
 const managerMenu = ['Dashboard', 'Bookings', 'Book Slot', 'Dues', 'Shop', 'Manage Slots', 'Closed Dates', 'Gallery', 'Income', 'Expenses', 'Reports']
 const managerReports = ['bookings', 'daily', 'grounds', 'shop', 'dues']
-const visibleReportLinks = computed(() => (isManager.value ? reportLinks.filter((r) => managerReports.includes(r.type)) : reportLinks))
+const visibleReportLinks = computed(() => reportLinks.filter((r) => (!isManager.value || managerReports.includes(r.type)) && (!reportNeeds[r.type] || features.value.includes(reportNeeds[r.type]))))
+// SaaS: plan e na thakle menu dekhabe na (backend o atkay)
+const planNeeds = {
+    'Book Slot': ['manual_booking'], Dues: ['dues'], 'Closed Dates': ['closed_dates'], 'Manage Sports': ['sports'], Gallery: ['gallery'],
+    Income: ['income'], Expenses: ['expenses'], Reports: ['reports'], Shop: ['shop'], Offers: ['offers'], Staff: ['staff'],
+    'SMS Alerts': ['sms', 'customers'], Customers: ['customers'],
+}
+const reportNeeds = { income: 'income', expenses: 'expenses', staff: 'staff', shop: 'shop', customers: 'customers', dues: 'dues', discounts: 'offers' }
+const features = computed(() => page.props.features || [])
+const inPlan = (label) => !planNeeds[label] || planNeeds[label].some((x) => features.value.includes(x))
 const groupedMenu = computed(() =>
     groupedMenuAll.value
-        .map((g) => ({ ...g, items: isManager.value ? g.items.filter((i) => managerMenu.includes(i.label)) : g.items }))
+        .map((g) => ({ ...g, items: g.items.filter((i) => inPlan(i.label) && (!isManager.value || managerMenu.includes(i.label))) }))
         .filter((g) => g.items.length)
 )
 // sidebar er sequence: roj er kaj age, setup pore
@@ -349,7 +358,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                         v-else
                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-extrabold tracking-tight text-white shadow-lg shadow-blue-600/30 ring-1 ring-white/20"
                     >
-                        IB
+                        {{ siteName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'IB' }}
                     </div>
 
                     <div class="min-w-0 leading-tight">
@@ -519,6 +528,11 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
 
         <!-- Main content -->
         <div class="min-h-screen lg:pl-64">
+            <!-- Super admin ei client er panel dekhche -->
+            <div v-if="page.props.clientView" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900">
+                You are viewing {{ page.props.clientView }}
+                <a href="/leave-client-view" class="underline">Back to Super Admin</a>
+            </div>
             <!-- Topbar -->
             <header
                 class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90"
@@ -564,7 +578,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                         </Link>
 
                         <!-- 🔔 Booking alerts (phone / laptop notification) -->
-                        <PushToggle v-if="page.props.vapidPublicKey" :vapid-key="page.props.vapidPublicKey" />
+                        <PushToggle v-if="page.props.vapidPublicKey && features.includes('push')" :vapid-key="page.props.vapidPublicKey" />
 
                         <!-- Theme toggle -->
                         <button

@@ -18,6 +18,11 @@ return [
     // 🔒 Admin login er gopon URL (.env e ADMIN_LOGIN_PATH). Default admin/login.
     'admin_login_path' => trim((string) env('ADMIN_LOGIN_PATH', 'admin/login'), '/'),
 
+    // SaaS: super admin panel er URL, ar central domain (client er nijer domain na thakle slug.central-domain)
+    'super_path' => trim((string) env('SUPER_ADMIN_PATH', 'super-admin'), '/'),
+    'tenant_domain' => strtolower((string) (env('TENANT_DOMAIN') ?: parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST))),
+    'server_ip' => env('SERVER_IP'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Customer extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     protected $fillable = ['phone', 'name'];
 
     /** +8801..., 8801..., 01... shob ek e format; bhul number hole null */
@@ -29,12 +31,12 @@ class Customer extends Model
         $rows = [];
         foreach ($bookings as $b) {
             if ($phone = self::normalizePhone($b->customer_phone)) {
-                $rows[$phone] = ['phone' => $phone, 'name' => (string) $b->customer_name, 'created_at' => now(), 'updated_at' => now()];
+                $rows[$phone] = ['tenant_id' => \App\Support\Tenancy::id(), 'phone' => $phone, 'name' => (string) $b->customer_name, 'created_at' => now(), 'updated_at' => now()];
             }
         }
 
         if ($rows) {
-            static::upsert(array_values($rows), ['phone'], ['name', 'updated_at']);
+            static::upsert(array_values($rows), ['tenant_id', 'phone'], ['name', 'updated_at']);
         }
     }
 }

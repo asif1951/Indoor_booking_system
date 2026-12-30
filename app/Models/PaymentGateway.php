@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class PaymentGateway extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     /** Prottek gateway er ki ki tothyo lage */
     public const FIELDS = [
         'bkash' => ['app_key', 'app_secret', 'username', 'password', 'base_url'],
@@ -24,6 +26,10 @@ class PaymentGateway extends Model
     /** @return string[] chalu gateway gulo */
     public static function active(): array
     {
+        if (! \App\Support\Tenancy::can('gateway')) {
+            return [];
+        }
+
         return static::where('enabled', true)->pluck('gateway')->all();
     }
 }

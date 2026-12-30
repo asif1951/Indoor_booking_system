@@ -16,6 +16,9 @@ class SmsService
     public static function bookingConfirmed(array $bookingIds): void
     {
         try {
+            if (! \App\Support\Tenancy::can('sms')) {
+                return;
+            }
             $cfg = SmsSetting::first();
             if (! $cfg || ! $cfg->enabled || ! $cfg->url) {
                 return;
@@ -28,7 +31,7 @@ class SmsService
             }
 
             // ekhon porjonto SMS gesilo? tahole abar pathabo na
-            if (DB::table('sms_logs')->whereIn('booking_id', $bookingIds)->where('status', 'sent')->exists()) {
+            if (\App\Support\Tenancy::table('sms_logs')->whereIn('booking_id', $bookingIds)->where('status', 'sent')->exists()) {
                 return;
             }
 
@@ -101,10 +104,13 @@ class SmsService
         }
 
         DB::table('sms_logs')->insert([
+            'tenant_id' => \App\Support\Tenancy::id(),
             'booking_id' => $bookingId, 'phone' => $number, 'message' => $message,
             'status' => $ok ? 'sent' : 'failed', 'response' => $body,
             'created_at' => now(), 'updated_at' => now(),
         ]);
+
+        SmsStats::record(\App\Support\Tenancy::id(), $ok);
 
         return [$ok, $body];
     }

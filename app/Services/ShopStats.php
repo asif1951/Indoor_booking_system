@@ -94,7 +94,7 @@ class ShopStats
             return ['items' => [], 'qty' => 0, 'kinds' => 0];
         }
 
-        return Cache::remember('shop.products:' . md5(json_encode([$from, $to, $v])), 600, function () use ($from, $to) {
+        return Cache::remember(\App\Support\Tenancy::key('shop.products:' . md5(json_encode([$from, $to, $v]))), 600, function () use ($from, $to) {
             $all = [];
             foreach (self::sales($from, $to)->toBase()->select(['id', 'items', 'total'])->orderBy('id')->cursor() as $sale) {
                 $lines = json_decode($sale->items, true) ?: [];

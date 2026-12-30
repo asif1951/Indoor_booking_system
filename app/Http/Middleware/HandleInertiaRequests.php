@@ -39,6 +39,10 @@ class HandleInertiaRequests extends Middleware
                 'success' => $request->session()->get('success'),
                 'error'   => $request->session()->get('error'),
             ],
+            // SaaS: client er plan e ki ki ache (menu / section lukanor jonno; asol check backend e)
+            'features' => fn () => \App\Support\Tenancy::features(),
+            'superAdmin' => fn () => $request->routeIs('super.*') ? $request->user('super')?->only(['name', 'email']) : null,
+            'clientView' => fn () => $request->attributes->get('tenant_viewing') ? \App\Support\Tenancy::current()->name : null,
             'footer' => fn () => Setting::footerData(),
             'settings' => fn () => Setting::allCached(),
             // 🧾 booking er por voucher link er jonno (ekbar-i dekha jay)

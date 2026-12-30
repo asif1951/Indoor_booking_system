@@ -118,7 +118,7 @@ Route::prefix('admin')
         // ✅ NEW — Sidebar badge er jonno pending booking count (multi-hour booking = 1)
         Route::get('/bookings/pending-count', fn () => response()->json([
             'pending' => \App\Services\BookingPushService::pendingCount(),
-            'dues'    => \App\Http\Controllers\Admin\DueController::personCount(),
+            'dues'    => \App\Support\Tenancy::can('dues') ? \App\Http\Controllers\Admin\DueController::personCount() : 0,
         ]))
             ->name('bookings.pending-count');
 

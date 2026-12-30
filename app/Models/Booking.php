@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Cache;
 
 class Booking extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     protected $fillable = [
         'ground_id',
         'customer_name',
@@ -32,7 +34,7 @@ class Booking extends Model
         $forget = function (Booking $b) {
             $date = $b->booking_date?->toDateString();
             if ($date) {
-                Cache::forget('home.bookings.v1:' . $date);
+                Cache::forget(\App\Support\Tenancy::key('home.bookings.v1:' . $date));
             }
         };
         static::saved($forget);

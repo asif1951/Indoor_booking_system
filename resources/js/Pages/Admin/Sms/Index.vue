@@ -2,15 +2,20 @@
 import { computed, watch } from 'vue'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import SmsStats from '@/Components/SmsStats.vue'
 
 const props = defineProps({
     config: { type: Object, required: true },
     presets: { type: Object, default: () => ({}) },
     sample: { type: Object, default: () => ({}) },
     logs: { type: Array, default: () => [] },
+    period: { type: String, default: 'month' },
+    overview: { type: Object, default: () => ({}) },
+    history: { type: Array, default: () => [] },
 })
 
 const page = usePage()
+const showPeriod = (period) => router.get(route('admin.sms.index'), { period }, { preserveState: true, preserveScroll: true, replace: true, only: ['period', 'overview', 'history'] })
 
 const form = useForm({
     enabled: !!props.config.enabled,
@@ -76,6 +81,8 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month:
                     {{ form.enabled ? 'SMS is ON' : 'SMS is OFF' }}
                 </span>
             </div>
+
+            <SmsStats :overview="overview" :history="history" :period="period" @period="showPeriod" />
 
             <div class="grid items-start gap-5 xl:grid-cols-3">
                 <!-- Settings form -->

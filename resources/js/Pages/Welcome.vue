@@ -60,13 +60,13 @@ const logoUrl = computed(() => {
 })
 
 const siteName = computed(
-  () => settings.value.site_name || settings.value.app_name || settings.value.name || 'Rajnagar Indoor'
+  () => settings.value.site_name || settings.value.app_name || settings.value.name || 'Indoor Booking'
 )
 
 // Location: backend (settings.address), na thakle ager default text
 const locationText = computed(() => {
   const raw = String(settings.value.address || '').trim()
-  if (!raw) return 'Dhanmondi, Dhaka'
+  if (!raw) return ''
   return raw.replace(/\s*[\r\n]+\s*/g, ', ')
 })
 
@@ -80,7 +80,7 @@ const faviconType = computed(() => {
 })
 
 // ⚡ chhoto size (faster load)
-const defaultHeroImage = 'https://images.unsplash.com/photo-1518609878373-06d740f60d8b?q=65&w=1400&auto=format&fit=crop'
+const defaultHeroImage = 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?q=65&w=1400&auto=format&fit=crop'
 const heroFailed = ref(false)
 const heroImage = computed(() => {
   const raw = settings.value.hero_image || settings.value.hero_bg || settings.value.hero_background || ''
@@ -1258,7 +1258,7 @@ const submitBooking = () => {
                 </p>
               </div>
 
-              <div class="cf-chip cf-t-80 mt-4 inline-flex max-w-full items-center gap-2 rounded px-3 py-1.5 text-xs font-semibold">
+              <div v-if="activeLocationText" class="cf-chip cf-t-80 mt-4 inline-flex max-w-full items-center gap-2 rounded px-3 py-1.5 text-xs font-semibold">
                 <svg class="cf-or h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1440,7 +1440,7 @@ const submitBooking = () => {
               </h2>
 
               <div class="cf-t-75 mt-5 flex flex-wrap items-center gap-2 text-xs min-[425px]:mt-6 min-[425px]:gap-2.5 sm:gap-3 sm:text-[13px]">
-                <div class="cf-chip flex max-w-full items-center gap-1.5 rounded px-3 py-1.5 font-semibold min-[425px]:px-3.5 min-[425px]:py-2">
+                <div v-if="activeLocationText" class="cf-chip flex max-w-full items-center gap-1.5 rounded px-3 py-1.5 font-semibold min-[425px]:px-3.5 min-[425px]:py-2">
                   <svg class="cf-or h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1834,8 +1834,8 @@ const submitBooking = () => {
         </div>
       </section>
 
-      <!-- ================= GALLERY (Marquee) ================= -->
-      <section class="cf-bg2 cf-defer relative overflow-hidden pb-10 pt-5 sm:pb-14 sm:pt-7 md:pb-16 md:pt-8">
+      <!-- ================= GALLERY (Marquee, plan e thakle) ================= -->
+      <section v-if="($page.props.features || []).includes('gallery')" class="cf-bg2 cf-defer relative overflow-hidden pb-10 pt-5 sm:pb-14 sm:pt-7 md:pb-16 md:pt-8">
         <div class="mx-auto w-full px-4 sm:px-6 lg:px-[50px]">
           <div class="flex items-end justify-between gap-3">
             <h2 v-reveal class="cf-display cf-t min-w-0 break-words text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl xl:text-[2.6rem]">

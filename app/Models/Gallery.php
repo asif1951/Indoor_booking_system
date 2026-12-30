@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Cache;
 
 class Gallery extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     protected $fillable = ['title', 'image_path', 'thumb_path'];
 
     protected $appends = ['url', 'thumb_url'];
@@ -15,9 +17,9 @@ class Gallery extends Model
     {
         // admin e add/edit/delete korle public page e shathe shathe update dekhabe
         $forget = function () {
-            Cache::forget('home.gallery');
+            Cache::forget(\App\Support\Tenancy::key('home.gallery'));
             for ($p = 1; $p <= 30; $p++) {
-                Cache::forget('public.gallery.p' . $p);
+                Cache::forget(\App\Support\Tenancy::key('public.gallery.p' . $p));
             }
         };
         static::saved($forget);

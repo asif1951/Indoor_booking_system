@@ -46,6 +46,9 @@ class ReportController extends Controller
 
     private function allowedType(?string $type): bool
     {
+        if (! \App\Support\Features::reportAllowed((string) $type)) {
+            return false;
+        }
         $role = auth()->user()?->role;
 
         return $role === 'admin' || ($role === 'manager' && in_array($type, self::MANAGER_TYPES, true));
@@ -305,12 +308,12 @@ class ReportController extends Controller
     {
         $key = fn ($col) => $monthly ? "DATE_FORMAT($col,'%Y-%m')" : "DATE($col)";
 
-        $b = DB::table('bookings')->where('status', 'confirmed')->whereBetween('booking_date', [$from, $to])
+        $b = \App\Support\Tenancy::table('bookings')->where('status', 'confirmed')->whereBetween('booking_date', [$from, $to])
             ->selectRaw($key('booking_date') . ' AS k, COUNT(*) AS bc, SUM(paid_amount) AS bi, 0 AS oi, 0 AS ex')
             ->groupBy('k');
-        $i = DB::table('incomes')->whereBetween('income_date', [$from, $to])
+        $i = \App\Support\Tenancy::table('incomes')->whereBetween('income_date', [$from, $to])
             ->selectRaw($key('income_date') . ' AS k, 0, 0, SUM(amount), 0')->groupBy('k');
-        $e = DB::table('expenses')->whereBetween('expense_date', [$from, $to])
+        $e = \App\Support\Tenancy::table('expenses')->whereBetween('expense_date', [$from, $to])
             ->selectRaw($key('expense_date') . ' AS k, 0, 0, 0, SUM(amount)')->groupBy('k');
 
         $page = DB::query()->fromSub($b->unionAll($i)->unionAll($e), 'u')

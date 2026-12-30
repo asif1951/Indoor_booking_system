@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Storage;
 
 class Setting extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     protected $fillable = ['key', 'value'];
 
     /**
@@ -24,8 +26,8 @@ class Setting extends Model
      */
     public static function flushCache(): void
     {
-        Cache::forget('footer_settings');
-        Cache::forget('all_settings');
+        Cache::forget(\App\Support\Tenancy::key('footer_settings'));
+        Cache::forget(\App\Support\Tenancy::key('all_settings'));
     }
 
     /**
@@ -33,7 +35,7 @@ class Setting extends Model
      */
     public static function allCached(): array
     {
-        return Cache::remember('all_settings', 3600, fn () => static::pluck('value', 'key')->toArray());
+        return Cache::remember(\App\Support\Tenancy::key('all_settings'), 3600, fn () => static::pluck('value', 'key')->toArray());
     }
 
     /**
@@ -57,7 +59,7 @@ class Setting extends Model
      */
     public static function footerData(): array
     {
-        return Cache::remember('footer_settings', 3600, function () {
+        return Cache::remember(\App\Support\Tenancy::key('footer_settings'), 3600, function () {
             $s = static::query()->pluck('value', 'key');
 
             $json = function (string $key) use ($s): array {

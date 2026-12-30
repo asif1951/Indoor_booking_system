@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ClosedDate extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     // ground_id null = shob ground; start_time null = puro din
     protected $fillable = ['closed_date', 'ground_id', 'start_time', 'end_time', 'batch_id', 'reason'];
 

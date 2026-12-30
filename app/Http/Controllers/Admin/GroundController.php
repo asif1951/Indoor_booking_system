@@ -69,12 +69,17 @@ class GroundController extends Controller
             'is_active' => ['boolean'],
         ]);
 
+        $max = \App\Support\Tenancy::limit('max_grounds');
+        if ($max !== null && Ground::count() >= $max) {
+            return back()->withErrors(['name' => "Your plan allows {$max} ground(s). Upgrade the plan to add more."]);
+        }
+
         Ground::create($data + [
             'sort_order' => (Ground::max('sort_order') ?? 0) + 1,
         ]);
 
         // ⚡ public page e sathe sathe update dekhabe
-        Cache::forget('home.grounds.v3');
+        Cache::forget(\App\Support\Tenancy::key('home.grounds.v3'));
 
         return back()->with('success', 'Ground created.');
     }
@@ -90,7 +95,7 @@ class GroundController extends Controller
 
         $ground->update($data);
 
-        Cache::forget('home.grounds.v3');
+        Cache::forget(\App\Support\Tenancy::key('home.grounds.v3'));
 
         return back()->with('success', 'Ground updated.');
     }
@@ -107,7 +112,7 @@ class GroundController extends Controller
         // slot gulo o sathe delete hobe (cascade)
         $ground->delete();
 
-        Cache::forget('home.grounds.v3');
+        Cache::forget(\App\Support\Tenancy::key('home.grounds.v3'));
 
         return back()->with('success', 'Ground deleted.');
     }

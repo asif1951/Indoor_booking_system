@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ \App\Models\Setting::allCached()['site_name'] ?? config('app.name', 'Laravel') }}</title>
 
         @include('partials.seo')
 
@@ -39,7 +39,7 @@
                 \Illuminate\Support\Facades\Vite::prefetch(concurrency: 3);
             }
         @endphp
-        @routes($__public ? 'public' : null)
+        @routes($__public ? 'public' : (str_starts_with($page['component'], 'Super/') ? 'super' : 'app'))
         @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
         @inertiaHead
     </head>

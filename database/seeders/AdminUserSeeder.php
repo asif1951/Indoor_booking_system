@@ -23,6 +23,8 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
+        \App\Support\Tenancy::set(\App\Models\Tenant::find(\App\Support\Tenancy::DEFAULT_ID));
+
         $email = strtolower(trim($cfg['email']));
         $role  = in_array($cfg['role'], ['admin', 'manager'], true) ? $cfg['role'] : 'admin';
 

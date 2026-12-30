@@ -36,7 +36,7 @@ class OnlinePaymentService
      */
     public function settle(GatewayPayment $payment, bool $returned, bool $giveUp = false, bool $cancelled = false): GatewayPayment
     {
-        return Cache::lock('gateway_payment:' . $payment->id, 90)->block(45, function () use ($payment, $returned, $giveUp, $cancelled) {
+        return Cache::lock(\App\Support\Tenancy::key('gateway_payment:' . $payment->id), 90)->block(45, function () use ($payment, $returned, $giveUp, $cancelled) {
             $payment->refresh();
             if (in_array($payment->status, ['booked', 'paid_unbooked'], true)) {
                 return $payment;

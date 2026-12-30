@@ -227,13 +227,13 @@ class SettingController extends Controller
         $rows = [];
         foreach ($values as $k => $v) {
             if (! array_key_exists($k, $current) || (string) $current[$k] !== $v) {
-                $rows[] = ['key' => (string) $k, 'value' => $v];
+                $rows[] = ['tenant_id' => \App\Support\Tenancy::id(), 'key' => (string) $k, 'value' => $v];
             }
         }
         DB::transaction(function () use ($extra, $rows) {
             Setting::whereNotIn('key', array_merge(self::RESERVED, $extra->pluck('key')->all()))->delete();
             if ($rows) {
-                Setting::upsert($rows, ['key'], ['value']);
+                Setting::upsert($rows, ['tenant_id', 'key'], ['value']);
             }
         });
 
@@ -260,7 +260,7 @@ class SettingController extends Controller
             if ($clean === null) {
                 return null;
             }
-            $path = 'payments/' . Str::random(24) . '.svg';
+            $path = \App\Support\Tenancy::dir('payments') . '/' . Str::random(24) . '.svg';
             Storage::disk('public')->put($path, $clean);
 
             return $path;

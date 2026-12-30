@@ -14,7 +14,7 @@ class PasswordResetCodeTest extends TestCase
 
     private function seedCode(string $email, string $code = '123456'): void
     {
-        Cache::put('pwreset:' . sha1($email), [
+        Cache::put('t1:pwreset:' . sha1($email), [
             'hash'  => hash_hmac('sha256', $email . '|' . $code, (string) config('app.key')),
             'tries' => 0,
         ], now()->addMinutes(10));
@@ -30,7 +30,7 @@ class PasswordResetCodeTest extends TestCase
         $res = $this->post(route('password.email', absolute: false), ['email' => 'nobody@example.com']);
 
         $res->assertSessionHas('status');
-        $this->assertNull(Cache::get('pwreset:' . sha1('nobody@example.com')));
+        $this->assertNull(Cache::get('t1:pwreset:' . sha1('nobody@example.com')));
     }
 
     public function test_known_email_creates_a_code(): void
@@ -39,7 +39,7 @@ class PasswordResetCodeTest extends TestCase
 
         $this->post(route('password.email', absolute: false), ['email' => $user->email])->assertSessionHas('status');
 
-        $this->assertNotNull(Cache::get('pwreset:' . sha1(strtolower($user->email))));
+        $this->assertNotNull(Cache::get('t1:pwreset:' . sha1(strtolower($user->email))));
     }
 
     public function test_correct_code_changes_password(): void
@@ -54,7 +54,7 @@ class PasswordResetCodeTest extends TestCase
         ])->assertRedirect(route('login'));
 
         $this->assertTrue(Hash::check('NewStrongPass123', $user->fresh()->password));
-        $this->assertNull(Cache::get('pwreset:' . sha1($email)));
+        $this->assertNull(Cache::get('t1:pwreset:' . sha1($email)));
     }
 
     public function test_wrong_code_fails_and_locks_after_five_tries(): void

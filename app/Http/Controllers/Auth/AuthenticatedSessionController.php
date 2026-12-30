@@ -46,6 +46,11 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        // super admin client er panel dekhle logout = super admin e ferot
+        if ($request->attributes->get('tenant_viewing')) {
+            return redirect()->route('client-view.leave');
+        }
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

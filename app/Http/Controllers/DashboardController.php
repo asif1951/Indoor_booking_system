@@ -37,7 +37,7 @@ class DashboardController extends Controller
         $expensesInRange = fn () => Expense::whereBetween('expense_date', [$from->toDateString(), $to->toDateString()]);
 
         // ✅ NEW: Other income query (incomes table, date range filtered)
-        $incomesInRange = fn () => DB::table('incomes')->whereBetween('income_date', [$from->toDateString(), $to->toDateString()]);
+        $incomesInRange = fn () => \App\Support\Tenancy::table('incomes')->whereBetween('income_date', [$from->toDateString(), $to->toDateString()]);
 
         // Chart (confirmed only): month-wise if range > 62 days, otherwise day-wise.
         $byMonth = $from->diffInDays($to) > 62;
@@ -106,7 +106,7 @@ class DashboardController extends Controller
         $totalExpense = (float) $expensesInRange()->sum('amount');
         $expenseCount = $expensesInRange()->count();
 
-        $dueStats = [
+        $dueStats = ! \App\Support\Tenancy::can('dues') ? ['due' => 0, 'persons' => 0] : [
             'due'     => (float) Booking::where('due_amount', '>', 0)->where('status', 'confirmed')->sum('due_amount'),
             'persons' => \App\Http\Controllers\Admin\DueController::personCount(),
         ];
@@ -126,7 +126,7 @@ class DashboardController extends Controller
         // ✅ NEW: All-time income = confirmed bookings + other incomes
         $isManager = auth()->user()?->role === 'manager';
         $allTimeBookingRevenue = (float) Booking::where('status', 'confirmed')->sum('paid_amount');
-        $allTimeOtherIncome    = (float) DB::table('incomes')->sum('amount');
+        $allTimeOtherIncome    = (float) \App\Support\Tenancy::table('incomes')->sum('amount');
         $totalRevenueAllTime   = $allTimeBookingRevenue + $allTimeOtherIncome;
         $totalExpenseAllTime   = (float) Expense::sum('amount');
 
@@ -198,7 +198,7 @@ class DashboardController extends Controller
             ],
 
             // 🥤 Shop er hisab (upor er period onujayi)
-            'shop' => \App\Services\ShopStats::overview($from->toDateString(), $to->toDateString(), auth()->user()?->role === 'admin'),
+            'shop' => \App\Support\Tenancy::can('shop') ? \App\Services\ShopStats::overview($from->toDateString(), $to->toDateString(), auth()->user()?->role === 'admin') : null,
 
             'chart' => $chart,
 
@@ -243,7 +243,7 @@ class DashboardController extends Controller
         $base = fn () => Booking::whereBetween('booking_date', [$from->toDateString(), $to->toDateString()]);
 
         // ✅ NEW: other income in the same range
-        $otherIncome = (float) DB::table('incomes')
+        $otherIncome = (float) \App\Support\Tenancy::table('incomes')
             ->whereBetween('income_date', [$from->toDateString(), $to->toDateString()])
             ->sum('amount');
 

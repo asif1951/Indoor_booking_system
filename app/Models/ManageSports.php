@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ManageSports extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     protected $table = 'manage_sports';
 
     protected $fillable = [

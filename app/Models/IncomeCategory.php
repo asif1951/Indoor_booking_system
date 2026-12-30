@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class IncomeCategory extends Model
 {
+    use \App\Models\Concerns\BelongsToTenant;
+
     protected $fillable = ['name', 'icon', 'color', 'is_active'];
 
     protected $casts = [

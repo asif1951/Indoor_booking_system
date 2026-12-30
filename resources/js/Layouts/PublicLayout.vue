@@ -13,6 +13,7 @@ const page = usePage()
 
 // ---------- Backend settings (site_name + logo) ----------
 const settings = computed(() => page.props.settings ?? {})
+const hasGallery = computed(() => (page.props.features || []).includes('gallery'))
 
 // site_name → "Indoor Booking System" (backend থেকে)
 const siteName = computed(() => settings.value.site_name || 'Indoor Booking')
@@ -234,6 +235,7 @@ onMounted(() => {
                             </Link> -->
 
                             <Link
+                                v-if="hasGallery"
                                 :href="route('gallery')"
                                 prefetch="hover"
                                 :cache-for="30000"
@@ -459,6 +461,7 @@ onMounted(() => {
                         </a>
 
                         <Link
+                            v-if="hasGallery"
                             :href="route('gallery')"
                                 prefetch="hover"
                                 :cache-for="30000"

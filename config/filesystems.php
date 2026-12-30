@@ -43,7 +43,8 @@ return [
             // Uploads real folder e public/storage e jay -> `php artisan storage:link` (symlink) lage na.
             // Terminal chara hosting e-o kaj kore. URL (/storage/...) ager moto-i.
             'root' => public_path('storage'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // relative: protita client nijer domain thekei chobi pay
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
