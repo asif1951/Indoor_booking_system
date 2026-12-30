@@ -51,7 +51,7 @@ class ClientController extends Controller
             'filters' => $f,
             'plans' => Plan::orderBy('id')->get(['id', 'name', 'price_monthly', 'price_yearly']),
             'baseDomain' => config('app.tenant_domain'),
-            'serverIp' => config('app.server_ip'),
+            'serverIp' => config('app.server_ip') ?: request()->server('SERVER_ADDR'),
             'clients' => $page->through(fn ($t) => $t->only(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'owner_name', 'owner_email', 'owner_phone', 'note']) + [
                 'plan' => $plans[$t->plan_id]['name'] ?? '',
                 'state' => $t->status === 'suspended' ? 'suspended' : ($t->isLive() ? 'live' : 'expired'),

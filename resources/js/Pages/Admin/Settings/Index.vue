@@ -17,7 +17,11 @@ const RESERVED = [
   'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
   'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
   'advance_mode', 'advance_value',
+  'hero_badge', 'hero_title', 'hero_highlight', 'hero_text', 'theme_color',
 ]
+
+// Website er rong (App\\Support\\Theme er sathe mil)
+const THEMES = { red: '#9f1d2d', blue: '#1d4ed8', green: '#15803d', orange: '#c2410c', purple: '#7e22ce', teal: '#0f766e', pink: '#be185d' }
 
 const saved = Object.fromEntries(props.settings.map((s) => [s.key, s.value ?? '']))
 
@@ -192,6 +196,11 @@ const form = useForm({
   advance_mode: saved.advance_mode === 'fixed' ? 'fixed' : 'percent',
   advance_value: saved.advance_value !== undefined && saved.advance_value !== '' ? saved.advance_value : 100,
   contact_email: saved.contact_email || '',
+  hero_badge: saved.hero_badge || '',
+  hero_title: saved.hero_title || '',
+  hero_highlight: saved.hero_highlight || '',
+  hero_text: saved.hero_text || '',
+  theme_color: saved.theme_color || 'red',
   contact_phones: initialPhones,
   social_links: initialSocials,
   address: saved.address || '',
@@ -749,8 +758,34 @@ const chipBtn =
                 {{ p }}
               </button>
             </div>
-            <p class="mt-2 text-xs text-gray-500 dark:text-slate-400">Kotojon kore khelte parbe (default). Protekta ground e alada o dewa jay.</p>
+            <p class="mt-2 text-xs text-gray-500 dark:text-slate-400">Default for all grounds. You can also set it for each ground.</p>
             <p v-if="form.errors.default_players" :class="errClass">{{ form.errors.default_players }}</p>
+          </div>
+
+          <!-- Homepage er lekha + rong -->
+          <div class="mt-6">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Homepage text and color</h3>
+            <div class="mt-3 grid gap-4 sm:grid-cols-3">
+              <div v-for="f in [['hero_badge', 'Small label', 'Indoor Football Facility', 60], ['hero_title', 'Big title, first line', 'Book Your', 40], ['hero_highlight', 'Big title, colored line', 'Game Time', 40]]" :key="f[0]">
+                <label :class="labelClass" :for="f[0]">{{ f[1] }}</label>
+                <input :id="f[0]" v-model="form[f[0]]" type="text" :placeholder="f[2]" :maxlength="f[3]" :class="inputClass" />
+                <p v-if="form.errors[f[0]]" :class="errClass">{{ form.errors[f[0]] }}</p>
+              </div>
+              <div class="sm:col-span-3">
+                <label :class="labelClass" for="hero_text">Text under the title</label>
+                <textarea id="hero_text" v-model="form.hero_text" rows="2" maxlength="250" placeholder="Play with your friends, family or team." :class="inputClass"></textarea>
+                <p v-if="form.errors.hero_text" :class="errClass">{{ form.errors.hero_text }}</p>
+              </div>
+            </div>
+            <fieldset class="mt-4">
+              <legend :class="labelClass">Website color</legend>
+              <div class="flex flex-wrap gap-2">
+                <label v-for="(hex, name) in THEMES" :key="name" class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium capitalize text-gray-700 focus-within:ring-2 focus-within:ring-blue-500 dark:text-slate-200" :class="form.theme_color === name ? 'border-blue-600 bg-blue-50 dark:border-blue-400 dark:bg-blue-500/10' : 'border-gray-200 dark:border-slate-700'">
+                  <input v-model="form.theme_color" type="radio" name="theme_color" :value="name" class="sr-only" />
+                  <span class="h-5 w-5 rounded-full" :style="{ background: hex }"></span>{{ name }}
+                </label>
+              </div>
+            </fieldset>
           </div>
 
           <!-- Phones -->

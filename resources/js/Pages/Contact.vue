@@ -227,13 +227,13 @@ const linkFor = (item, text) => {
         <div class="mx-auto grid w-full grid-cols-1 items-center gap-8 px-4 py-14 min-[425px]:px-5 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:px-[50px] lg:py-24">
           <!-- left: heading + CTA -->
           <div class="min-w-0">
-            <p class="ct-rise inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#E8959D] sm:text-xs">
-              <span class="h-px w-8 bg-[#E8959D] sm:w-10"></span>
+            <p class="ct-rise inline-flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-brand-light sm:text-xs">
+              <span class="h-px w-8 bg-brand-light sm:w-10"></span>
               We're here to help
             </p>
 
             <h1 class="ct-rise ct-d1 ct-display mt-3 text-[2.1rem] font-extrabold uppercase min-[375px]:text-[2.4rem] sm:mt-4 sm:text-5xl lg:text-[3.4rem]">
-              Get in <span class="text-[#E8959D]">touch</span>
+              Get in <span class="text-brand-light">touch</span>
             </h1>
 
             <p class="ct-rise ct-d2 mt-4 max-w-xl text-sm leading-relaxed text-white/80 min-[425px]:text-[15px] sm:mt-5 sm:text-base">
@@ -266,14 +266,14 @@ const linkFor = (item, text) => {
             <ul class="mt-4 divide-y divide-white/10">
               <li v-for="r in quickRows" :key="r.title" class="py-3.5 first:pt-0 last:pb-0">
                 <component :is="r.href ? 'a' : 'div'" :href="r.href || undefined" class="group flex items-start gap-3.5">
-                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#9F1D2D]/15 text-[#E8959D] ring-1 ring-[#9F1D2D]/30">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand-light ring-1 ring-brand/30">
                     <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                       <path v-for="(d, i) in r.paths" :key="i" stroke-linecap="round" stroke-linejoin="round" :d="d" />
                     </svg>
                   </span>
                   <span class="min-w-0">
                     <span class="block text-[11px] font-semibold uppercase tracking-wide text-white/55">{{ r.title }}</span>
-                    <span class="mt-0.5 block text-[15px] font-semibold leading-snug text-white [overflow-wrap:anywhere] group-hover:text-[#E8959D]">{{ r.text }}</span>
+                    <span class="mt-0.5 block text-[15px] font-semibold leading-snug text-white [overflow-wrap:anywhere] group-hover:text-brand-light">{{ r.text }}</span>
                   </span>
                 </component>
               </li>
@@ -359,7 +359,7 @@ const linkFor = (item, text) => {
         </svg>
         <div v-reveal:zoom class="mx-auto flex w-full flex-col items-start gap-6 px-4 py-12 min-[425px]:px-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-[50px] sm:py-16">
           <div>
-            <h2 class="ct-display text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl lg:text-5xl">Ready to <span class="text-[#E8959D]">play?</span></h2>
+            <h2 class="ct-display text-2xl font-black uppercase min-[425px]:text-3xl sm:text-4xl lg:text-5xl">Ready to <span class="text-brand-light">play?</span></h2>
             <p class="mt-3 max-w-md text-sm leading-relaxed text-white/75 sm:text-base">Pick a time and book instantly. Your slot is confirmed in seconds.</p>
           </div>
           <a
@@ -388,8 +388,8 @@ const linkFor = (item, text) => {
   --ct-t: 11 22 52;
   --ct-card: 255 255 255;
   --ct-line: 11 22 52;
-  --ct-or: 159 29 45;
-  --ct-or-text: 140 24 40;
+  --ct-or: var(--brand);
+  --ct-or-text: var(--brand-text);
 }
 :root.dark {
   color-scheme: dark;
@@ -398,8 +398,8 @@ const linkFor = (item, text) => {
   --ct-t: 236 241 255;
   --ct-card: 18 31 72;
   --ct-line: 236 241 255;
-  --ct-or: 159 29 45;
-  --ct-or-text: 232 149 157;
+  --ct-or: var(--brand);
+  --ct-or-text: var(--brand-light);
 }
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
@@ -409,8 +409,8 @@ const linkFor = (item, text) => {
     --ct-t: 236 241 255;
     --ct-card: 18 31 72;
     --ct-line: 236 241 255;
-    --ct-or: 159 29 45;
-    --ct-or-text: 232 149 157;
+    --ct-or: var(--brand);
+    --ct-or-text: var(--brand-light);
   }
 }
 
@@ -423,10 +423,10 @@ const linkFor = (item, text) => {
 .ct-hero { background: rgb(15 35 82); }
 .ct-hero-tint { background: linear-gradient(100deg, rgb(20 46 118 / 0.86) 0%, rgb(15 35 82 / 0.62) 60%, rgb(15 35 82 / 0.4) 100%); }
 :root.dark .ct-hero-tint { background: linear-gradient(100deg, rgb(9 20 56 / 0.9) 0%, rgb(14 34 92 / 0.7) 60%, rgb(14 34 92 / 0.5) 100%); }
-.ct-hero-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, rgb(159 29 45 / 0.2), rgb(159 29 45), rgb(159 29 45 / 0.9)); }
+.ct-hero-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, rgb(var(--brand) / 0.2), rgb(var(--brand)), rgb(var(--brand) / 0.9)); }
 .ct-hero-dots { background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); }
 .ct-glass { background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.6); }
-.ct-blob { background: radial-gradient(circle, rgb(159 29 45 / 0.35), transparent 70%); animation: ct-drift 9s ease-in-out infinite alternate; }
+.ct-blob { background: radial-gradient(circle, rgb(var(--brand) / 0.35), transparent 70%); animation: ct-drift 9s ease-in-out infinite alternate; }
 .ct-blob-b { background: radial-gradient(circle, rgb(120 170 255 / 0.3), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
 @keyframes ct-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(24px, -18px, 0) scale(1.12); } }
 
@@ -452,7 +452,7 @@ const linkFor = (item, text) => {
 .ct-btn:active { transform: translateY(0); }
 .ct-btn:focus-visible { outline: 3px solid rgb(var(--ct-or)); outline-offset: 3px; }
 .ct-btn-or { background: rgb(var(--ct-or)); color: #fff; }
-.ct-btn-or:hover { background: #B3243A; }
+.ct-btn-or:hover { background: rgb(var(--brand-hover)); }
 .ct-btn-glass { border: 2px solid rgb(255 255 255 / 0.55); color: #fff; background: rgb(255 255 255 / 0.12); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .ct-btn-glass:hover { background: #fff; color: #0B1634; }
 

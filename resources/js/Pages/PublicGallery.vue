@@ -122,13 +122,13 @@ const te = (e) => {
 :root.dark .pg-page { background: rgb(9 16 38); color: rgb(236 241 255); }
 .pg-wrap { max-width: 80rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 @media (min-width: 640px) { .pg-wrap { padding: 2rem 1.5rem 4rem; } }
-.pg-kicker { font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: rgb(140 24 40); }
+.pg-kicker { font-size: .68rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: rgb(var(--brand-text)); }
 @media (min-width: 640px) { .pg-kicker { font-size: .75rem; } }
-:root.dark .pg-kicker { color: rgb(232 149 157); }
+:root.dark .pg-kicker { color: rgb(var(--brand-light)); }
 .pg-title { margin-top: .3rem; max-width: 100%; font-size: clamp(.8rem, calc((100vw - 2rem) / 22), 2.4rem); font-weight: 900; text-transform: uppercase; line-height: 1.15; letter-spacing: 0; overflow-wrap: break-word; }
 @media (min-width: 640px) { .pg-title { margin-top: .5rem; } }
-.pg-title span { color: rgb(159 29 45); }
-:root.dark .pg-title span { color: rgb(232 149 157); }
+.pg-title span { color: rgb(var(--brand)); }
+:root.dark .pg-title span { color: rgb(var(--brand-light)); }
 .pg-empty { margin-top: 2rem; opacity: .6; }
 .pg-grid { margin-top: 1.75rem; display: grid; gap: .6rem; grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 640px) { .pg-grid { gap: 1rem; grid-template-columns: repeat(3, 1fr); } }
@@ -147,7 +147,7 @@ const te = (e) => {
 .pg-cap { position: absolute; inset: auto 0 0 0; padding: 1.4rem .75rem .6rem; font-size: .8rem; font-weight: 600; text-align: left; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / .65)); }
 .pg-pager { margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
 .pg-pg { min-width: 2.4rem; padding: .5rem .8rem; text-align: center; border-radius: .6rem; font-weight: 700; font-size: .85rem; background: rgb(11 22 52 / .07); }
-.pg-on { background: rgb(159 29 45); color: #fff; }
+.pg-on { background: rgb(var(--brand)); color: #fff; }
 .pg-off { opacity: .35; }
 .pg-lb { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgb(5 10 25 / .94); padding: 1rem; }
 .pg-lb figure { margin: 0; max-width: min(96vw, 1200px); text-align: center; color: #fff; }

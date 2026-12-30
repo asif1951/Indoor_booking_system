@@ -23,6 +23,7 @@
         <link rel="preload" as="image" href="/storage/{{ ltrim(preg_replace('#^storage/#', '', $__hero), '/') }}" fetchpriority="high">
         @endif
         <style>
+            {!! \App\Support\Theme::css(\App\Models\Setting::allCached()['theme_color'] ?? null) !!}
             /* JS load howar age shada screen na, sathe sathe loader */
             #app:empty{min-height:100vh;background:#0f2352 radial-gradient(circle,#fff 0 5px,transparent 6px) center/100% 100% no-repeat;animation:boot 1s ease-in-out infinite alternate}
             @keyframes boot{from{opacity:.75}to{opacity:1}}

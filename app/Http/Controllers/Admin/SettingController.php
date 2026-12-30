@@ -19,6 +19,7 @@ class SettingController extends Controller
         'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
         'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
         'advance_mode', 'advance_value',
+        'hero_badge', 'hero_title', 'hero_highlight', 'hero_text', 'theme_color',
     ];
 
     private const PLATFORMS = [
@@ -38,6 +39,11 @@ class SettingController extends Controller
         $data = $request->validate([
             'site_name'                   => ['required', 'string', 'max:120'],
             'default_players'             => ['nullable', 'string', 'max:30'],
+            'hero_badge'                  => ['nullable', 'string', 'max:60'],
+            'hero_title'                  => ['nullable', 'string', 'max:40'],
+            'hero_highlight'              => ['nullable', 'string', 'max:40'],
+            'hero_text'                   => ['nullable', 'string', 'max:250'],
+            'theme_color'                 => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\Theme::COLORS))],
             'contact_email'               => ['nullable', 'email', 'max:120'],
             'contact_phones'              => ['nullable', 'json'],
             'social_links'                => ['nullable', 'json'],
@@ -74,6 +80,13 @@ class SettingController extends Controller
         // Basic
         foreach (['site_name', 'contact_email', 'address', 'mission', 'vision'] as $k) {
             $put($k, $data[$k] ?? '');
+        }
+
+        // Homepage er lekha + rong (form e na ashle ager ta thake)
+        foreach (['hero_badge', 'hero_title', 'hero_highlight', 'hero_text', 'theme_color'] as $k) {
+            if (array_key_exists($k, $data)) {
+                $put($k, trim((string) $data[$k]));
+            }
         }
 
         // Players (default, jemon "5 v 5")

@@ -13,6 +13,14 @@ export default {
 
     theme: {
         extend: {
+            // client nijer Settings theke website er rong bachhe (App\\Support\\Theme)
+            colors: {
+                brand: {
+                    DEFAULT: 'rgb(var(--brand) / <alpha-value>)',
+                    hover: 'rgb(var(--brand-hover) / <alpha-value>)',
+                    light: 'rgb(var(--brand-light) / <alpha-value>)',
+                },
+            },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },

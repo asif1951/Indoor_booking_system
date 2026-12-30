@@ -167,10 +167,10 @@ const features = [
 
         <div class="relative mx-auto w-full px-4 pb-20 pt-10 min-[425px]:px-6 min-[425px]:pb-24 min-[425px]:pt-12 sm:px-10 lg:px-[50px] sm:pb-32 sm:pt-20">
           <h1 class="text-4xl font-extrabold tracking-tight text-white min-[425px]:text-5xl md:text-6xl lg:text-7xl">
-            About <span class="text-[#9F1D2D]">Us</span>
+            About <span class="text-brand">Us</span>
           </h1>
           <p class="mt-3 text-lg italic text-white min-[425px]:text-xl sm:mt-4 sm:text-2xl lg:text-3xl">Your Perfect Indoor Sports Partner</p>
-          <div class="mt-5 h-1 w-20 rounded-full bg-[#9F1D2D] sm:mt-6 sm:h-1.5 sm:w-28"></div>
+          <div class="mt-5 h-1 w-20 rounded-full bg-brand sm:mt-6 sm:h-1.5 sm:w-28"></div>
         </div>
 
         <svg
@@ -187,7 +187,7 @@ const features = [
         <!-- ============ WELCOME ============ -->
         <section class="grid items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
           <div v-reveal:zoom class="relative mx-auto w-full max-w-xl lg:mx-0">
-            <div class="absolute -left-2 top-3 h-full w-full -rotate-3 rounded-2xl bg-[#9F1D2D] sm:-left-4 sm:top-4 sm:rounded-3xl"></div>
+            <div class="absolute -left-2 top-3 h-full w-full -rotate-3 rounded-2xl bg-brand sm:-left-4 sm:top-4 sm:rounded-3xl"></div>
             <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F2352] to-[#1E3A78] shadow-xl dark:from-[#0B1F4D] dark:to-[#0F2352] sm:rounded-3xl">
               <img
                 v-if="!failed.court"
@@ -203,8 +203,8 @@ const features = [
           </div>
 
           <div v-reveal:zoom="140">
-            <div class="mb-3 h-0.5 w-12 bg-[#9F1D2D] sm:mb-4 sm:w-16"></div>
-            <p class="text-base font-bold sm:text-lg">Welcome to <span class="text-[#9F1D2D]">{{ siteName }}</span></p>
+            <div class="mb-3 h-0.5 w-12 bg-brand sm:mb-4 sm:w-16"></div>
+            <p class="text-base font-bold sm:text-lg">Welcome to <span class="text-brand">{{ siteName }}</span></p>
             <h2 class="mt-1 text-2xl font-extrabold leading-tight min-[425px]:text-[1.65rem] sm:text-3xl lg:text-4xl">
               Book Your Favourite Indoor Slot with Ease!
             </h2>
@@ -215,7 +215,7 @@ const features = [
             </p>
             <a
               href="#why-choose-us"
-              class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#9F1D2D] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#7F1626] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9F1D2D] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:mt-7 sm:px-7 sm:py-3"
+              class="mt-6 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#7F1626] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:mt-7 sm:px-7 sm:py-3"
             >
               Learn More
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -235,9 +235,9 @@ const features = [
                 <svg class="h-9 w-9 sm:h-11 sm:w-11" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                   <circle cx="30" cy="34" r="22" stroke="#fff" stroke-width="4" />
                   <circle cx="30" cy="34" r="13" stroke="#fff" stroke-width="4" />
-                  <circle cx="30" cy="34" r="4.5" fill="#9F1D2D" />
-                  <path d="M31 33L52 12" stroke="#9F1D2D" stroke-width="4" stroke-linecap="round" />
-                  <path d="M44 10h10v10" stroke="#9F1D2D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="30" cy="34" r="4.5" style="fill: rgb(var(--brand))" />
+                  <path d="M31 33L52 12" style="stroke: rgb(var(--brand))" stroke-width="4" stroke-linecap="round" />
+                  <path d="M44 10h10v10" style="stroke: rgb(var(--brand))" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
               </div>
               <div class="min-w-0">
@@ -256,7 +256,7 @@ const features = [
               <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#0B1B3A] dark:bg-slate-800 sm:h-20 sm:w-20">
                 <svg class="h-9 w-9 sm:h-11 sm:w-11" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                   <path d="M4 32C12 18 22 12 32 12s20 6 28 20c-8 14-18 20-28 20S12 46 4 32z" stroke="#fff" stroke-width="4" stroke-linejoin="round" />
-                  <circle cx="32" cy="32" r="10" fill="#9F1D2D" />
+                  <circle cx="32" cy="32" r="10" style="fill: rgb(var(--brand))" />
                   <circle cx="32" cy="32" r="4" fill="#0B1B3A" />
                 </svg>
               </div>
@@ -273,9 +273,9 @@ const features = [
         <!-- ============ WHY CHOOSE US ============ -->
         <section id="why-choose-us" class="scroll-mt-24">
           <div v-reveal:zoom class="mb-6 flex items-center justify-center gap-3 sm:mb-8 sm:gap-5">
-            <span class="hidden h-0.5 w-16 bg-[#9F1D2D] sm:block"></span>
+            <span class="hidden h-0.5 w-16 bg-brand sm:block"></span>
             <h2 class="text-center text-2xl font-extrabold sm:text-3xl lg:text-4xl">Why Choose Us?</h2>
-            <span class="hidden h-0.5 w-16 bg-[#9F1D2D] sm:block"></span>
+            <span class="hidden h-0.5 w-16 bg-brand sm:block"></span>
           </div>
 
           <div class="grid grid-cols-2 gap-y-8 sm:gap-y-10 lg:grid-cols-4 lg:gap-y-0">
@@ -312,7 +312,7 @@ const features = [
             class="pointer-events-none absolute bottom-0 left-0 hidden h-full w-56 object-cover object-left-bottom opacity-40 sm:block"
             @error="failed.player = true"
           />
-          <div class="pointer-events-none absolute -right-6 top-0 h-full w-24 skew-x-[-20deg] bg-[#9F1D2D] md:w-40"></div>
+          <div class="pointer-events-none absolute -right-6 top-0 h-full w-24 skew-x-[-20deg] bg-brand md:w-40"></div>
           <div class="pointer-events-none absolute right-14 top-0 h-full w-3 skew-x-[-20deg] bg-white dark:bg-[#071230] md:right-24"></div>
 
           <div
@@ -329,7 +329,7 @@ const features = [
             <a
               :href="slotsHref"
               @click.prevent="goToSlots"
-              class="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#9F1D2D] px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#7F1626] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1B3A] sm:mr-24 sm:px-8 sm:py-3.5 md:mr-40"
+              class="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#7F1626] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1B3A] sm:mr-24 sm:px-8 sm:py-3.5 md:mr-40"
             >
               Book a Slot
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
