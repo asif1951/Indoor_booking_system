@@ -10,24 +10,24 @@ const max = computed(() => Math.max(1, ...props.history.map((h) => h.sent)))
 </script>
 
 <template>
-    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-800">
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">SMS sent</h2>
         <div class="mt-3 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             <button v-for="(n, key) in names" :key="key" type="button" :aria-pressed="period === key"
                 class="rounded-xl border p-3 text-left transition-colors sm:p-4"
-                :class="period === key ? 'border-blue-600 bg-blue-50 dark:border-blue-400 dark:bg-blue-500/10' : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/50'"
+                :class="period === key ? 'border-blue-600 bg-blue-50 dark:border-blue-400 dark:bg-blue-500/20' : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700'"
                 @click="emit('period', key)">
                 <span class="block text-sm text-slate-600 dark:text-slate-300">{{ n[0] }}</span>
                 <span class="mt-1 block text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ num(overview[key]?.sent) }}</span>
-                <span class="block text-sm text-slate-500 dark:text-slate-400">{{ num(overview[key]?.failed) }} failed</span>
+                <span class="block text-sm text-slate-600 dark:text-slate-300">{{ num(overview[key]?.failed) }} failed</span>
             </button>
         </div>
         <h3 class="mt-5 text-sm font-bold text-slate-700 dark:text-slate-200">{{ names[period][1] }} history</h3>
-        <p v-if="!history.length" class="mt-2 text-sm text-slate-500 dark:text-slate-400">No SMS sent yet.</p>
+        <p v-if="!history.length" class="mt-2 text-sm text-slate-600 dark:text-slate-300">No SMS sent yet.</p>
         <ul class="mt-2 max-h-80 space-y-2 overflow-y-auto">
             <li v-for="h in history" :key="h.label" class="text-sm">
                 <div class="flex justify-between gap-3"><span>{{ h.label }}</span><span class="tabular-nums"><b>{{ num(h.sent) }}</b> sent<template v-if="h.failed">, {{ num(h.failed) }} failed</template></span></div>
-                <div class="mt-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-700"><div class="h-1.5 rounded-full bg-blue-600 dark:bg-blue-500" :style="{ width: (h.sent / max) * 100 + '%' }"></div></div>
+                <div class="mt-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-700"><div class="h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" :style="{ width: (h.sent / max) * 100 + '%' }"></div></div>
             </li>
         </ul>
     </section>
