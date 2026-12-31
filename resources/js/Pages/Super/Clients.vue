@@ -90,6 +90,11 @@ const unblock = (c) => {
     if (confirm(`Unblock ${c.name}? Their website and panel will work again.`)) router.post(route('super.clients.unblock', c.id), {}, { preserveScroll: true, onSuccess: close })
 }
 
+// ---------- permanent delete ----------
+const del = useForm({ confirm_name: '', current_password: '' })
+const openDelete = (c) => { current.value = c; del.reset(); del.clearErrors(); modal.value = 'delete' }
+const saveDelete = () => del.delete(route('super.clients.destroy', current.value.id), { onSuccess: close, onError: () => { del.current_password = '' } })
+
 // ---------- password / open ----------
 const pass = useForm({ password: '' })
 const openPass = (c) => { current.value = c; pass.clearErrors(); pass.password = makePassword(); modal.value = 'pass' }
@@ -135,6 +140,7 @@ const hasFilter = computed(() => f.search || f.plan || f.status)
                             <button type="button" :class="secondary" @click="openRenew(c)">Renew</button>
                             <button type="button" :class="secondary" @click="openPass(c)">Password</button>
                             <button type="button" :class="c.block ? secondary : danger" @click="openBlock(c)">{{ c.block ? 'Blocked: details' : 'Block' }}</button>
+                            <button type="button" :class="danger" @click="openDelete(c)">Delete</button>
                         </template>
                     </div>
                 </div>
@@ -208,6 +214,19 @@ const hasFilter = computed(() => f.search || f.plan || f.status)
                     <p v-if="b.note" class="break-words text-slate-500 dark:text-slate-400">Note: {{ b.note }}</p>
                 </template>
             </SuperHistory>
+        </SuperModal>
+
+        <SuperModal v-if="modal === 'delete'" :title="'Delete ' + current.name" @close="close">
+            <form class="space-y-4" autocomplete="off" @submit.prevent="saveDelete">
+                <div class="rounded-lg bg-rose-50 p-3 text-sm text-rose-900 dark:bg-rose-500/10 dark:text-rose-200">
+                    <p class="font-semibold">This is permanent. You cannot undo it.</p>
+                    <p class="mt-1">Their website, link, logins, bookings, customers, accounts, shop and photos are all deleted. Payments you received stay in your own income. To stop the site for now, use Block.</p>
+                </div>
+                <p v-if="current.domain" class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">After this, remove <b>{{ current.domain }}</b> from cPanel, Domains.</p>
+                <SuperField :label="'Type the business name: ' + current.name" :error="del.errors.confirm_name"><input v-model="del.confirm_name" required autocomplete="off" :class="input" /></SuperField>
+                <SuperField label="Your super admin password" :error="del.errors.current_password"><input v-model="del.current_password" type="password" required autocomplete="current-password" :class="input" /></SuperField>
+                <button type="submit" :disabled="del.processing || del.confirm_name.trim() !== current.name.trim() || !del.current_password" class="inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{{ del.processing ? 'Deleting…' : 'Delete permanently' }}</button>
+            </form>
         </SuperModal>
 
         <SuperModal v-if="modal === 'pass'" :title="'New password for ' + current.name" @close="close">

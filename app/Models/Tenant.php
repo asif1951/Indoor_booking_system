@@ -29,7 +29,7 @@ class Tenant extends Model
 
     protected static function booted(): void
     {
-        static::saved(function (self $t) {
+        $flush = function (self $t) {
             $keys = ['saas.id:' . $t->id];
             foreach (array_filter([$t->slug, $t->getOriginal('slug')]) as $s) {
                 $keys[] = 'saas.slug:' . $s;
@@ -41,7 +41,9 @@ class Tenant extends Model
             $forget();
             // transaction shesh howar age onno request purono row abar cache korle setao muche
             DB::afterCommit($forget);
-        });
+        };
+        static::saved($flush);
+        static::deleted($flush);
     }
 
     public function plan(): BelongsTo

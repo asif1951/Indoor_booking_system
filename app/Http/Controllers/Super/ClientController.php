@@ -9,12 +9,14 @@ use App\Models\Tenant;
 use App\Models\TenantBlock;
 use App\Models\TenantPayment;
 use App\Models\User;
+use App\Services\TenantEraser;
 use App\Services\TenantProvisioner;
 use App\Support\Tenancy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -213,6 +215,25 @@ class ClientController extends Controller
         });
 
         return back()->with('success', $client->name . ' is unblocked.');
+    }
+
+    /** Chirotore delete: naam likhte hoy + super admin er password lage */
+    public function destroy(Request $request, Tenant $client)
+    {
+        abort_if((int) $client->id === Tenancy::DEFAULT_ID, 422, 'The main site cannot be deleted.');
+        $data = $request->validate(['confirm_name' => ['required', 'string'], 'current_password' => ['required', 'string']]);
+        if (trim($data['confirm_name']) !== trim($client->name)) {
+            throw ValidationException::withMessages(['confirm_name' => 'The name does not match.']);
+        }
+        if (! Hash::check($data['current_password'], Auth::guard('super')->user()->password)) {
+            throw ValidationException::withMessages(['current_password' => 'The password is not correct.']);
+        }
+
+        @set_time_limit(120);
+        $domain = $client->domain;
+        TenantEraser::erase($client);
+
+        return redirect()->route('super.clients.index')->with('success', $client->name . ' is deleted.' . ($domain ? ' Now remove ' . $domain . ' from cPanel too.' : ''));
     }
 
     /** Block history (backend pagination) */

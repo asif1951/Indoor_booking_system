@@ -32,6 +32,7 @@ Route::prefix(config('app.super_path'))->name('super.')->group(function () {
         Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
         Route::post('/clients/{client}/block', [ClientController::class, 'block'])->name('clients.block');
         Route::post('/clients/{client}/unblock', [ClientController::class, 'unblock'])->name('clients.unblock');
+        Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->middleware('throttle:10,1')->name('clients.destroy');
         Route::get('/clients/{client}/blocks', [ClientController::class, 'blocks'])->name('clients.blocks');
         Route::post('/clients/{client}/renew', [ClientController::class, 'renew'])->name('clients.renew');
         Route::get('/clients/{client}/payments', [ClientController::class, 'payments'])->name('clients.payments');
