@@ -64,8 +64,8 @@ class SecurityTest extends TestCase
         $seen = [];
         foreach (['http://localhost', 'http://alpha.localhost', 'http://myturf.test'] as $host) {
             $r = $this->get($host . '/')->assertOk();
-            $this->assertMatchesRegularExpression("/^script-src 'self' 'nonce-(\w+)'$/", $csp = $r->headers->get('Content-Security-Policy'));
-            preg_match('/nonce-(\w+)/', $csp, $m);
+            $this->assertSame(1, preg_match('/<meta http-equiv="Content-Security-Policy" content="script-src \'self\' \'nonce-(\w+)\'">/', $r->getContent(), $m));
+            $this->assertLessThan(strpos($r->getContent(), '<script'), strpos($r->getContent(), $m[0]));
             $seen[] = $m[1];
             preg_match_all('/<script(?![^>]*ld\+json)[^>]*>/', $r->getContent(), $tags);
             $this->assertNotEmpty($tags[0]);

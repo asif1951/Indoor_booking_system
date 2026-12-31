@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
+        @include('partials.csp')
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title inertia>{{ \App\Models\Setting::allCached()['site_name'] ?? config('app.name', 'Laravel') }}</title>
