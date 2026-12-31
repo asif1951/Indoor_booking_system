@@ -497,7 +497,10 @@ async function save() {
     forceFormData: true,
     onSuccess: () => {
       // rong pura site er CSS e thake, tai bodlale page ta ekbar notun kore khuli
-      if (form.theme_color !== (saved.theme_color || 'blue')) return window.location.reload()
+      if (form.theme_color !== (saved.theme_color || 'blue')) {
+        window.location.hash = 'color'
+        return window.location.reload()
+      }
       form.logo = null
       form.hero_image = null
       form.about_image = null
@@ -528,9 +531,12 @@ async function save() {
 }
 
 /* ---------- Tabs ---------- */
-const tab = ref('general')
+// plan e "Own colors" thakle Color tab
+const canTheme = (usePage().props.features || []).includes('theme')
+const tab = ref(canTheme && window.location.hash === '#color' ? 'color' : 'general')
 const tabs = [
   { id: 'general', label: 'General', icon: 'M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25' },
+  ...(canTheme ? [{ id: 'color', label: 'Color', icon: 'M12 3s6.75 6.6 6.75 11.25a6.75 6.75 0 01-13.5 0C5.25 9.6 12 3 12 3z M8.5 14.5a3.5 3.5 0 003.5 3.5' }] : []),
   { id: 'location', label: 'Location & Hours', icon: 'M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z' },
   { id: 'payments', label: 'Payments', icon: 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z' },
   { id: 'advanced', label: 'Advanced', icon: 'M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75' },
@@ -596,7 +602,7 @@ const chipBtn =
         </div>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">Customize your website</h1>
         <p class="max-w-2xl text-sm text-slate-500 dark:text-slate-400">
-          Branding, contact, location, working hours and payment methods — all in one place.
+          Branding, color, contact, location, working hours and payment methods — all in one place.
         </p>
       </div>
 
@@ -771,7 +777,7 @@ const chipBtn =
 
           <!-- Homepage er lekha + rong -->
           <div class="mt-6">
-            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Homepage text and color</h3>
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Homepage text</h3>
             <div class="mt-3 grid gap-4 sm:grid-cols-3">
               <div v-for="f in [['hero_badge', 'Small label', 'Indoor Football Facility', 60], ['hero_title', 'Big title, first line', 'Book Your', 40], ['hero_highlight', 'Big title, colored line', 'Game Time', 40]]" :key="f[0]">
                 <label :class="labelClass" :for="f[0]">{{ f[1] }}</label>
@@ -784,26 +790,6 @@ const chipBtn =
                 <p v-if="form.errors.hero_text" :class="errClass">{{ form.errors.hero_text }}</p>
               </div>
             </div>
-            <fieldset v-if="($page.props.features || []).includes('theme')" class="mt-6">
-              <legend class="text-sm font-semibold text-slate-900 dark:text-white">Brand color</legend>
-              <p class="mb-3 mt-1 text-xs text-slate-500 dark:text-slate-400">Used on every page of your website and this panel, in light and dark mode. Shades are set for you, so text stays easy to read.</p>
-              <div class="grid grid-cols-2 gap-2 min-[425px]:grid-cols-3 sm:grid-cols-5">
-                <label v-for="(hex, name) in THEMES" :key="name" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium capitalize text-slate-700 transition focus-within:ring-2 focus-within:ring-brand-500 dark:text-slate-200" :class="form.theme_color === name ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600'">
-                  <input v-model="form.theme_color" type="radio" name="theme_color" :value="name" class="sr-only" />
-                  <span class="h-5 w-5 shrink-0 rounded-full" :style="{ background: hex }"></span>{{ name }}
-                </label>
-                <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium text-slate-700 transition focus-within:ring-2 focus-within:ring-brand-500 dark:text-slate-200" :class="ownColor ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600'">
-                  <input type="color" :value="themeHex" aria-label="Pick your own color" class="h-6 w-6 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0" @input="form.theme_color = $event.target.value" />Your own
-                </label>
-              </div>
-              <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300" aria-hidden="true">
-                Preview
-                <span class="rounded-lg px-4 py-2 font-semibold text-white" :style="{ background: shade(0.54) }">Book now</span>
-                <span class="rounded-lg px-4 py-2 font-semibold" :style="{ background: shade(0.97, 0.06), color: shade(0.475) }">Selected</span>
-                <span class="h-9 w-24 rounded-lg" :style="{ background: `linear-gradient(90deg, ${shade(0.255, 0.42)}, ${shade(0.41, 0.82)})` }"></span>
-              </div>
-              <p v-if="form.errors.theme_color" :class="errClass">{{ form.errors.theme_color }}</p>
-            </fieldset>
           </div>
 
           <!-- Phones -->
@@ -1026,6 +1012,30 @@ const chipBtn =
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- ================= COLOR ================= -->
+      <div v-if="canTheme" v-show="tab === 'color'" :class="cardClass">
+        <fieldset>
+          <legend class="text-base font-semibold text-slate-900 dark:text-white">Brand color</legend>
+          <p class="mb-3 mt-1 text-sm text-slate-500 dark:text-slate-400">Used on every page of your website and this panel, in light and dark mode. Shades are set for you, so text stays easy to read.</p>
+          <div class="grid grid-cols-2 gap-2 min-[425px]:grid-cols-3 sm:grid-cols-5">
+            <label v-for="(hex, name) in THEMES" :key="name" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium capitalize text-slate-700 transition focus-within:ring-2 focus-within:ring-brand-500 dark:text-slate-200" :class="form.theme_color === name ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600'">
+              <input v-model="form.theme_color" type="radio" name="theme_color" :value="name" class="sr-only" />
+              <span class="h-5 w-5 shrink-0 rounded-full" :style="{ background: hex }"></span>{{ name }}
+            </label>
+            <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium text-slate-700 transition focus-within:ring-2 focus-within:ring-brand-500 dark:text-slate-200" :class="ownColor ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600'">
+              <input type="color" :value="themeHex" aria-label="Pick your own color" class="h-6 w-6 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0" @input="form.theme_color = $event.target.value" />Your own
+            </label>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300" aria-hidden="true">
+            Preview
+            <span class="rounded-lg px-4 py-2 font-semibold text-white" :style="{ background: shade(0.54) }">Book now</span>
+            <span class="rounded-lg px-4 py-2 font-semibold" :style="{ background: shade(0.97, 0.06), color: shade(0.475) }">Selected</span>
+            <span class="h-9 w-24 rounded-lg" :style="{ background: `linear-gradient(90deg, ${shade(0.255, 0.42)}, ${shade(0.41, 0.82)})` }"></span>
+          </div>
+          <p v-if="form.errors.theme_color" :class="errClass">{{ form.errors.theme_color }}</p>
+        </fieldset>
       </div>
 
       <!-- ================= LOCATION & HOURS ================= -->
