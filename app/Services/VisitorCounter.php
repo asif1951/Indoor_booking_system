@@ -13,42 +13,43 @@ use Illuminate\Support\Facades\Log;
  * Website visitor counter.
  *  - ekta browser ekdin e ekbar gona hoy (cookie 'vd' = ajker date)
  *  - bot / crawler gona hoy na
- *  - DB write response pathanor PORE hoy, tai page speed e kono prabhab nai
+ *  - page browser e sotti khular PORE browser nije janay (POST /visit): scanner bad, page o slow hoy na
  *  - stats 30 second cache kora, table chhoto (din-e 1 row)
  */
 class VisitorCounter
 {
     private const COOKIE = 'vd';
-    private const BOT    = '/bot|crawl|spider|slurp|bing|facebookexternalhit|preview|monitor|uptime|curl|wget|python|httpclient|headless|lighthouse|pingdom/i';
+    private const BOT    = '/scan|inspect|censys|leakix|go-http|okhttp|java\/|nuclei|nmap|zgrab|bot|crawl|spider|slurp|bing|facebookexternalhit|preview|monitor|uptime|curl|wget|python|httpclient|headless|lighthouse|pingdom/i';
+
+    /** Ei browser ke ajke gona baki kina */
+    public function needed(Request $request): bool
+    {
+        $agent = trim((string) $request->userAgent());
+
+        return $agent !== '' && ! preg_match(self::BOT, $agent)
+            && $request->cookie(self::COOKIE) !== Carbon::now('Asia/Dhaka')->toDateString();
+    }
 
     public function record(Request $request): void
     {
+        if (! $this->needed($request)) {
+            return;
+        }
         try {
-            if (! $request->isMethod('GET') || preg_match(self::BOT, (string) $request->userAgent())) {
-                return;
-            }
-
             $now   = Carbon::now('Asia/Dhaka');
             $today = $now->toDateString();
-
-            if ($request->cookie(self::COOKIE) === $today) {
-                return; // ajke already gona hoyeche
-            }
+            $ts    = now();
+            // MySQL (live) e ager-i query; SQLite (test) e ON CONFLICT
+            $upsert = DB::getDriverName() === 'mysql'
+                ? 'ON DUPLICATE KEY UPDATE visits = visits + 1, updated_at = VALUES(updated_at)'
+                : 'ON CONFLICT(tenant_id, visit_date) DO UPDATE SET visits = visits + 1, updated_at = excluded.updated_at';
+            DB::statement(
+                'INSERT INTO visitor_days (tenant_id, visit_date, visits, created_at, updated_at) VALUES (?, ?, 1, ?, ?) ' . $upsert,
+                [\App\Support\Tenancy::id(), $today, $ts, $ts]
+            );
 
             // aj raat 12 ta porjonto cookie thakbe
-            Cookie::queue(self::COOKIE, $today, max(1, $now->diffInMinutes($now->copy()->endOfDay())));
-
-            dispatch(function () use ($today) {
-                $ts = now();
-                // MySQL (live) e ager-i query; SQLite (test) e ON CONFLICT
-                $upsert = DB::getDriverName() === 'mysql'
-                    ? 'ON DUPLICATE KEY UPDATE visits = visits + 1, updated_at = VALUES(updated_at)'
-                    : 'ON CONFLICT(tenant_id, visit_date) DO UPDATE SET visits = visits + 1, updated_at = excluded.updated_at';
-                DB::statement(
-                    'INSERT INTO visitor_days (tenant_id, visit_date, visits, created_at, updated_at) VALUES (?, ?, 1, ?, ?) ' . $upsert,
-                    [\App\Support\Tenancy::id(), $today, $ts, $ts]
-                );
-            })->afterResponse();
+            Cookie::queue(self::COOKIE, $today, max(1, (int) $now->diffInMinutes($now->copy()->endOfDay())));
         } catch (\Throwable $e) {
             Log::warning('Visitor count failed: ' . $e->getMessage());
         }

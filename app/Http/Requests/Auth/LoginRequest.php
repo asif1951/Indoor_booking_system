@@ -43,7 +43,8 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->throttleKey(), 300);
+            RateLimiter::hit($this->ipKey(), 3600);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -60,13 +61,14 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        $key = RateLimiter::tooManyAttempts($this->ipKey(), 30) ? $this->ipKey() : $this->throttleKey();
+        if ($key === $this->throttleKey() && ! RateLimiter::tooManyAttempts($key, 5)) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = RateLimiter::availableIn($key);
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
@@ -74,6 +76,12 @@ class LoginRequest extends FormRequest
                 'minutes' => ceil($seconds / 60),
             ]),
         ]);
+    }
+
+    /** Ek IP theke shob client er login mile ghontay 30 ta vul */
+    private function ipKey(): string
+    {
+        return 'login-ip:' . $this->ip();
     }
 
     /**

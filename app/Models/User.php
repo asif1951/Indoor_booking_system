@@ -19,6 +19,16 @@ class User extends Authenticatable
         'role',
     ];
 
+    protected static function booted(): void
+    {
+        // password bodlale purono "Remember me" o bad
+        static::updating(function (self $u) {
+            if ($u->isDirty('password') && ! $u->isDirty('remember_token')) {
+                $u->remember_token = \Illuminate\Support\Str::random(60);
+            }
+        });
+    }
+
     protected $hidden = [
         'password',
         'remember_token',

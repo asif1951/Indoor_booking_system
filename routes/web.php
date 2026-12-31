@@ -37,9 +37,10 @@ Route::get('/_deploy/{token}', function (string $token) {
     }
 
     return response(implode("\n", $out), 200, ['Content-Type' => 'text/plain']);
-})->middleware('throttle:5,1');
+})->middleware('throttle:5,1,deploy');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::post('/visit', [HomeController::class, 'visit'])->middleware('throttle:30,1,visit')->name('visit');   // visitor counter
 
 // 🔍 SEO / brand: Google er jonno logo icon, robots, sitemap
 Route::get('/brand/icon/{name}.png', [\App\Http\Controllers\BrandController::class, 'icon'])->whereIn('name', array_map('strval', array_keys(\App\Services\BrandIcons::FILES)))->name('brand.icon');
@@ -55,22 +56,22 @@ Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
 
 // ✅ EXISTING route e shudhu ->middleware(...) add kora hoyeche (slot hold check)
 Route::post('/booking/quick', [AdminBookingController::class, 'store'])
-    ->middleware(['throttle:8,1', \App\Http\Middleware\EnsureSlotHold::class])   // fake booking spam atkay
+    ->middleware(['throttle:8,1,book', \App\Http\Middleware\EnsureSlotHold::class])   // fake booking spam atkay
     ->name('booking.quick');
 
 // 💳 bKash / Nagad automatic payment
-Route::post('/pay/start', [\App\Http\Controllers\OnlinePaymentController::class, 'start'])->middleware('throttle:8,1')->name('pay.start');
+Route::post('/pay/start', [\App\Http\Controllers\OnlinePaymentController::class, 'start'])->middleware('throttle:8,1,pay')->name('pay.start');
 Route::get('/pay/{gateway}/callback/{token}', [\App\Http\Controllers\OnlinePaymentController::class, 'callback'])
-    ->where('gateway', 'bkash|nagad')->middleware('throttle:30,1')->name('pay.callback');
+    ->where('gateway', 'bkash|nagad')->middleware('throttle:30,1,paycb')->name('pay.callback');
 
 // ✅ NOTUN — slot hold / release
-Route::post('/slots/hold', [HomeController::class, 'holdSlots'])->name('slots.hold')->middleware('throttle:60,1');
-Route::post('/slots/release', [HomeController::class, 'releaseSlots'])->name('slots.release')->middleware('throttle:60,1');
+Route::post('/slots/hold', [HomeController::class, 'holdSlots'])->name('slots.hold')->middleware('throttle:60,1,hold');
+Route::post('/slots/release', [HomeController::class, 'releaseSlots'])->name('slots.release')->middleware('throttle:60,1,release');
 
 // 🧾 Booking voucher (print / PDF) — halka server-rendered page, Vue lage na
 Route::get('/voucher/{code}', [\App\Http\Controllers\VoucherController::class, 'show'])
     ->where('code', 'BK-[A-Za-z0-9]{10}')
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:30,1,voucher')
     ->name('voucher.show');
 
 // ============ DASHBOARD (Breeze Default) ============
@@ -95,11 +96,11 @@ Route::prefix('admin')
         // Slots
         // 🔑 Nijer password change (admin + manager)
         Route::get('/account', [\App\Http\Controllers\Admin\AccountController::class, 'edit'])->name('account.edit');
-        Route::put('/account/profile', [\App\Http\Controllers\Admin\AccountController::class, 'updateProfile'])->middleware('throttle:10,1')->name('account.profile.update');
-        Route::post('/account/avatar', [\App\Http\Controllers\Admin\AccountController::class, 'updateAvatar'])->middleware('throttle:10,1')->name('account.avatar.update');
+        Route::put('/account/profile', [\App\Http\Controllers\Admin\AccountController::class, 'updateProfile'])->middleware('throttle:10,1,profile')->name('account.profile.update');
+        Route::post('/account/avatar', [\App\Http\Controllers\Admin\AccountController::class, 'updateAvatar'])->middleware('throttle:10,1,avatar')->name('account.avatar.update');
         Route::delete('/account/avatar', [\App\Http\Controllers\Admin\AccountController::class, 'removeAvatar'])->name('account.avatar.destroy');
         Route::put('/account/password', [\App\Http\Controllers\Admin\AccountController::class, 'update'])
-            ->middleware('throttle:6,1')->name('account.password.update');
+            ->middleware('throttle:6,1,password')->name('account.password.update');
 
         Route::get('/slots', [SlotController::class, 'index'])->name('slots.index');
         Route::post('/slots', [SlotController::class, 'store'])->name('slots.store');
@@ -113,7 +114,7 @@ Route::prefix('admin')
         // 🔔 Push notification (admin phone / laptop e notun booking alert)
         Route::post('/push/subscribe', [\App\Http\Controllers\Admin\PushController::class, 'subscribe'])->name('push.subscribe');
         Route::post('/push/unsubscribe', [\App\Http\Controllers\Admin\PushController::class, 'unsubscribe'])->name('push.unsubscribe');
-        Route::post('/push/test', [\App\Http\Controllers\Admin\PushController::class, 'test'])->middleware('throttle:6,1')->name('push.test');
+        Route::post('/push/test', [\App\Http\Controllers\Admin\PushController::class, 'test'])->middleware('throttle:6,1,push')->name('push.test');
 
         // Bookings
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
@@ -131,7 +132,7 @@ Route::prefix('admin')
 //Admin Booking Slot
 Route::get('/book-slot', [\App\Http\Controllers\Admin\BookingController::class, 'create'])->name('book-slot.create');
 Route::post('/book-slot', [\App\Http\Controllers\Admin\BookingController::class, 'storeManual'])->name('book-slot.store');
-Route::get('/book-slot/check', [\App\Http\Controllers\Admin\BookingController::class, 'checkDays'])->middleware('throttle:60,1')->name('book-slot.check');
+Route::get('/book-slot/check', [\App\Http\Controllers\Admin\BookingController::class, 'checkDays'])->middleware('throttle:60,1,check')->name('book-slot.check');
 
         // Income
 Route::get('income', [IncomeController::class, 'index'])->name('income.index');
@@ -218,7 +219,7 @@ Route::resource('staff', StaffController::class)->except(['create', 'show', 'edi
 
         // 👥 Customers + offer SMS (admin only)
         Route::get('/customers', [\App\Http\Controllers\Admin\CustomerController::class, 'index'])->name('customers.index');
-        Route::post('/customers/sms', [\App\Http\Controllers\Admin\CustomerController::class, 'sms'])->middleware('throttle:120,1')->name('customers.sms');
+        Route::post('/customers/sms', [\App\Http\Controllers\Admin\CustomerController::class, 'sms'])->middleware('throttle:120,1,sms')->name('customers.sms');
 
         // SMS (booking confirm hole customer ke)
         Route::get('/sms', [\App\Http\Controllers\Admin\SmsController::class, 'index'])->name('sms.index');

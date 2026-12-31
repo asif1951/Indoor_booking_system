@@ -24,11 +24,16 @@ class AuthController extends Controller
     {
         $data = $request->validate(['email' => ['required', 'email', 'max:190'], 'password' => ['required', 'string', 'max:200']]);
         $key = 'super-login:' . sha1(Str::lower($data['email']) . '|' . $request->ip());
+        $ipKey = 'super-login-ip:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($ipKey, 15)) {
+            $key = $ipKey;
+        }
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages(['email' => 'Too many tries. Please wait ' . RateLimiter::availableIn($key) . ' seconds.']);
         }
         if (! Auth::guard('super')->attempt(['email' => Str::lower($data['email']), 'password' => $data['password']])) {
-            RateLimiter::hit($key);
+            RateLimiter::hit($key, 300);
+            RateLimiter::hit($ipKey, 3600);
             throw ValidationException::withMessages(['email' => 'The email or password is not correct.']);
         }
         RateLimiter::clear($key);

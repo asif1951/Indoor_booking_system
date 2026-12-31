@@ -4,13 +4,20 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $nonce = Vite::useCspNonce();
         $response = $next($request);
+
+        // Shudhu amader nijer script cholbe; keu page e script dhukaleo browser chalabe na
+        if (! Vite::isRunningHot() && str_starts_with((string) $response->headers->get('Content-Type', 'text/html'), 'text/html')) {
+            $response->headers->set('Content-Security-Policy', "script-src 'self' 'nonce-{$nonce}'");
+        }
 
         // HTTPS ke 1 bochhor er jonno force (browser nijei http -> https kore nibe)
         if ($request->isSecure()) {

@@ -167,7 +167,7 @@
 <div class="toolbar">
     <span class="hint">Tip: choose <strong>“Save as PDF”</strong> in the print window to download this voucher.</span>
     <div class="btns">
-        <button type="button" class="btn" onclick="window.history.length > 1 ? history.back() : (location.href='/')">← Back</button>
+        <button type="button" class="btn" id="btn-back">← Back</button>
         <button type="button" class="btn" id="btn-download">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
             Download PDF
@@ -335,7 +335,7 @@
     </footer>
 </main>
 
-<script>
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     (function () {
         var code = @json($b->booking_code);
         var original = document.title;
@@ -347,6 +347,7 @@
         }
         window.addEventListener('afterprint', function () { document.title = original; });
 
+        document.getElementById('btn-back').addEventListener('click', function () { window.history.length > 1 ? history.back() : (location.href = '/'); });
         document.getElementById('btn-print').addEventListener('click', function () { doPrint(false); });
         document.getElementById('btn-download').addEventListener('click', function () { doPrint(true); });
 

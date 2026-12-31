@@ -122,7 +122,7 @@
     <div class="btns">
         <form method="get" action="{{ request()->url() }}" style="display:inline">
             @foreach ($q as $k => $v) @if ($k !== 'per_page' && is_scalar($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif @endforeach
-            <select name="per_page" class="btn" onchange="this.form.submit()" title="Rows per page">
+            <select name="per_page" class="btn" id="per-page" title="Rows per page">
                 @foreach ($r['perPageOptions'] as $o)<option value="{{ $o }}" @selected($r['perPage'] === $o)>{{ $o }} rows / page</option>@endforeach
             </select>
         </form>
@@ -226,12 +226,14 @@
     </footer>
 </main>
 
-<script>
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     (function () {
         var original = document.title;
         var name = @json(preg_replace('/[^A-Za-z0-9]+/', '-', $r['title']) . '-p' . $p->currentPage());
         function doPrint() { document.title = name; window.print(); }
         window.addEventListener('afterprint', function () { document.title = original; });
+        var per = document.getElementById('per-page');
+        if (per) per.addEventListener('change', function () { per.form.submit(); });
         document.getElementById('btn-print').addEventListener('click', doPrint);
         if (new URLSearchParams(location.search).get('print') === '1') {
             window.addEventListener('load', function () { setTimeout(doPrint, 350); });

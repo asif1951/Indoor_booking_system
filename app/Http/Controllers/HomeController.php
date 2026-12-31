@@ -528,6 +528,14 @@ class HomeController extends Controller
             ])->all();
     }
 
+    /** Browser e page sotti khulle ekbar ashe (POST /visit) */
+    public function visit(Request $request, \App\Services\VisitorCounter $visitors)
+    {
+        $visitors->record($request);
+
+        return response()->noContent();
+    }
+
     /**
      * Home page
      */
@@ -541,9 +549,7 @@ class HomeController extends Controller
     {
         $this->expirePayments();
 
-        // 👥 visitor counter (response er pore DB write, tai speed e prabhab nai)
         $visitors = app(\App\Services\VisitorCounter::class);
-        $visitors->record($request);
 
         $now   = Carbon::now('Asia/Dhaka');
         $today = $now->toDateString();
@@ -604,6 +610,7 @@ class HomeController extends Controller
             'grounds'        => $grounds,
 
             // 👥 footer er visitor counter (30s cache)
+            'countVisit'     => $visitors->needed($request),   // browser page khule tobei /visit e janabe
             'visitorStats'   => fn () => $visitors->stats(),
 
             // 🌙 Raat 12 ta – bhor 6 ta er slot ache kina (next-day note dekhanor jonno)

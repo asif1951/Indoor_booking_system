@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Route;
 Route::prefix(config('app.super_path'))->name('super.')->group(function () {
     Route::middleware('super:guest')->group(function () {
         Route::get('/login', [AuthController::class, 'create'])->name('login');
-        Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:20,1')->name('login.store');
+        Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:20,1,slogin')->name('login.store');
     });
 
     Route::middleware('super')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/account', [AuthController::class, 'account'])->name('account');
-        Route::put('/account', [AuthController::class, 'updateAccount'])->middleware('throttle:10,1')->name('account.update');
+        Route::put('/account', [AuthController::class, 'updateAccount'])->middleware('throttle:10,1,saccount')->name('account.update');
 
         Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
         Route::post('/plans', [PlanController::class, 'store'])->name('plans.store');
@@ -32,7 +32,7 @@ Route::prefix(config('app.super_path'))->name('super.')->group(function () {
         Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
         Route::post('/clients/{client}/block', [ClientController::class, 'block'])->name('clients.block');
         Route::post('/clients/{client}/unblock', [ClientController::class, 'unblock'])->name('clients.unblock');
-        Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->middleware('throttle:10,1')->name('clients.destroy');
+        Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->middleware('throttle:10,1,sdelete')->name('clients.destroy');
         Route::get('/clients/{client}/blocks', [ClientController::class, 'blocks'])->name('clients.blocks');
         Route::post('/clients/{client}/renew', [ClientController::class, 'renew'])->name('clients.renew');
         Route::get('/clients/{client}/payments', [ClientController::class, 'payments'])->name('clients.payments');

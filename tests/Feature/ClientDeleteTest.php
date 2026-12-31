@@ -41,8 +41,7 @@ class ClientDeleteTest extends TestCase
 
     private function rows(int $id): array
     {
-        // test e shob request ek process e, tai visitor counter (afterResponse) abar chole; tulona theke bad
-        return collect(TenantEraser::TABLES)->diff(['visitor_days'])->mapWithKeys(fn ($t) => [$t => DB::table($t)->where('tenant_id', $id)->count()])->all();
+        return collect(TenantEraser::TABLES)->mapWithKeys(fn ($t) => [$t => DB::table($t)->where('tenant_id', $id)->count()])->all();
     }
 
     public function test_every_client_table_is_covered(): void
@@ -70,7 +69,6 @@ class ClientDeleteTest extends TestCase
         $this->delete($url, ['confirm_name' => 'Alpha', 'current_password' => 'Password123'])->assertRedirect('http://localhost/super-admin/clients')->assertSessionHas('success');
         $this->assertNull(Tenant::find($a->id));
         $this->assertSame(0, array_sum($this->rows($a->id)));
-        $this->assertSame(0, DB::table('visitor_days')->where('tenant_id', $a->id)->count());
         $this->get('http://alpha-new.localhost/')->assertNotFound();
         $this->get('http://alpha.localhost/')->assertNotFound();
         Storage::disk('public')->assertMissing("t{$a->id}/gallery/a.webp");

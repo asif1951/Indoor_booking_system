@@ -40,7 +40,7 @@
                 \Illuminate\Support\Facades\Vite::prefetch(concurrency: 3);
             }
         @endphp
-        @routes($__public ? 'public' : (str_starts_with($page['component'], 'Super/') ? 'super' : 'app'))
+        @routes($__public ? 'public' : (str_starts_with($page['component'], 'Super/') ? 'super' : 'app'), \Illuminate\Support\Facades\Vite::cspNonce())
         @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
         @inertiaHead
     </head>

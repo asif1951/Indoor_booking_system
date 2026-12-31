@@ -7,6 +7,7 @@ import VisitorCounter from '@/Components/VisitorCounter.vue'
 
 const props = defineProps({
   visitorStats: { type: Object, default: () => ({ today: 0, week: 0, month: 0, year: 0, total: 0 }) },
+  countVisit: { type: Boolean, default: false },
   hasLateSlots: { type: Boolean, default: false },
   today:          { type: String,  default: '' },
   selectedDate:   { type: String,  default: '' },
@@ -957,7 +958,22 @@ const onPageHide = () => {
   if (drawerOpen.value && !bookingDone.value) releaseHold(true)
 }
 
+// 👥 visitor counter: page screen e 2 second khola thakle ekbar janai
+let visitTimer = null
+const countVisitLater = () => {
+  clearTimeout(visitTimer)
+  if (document.visibilityState !== 'visible') return
+  visitTimer = setTimeout(() => {
+    document.removeEventListener('visibilitychange', countVisitLater)
+    window.axios.post('/visit').catch(() => {})
+  }, 2000)
+}
+
 onMounted(() => {
+  if (props.countVisit && !navigator.webdriver) {
+    document.addEventListener('visibilitychange', countVisitLater)
+    countVisitLater()
+  }
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('pagehide', onPageHide)
@@ -972,6 +988,8 @@ onMounted(() => {
   pollTimer = setInterval(pollSlots, POLL_INTERVAL_MS)
 })
 onBeforeUnmount(() => {
+  clearTimeout(visitTimer)
+  document.removeEventListener('visibilitychange', countVisitLater)
   if (clockTimer) clearInterval(clockTimer)
   if (pollTimer) clearInterval(pollTimer)
   if (holdNoticeTimer) clearTimeout(holdNoticeTimer)
