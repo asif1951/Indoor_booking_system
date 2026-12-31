@@ -1,4 +1,5 @@
 <script setup>
+import { lockScroll } from '@/scrollLock'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -24,12 +25,12 @@ watch(
     () => props.show,
     () => {
         if (props.show) {
-            document.body.style.overflow = 'hidden';
+            lockScroll(true);
             showSlot.value = true;
 
             dialog.value?.showModal();
         } else {
-            document.body.style.overflow = '';
+            lockScroll(false);
 
             setTimeout(() => {
                 dialog.value?.close();
@@ -60,7 +61,7 @@ onMounted(() => document.addEventListener('keydown', closeOnEscape));
 onUnmounted(() => {
     document.removeEventListener('keydown', closeOnEscape);
 
-    document.body.style.overflow = '';
+    lockScroll(false);
 });
 
 const maxWidthClass = computed(() => {

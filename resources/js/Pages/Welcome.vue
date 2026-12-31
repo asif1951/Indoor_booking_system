@@ -1,4 +1,5 @@
 <script setup>
+import { lockScroll } from '@/scrollLock'
 import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { Link, Head, router, usePage } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
@@ -938,9 +939,7 @@ const closeDrawer = () => {
 }
 
 watch(drawerOpen, (val) => {
-  if (typeof document !== 'undefined') {
-    document.body.style.overflow = val ? 'hidden' : ''
-  }
+  lockScroll(val)
 })
 
 // 🔒 drawer khulle heartbeat shuru, bondho hole bondho
@@ -1000,7 +999,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('pagehide', onPageHide)
   document.removeEventListener('visibilitychange', onVisibilityChange)
-  if (typeof document !== 'undefined') document.body.style.overflow = ''
+  lockScroll(false)
 })
 
 const selectPayment = (id) => {
@@ -1200,9 +1199,10 @@ const submitBooking = () => {
           <path pathLength="1" d="M1160 220 H1010 a130 130 0 0 0 0 260 H1160" />
         </svg>
 
-        <div class="mx-auto grid w-full max-w-[1600px] items-center gap-8 px-4 pb-14 pt-10 min-[425px]:gap-10 min-[425px]:pb-16 min-[425px]:pt-12 sm:gap-12 sm:px-6 lg:px-[50px] sm:pb-24 sm:pt-20 md:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:pb-28 lg:pt-24 xl:pb-32 xl:pt-28">
-          <div class="min-w-0">
-            <div class="cf-rise cf-d1 inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1.5 text-[11px] font-semibold min-[425px]:px-3.5 min-[425px]:text-xs sm:text-[13px]">
+        <div class="mx-auto grid w-full max-w-[1600px] items-center gap-4 px-4 pb-10 pt-4 sm:gap-8 sm:px-6 sm:pb-16 sm:pt-10 lg:min-h-[min(calc(100svh-6rem),50rem)] lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:px-[50px] lg:py-6">
+          <div class="contents min-w-0 lg:block">
+            <div class="order-1 min-w-0">
+            <div class="cf-rise cf-d1 inline-flex items-center gap-2 rounded-full border border-white/40 px-3 py-1 text-[11px] sm:py-1.5 font-semibold min-[425px]:px-3.5 min-[425px]:text-xs sm:text-[13px]">
               <span class="relative flex h-2 w-2">
                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-80"></span>
                 <span class="relative inline-flex h-2 w-2 rounded-full bg-brand"></span>
@@ -1210,12 +1210,14 @@ const submitBooking = () => {
               {{ settings.hero_badge || 'Indoor Football Facility' }}
             </div>
 
-            <h1 class="cf-rise cf-d2 cf-display mt-5 text-[2.25rem] font-black uppercase min-[375px]:text-[2.5rem] min-[425px]:mt-6 min-[425px]:text-[2.9rem] sm:mt-7 sm:text-6xl xl:text-7xl 2xl:text-8xl">
+            <h1 class="cf-rise cf-d2 cf-display mt-2.5 text-[2.1rem] font-black uppercase leading-none min-[375px]:text-[2.35rem] sm:mt-6 sm:leading-[inherit] sm:text-6xl xl:text-7xl 2xl:text-8xl">
               {{ settings.hero_title || 'Book Your' }}<br />
               <span class="cf-or-hero cf-shimmer">{{ settings.hero_highlight || 'Game Time' }}</span>
             </h1>
+            </div>
 
-            <p class="cf-rise cf-d3 mt-5 max-w-lg text-sm leading-relaxed text-white/80 min-[425px]:mt-6 min-[425px]:text-[15px] sm:mt-7 sm:text-base">
+            <div class="order-3 min-w-0">
+            <p class="cf-rise cf-d3 mt-2 max-w-lg text-sm leading-relaxed text-white/80 min-[425px]:text-[15px] sm:text-base lg:mt-6">
               {{ settings.hero_text || 'Play with your friends, family or team. Book indoor football fields easily and enjoy the game, rain or shine!' }}
             </p>
 
@@ -1265,26 +1267,29 @@ const submitBooking = () => {
                 <span class="text-xs font-semibold leading-snug text-white/90 sm:text-[13px]">Easy<br />Booking</span>
               </div>
             </div>
+            </div>
           </div>
 
-          <div class="cf-rise cf-delay relative mx-auto w-full min-w-0 max-w-xl md:max-w-2xl lg:max-w-none">
-            <div class="cf-panel relative rounded-md p-4 min-[425px]:p-5 sm:p-7 md:p-8">
-              <div>
-                <h2 class="cf-display cf-t text-xl font-extrabold min-[375px]:text-2xl sm:text-3xl">Find & Book a Field</h2>
-                <p class="cf-t-60 mt-2 text-[13px] leading-relaxed sm:text-sm">
+          <div class="cf-rise cf-delay relative order-2 mx-auto w-full min-w-0 max-w-xl md:max-w-2xl lg:max-w-none">
+            <div class="cf-panel relative rounded-xl p-4 sm:p-6">
+              <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h2 class="cf-display cf-t text-xl font-extrabold min-[375px]:text-2xl sm:text-[1.75rem]">Find & Book a Field</h2>
+                <p class="cf-t-60 mt-1 hidden text-sm leading-snug sm:block">
                   Select your preferred location, date and time to book your game.
                 </p>
               </div>
 
-              <div v-if="activeLocationText" class="cf-chip cf-t-80 mt-4 inline-flex max-w-full items-center gap-2 rounded px-3 py-1.5 text-xs font-semibold">
+              <div v-if="activeLocationText" class="cf-chip cf-t-80 inline-flex max-w-[45%] shrink-0 items-center gap-2 rounded px-3 py-1.5 text-xs font-semibold">
                 <svg class="cf-or h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
                 <span class="min-w-0 truncate">{{ activeLocationText }}</span>
               </div>
+              </div>
 
-              <div class="mt-4 space-y-3 min-[425px]:mt-5 sm:mt-6">
+              <div class="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3">
                 <div class="cf-field rounded-lg px-3.5 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
                   <label class="cf-t-60 mb-1 block text-xs font-semibold">Location</label>
                   <div class="flex items-center gap-3">
@@ -1307,11 +1312,11 @@ const submitBooking = () => {
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
-                  <div class="cf-field rounded-lg px-3.5 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
+                <div class="grid grid-cols-[1.25fr_1fr] gap-2.5 sm:grid-cols-2 sm:gap-3">
+                  <div class="cf-field min-w-0 rounded-lg px-2.5 min-[375px]:px-3 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
                     <label class="cf-t-60 mb-1 block text-xs font-semibold">Date</label>
                     <div class="flex items-center gap-2">
-                      <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <svg class="cf-or hidden h-5 w-5 shrink-0 min-[425px]:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                       <input
@@ -1324,16 +1329,19 @@ const submitBooking = () => {
                     </div>
                   </div>
 
-                  <div class="cf-field rounded-lg px-3.5 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
+                  <div class="cf-field min-w-0 rounded-lg px-2.5 min-[375px]:px-3 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
                     <label class="cf-t-60 mb-1 block text-xs font-semibold">Players</label>
                     <div class="flex items-center gap-2">
-                      <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <svg class="cf-or hidden h-5 w-5 shrink-0 min-[425px]:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                       </svg>
                       <!-- PLAYERS: backend theke (location select korle oi ground er players) -->
                       <select class="cf-t w-full min-w-0 appearance-none bg-transparent text-sm font-bold outline-none">
                         <option v-for="p in playersList" :key="p">{{ p }}</option>
                       </select>
+                      <svg class="cf-t-40 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
                     </div>
                   </div>
                 </div>
@@ -1342,7 +1350,7 @@ const submitBooking = () => {
               <div
                 v-if="!loadingSlots && !localClosed && availableNow > 0"
                 key="note-ok"
-                class="cf-pop cf-note cf-note-ok mt-4 rounded-md px-3.5 py-3 min-[425px]:mt-5 min-[425px]:px-4 min-[425px]:py-3.5"
+                class="cf-pop cf-note cf-note-ok mt-3 rounded-lg px-3.5 py-2.5 sm:mt-4"
               >
                 <p class="cf-t flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] font-bold sm:text-sm">
                   <svg class="cf-ok h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -1354,7 +1362,7 @@ const submitBooking = () => {
                 <button
                   type="button"
                   @click="goToSlots"
-                  class="cf-ok mt-2 inline-flex items-center gap-1.5 text-xs font-bold transition hover:gap-2.5"
+                  class="cf-ok mt-1 inline-flex items-center gap-1.5 text-xs font-bold transition hover:gap-2.5"
                 >
                   See Available Time Slots
                   <svg class="cf-bob h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -1366,7 +1374,7 @@ const submitBooking = () => {
               <div
                 v-else-if="!loadingSlots && !localClosed && availableNow === 0"
                 key="note-none"
-                class="cf-pop cf-note cf-note-warn mt-4 rounded-md px-3.5 py-3 min-[425px]:mt-5 min-[425px]:px-4 min-[425px]:py-3.5"
+                class="cf-pop cf-note cf-note-warn mt-3 rounded-lg px-3.5 py-2.5 sm:mt-4"
               >
                 <p class="cf-t flex items-center gap-2 text-[13px] font-bold sm:text-sm">
                   <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -1380,7 +1388,7 @@ const submitBooking = () => {
               <div
                 v-else-if="!loadingSlots && localClosed"
                 key="note-closed"
-                class="cf-pop cf-note cf-note-warn mt-4 rounded-md px-3.5 py-3 min-[425px]:mt-5 min-[425px]:px-4 min-[425px]:py-3.5"
+                class="cf-pop cf-note cf-note-warn mt-3 rounded-lg px-3.5 py-2.5 sm:mt-4"
               >
                 <p class="cf-t flex items-center gap-2 text-[13px] font-bold sm:text-sm">
                   <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -1397,7 +1405,7 @@ const submitBooking = () => {
               <div
                 v-else-if="loadingSlots"
                 key="note-loading"
-                class="cf-note cf-note-neutral cf-loading mt-4 rounded-md px-3.5 py-3 text-sm min-[425px]:mt-5 min-[425px]:px-4 min-[425px]:py-3.5"
+                class="cf-note cf-note-neutral cf-loading mt-3 rounded-lg px-3.5 py-2.5 text-sm sm:mt-4"
               >
                 <span class="cf-t-70">Checking availability…</span>
               </div>
@@ -1405,7 +1413,7 @@ const submitBooking = () => {
               <button
                 type="button"
                 @click="goToSlots"
-                class="cf-btn cf-btn-ink mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm min-[425px]:mt-5 sm:px-6 sm:py-3.5 sm:text-[15px]"
+                class="cf-btn cf-btn-ink mt-3 flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm sm:mt-4 sm:px-6 sm:text-[15px]"
               >
                 <svg class="cf-bob h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
@@ -1993,7 +2001,7 @@ const submitBooking = () => {
             </button>
           </div>
 
-          <div v-if="bookingDone" class="flex flex-1 flex-col items-center justify-center px-5 text-center sm:px-6">
+          <div v-if="bookingDone" class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto overscroll-contain px-5 py-6 text-center [&>:first-child]:mt-auto [&>:last-child]:mb-auto sm:px-6">
             <div class="cf-success flex h-16 w-16 items-center justify-center rounded-full bg-brand text-white">
               <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                 <path class="cf-check" pathLength="1" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -2036,7 +2044,7 @@ const submitBooking = () => {
             </button>
           </div>
 
-          <div v-else class="flex-1 overflow-y-auto px-4 py-3 min-[425px]:px-5 sm:px-6">
+          <div v-else class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 min-[425px]:px-5 sm:px-6">
             <div class="cf-pop cf-receipt rounded-md p-3">
               <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[12.5px]">
                 <div v-if="showGroundGroups && selectedGroundName" class="min-w-0">
@@ -2424,6 +2432,11 @@ const submitBooking = () => {
 }
 .cf-chip { background: transparent; border: 1px solid rgb(var(--cf-line) / 0.22); }
 .cf-field { background: rgb(var(--cf-field) / var(--cf-field-a)); border: 1px solid rgb(var(--cf-line) / 0.15); }
+.cf-field input,
+.cf-field select,
+.cf-field input:focus,
+.cf-field select:focus { border: 0; padding: 0; background-color: transparent; background-image: none; box-shadow: none; }
+.cf-field select option { background: rgb(var(--cf-card)); color: rgb(var(--cf-t)); }
 .cf-field:focus-within { border-color: rgb(var(--cf-or)); box-shadow: 0 0 0 2px rgb(var(--cf-or) / 0.35); }
 .cf-receipt { background: rgb(var(--cf-card)); border: 1px solid rgb(var(--cf-line) / 0.15); }
 .cf-line-t { border-top: 1px solid rgb(var(--cf-line) / 0.18); }

@@ -1,11 +1,12 @@
 <script setup>
+import { lockScroll } from '@/scrollLock'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 defineProps({ title: { type: String, required: true } })
 const emit = defineEmits(['close'])
 const box = ref(null)
-onMounted(() => { box.value?.showModal(); document.body.style.overflow = 'hidden' })
-onBeforeUnmount(() => { document.body.style.overflow = '' })
+onMounted(() => { box.value?.showModal(); lockScroll(true) })
+onBeforeUnmount(() => { lockScroll(false) })
 </script>
 
 <template>

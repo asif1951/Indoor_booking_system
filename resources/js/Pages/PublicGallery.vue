@@ -1,4 +1,5 @@
 <script setup>
+import { lockScroll } from '@/scrollLock'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
@@ -14,8 +15,8 @@ const lastPage = computed(() => props.images?.last_page || 1)
 
 // ---------- Lightbox ----------
 const active = ref(-1)
-const open = (i) => { active.value = i; document.documentElement.style.overflow = 'hidden' }
-const close = () => { active.value = -1; document.documentElement.style.overflow = '' }
+const open = (i) => { active.value = i; lockScroll(true) }
+const close = () => { active.value = -1; lockScroll(false) }
 const step = (d) => {
   const n = items.value.length
   if (n) active.value = (active.value + d + n) % n
@@ -29,7 +30,7 @@ const onKey = (e) => {
 onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
-  document.documentElement.style.overflow = ''
+  lockScroll(false)
 })
 
 let tx = 0

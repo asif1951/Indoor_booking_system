@@ -1,4 +1,5 @@
 <script setup>
+import { lockScroll } from '@/scrollLock'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
@@ -175,7 +176,7 @@ onBeforeUnmount(() => {
   clearInterval(heldTimer)
   window.removeEventListener('pagehide', onPageHide)
   window.removeEventListener('keydown', onKey)
-  document.body.style.overflow = ''
+  lockScroll(false)
   clearTimeout(dayTimer)
   clearTimeout(pollTimer)
   document.removeEventListener('visibilitychange', onVisible)
@@ -286,7 +287,7 @@ const showForm = ref(false)
 const openForm = () => { if (form.slot_ids.length) showForm.value = true }
 const closeForm = () => { showForm.value = false }
 const onKey = (e) => { if (e.key === 'Escape') closeForm() }
-watch(showForm, (v) => { document.body.style.overflow = v ? 'hidden' : '' })
+watch(showForm, (v) => lockScroll(v))
 watch(() => form.slot_ids.length, (n) => { if (!n) showForm.value = false })
 
 const onPageHide = () => releaseHold(true)
