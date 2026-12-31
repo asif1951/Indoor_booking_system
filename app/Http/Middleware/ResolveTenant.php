@@ -18,6 +18,17 @@ class ResolveTenant
         $tenant = Tenant::forHost($host);
         abort_if(! $tenant, 404);
 
+        // Purono link: ei page er notun link e pathai
+        if ($to = $tenant->movedHost($host)) {
+            $url = $request->getScheme() . '://' . $to . (in_array($request->getPort(), [80, 443], true) ? '' : ':' . $request->getPort()) . $request->getRequestUri();
+            if ($request->header('X-Inertia')) {
+                return response('', 409)->header('X-Inertia-Location', $url);
+            }
+
+            // no-store: link pore abar purono tate ferale browser jeno loop na kore
+            return redirect()->away($url, $request->isMethodSafe() ? 301 : 308)->header('Cache-Control', 'no-store');
+        }
+
         // Super admin "Open panel" diye client er panel dekhche
         $viewing = false;
         if (Tenant::isCentral($host) && ($id = $request->session()->get('tenant_view')) && Auth::guard('super')->check()) {

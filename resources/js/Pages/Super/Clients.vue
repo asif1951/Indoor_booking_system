@@ -148,6 +148,9 @@ const hasFilter = computed(() => f.search || f.plan || f.status)
                 <SuperField label="Business name" :error="form.errors.name"><input v-model="form.name" required maxlength="120" :class="input" /></SuperField>
                 <SuperField label="Plan" :error="form.errors.plan_id"><select v-model="form.plan_id" required :class="input"><option v-for="p in usable" :key="p.id" :value="p.id">{{ p.name }} ({{ taka(p.price_monthly) }}/month)</option></select></SuperField>
                 <template v-if="!current?.is_main">
+                    <SuperField class="sm:col-span-2" label="Site link" :hint="current ? 'If you change it, the old link still opens the new one. The client must log in again.' : 'Leave it empty to make it from the business name.'" :error="form.errors.slug">
+                        <span class="flex items-center gap-2"><input v-model="form.slug" maxlength="50" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="green-turf" :class="[input, 'min-w-0 flex-1']" /><span class="min-w-0 break-all text-slate-500 dark:text-slate-400">.{{ baseDomain }}</span></span>
+                    </SuperField>
                     <SuperField label="Client's domain" hint="Example: myturf.com. You can add it later." :error="form.errors.domain"><input v-model="form.domain" placeholder="myturf.com" autocapitalize="none" :class="input" /></SuperField>
                     <SuperField label="Valid until" hint="Empty means no expiry" :error="form.errors.expires_at"><input v-model="form.expires_at" type="date" :class="input" /></SuperField>
                     <div v-if="form.domain" class="rounded-lg bg-blue-50 p-3 text-sm text-blue-900 sm:col-span-2 dark:bg-blue-500/10 dark:text-blue-200">

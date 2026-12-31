@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Super;
 
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
+use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\TenantBlock;
 use App\Models\TenantPayment;
@@ -24,6 +25,9 @@ class ClientController extends Controller
 {
     private const PER_PAGE = 20;
     private const HISTORY = 8;
+
+    /** cPanel er nijer subdomain, client ke dewa jabe na */
+    private const RESERVED = ['www', 'mail', 'ftp', 'cpanel', 'webmail', 'webdisk', 'whm', 'cpcontacts', 'cpcalendars', 'autoconfig', 'autodiscover', 'main'];
 
     public function index(Request $request)
     {
@@ -84,7 +88,8 @@ class ClientController extends Controller
     {
         return [
             'name' => ['required', 'string', 'max:120'],
-            'slug' => ['nullable', 'string', 'max:50', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/', Rule::notIn(['www', 'mail', 'ftp', 'cpanel', 'webmail', 'main']), Rule::unique('tenants', 'slug')->ignore($tenant?->id)],
+            'slug' => ['nullable', 'string', 'max:50', 'regex:/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/', Rule::notIn(self::RESERVED), Rule::unique('tenants', 'slug')->ignore($tenant?->id),
+                Rule::unique('tenant_old_slugs', 'slug')->where(fn ($q) => $q->where('tenant_id', '!=', (int) $tenant?->id))],
             'domain' => ['nullable', 'string', 'max:190', 'regex:/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/', Rule::unique('tenants', 'domain')->ignore($tenant?->id),
                 function ($attr, $value, $fail) {
                     $base = config('app.tenant_domain');
@@ -113,7 +118,7 @@ class ClientController extends Controller
         $data = $request->validate($this->rules() + [
             'owner_email' => ['required', 'lowercase', 'email', 'max:190'],
             'password' => ['required', 'string', Password::min(10)->mixedCase()->numbers()],
-        ]);
+        ], $this->messages());
         $password = $data['password'];
         unset($data['password']);
         $data['slug'] = $data['slug'] ?? $this->freeSlug($data['name']);
@@ -126,7 +131,7 @@ class ClientController extends Controller
     {
         $base = trim(mb_substr(Str::slug($name), 0, 40), '-') ?: 'client';
         $slug = $base;
-        while (Tenant::where('slug', $slug)->exists() || $slug === 'www') {
+        while (in_array($slug, self::RESERVED, true) || Tenant::where('slug', $slug)->exists() || DB::table('tenant_old_slugs')->where('slug', $slug)->exists()) {
             $slug = $base . '-' . Str::lower(Str::random(4));
         }
 
@@ -137,15 +142,44 @@ class ClientController extends Controller
     {
         $this->cleanInput($request);
         $main = (int) $client->id === Tenancy::DEFAULT_ID;
-        $data = $request->validate($this->rules($client));
-        $data['slug'] = $main ? $client->slug : ($data['slug'] ?? $client->slug);
+        // main site er slug 'main' reserved, ar ta bodlano jay na
+        $data = $request->validate(array_diff_key($this->rules($client), $main ? ['slug' => 1] : []), $this->messages());
+        $slug = $main ? $client->slug : ($data['slug'] ?? $client->slug);
+        unset($data['slug']);
+        $oldName = $client->name;
         if ($main) {
             $data['domain'] = null;
             $data['expires_at'] = null;
         }
-        $client->update($data);
+        DB::transaction(function () use ($client, $data, $slug) {
+            $client->changeSlug($slug);
+            $client->update($data);
+        });
+        $this->syncSiteName($client, $oldName);
 
         return back()->with('success', $client->name . ' saved.');
+    }
+
+    private function messages(): array
+    {
+        return [
+            'slug.unique' => 'This link is already used by another client.',
+            'slug.not_in' => 'This link cannot be used. Choose another one.',
+            'slug.regex' => 'Use only small English letters, numbers and - in the link.',
+        ];
+    }
+
+    /** Website er naam o bodlay, jodi client nije alada naam na diye thake */
+    private function syncSiteName(Tenant $client, string $oldName): void
+    {
+        if ($client->name === $oldName) {
+            return;
+        }
+        Tenancy::run($client, function () use ($client, $oldName) {
+            if (trim((string) Setting::get('site_name', $oldName)) === $oldName) {
+                Setting::set('site_name', $client->name);
+            }
+        });
     }
 
     /** Block: website ar panel dutoi bondho. Client er data muche jay na. */

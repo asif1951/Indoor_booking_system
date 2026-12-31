@@ -6,6 +6,7 @@ use App\Support\Tenancy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /** Ekjon SaaS client */
 class Tenant extends Model
@@ -29,13 +30,17 @@ class Tenant extends Model
     protected static function booted(): void
     {
         static::saved(function (self $t) {
+            $keys = ['saas.id:' . $t->id];
             foreach (array_filter([$t->slug, $t->getOriginal('slug')]) as $s) {
-                Cache::forget('saas.slug:' . $s);
+                $keys[] = 'saas.slug:' . $s;
             }
             foreach (array_filter([$t->domain, $t->getOriginal('domain')]) as $d) {
-                Cache::forget('saas.domain:' . $d);
+                $keys[] = 'saas.domain:' . $d;
             }
-            Cache::forget('saas.id:' . $t->id);
+            $forget = fn () => array_map(fn ($k) => Cache::forget($k), $keys);
+            $forget();
+            // transaction shesh howar age onno request purono row abar cache korle setao muche
+            DB::afterCommit($forget);
         });
     }
 
@@ -84,10 +89,41 @@ class Tenant extends Model
         if (str_ends_with($host, $base)) {
             $slug = substr($host, 0, -strlen($base));
 
-            return preg_match('/^[a-z0-9-]{1,63}$/', $slug) ? self::lookup('slug', $slug) : null;
+            return preg_match('/^[a-z0-9-]{1,63}$/', $slug) ? (self::lookup('slug', $slug) ?? self::byOldSlug($slug)) : null;
         }
 
         return self::lookup('domain', preg_replace('/^www\./', '', $host));
+    }
+
+    /** Purono link; query shudhu tokhon-i chole jokhon ekhonkar kono link mile na */
+    private static function byOldSlug(string $slug): ?self
+    {
+        $id = DB::table('tenant_old_slugs')->where('slug', $slug)->value('tenant_id');
+
+        return $id ? self::lookup('id', (string) $id) : null;
+    }
+
+    /** Purono link diye dhukle notun link er host, na hole null */
+    public function movedHost(string $host): ?string
+    {
+        $host = strtolower(rtrim($host, '.'));
+        $base = '.' . config('app.tenant_domain');
+        $now = $this->slug . $base;
+
+        return ! self::isCentral($host) && str_ends_with($host, $base) && $host !== $now ? $now : null;
+    }
+
+    /** Link bodlano: purono ta mone rakhe, jate redirect kora jay */
+    public function changeSlug(string $slug): void
+    {
+        if ($slug === $this->slug) {
+            return;
+        }
+        DB::transaction(function () use ($slug) {
+            DB::table('tenant_old_slugs')->where('tenant_id', $this->id)->where('slug', $slug)->delete();   // ager link e ferot
+            DB::table('tenant_old_slugs')->insert(['slug' => $this->slug, 'tenant_id' => $this->id, 'created_at' => now()]);
+            $this->update(['slug' => $slug]);
+        });
     }
 
     public static function isCentral(string $host): bool
