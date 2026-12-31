@@ -54,10 +54,10 @@ const copy = async (text, what) => {
     } catch { notify.error('Could not copy. Please select it and copy.') }
 }
 
-const step = 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white'
-const stepTitle = 'font-semibold text-slate-900 dark:text-white'
-const copyBtn = 'min-h-[40px] shrink-0 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-const stepBtn = 'h-11 w-11 shrink-0 rounded-xl border border-slate-300 text-xl font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700'
+const step = 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
+const stepTitle = 'pt-0.5 text-sm font-medium text-slate-900 dark:text-white'
+const copyBtn = 'min-h-[36px] shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+const stepBtn = 'h-10 w-10 shrink-0 rounded-lg border border-slate-300 text-lg font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700'
 </script>
 
 <template>
@@ -76,7 +76,7 @@ const stepBtn = 'h-11 w-11 shrink-0 rounded-xl border border-slate-300 text-xl f
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p :class="muted">Current plan</p>
-                            <h2 class="mt-0.5 break-words text-2xl font-bold text-slate-900 dark:text-white">{{ plan.name }}</h2>
+                            <h2 class="mt-0.5 break-words text-xl font-bold text-slate-900 dark:text-white">{{ plan.name }}</h2>
                         </div>
                         <span :class="['shrink-0 rounded-full px-3 py-1 text-sm font-semibold', tone]">{{ dayText }}</span>
                     </div>
@@ -104,8 +104,8 @@ const stepBtn = 'h-11 w-11 shrink-0 rounded-xl border border-slate-300 text-xl f
                                 <label v-for="o in quick" :key="o.months" class="cursor-pointer rounded-xl border p-3 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500"
                                     :class="form.months === o.months ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/15' : 'border-slate-200 hover:border-slate-400 dark:border-slate-600'">
                                     <input v-model="form.months" type="radio" :value="o.months" class="sr-only" />
-                                    <span class="block text-sm font-semibold text-slate-700 dark:text-slate-200">{{ monthText(o.months) }}</span>
-                                    <span class="block text-lg font-bold tabular-nums text-slate-900 dark:text-white">{{ taka(o.amount) }}</span>
+                                    <span class="block text-xs font-medium text-slate-600 dark:text-slate-300">{{ monthText(o.months) }}</span>
+                                    <span class="mt-0.5 block text-base font-semibold tabular-nums text-slate-900 dark:text-white">{{ taka(o.amount) }}</span>
                                     <s v-if="o.list > o.amount" class="block text-xs tabular-nums text-slate-500 dark:text-slate-400">{{ taka(o.list) }}</s>
                                 </label>
                             </div>
@@ -114,18 +114,18 @@ const stepBtn = 'h-11 w-11 shrink-0 rounded-xl border border-slate-300 text-xl f
                                 <label for="plan-months" class="text-sm font-semibold text-slate-700 dark:text-slate-300">Or any number of months</label>
                                 <div class="flex items-center gap-2">
                                     <button type="button" :class="stepBtn" :disabled="form.months <= 1" aria-label="One month less" @click="setMonths(form.months - 1)">−</button>
-                                    <input id="plan-months" :value="form.months" type="number" inputmode="numeric" min="1" :max="options.length" class="h-11 w-20 rounded-xl border border-slate-300 bg-white text-center text-lg font-bold tabular-nums text-slate-900 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 dark:border-slate-600 dark:bg-slate-900 dark:text-white" @input="typeMonths" @change="fixMonths" @keydown.enter.prevent="fixMonths" />
+                                    <input id="plan-months" :value="form.months" type="number" inputmode="numeric" min="1" :max="options.length" class="h-10 w-16 rounded-lg border border-slate-300 bg-white text-center text-base font-semibold tabular-nums text-slate-900 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 dark:border-slate-600 dark:bg-slate-900 dark:text-white" @input="typeMonths" @change="fixMonths" @keydown.enter.prevent="fixMonths" />
                                     <button type="button" :class="stepBtn" :disabled="form.months >= options.length" aria-label="One month more" @click="setMonths(form.months + 1)">+</button>
                                 </div>
                             </div>
-                            <div class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 rounded-xl bg-brand-50 p-4 dark:bg-brand-500/15" aria-live="polite">
+                            <div class="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 rounded-xl bg-brand-50 px-4 py-3 dark:bg-brand-500/15" aria-live="polite">
                                 <div>
-                                    <p class="text-sm text-slate-600 dark:text-slate-300">You pay for {{ monthText(picked.months) }}</p>
-                                    <p class="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ taka(picked.amount) }} <s v-if="picked.list > picked.amount" class="text-sm font-normal text-slate-500 dark:text-slate-400">{{ taka(picked.list) }}</s></p>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300">You pay for {{ monthText(picked.months) }}</p>
+                                    <p class="mt-0.5 text-lg font-bold tabular-nums text-slate-900 dark:text-white">{{ taka(picked.amount) }} <s v-if="picked.list > picked.amount" class="text-sm font-normal text-slate-500 dark:text-slate-400">{{ taka(picked.list) }}</s></p>
                                 </div>
                                 <div class="sm:text-right">
-                                    <p class="text-sm text-slate-600 dark:text-slate-300">New end date</p>
-                                    <p class="text-lg font-bold text-slate-900 dark:text-white">{{ picked.until }}</p>
+                                    <p class="text-xs text-slate-600 dark:text-slate-300">New end date</p>
+                                    <p class="mt-0.5 text-base font-semibold text-slate-900 dark:text-white">{{ picked.until }}</p>
                                 </div>
                             </div>
                             <button v-if="better && canPay" type="button" class="mt-2 w-full rounded-xl bg-emerald-50 p-3 text-left text-sm font-medium text-emerald-900 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20" @click="setMonths(better.months)">
@@ -145,21 +145,20 @@ const stepBtn = 'h-11 w-11 shrink-0 rounded-xl border border-slate-300 text-xl f
                         </div>
 
                         <form v-if="canPay && methods.length" class="mt-5 border-t border-slate-100 pt-5 dark:border-slate-700" @submit.prevent="pay">
-                            <h3 class="font-bold text-slate-900 dark:text-white">{{ gateways.length ? 'Or pay by yourself' : 'How to pay' }}</h3>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">{{ gateways.length ? 'Or pay by yourself' : 'How to pay' }}</h3>
                             <div v-if="methods.length > 1" class="mt-2 flex flex-wrap gap-2">
                                 <label v-for="m in methods" :key="m.id" class="cursor-pointer rounded-lg border px-3.5 py-2 text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500"
                                     :class="form.method_id === m.id ? 'border-brand-600 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-500/15 dark:text-brand-300' : 'border-slate-200 text-slate-700 hover:border-slate-400 dark:border-slate-600 dark:text-slate-200'">
                                     <input v-model="form.method_id" type="radio" :value="m.id" class="sr-only" />{{ m.name }}
                                 </label>
                             </div>
-                            <ol v-if="method" class="mt-4 space-y-5">
+                            <ol v-if="method" class="mt-3 space-y-4">
                                 <li class="flex gap-3">
                                     <span :class="step" aria-hidden="true">1</span>
                                     <div class="min-w-0 flex-1">
                                         <template v-if="method.action">
-                                            <p :class="stepTitle">Open {{ method.name }} and choose</p>
-                                            <p class="text-3xl font-extrabold text-brand-700 dark:text-brand-300">{{ method.action }}</p>
-                                            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">This is a <b>{{ method.type }}</b> number. <b v-if="NOT[method.action]" class="text-rose-700 dark:text-rose-300">{{ NOT[method.action] }}</b></p>
+                                            <p :class="stepTitle">Open {{ method.name }} and choose <b class="text-base font-bold text-brand-700 dark:text-brand-300">{{ method.action }}</b></p>
+                                            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">This is a {{ method.type }} number. <span v-if="NOT[method.action]" class="font-medium text-rose-700 dark:text-rose-300">{{ NOT[method.action] }}</span></p>
                                         </template>
                                         <p v-else :class="stepTitle">Open {{ method.name }}{{ method.type ? ` (${method.type})` : '' }}</p>
                                         <p v-if="method.instructions" class="mt-2 whitespace-pre-line break-words text-sm text-slate-600 dark:text-slate-300">{{ method.instructions }}</p>
@@ -170,8 +169,8 @@ const stepBtn = 'h-11 w-11 shrink-0 rounded-xl border border-slate-300 text-xl f
                                     <div class="min-w-0 flex-1">
                                         <p :class="stepTitle">Pay this amount to this number</p>
                                         <dl class="mt-2 divide-y divide-slate-200 rounded-xl bg-slate-50 px-4 dark:divide-slate-700 dark:bg-slate-900">
-                                            <div v-for="r in [{ key: 'number', label: 'Number', show: method.number, value: method.number }, { key: 'amount', label: 'Amount', show: taka(picked.amount), value: picked.amount }]" :key="r.key" class="flex items-center justify-between gap-3 py-3">
-                                                <div class="min-w-0"><dt class="text-xs text-slate-500 dark:text-slate-400">{{ r.label }}</dt><dd class="select-all break-all text-xl font-bold tabular-nums text-slate-900 dark:text-white">{{ r.show }}</dd></div>
+                                            <div v-for="r in [{ key: 'number', label: 'Number', show: method.number, value: method.number }, { key: 'amount', label: 'Amount', show: taka(picked.amount), value: picked.amount }]" :key="r.key" class="flex items-center justify-between gap-3 py-2">
+                                                <div class="min-w-0"><dt class="text-xs text-slate-500 dark:text-slate-400">{{ r.label }}</dt><dd class="select-all break-all text-base font-semibold tabular-nums text-slate-900 dark:text-white">{{ r.show }}</dd></div>
                                                 <button type="button" :class="copyBtn" :aria-label="`Copy ${r.label.toLowerCase()}`" @click="copy(r.value, r.key)">{{ copied === r.key ? 'Copied' : 'Copy' }}</button>
                                             </div>
                                         </dl>
@@ -193,8 +192,8 @@ const stepBtn = 'h-11 w-11 shrink-0 rounded-xl border border-slate-300 text-xl f
                                 </li>
                             </ol>
                             <p v-if="form.errors.method_id" :class="err">{{ form.errors.method_id }}</p>
-                            <button type="submit" :disabled="form.processing" class="mt-5 w-full rounded-xl bg-brand-600 px-5 py-3.5 text-base font-bold text-white transition hover:bg-brand-700 disabled:opacity-60">{{ form.processing && !form.gateway ? 'Sending…' : `I have paid ${taka(picked.amount)}, send for approval` }}</button>
-                            <p :class="['mt-2 text-center', muted]">Your plan is extended after we check the payment.</p>
+                            <button type="submit" :disabled="form.processing" class="mt-5 w-full rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60">{{ form.processing && !form.gateway ? 'Sending…' : `I have paid ${taka(picked.amount)}, send for approval` }}</button>
+                            <p class="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">Your plan is extended after we check the payment.</p>
                         </form>
                         <p v-if="!canPay" :class="['mt-4', muted]">Nothing to pay for this plan. Please contact your service provider to renew it.</p>
                         <p v-else-if="!methods.length && !gateways.length" class="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">Please contact your service provider to pay.</p>
