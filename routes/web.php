@@ -92,8 +92,8 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin'])
     ->group(function () {
-        // /admin/dashboard → optional (তোমার custom Admin Dashboard সহ sidebar)
-        Route::get('/dashboard', fn () => Inertia::render('Admin/Dashboard'))
+        // purono link: asol dashboard /dashboard e
+        Route::get('/dashboard', fn () => redirect()->route('dashboard'))
             ->name('dashboard');
 
         // Slots

@@ -10,6 +10,10 @@ class Booking extends Model
 {
     use \App\Models\Concerns\BelongsToTenant;
 
+    /** Ek booking (multi-hour holeo) = phone + date + payment method + transaction; transaction na thakle nijei */
+    public const GROUP_SQL = "CONCAT_WS('|', customer_phone, booking_date, IFNULL(payment_method, ''),
+        CASE WHEN transaction_id IS NULL OR transaction_id IN ('', '0') THEN CONCAT('#', id) ELSE transaction_id END)";
+
     protected $fillable = [
         'ground_id',
         'customer_name',

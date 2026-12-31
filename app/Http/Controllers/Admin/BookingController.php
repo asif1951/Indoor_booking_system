@@ -33,60 +33,56 @@ class BookingController extends Controller
             $groundId = 'all';
         }
 
-        $query = Booking::with(['slot.sport:id,name', 'sport:id,name', 'ground:id,name']);
+        $base = Booking::query()->when($groundId !== 'all', fn ($q) => $q->where('ground_id', (int) $groundId));
+        $this->applySearch($base, $search);
 
-        if (in_array($status, ['pending', 'confirmed', 'cancelled'], true)) {
-            $query->where('status', $status);
-        }
-
-        if ($groundId !== 'all') {
-            $query->where('ground_id', (int) $groundId);
-        }
-
-        $this->applySearch($query, $search);
-
-        $countBase = Booking::query();
-        if ($groundId !== 'all') {
-            $countBase->where('ground_id', (int) $groundId);
-        }
-        $this->applySearch($countBase, $search);
-
+        // Ek booking = ek card (multi-hour holeo), tai shob count group hishebe, ek query te
+        $perStatus = fn (string $s) => 'COUNT(DISTINCT CASE WHEN status = \'' . $s . '\' THEN ' . Booking::GROUP_SQL . ' END)';
+        $c = (clone $base)->selectRaw('COUNT(DISTINCT ' . Booking::GROUP_SQL . ') AS total, '
+            . "{$perStatus('pending')} AS pending, {$perStatus('confirmed')} AS confirmed, {$perStatus('cancelled')} AS cancelled")->toBase()->first();
         $counts = [
-            'all'       => (clone $countBase)->count(),
-            'pending'   => (clone $countBase)->where('status', 'pending')->count(),
-            'confirmed' => (clone $countBase)->where('status', 'confirmed')->count(),
-            'cancelled' => (clone $countBase)->where('status', 'cancelled')->count(),
+            'all'       => (int) $c->total,
+            'pending'   => (int) $c->pending,
+            'confirmed' => (int) $c->confirmed,
+            'cancelled' => (int) $c->cancelled,
         ];
 
         // ✅ Sport-wise booking counts
-        $sportCounts = (clone $countBase)
+        $sportRows = (clone $base)
             ->whereNotNull('sport_id')
-            ->selectRaw('sport_id, COUNT(*) as total,
-                SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as pending,
-                SUM(CASE WHEN status = "confirmed" THEN 1 ELSE 0 END) as confirmed')
+            ->selectRaw('sport_id, COUNT(DISTINCT ' . Booking::GROUP_SQL . ') AS total, '
+                . "{$perStatus('pending')} AS pending, {$perStatus('confirmed')} AS confirmed")
             ->groupBy('sport_id')
-            ->get()
-            ->map(function ($row) {
-                $sport = \App\Models\ManageSports::find($row->sport_id);
-                return [
-                    'sport_id'  => $row->sport_id,
-                    'name'      => $sport?->name ?? 'Unknown',
-                    'total'     => (int) $row->total,
-                    'pending'   => (int) $row->pending,
-                    'confirmed' => (int) $row->confirmed,
-                ];
-            })
+            ->toBase()->get();
+        $sportNames  = $sportRows->isEmpty() ? collect() : ManageSports::whereIn('id', $sportRows->pluck('sport_id'))->pluck('name', 'id');
+        $sportCounts = $sportRows
+            ->map(fn ($row) => [
+                'sport_id'  => (int) $row->sport_id,
+                'name'      => $sportNames[$row->sport_id] ?? 'Unknown',
+                'total'     => (int) $row->total,
+                'pending'   => (int) $row->pending,
+                'confirmed' => (int) $row->confirmed,
+            ])
             ->sortByDesc('total')
             ->values()
             ->toArray();
 
-        $bookings = $query
-            ->orderByDesc('booking_date')
-            ->orderByDesc('id')
-            ->paginate(20)
+        // Group hishebe paginate (DB te), tai protita page e thik 20 ta card; tarpor shudhu oi page er row ana
+        $byStatus = in_array($status, ['pending', 'confirmed', 'cancelled'], true);
+        $bookings = (clone $base)
+            ->when($byStatus, fn ($q) => $q->where('status', $status))
+            ->selectRaw(Booking::GROUP_SQL . ' AS gk, MAX(id) AS last_id, MAX(booking_date) AS bdate')
+            ->groupBy('gk')
+            ->orderByDesc('bdate')
+            ->orderByDesc('last_id')
+            ->paginate(20, ['*'], 'page', null, $counts[$byStatus ? $status : 'all'])
             ->withQueryString();
 
-        // ✅ Multi-hour booking er row gulo ek card e merge (1AM–3AM)
+        $rows = Booking::with(['slot.sport:id,name', 'sport:id,name', 'ground:id,name'])
+            ->whereIn('id', $bookings->getCollection()->pluck('last_id'))->get()->keyBy('id');
+        $bookings->setCollection($bookings->getCollection()->map(fn ($g) => $rows[(int) $g->last_id] ?? null)->filter()->values());
+
+        // ✅ Multi-hour booking er card e pura range / total dam boshano (1AM–3AM)
         $this->mergeGroupedBookings($bookings);
 
         $summary = [
@@ -141,12 +137,13 @@ class BookingController extends Controller
 
     private function groupKey(Booking $b): string
     {
-        return implode('|', [
+        // chhoto / boro hater okkhor DB te ek dhora hoy, tai ekhaneo
+        return mb_strtolower(implode('|', [
             (string) $b->customer_phone,
             Carbon::parse($b->booking_date)->toDateString(),
             (string) $b->payment_method,
             (string) $b->transaction_id,
-        ]);
+        ]));
     }
 
     /**
@@ -168,8 +165,8 @@ class BookingController extends Controller
     }
 
     /**
-     * Paginated list e group er ekta row (sobcheye boro id) rekhe baki gulo shoriye dey,
-     * ar oi row te pura range / total price / koyta slot ta attach kore.
+     * Paginated list er prottek card e (group er sobcheye boro id) pura range / total price /
+     * koyta slot ta attach kore.
      */
     private function mergeGroupedBookings($paginator): void
     {
@@ -187,13 +184,6 @@ class BookingController extends Controller
         $groups = $siblings->groupBy(fn ($b) => $this->groupKey($b));
 
         $result = $items
-            ->filter(function ($b) use ($groups) {
-                if (! $b->transaction_id) {
-                    return true;
-                }
-                $g = $groups->get($this->groupKey($b));
-                return ! $g || (int) $g->max('id') === (int) $b->id;
-            })
             ->map(function ($b) use ($groups) {
                 if (! $b->transaction_id) {
                     return $b;
