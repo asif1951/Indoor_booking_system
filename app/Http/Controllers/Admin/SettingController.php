@@ -43,7 +43,7 @@ class SettingController extends Controller
             'hero_title'                  => ['nullable', 'string', 'max:40'],
             'hero_highlight'              => ['nullable', 'string', 'max:40'],
             'hero_text'                   => ['nullable', 'string', 'max:250'],
-            'theme_color'                 => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\Theme::COLORS))],
+            'theme_color'                 => ['nullable', fn ($a, $v, $fail) => \App\Support\Theme::valid($v) || $fail('Choose a color from the list or pick your own.')],
             'contact_email'               => ['nullable', 'email', 'max:120'],
             'contact_phones'              => ['nullable', 'json'],
             'social_links'                => ['nullable', 'json'],
@@ -84,7 +84,7 @@ class SettingController extends Controller
 
         // Homepage er lekha + rong (form e na ashle ager ta thake)
         foreach (['hero_badge', 'hero_title', 'hero_highlight', 'hero_text', 'theme_color'] as $k) {
-            if (array_key_exists($k, $data)) {
+            if (array_key_exists($k, $data) && ($k !== 'theme_color' || \App\Support\Tenancy::can('theme'))) {
                 $put($k, trim((string) $data[$k]));
             }
         }

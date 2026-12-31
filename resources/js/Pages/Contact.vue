@@ -427,7 +427,7 @@ const linkFor = (item, text) => {
 .ct-hero-dots { background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); mask-image: linear-gradient(to bottom, #000 0%, transparent 85%); }
 .ct-glass { background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.6); }
 .ct-blob { background: radial-gradient(circle, rgb(var(--brand) / 0.35), transparent 70%); animation: ct-drift 9s ease-in-out infinite alternate; }
-.ct-blob-b { background: radial-gradient(circle, rgb(120 170 255 / 0.3), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
+.ct-blob-b { background: radial-gradient(circle, rgb(var(--b400) / 0.3), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
 @keyframes ct-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(24px, -18px, 0) scale(1.12); } }
 
 .ct-card {

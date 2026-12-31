@@ -10,7 +10,7 @@
         .box { max-width: 420px; width: 100%; background: #fff; border-radius: 16px; padding: 28px; text-align: center; box-shadow: 0 10px 30px rgba(15,23,42,.08); }
         h1 { font-size: 20px; margin: 0 0 8px; }
         p { color: #475569; line-height: 1.6; margin: 0 0 12px; font-size: 14px; }
-        a { display: inline-block; margin-top: 8px; padding: 11px 22px; border-radius: 10px; background: #9F1D2D; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; }
+        a { display: inline-block; margin-top: 8px; padding: 11px 22px; border-radius: 10px; background: rgb({{ \App\Support\Theme::scale(\App\Support\Theme::current())[600] }}); color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; }
         code { font-weight: 700; color: #0f172a; }
         @media (prefers-color-scheme: dark) { body { background: #0f172a; color: #f8fafc; } .box { background: #1e293b; } p { color: #cbd5e1; } code { color: #f8fafc; } }
     </style>

@@ -27,23 +27,23 @@ const refund = computed(() => round2((target.value?.paid || 0) - (Number(form.pa
 const changed = computed(() => !!target.value && (Number(form.discount) !== target.value.discount || Number(form.paid) !== target.value.paid))
 const submit = () => form.put(route('admin.dues.adjust', target.value.id), { preserveScroll: true, onSuccess: close })
 
-const input = 'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500'
-const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400'
-const muted = 'text-xs text-stone-500 dark:text-slate-400'
+const input = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500'
+const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400'
+const muted = 'text-xs text-slate-500 dark:text-slate-400'
 </script>
 
 <template>
-    <div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-stone-200 dark:bg-slate-900 dark:ring-slate-700">
+    <div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
         <table class="w-full min-w-[820px] text-left text-sm">
-            <thead class="bg-stone-50 text-xs uppercase tracking-wider text-stone-500 dark:bg-slate-800 dark:text-slate-400">
+            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                 <tr>
                     <th class="px-4 py-3">Customer</th><th class="px-4 py-3">Booking</th>
                     <th class="px-4 py-3 text-right">Total</th><th class="px-4 py-3 text-right">Discount</th>
                     <th class="px-4 py-3 text-right">Paid</th><th class="px-4 py-3 text-right">Due</th><th class="px-4 py-3"></th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-stone-100 dark:divide-slate-800">
-                <tr v-for="d in list.data" :key="d.id" class="align-top text-stone-800 dark:text-slate-100">
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr v-for="d in list.data" :key="d.id" class="align-top text-slate-800 dark:text-slate-100">
                     <td class="px-4 py-3">
                         <div class="font-bold">{{ d.name }}</div>
                         <div :class="muted">{{ d.phone }}</div>
@@ -62,11 +62,11 @@ const muted = 'text-xs text-stone-500 dark:text-slate-400'
                     <td class="px-4 py-3 text-right tabular-nums text-emerald-600 dark:text-emerald-400">{{ money(d.paid) }}</td>
                     <td class="px-4 py-3 text-right tabular-nums" :class="d.due > 0 ? 'font-bold text-rose-600 dark:text-rose-400' : ''">{{ money(d.due) }}</td>
                     <td class="px-4 py-3 text-right">
-                        <button type="button" @click="open(d)" class="rounded-lg px-3 py-1.5 text-xs font-bold text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 dark:text-slate-200 dark:ring-slate-600 dark:hover:bg-slate-800">Edit</button>
+                        <button type="button" @click="open(d)" class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-200 dark:ring-slate-600 dark:hover:bg-slate-800">Edit</button>
                     </td>
                 </tr>
                 <tr v-if="!list.data.length">
-                    <td colspan="7" class="px-4 py-10 text-center text-stone-500 dark:text-slate-400">No collected payments found.</td>
+                    <td colspan="7" class="px-4 py-10 text-center text-slate-500 dark:text-slate-400">No collected payments found.</td>
                 </tr>
             </tbody>
         </table>
@@ -74,19 +74,19 @@ const muted = 'text-xs text-stone-500 dark:text-slate-400'
 
     <nav v-if="list.last_page > 1" class="flex flex-wrap gap-1.5">
         <template v-for="l in list.links" :key="l.label">
-            <Link v-if="l.url" :href="l.url" preserve-scroll class="rounded-lg px-3 py-1.5 text-sm font-semibold ring-1 ring-stone-200 dark:ring-slate-700"
-                :class="l.active ? 'bg-emerald-600 text-white ring-emerald-600' : 'bg-white text-stone-700 hover:bg-stone-50 dark:bg-slate-900 dark:text-slate-200'" v-html="l.label" />
-            <span v-else class="rounded-lg px-3 py-1.5 text-sm text-stone-400 ring-1 ring-stone-200 dark:ring-slate-700" v-html="l.label" />
+            <Link v-if="l.url" :href="l.url" preserve-scroll class="rounded-lg px-3 py-1.5 text-sm font-semibold ring-1 ring-slate-200 dark:ring-slate-700"
+                :class="l.active ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-700 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-200'" v-html="l.label" />
+            <span v-else class="rounded-lg px-3 py-1.5 text-sm text-slate-400 ring-1 ring-slate-200 dark:ring-slate-700" v-html="l.label" />
         </template>
     </nav>
 
     <div v-if="target" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="close">
-        <form @submit.prevent="submit" class="max-h-full w-full max-w-sm space-y-4 overflow-y-auto rounded-2xl bg-white p-5 text-stone-800 shadow-xl dark:bg-slate-900 dark:text-slate-100 dark:ring-1 dark:ring-slate-700">
+        <form @submit.prevent="submit" class="max-h-full w-full max-w-sm space-y-4 overflow-y-auto rounded-2xl bg-white p-5 text-slate-800 shadow-xl dark:bg-slate-900 dark:text-slate-100 dark:ring-1 dark:ring-slate-700">
             <div>
-                <h3 class="text-lg font-extrabold text-stone-900 dark:text-white">Edit payment</h3>
-                <p class="text-sm text-stone-500 dark:text-slate-400">{{ target.name }} · {{ target.phone }}</p>
+                <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Edit payment</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400">{{ target.name }} · {{ target.phone }}</p>
             </div>
-            <div class="flex justify-between rounded-xl bg-stone-50 p-3 text-sm text-stone-700 dark:bg-slate-800 dark:text-slate-200">
+            <div class="flex justify-between rounded-xl bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                 <span>Booking total</span><b>{{ money(target.total) }}</b>
             </div>
             <div class="grid grid-cols-2 gap-3">
@@ -111,8 +111,8 @@ const muted = 'text-xs text-stone-500 dark:text-slate-400'
                 <p v-if="refund > 0" class="mt-1 text-xs text-amber-700 dark:text-amber-400">Paid goes down by {{ money(refund) }}. If you already took this money, give it back.</p>
             </div>
             <div class="flex gap-2">
-                <button type="button" @click="close" class="flex-1 rounded-xl bg-stone-100 px-4 py-2.5 text-sm font-semibold text-stone-800 dark:bg-slate-800 dark:text-slate-100">Cancel</button>
-                <button type="submit" :disabled="form.processing || !changed || due < 0" class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50">Save changes</button>
+                <button type="button" @click="close" class="flex-1 rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-100">Cancel</button>
+                <button type="submit" :disabled="form.processing || !changed || due < 0" class="flex-1 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-700 disabled:opacity-50">Save changes</button>
             </div>
         </form>
     </div>

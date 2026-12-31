@@ -9,11 +9,11 @@ const user = computed(() => page.props.auth.user)
 const avatarUrl = computed(() => (user.value.avatar ? '/storage/' + user.value.avatar : ''))
 
 const field =
-    'w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-600 dark:text-white'
+    'w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-brand-500 dark:border-slate-600 dark:text-white'
 const card = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-800'
 const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400'
 const btn =
-    'rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60'
+    'rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700 disabled:opacity-60'
 
 /* ---------- Photo: select -> preview -> Save ---------- */
 const fileInput = ref(null)
@@ -131,16 +131,16 @@ const savePassword = () =>
                                 :src="previewUrl || avatarUrl"
                                 alt=""
                                 class="h-24 w-24 shrink-0 rounded-full object-cover ring-2"
-                                :class="previewUrl ? 'ring-blue-500' : 'ring-slate-200 dark:ring-slate-600'"
+                                :class="previewUrl ? 'ring-brand-500' : 'ring-slate-200 dark:ring-slate-600'"
                             />
-                            <div v-else class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-3xl font-bold uppercase text-white">
+                            <div v-else class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-3xl font-bold uppercase text-white">
                                 {{ (user.name || 'A').charAt(0) }}
                             </div>
 
                             <div class="min-w-0 flex-1">
                                 <!-- Selected, not saved yet -->
                                 <template v-if="pendingFile">
-                                    <p class="text-xs font-semibold text-blue-600 dark:text-blue-400">New photo selected. Save to apply it.</p>
+                                    <p class="text-xs font-semibold text-brand-600 dark:text-brand-400">New photo selected. Save to apply it.</p>
                                     <div class="mt-3 flex flex-wrap justify-center gap-2 min-[480px]:justify-start">
                                         <button type="button" :disabled="uploading" :class="btn" @click="savePhoto">
                                             {{ uploading ? 'Saving…' : 'Save photo' }}

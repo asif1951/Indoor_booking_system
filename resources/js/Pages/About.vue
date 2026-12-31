@@ -161,13 +161,13 @@ const features = [
         />
         <div
           v-else
-          class="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_40%,rgba(59,130,246,0.35),transparent_60%)]"
+          class="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_40%,rgb(var(--b500)/0.35),transparent_60%)]"
         ></div>
         <div class="absolute inset-0 bg-gradient-to-r from-[#0B1B3A] via-[#0B1B3A]/80 to-transparent"></div>
 
         <div class="relative mx-auto w-full px-4 pb-20 pt-10 min-[425px]:px-6 min-[425px]:pb-24 min-[425px]:pt-12 sm:px-10 lg:px-[50px] sm:pb-32 sm:pt-20">
           <h1 class="text-4xl font-extrabold tracking-tight text-white min-[425px]:text-5xl md:text-6xl lg:text-7xl">
-            About <span class="text-brand">Us</span>
+            About <span class="text-brand-light">Us</span>
           </h1>
           <p class="mt-3 text-lg italic text-white min-[425px]:text-xl sm:mt-4 sm:text-2xl lg:text-3xl">Your Perfect Indoor Sports Partner</p>
           <div class="mt-5 h-1 w-20 rounded-full bg-brand sm:mt-6 sm:h-1.5 sm:w-28"></div>
@@ -204,7 +204,7 @@ const features = [
 
           <div v-reveal:zoom="140">
             <div class="mb-3 h-0.5 w-12 bg-brand sm:mb-4 sm:w-16"></div>
-            <p class="text-base font-bold sm:text-lg">Welcome to <span class="text-brand">{{ siteName }}</span></p>
+            <p class="text-base font-bold sm:text-lg">Welcome to <span class="text-brand dark:text-brand-light">{{ siteName }}</span></p>
             <h2 class="mt-1 text-2xl font-extrabold leading-tight min-[425px]:text-[1.65rem] sm:text-3xl lg:text-4xl">
               Book Your Favourite Indoor Slot with Ease!
             </h2>
@@ -215,7 +215,7 @@ const features = [
             </p>
             <a
               href="#why-choose-us"
-              class="mt-6 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#7F1626] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:mt-7 sm:px-7 sm:py-3"
+              class="mt-6 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:mt-7 sm:px-7 sm:py-3"
             >
               Learn More
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -249,9 +249,9 @@ const features = [
             </div>
           </article>
 
-          <article v-reveal:zoom="140" class="relative overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-blue-100/70 p-5 dark:border-blue-500/30 dark:from-blue-500/5 dark:to-blue-500/10 sm:p-7">
-            <div class="absolute -bottom-12 -right-10 h-44 w-44 rounded-full bg-blue-200/60 dark:bg-blue-500/10"></div>
-            <div class="absolute -right-2 top-6 h-24 w-24 rounded-full bg-blue-200/40 dark:bg-blue-500/10"></div>
+          <article v-reveal:zoom="140" class="relative overflow-hidden rounded-2xl border border-brand-200 bg-gradient-to-r from-brand-50 to-brand-100/70 p-5 dark:border-brand-500/30 dark:from-brand-500/5 dark:to-brand-500/10 sm:p-7">
+            <div class="absolute -bottom-12 -right-10 h-44 w-44 rounded-full bg-brand-200/60 dark:bg-brand-500/10"></div>
+            <div class="absolute -right-2 top-6 h-24 w-24 rounded-full bg-brand-200/40 dark:bg-brand-500/10"></div>
             <div class="relative flex flex-col items-center gap-4 text-center min-[425px]:flex-row min-[425px]:text-left sm:gap-6">
               <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#0B1B3A] dark:bg-slate-800 sm:h-20 sm:w-20">
                 <svg class="h-9 w-9 sm:h-11 sm:w-11" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -288,7 +288,7 @@ const features = [
               <div
                 class="mx-auto flex h-14 w-14 items-center justify-center rounded-full text-[#0B1B3A] dark:text-slate-100 sm:h-16 sm:w-16"
                 :class="item.tint === 'blue'
-                  ? 'bg-blue-100 dark:bg-blue-500/15'
+                  ? 'bg-brand-100 dark:bg-brand-500/15'
                   : 'bg-slate-100 dark:bg-slate-500/15'"
               >
                 <svg class="h-7 w-7 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -329,7 +329,7 @@ const features = [
             <a
               :href="slotsHref"
               @click.prevent="goToSlots"
-              class="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#7F1626] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1B3A] sm:mr-24 sm:px-8 sm:py-3.5 md:mr-40"
+              class="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1B3A] sm:mr-24 sm:px-8 sm:py-3.5 md:mr-40"
             >
               Book a Slot
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">

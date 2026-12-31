@@ -585,7 +585,7 @@ const submit = () => {
         </div>
 
         <div class="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm md:w-auto md:shrink-0 dark:border-slate-700 dark:bg-slate-800">
-          <svg class="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg class="h-5 w-5 shrink-0 text-brand-600 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <div class="min-w-0 flex-1 md:flex-none">
@@ -629,7 +629,7 @@ const submit = () => {
         <button
           type="button"
           @click="setStatus('all')"
-          class="flex items-center gap-2 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 max-sm:p-3 sm:p-5 dark:bg-slate-800"
+          class="flex items-center gap-2 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 max-sm:p-3 sm:p-5 dark:bg-slate-800"
           :class="statusFilter === 'all'
             ? 'border-slate-800 ring-2 ring-slate-800 dark:border-white dark:ring-white'
             : 'border-slate-200 dark:border-slate-700'"
@@ -646,7 +646,7 @@ const submit = () => {
         <button
           type="button"
           @click="setStatus('available')"
-          class="flex items-center gap-2 rounded-2xl border bg-emerald-50/60 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 max-sm:p-3 sm:p-5 dark:bg-emerald-500/5"
+          class="flex items-center gap-2 rounded-2xl border bg-emerald-50/60 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 max-sm:p-3 sm:p-5 dark:bg-emerald-500/5"
           :class="statusFilter === 'available'
             ? 'border-emerald-500 ring-2 ring-emerald-500'
             : 'border-emerald-200 dark:border-emerald-500/20'"
@@ -704,7 +704,7 @@ const submit = () => {
               @click="setGround('all')"
               class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
               :class="selectedGround === 'all'
-                ? 'border-blue-600 bg-blue-600 text-white'
+                ? 'border-brand-600 bg-brand-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
             >
               All ({{ groundTotal('all') }})
@@ -716,7 +716,7 @@ const submit = () => {
               @click="setGround(g.id)"
               class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
               :class="selectedGround === String(g.id) || grounds.length === 1
-                ? 'border-blue-600 bg-blue-600 text-white'
+                ? 'border-brand-600 bg-brand-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
             >
               {{ g.name }} ({{ groundTotal(g.id) }})
@@ -729,7 +729,7 @@ const submit = () => {
               @click="setSport('all')"
               class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
               :class="selectedSport === 'all'
-                ? 'border-blue-600 bg-blue-600 text-white'
+                ? 'border-brand-600 bg-brand-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
             >
               All ({{ sportTotal('all') }})
@@ -741,7 +741,7 @@ const submit = () => {
               @click="setSport(s.id)"
               class="min-w-0 max-w-full grow truncate rounded-full border px-3 py-2 text-center text-xs font-bold transition min-[480px]:grow-0 sm:px-4 sm:py-1.5"
               :class="selectedSport === String(s.id)
-                ? 'border-blue-600 bg-blue-600 text-white'
+                ? 'border-brand-600 bg-brand-600 text-white'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
             >
               {{ s.name }} ({{ sportTotal(s.id) }})
@@ -772,9 +772,9 @@ const submit = () => {
                 locked(slot)
                   ? 'cursor-not-allowed border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40'
                   : selectedSlotIds.includes(slot.id)
-                    ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-600 dark:bg-blue-500/10'
+                    ? 'border-brand-600 bg-brand-50 ring-2 ring-brand-600 dark:bg-brand-500/10'
                     : isSelectable(slot)
-                      ? 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md dark:border-slate-600 dark:bg-slate-800 dark:hover:border-blue-400'
+                      ? 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-md dark:border-slate-600 dark:bg-slate-800 dark:hover:border-brand-400'
                       : 'cursor-not-allowed border-slate-200 bg-slate-50 opacity-50 dark:border-slate-700 dark:bg-slate-900/40',
               ]"
             >
@@ -784,7 +784,7 @@ const submit = () => {
                 :class="slot.booked
                   ? (slot.booking_status === 'pending' ? 'bg-amber-500' : 'bg-rose-500')
                   : slot.is_held ? 'bg-amber-500'
-                  : selectedSlotIds.includes(slot.id) ? 'bg-blue-600' : 'bg-emerald-500'"
+                  : selectedSlotIds.includes(slot.id) ? 'bg-brand-600' : 'bg-emerald-500'"
               ></span>
 
               <div class="flex items-center justify-between gap-2">
@@ -793,7 +793,7 @@ const submit = () => {
                 </span>
                 <span
                   v-if="selectedSlotIds.includes(slot.id)"
-                  class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white"
+                  class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"
                 >
                   <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
                 </span>
@@ -819,7 +819,7 @@ const submit = () => {
               <p v-if="slot.is_held" class="mt-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">Someone is booking this now</p>
 
               <div class="mt-2 flex items-center justify-between gap-2">
-                <p class="text-sm font-extrabold text-blue-600 dark:text-blue-400" :class="locked(slot) ? 'opacity-60' : ''">
+                <p class="text-sm font-extrabold text-brand-600 dark:text-brand-400" :class="locked(slot) ? 'opacity-60' : ''">
                   <s v-if="slot.old_price" class="mr-1 text-xs font-semibold text-slate-400">৳{{ slot.old_price }}</s>৳{{ slot.price }}
                   <span v-if="slot.offer_percent" class="ml-1 rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">{{ slot.offer_percent }}% OFF</span>
                 </p>
@@ -854,7 +854,7 @@ const submit = () => {
           <!-- Selected slots summary -->
           <div
             class="mt-3 rounded-xl border border-dashed p-4 text-sm"
-            :class="selectedSlotIds.length ? 'border-blue-300 bg-blue-50 dark:border-blue-500/40 dark:bg-blue-500/10' : 'border-slate-300 dark:border-slate-600'"
+            :class="selectedSlotIds.length ? 'border-brand-300 bg-brand-50 dark:border-brand-500/40 dark:bg-brand-500/10' : 'border-slate-300 dark:border-slate-600'"
           >
             <template v-if="selectedSlotIds.length">
               <div class="flex items-start justify-between gap-3">
@@ -869,7 +869,7 @@ const submit = () => {
                   </p>
                 </div>
                 <div class="flex flex-col items-end gap-1">
-                  <p class="shrink-0 text-lg font-extrabold text-blue-600 dark:text-blue-400">৳{{ isFree ? 0 : grandTotal }}</p>
+                  <p class="shrink-0 text-lg font-extrabold text-brand-600 dark:text-brand-400">৳{{ isFree ? 0 : grandTotal }}</p>
                   <p v-if="form.days > 1 && !isFree" class="-mt-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400"><template v-if="grandTotal === totalPrice * okDayCount">৳{{ totalPrice }} × </template>{{ okDayCount }} day{{ okDayCount > 1 ? 's' : '' }}</p>
                   <button type="button" @click="clearSelection" class="text-[11px] font-semibold text-red-500 hover:underline">
                     Clear
@@ -903,7 +903,7 @@ const submit = () => {
                 @click="setDays(n)"
                 class="rounded-full border px-3 py-1 text-[11px] font-bold transition"
                 :class="form.days === n
-                  ? 'border-blue-600 bg-blue-600 text-white'
+                  ? 'border-brand-600 bg-brand-600 text-white'
                   : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
               >
                 {{ n === 1 ? '1 day' : n + ' days' }}
@@ -941,7 +941,7 @@ const submit = () => {
                 v-model="form.name"
                 type="text"
                 placeholder="Customer name"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-brand-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.name" class="mt-1 text-xs text-red-500">{{ form.errors.name }}</p>
             </div>
@@ -954,7 +954,7 @@ const submit = () => {
                 inputmode="numeric"
                 maxlength="11"
                 placeholder="01XXXXXXXXX"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base text-slate-800 outline-none transition focus:border-brand-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.phone" class="mt-1 text-xs text-red-500">{{ form.errors.phone }}</p>
             </div>
@@ -969,7 +969,7 @@ const submit = () => {
                   @click="form.payment_method = p.value"
                   class="rounded-lg border px-2 py-2 text-xs font-bold transition"
                   :class="form.payment_method === p.value
-                    ? 'border-blue-600 bg-blue-600 text-white'
+                    ? 'border-brand-600 bg-brand-600 text-white'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700'"
                 >
                   {{ p.label }}
@@ -983,7 +983,7 @@ const submit = () => {
               <input
                 v-model="form.transaction_id"
                 type="text"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base uppercase text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base uppercase text-slate-800 outline-none transition focus:border-brand-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.transaction_id" class="mt-1 text-xs text-red-500">{{ form.errors.transaction_id }}</p>
             </div>
@@ -997,7 +997,7 @@ const submit = () => {
                 maxlength="200"
                 placeholder="Reason (optional), e.g. owner's guest"
                 aria-label="Reason for free booking"
-                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-800 placeholder-slate-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base text-slate-800 placeholder-slate-400 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-900 dark:text-white"
               />
               <p v-if="form.errors.amount" class="text-xs text-red-500">{{ form.errors.amount }}</p>
             </div>
@@ -1009,7 +1009,7 @@ const submit = () => {
                 type="number"
                 min="0"
                 step="1"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base font-bold text-slate-800 outline-none transition focus:border-blue-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-base font-bold text-slate-800 outline-none transition focus:border-brand-500 sm:text-sm focus:bg-white focus:ring-2 focus:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-900/30 dark:text-white"
               />
               <p v-if="form.errors.amount" class="mt-1 text-xs text-red-500">{{ form.errors.amount }}</p>
 
@@ -1030,7 +1030,7 @@ const submit = () => {
                     @click="form.amount = o"
                     class="rounded-full border px-3 py-1 text-[11px] font-bold transition"
                     :class="Number(form.amount) === o
-                      ? 'border-blue-600 bg-blue-600 text-white'
+                      ? 'border-brand-600 bg-brand-600 text-white'
                       : 'border-slate-200 text-slate-600 dark:border-slate-600 dark:text-slate-300'"
                   >
                     {{ o === grandTotal ? 'Full' : 'Advance' }} ৳{{ o }}
@@ -1050,7 +1050,7 @@ const submit = () => {
             <button
               type="submit"
               :disabled="form.processing || checking || checkingDays || !form.slot_ids.length || closed || (form.days > 1 && dayChecks.length > 0 && !okDayCount)"
-              class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+              class="w-full rounded-xl bg-brand-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-brand-600/30 transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
             >
               {{ checking ? 'Checking…' : form.processing ? 'Booking…' : (isFree ? 'Confirm free booking' : 'Confirm booking') + (form.days > 1 ? ' · ' + okDayCount + ' days' : '') }}
             </button>
@@ -1072,11 +1072,11 @@ const submit = () => {
               {{ selectedSlotIds.length }} slot{{ selectedSlotIds.length > 1 ? 's' : '' }} · {{ fmt12(rangeStart.start_time) }} – {{ fmt12(rangeEnd.end_time) }}
               <span v-if="selectedGroundName" class="font-semibold text-slate-500"> · {{ selectedGroundName }}</span>
             </p>
-            <p class="text-base font-extrabold text-blue-600 dark:text-blue-400">৳{{ isFree ? 0 : grandTotal }}</p>
+            <p class="text-base font-extrabold text-brand-600 dark:text-brand-400">৳{{ isFree ? 0 : grandTotal }}</p>
           </div>
           <div class="flex shrink-0 items-center gap-2">
             <button type="button" @click="clearSelection" class="rounded-xl px-2.5 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 sm:px-3 dark:text-slate-300 dark:hover:bg-slate-800">Clear</button>
-            <button type="button" @click="openForm" class="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 active:scale-95 sm:px-6">Book now</button>
+            <button type="button" @click="openForm" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-600/30 transition hover:bg-brand-700 active:scale-95 sm:px-6">Book now</button>
           </div>
         </div>
       </div>

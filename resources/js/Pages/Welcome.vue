@@ -1578,7 +1578,7 @@ const submitBooking = () => {
               @click="changeDate(o.go)"
               class="group flex min-w-0 overflow-hidden rounded-xl bg-white text-left text-[#0B1634] shadow-[0_14px_30px_-18px_rgba(0,0,0,0.75)] transition hover:-translate-y-0.5"
             >
-              <span class="flex w-20 shrink-0 flex-col items-center justify-center bg-gradient-to-br from-[#B4233A] to-[#7A1220] leading-none text-white sm:w-24">
+              <span class="flex w-20 shrink-0 flex-col items-center justify-center bg-gradient-to-br from-brand-600 to-brand-800 leading-none text-white sm:w-24">
                 <b class="cf-display text-[1.7rem] font-black sm:text-3xl">{{ o.percent }}%</b>
                 <span class="mt-1 text-[11px] font-extrabold uppercase tracking-[0.25em]">Off</span>
               </span>
@@ -1591,7 +1591,7 @@ const submitBooking = () => {
                     <span class="break-all">📍 {{ o.ground }}</span>
                   </span>
                 </span>
-                <span class="hidden shrink-0 rounded-full bg-brand px-5 py-2 text-sm font-extrabold text-white transition group-hover:bg-[#7A1220] sm:inline-block">Book now →</span>
+                <span class="hidden shrink-0 rounded-full bg-brand px-5 py-2 text-sm font-extrabold text-white transition group-hover:bg-brand-hover sm:inline-block">Book now →</span>
                 <span class="shrink-0 text-lg font-black text-brand sm:hidden" aria-hidden="true">→</span>
               </span>
             </button>
@@ -1668,7 +1668,7 @@ const submitBooking = () => {
                     <p v-if="section.location" class="mt-1 truncate text-xs font-semibold text-white/70 sm:text-[13px]">{{ section.location }}</p>
                   </div>
                 </div>
-                <span v-if="section.isClosed" class="rounded-full border border-[#ff8b8b]/60 bg-brand/40 px-3 py-1 text-[11px] font-bold text-white min-[425px]:px-3.5 min-[425px]:py-1.5 min-[425px]:text-xs">Closed</span>
+                <span v-if="section.isClosed" class="rounded-full border border-brand-light/60 bg-brand/40 px-3 py-1 text-[11px] font-bold text-white min-[425px]:px-3.5 min-[425px]:py-1.5 min-[425px]:text-xs">Closed</span>
                 <span v-else class="rounded-full border border-white/25 px-3 py-1 text-[11px] font-bold text-white/85 min-[425px]:px-3.5 min-[425px]:py-1.5 min-[425px]:text-xs">
                   {{ section.availableCount }} available
                 </span>
@@ -1864,7 +1864,7 @@ const submitBooking = () => {
             <Link
               v-if="galleryImages.length"
               :href="route('gallery')"
-              class="mb-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-bold uppercase tracking-[0.12em] text-blue-600 transition hover:gap-2.5 sm:mb-2 sm:text-sm sm:tracking-[0.14em]"
+              class="mb-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-bold uppercase tracking-[0.12em] text-brand-600 dark:text-brand-300 transition hover:gap-2.5 sm:mb-2 sm:text-sm sm:tracking-[0.14em]"
             >
               View all
               <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
@@ -2540,7 +2540,7 @@ const submitBooking = () => {
 :root.dark .cf-tile-on, :root.dark .cf-tile-off { background: rgb(36 54 108); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 22px 40px -22px rgb(0 0 0 / 0.85); }
 :root.dark .cf-tile-on:hover { box-shadow: 0 0 0 2px rgb(var(--brand-light)), 0 28px 46px -24px rgb(0 0 0 / 0.85); }
 :root.dark .cf-tile-on .cf-tile-top { background: linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 75%); }
-:root.dark .cf-tile .cf-price { color: rgb(255 176 184); }
+:root.dark .cf-tile .cf-price { color: rgb(var(--b200)); }
 
 /* ============ BOOKED / PENDING TILE (light + dark e clear) ============ */
 .cf-tile-booked {
@@ -2637,7 +2637,7 @@ html { scroll-behavior: smooth; }
   z-index: 90;
   transform: scaleX(0);
   transform-origin: left;
-  background: linear-gradient(90deg, rgb(var(--cf-or)), #EBB9BE);
+  background: linear-gradient(90deg, rgb(var(--cf-or)), rgb(var(--b200)));
   box-shadow: 0 0 12px rgb(var(--cf-or) / 0.8);
   pointer-events: none;
   will-change: transform;
@@ -2663,7 +2663,7 @@ html { scroll-behavior: smooth; }
 }
 /* ⚡ filter: blur() remove kora hoyeche (onek heavy) — radial-gradient e already soft */
 .cf-blob { background: radial-gradient(circle, rgb(var(--brand) / 0.4), transparent 70%); animation: cf-drift 9s ease-in-out infinite alternate; will-change: transform; }
-.cf-blob-b { background: radial-gradient(circle, rgb(120 170 255 / 0.35), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
+.cf-blob-b { background: radial-gradient(circle, rgb(var(--b400) / 0.35), transparent 70%); animation-duration: 12s; animation-delay: -4s; }
 
 @keyframes cf-ball-float {
   0%   { transform: translateY(0) rotate(0deg); }
@@ -2674,7 +2674,7 @@ html { scroll-behavior: smooth; }
 
 @keyframes cf-shine { to { background-position: 200% center; } }
 .cf-shimmer {
-  background: linear-gradient(90deg, rgb(var(--brand)) 0%, color-mix(in srgb, rgb(var(--brand)) 20%, white) 25%, rgb(var(--brand)) 50%, color-mix(in srgb, rgb(var(--brand)) 20%, white) 75%, rgb(var(--brand)) 100%);
+  background: linear-gradient(90deg, rgb(var(--b300)) 0%, rgb(var(--b50)) 25%, rgb(var(--b300)) 50%, rgb(var(--b50)) 75%, rgb(var(--b300)) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;

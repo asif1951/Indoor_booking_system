@@ -31,7 +31,7 @@ const tiles = computed(() => [
             <div class="mt-3 space-y-3">
                 <div v-for="p in plans" :key="p.id">
                     <div class="flex justify-between text-sm"><span>{{ p.name }}</span><span class="tabular-nums font-semibold">{{ num(p.total) }}</span></div>
-                    <div class="mt-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-2 rounded-full bg-blue-600" :style="{ width: (stats.total ? (p.total / stats.total) * 100 : 0) + '%' }"></div></div>
+                    <div class="mt-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-2 rounded-full bg-brand-600" :style="{ width: (stats.total ? (p.total / stats.total) * 100 : 0) + '%' }"></div></div>
                 </div>
             </div>
         </section>
@@ -42,7 +42,7 @@ const tiles = computed(() => [
                 <p v-if="!list.rows.length" class="mt-3 text-sm text-slate-500 dark:text-slate-400">{{ list.empty }}</p>
                 <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
                     <li v-for="c in list.rows" :key="c.id" class="flex items-center justify-between gap-3 py-2.5 text-sm">
-                        <Link :href="route('super.clients.index', { search: c.name })" class="min-w-0 truncate font-semibold hover:text-blue-600">{{ c.name }}</Link>
+                        <Link :href="route('super.clients.index', { search: c.name })" class="min-w-0 truncate font-semibold hover:text-brand-600">{{ c.name }}</Link>
                         <span class="shrink-0 text-slate-500 dark:text-slate-400">{{ c.plan }}, {{ c.expires_at || 'no expiry' }}</span>
                     </li>
                 </ul>

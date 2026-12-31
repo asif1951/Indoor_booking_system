@@ -19,7 +19,7 @@ const go = (period) => router.get(route('super.sms.index'), { period }, { preser
             <p v-if="!clients.data.length" class="mt-3 text-sm text-slate-500 dark:text-slate-400">No client has sent an SMS {{ labels[period] }}.</p>
             <ul class="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
                 <li v-for="c in clients.data" :key="c.id" class="flex justify-between gap-3 py-2.5 text-sm">
-                    <Link :href="route('super.clients.index', { search: c.name })" class="min-w-0 truncate font-semibold hover:text-blue-600">{{ c.name }}</Link>
+                    <Link :href="route('super.clients.index', { search: c.name })" class="min-w-0 truncate font-semibold hover:text-brand-600">{{ c.name }}</Link>
                     <span class="shrink-0 tabular-nums"><b>{{ num(c.sent) }}</b> sent<template v-if="c.failed">, {{ num(c.failed) }} failed</template></span>
                 </li>
             </ul>

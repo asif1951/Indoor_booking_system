@@ -124,7 +124,7 @@ onBeforeUnmount(() => listen(false))
         class="cursor-pointer px-4 py-2.5"
         :class="[
           i === active ? 'bg-emerald-50 dark:bg-slate-700' : '',
-          same(o.value, modelValue) ? 'font-bold text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200',
+          same(o.value, modelValue) ? 'font-bold text-brand-700 dark:text-brand-300' : 'text-slate-700 dark:text-slate-200',
         ]"
         @mouseenter="active = i"
         @click="pick(o)"

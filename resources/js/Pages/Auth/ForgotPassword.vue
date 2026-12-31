@@ -30,7 +30,7 @@ const resetPassword = () => {
 }
 
 const field =
-  'w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/40 outline-none transition focus:border-[#FF6B1A] focus:ring-2 focus:ring-[#FF6B1A]/40'
+  'w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/40 outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-400/40'
 </script>
 
 <template>
@@ -57,7 +57,7 @@ const field =
         <button
           type="submit"
           :disabled="sendForm.processing"
-          class="w-full rounded-xl bg-gradient-to-r from-[#FF8A46] to-[#FF6B1A] px-5 py-3 text-sm font-extrabold text-[#0B1634] transition hover:brightness-110 disabled:opacity-60"
+          class="w-full rounded-xl bg-gradient-to-r from-brand-600 to-brand-800 px-5 py-3 text-sm font-extrabold text-white transition hover:brightness-110 disabled:opacity-60"
         >{{ sendForm.processing ? 'Sending…' : 'Send code' }}</button>
         <button type="button" class="block w-full text-center text-xs font-semibold text-white/60 hover:text-white" @click="haveCode = true">
           I already have a code
@@ -100,11 +100,11 @@ const field =
         <button
           type="submit"
           :disabled="resetForm.processing"
-          class="w-full rounded-xl bg-gradient-to-r from-[#FF8A46] to-[#FF6B1A] px-5 py-3 text-sm font-extrabold text-[#0B1634] transition hover:brightness-110 disabled:opacity-60"
+          class="w-full rounded-xl bg-gradient-to-r from-brand-600 to-brand-800 px-5 py-3 text-sm font-extrabold text-white transition hover:brightness-110 disabled:opacity-60"
         >{{ resetForm.processing ? 'Saving…' : 'Change password' }}</button>
       </form>
 
-      <Link :href="route('login')" class="mt-5 block text-center text-sm font-bold text-[#FF8A46] hover:underline">← Back to login</Link>
+      <Link :href="route('login')" class="mt-5 block text-center text-sm font-bold text-brand-300 hover:underline">← Back to login</Link>
     </div>
   </div>
 </template>

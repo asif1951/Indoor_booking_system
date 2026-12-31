@@ -244,8 +244,8 @@ function bulkStatus(isActive) {
       <!-- Page header -->
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-white">Manage slots</h1>
-          <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">Manage slots</h1>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Set the time and price for each slot. Customers pick from the active slots.
           </p>
         </div>
@@ -253,7 +253,7 @@ function bulkStatus(isActive) {
         <button
           type="button"
           @click="openCreateModal()"
-          class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-950"
+          class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-950"
         >
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -269,10 +269,10 @@ function bulkStatus(isActive) {
           :key="g.id"
           type="button"
           @click="selectGround(g.id)"
-          class="shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          class="shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           :class="g.id === selectedGroundId
-            ? 'border-emerald-700 bg-emerald-700 text-white shadow-sm'
-            : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'"
+            ? 'border-brand-700 bg-brand-700 text-white shadow-sm'
+            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'"
         >
           {{ g.name }}
           <span v-if="!g.is_active" class="ml-1 text-xs font-normal opacity-70">(inactive)</span>
@@ -281,7 +281,7 @@ function bulkStatus(isActive) {
       <!-- Ground na thakle: ground chhara slot create hobe -->
       <div
         v-else
-        class="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-medium text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300"
+        class="rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-800 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300"
       >
         Ekhono kono ground nai, tai slot ground chhara create hobe. Ground add korle
         <Link :href="route('admin.grounds.index')" class="font-bold underline">Manage Grounds</Link>
@@ -290,17 +290,17 @@ function bulkStatus(isActive) {
 
       <!-- Summary -->
       <div class="grid grid-cols-3 gap-3 sm:gap-4">
-        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
-          <p class="text-xs font-medium text-stone-500 sm:text-sm dark:text-slate-400">Total slots</p>
-          <p class="mt-1 text-2xl font-extrabold tabular-nums text-stone-900 sm:text-3xl dark:text-white">{{ totalSlots }}</p>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
+          <p class="text-xs font-medium text-slate-500 sm:text-sm dark:text-slate-400">Total slots</p>
+          <p class="mt-1 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl dark:text-white">{{ totalSlots }}</p>
         </div>
-        <div class="rounded-2xl bg-emerald-900 p-4 text-white shadow-sm sm:p-5">
+        <div class="rounded-2xl bg-brand-900 p-4 text-white shadow-sm sm:p-5">
           <p class="text-xs font-medium text-white/75 sm:text-sm">Active</p>
           <p class="mt-1 text-2xl font-extrabold tabular-nums sm:text-3xl">{{ activeSlots }}</p>
         </div>
-        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
-          <p class="text-xs font-medium text-stone-500 sm:text-sm dark:text-slate-400">Inactive</p>
-          <p class="mt-1 text-2xl font-extrabold tabular-nums text-stone-900 sm:text-3xl dark:text-white">{{ inactiveSlots }}</p>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
+          <p class="text-xs font-medium text-slate-500 sm:text-sm dark:text-slate-400">Inactive</p>
+          <p class="mt-1 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl dark:text-white">{{ inactiveSlots }}</p>
         </div>
       </div>
 
@@ -310,7 +310,7 @@ function bulkStatus(isActive) {
           v-if="activeSlots < totalSlots"
           type="button"
           @click="bulkStatus(true)"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-emerald-500/30 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-3 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-emerald-500/30 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
         >
           Activate all
         </button>
@@ -332,19 +332,19 @@ function bulkStatus(isActive) {
           v-memo="[slot.is_active, slot.startLabel, slot.endLabel, slot.priceLabel]"
           class="relative overflow-hidden rounded-2xl border p-4 transition hover:shadow-md"
           :class="slot.is_active
-            ? 'border-stone-200 bg-white dark:border-slate-700 dark:bg-slate-800'
-            : 'border-dashed border-stone-300 bg-stone-50 dark:border-slate-600 dark:bg-slate-900/40'"
+            ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800'
+            : 'border-dashed border-slate-300 bg-slate-50 dark:border-slate-600 dark:bg-slate-900/40'"
         >
           <div
             class="absolute inset-y-0 left-0 w-1"
-            :class="slot.is_active ? 'bg-emerald-600' : 'bg-stone-300 dark:bg-slate-600'"
+            :class="slot.is_active ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'"
           ></div>
 
           <div class="flex items-start justify-between gap-2 pl-2">
             <div :class="slot.is_active ? '' : 'opacity-60'">
-              <p class="text-base font-bold text-stone-900 dark:text-white">
+              <p class="text-base font-bold text-slate-900 dark:text-white">
                 {{ slot.startLabel }}
-                <span class="font-normal text-stone-400">to</span>
+                <span class="font-normal text-slate-400">to</span>
                 {{ slot.endLabel }}
               </p>
               <p class="mt-1 text-xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
@@ -355,22 +355,22 @@ function bulkStatus(isActive) {
             <button
               type="button"
               @click="toggleStatus(slot)"
-              class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               :class="slot.is_active
                 ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300'
-                : 'bg-stone-200 text-stone-600 hover:bg-stone-300 dark:bg-slate-700 dark:text-slate-300'"
+                : 'bg-slate-200 text-slate-600 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-300'"
               :title="slot.is_active ? 'Click to make inactive' : 'Click to make active'"
             >
-              <span class="h-1.5 w-1.5 rounded-full" :class="slot.is_active ? 'bg-emerald-500' : 'bg-stone-400'"></span>
+              <span class="h-1.5 w-1.5 rounded-full" :class="slot.is_active ? 'bg-emerald-500' : 'bg-slate-400'"></span>
               {{ slot.is_active ? 'Active' : 'Inactive' }}
             </button>
           </div>
 
-          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-stone-100 pl-2 pt-3 dark:border-slate-700">
+          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pl-2 pt-3 dark:border-slate-700">
             <button
               type="button"
               @click="openEditModal(slot)"
-              class="rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+              class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               Edit
             </button>
@@ -398,15 +398,15 @@ function bulkStatus(isActive) {
       <!-- Empty state -->
       <div
         v-else
-        class="rounded-3xl border-2 border-dashed border-stone-300 bg-white py-16 text-center dark:border-slate-600 dark:bg-slate-900"
+        class="rounded-3xl border-2 border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-600 dark:bg-slate-900"
       >
-        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100 text-3xl text-stone-400 dark:bg-slate-800">◷</div>
-        <p class="mt-5 text-lg font-semibold text-stone-800 dark:text-white">No slots yet</p>
-        <p class="mx-auto mt-1.5 max-w-xs text-sm text-stone-500 dark:text-slate-400">Create a time slot to get started.</p>
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-3xl text-slate-400 dark:bg-slate-800">◷</div>
+        <p class="mt-5 text-lg font-semibold text-slate-800 dark:text-white">No slots yet</p>
+        <p class="mx-auto mt-1.5 max-w-xs text-sm text-slate-500 dark:text-slate-400">Create a time slot to get started.</p>
         <button
           type="button"
           @click="openCreateModal()"
-          class="mt-5 inline-block rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          class="mt-5 inline-block rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
           Add slot
         </button>
@@ -423,27 +423,27 @@ function bulkStatus(isActive) {
       leave-to-class="opacity-0"
     >
       <div v-if="isCreateModalOpen" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-        <div class="absolute inset-0 bg-stone-950/60" @click="closeCreateModal"></div>
+        <div class="absolute inset-0 bg-slate-950/60" @click="closeCreateModal"></div>
 
         <div class="modal-pop relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-slate-900">
           <div class="sticky top-0 z-10 h-1.5 w-full bg-emerald-700"></div>
 
           <div class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
             <div>
-              <h3 class="text-xl font-bold tracking-tight text-stone-900 dark:text-white">Add slot</h3>
-              <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Set a start time, end time and a price.</p>
+              <h3 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Add slot</h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Set a start time, end time and a price.</p>
             </div>
-            <button type="button" @click="closeCreateModal" class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800" aria-label="Close">✕</button>
+            <button type="button" @click="closeCreateModal" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-slate-800" aria-label="Close">✕</button>
           </div>
 
           <form @submit.prevent="createSlot">
             <div class="space-y-4 px-5 py-5 sm:px-8">
               <!-- Ground select shudhu ground thakle dekhabe (ground thakle lagbei) -->
               <div v-if="grounds.length">
-                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Ground</label>
+                <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Ground</label>
                 <SearchSelect
                   v-model="createForm.ground_id"
-                  class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-800 focus:border-brand-600 focus:bg-white focus:ring-brand-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                   :options="grounds.map((g) => ({ value: g.id, label: g.name }))"
                 />
                 <p v-if="createForm.errors.ground_id" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ createForm.errors.ground_id }}</p>
@@ -451,23 +451,23 @@ function bulkStatus(isActive) {
 
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Start time</label>
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Start time</label>
                   <input
                     v-model="createForm.start_time"
                     type="time"
                     required
-                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
+                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-800 [color-scheme:light] focus:border-brand-600 focus:bg-white focus:ring-brand-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
                   />
                   <p v-if="createForm.errors.start_time" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ createForm.errors.start_time }}</p>
                 </div>
 
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">End time</label>
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">End time</label>
                   <input
                     v-model="createForm.end_time"
                     type="time"
                     required
-                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
+                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-800 [color-scheme:light] focus:border-brand-600 focus:bg-white focus:ring-brand-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
                   />
                   <p v-if="createForm.errors.end_time" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ createForm.errors.end_time }}</p>
                 </div>
@@ -481,31 +481,31 @@ function bulkStatus(isActive) {
               </p>
 
               <div>
-                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Price (৳)</label>
+                <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Price (৳)</label>
                 <input
                   v-model="createForm.price"
                   type="number"
                   min="0"
                   step="0.01"
                   required
-                  class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-base font-semibold text-slate-800 focus:border-brand-600 focus:bg-white focus:ring-brand-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
                 <p v-if="createForm.errors.price" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ createForm.errors.price }}</p>
               </div>
             </div>
 
-            <div class="flex flex-col-reverse gap-3 border-t border-stone-200 bg-stone-50 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-8 dark:border-slate-700 dark:bg-slate-900/30">
+            <div class="flex flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-8 dark:border-slate-700 dark:bg-slate-900/30">
               <button
                 type="button"
                 @click="closeCreateModal"
-                class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:w-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:w-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 :disabled="createForm.processing"
-                class="w-full rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto dark:focus-visible:ring-offset-slate-900"
+                class="w-full rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto dark:focus-visible:ring-offset-slate-900"
               >
                 {{ createForm.processing ? 'Saving...' : 'Create slot' }}
               </button>
@@ -525,40 +525,40 @@ function bulkStatus(isActive) {
       leave-to-class="opacity-0"
     >
       <div v-if="isEditModalOpen" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-        <div class="absolute inset-0 bg-stone-950/60" @click="closeEditModal"></div>
+        <div class="absolute inset-0 bg-slate-950/60" @click="closeEditModal"></div>
 
         <div class="modal-pop relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-slate-900">
           <div class="sticky top-0 z-10 h-1.5 w-full bg-emerald-700"></div>
 
           <div class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
             <div>
-              <h3 class="text-xl font-bold tracking-tight text-stone-900 dark:text-white">Edit slot</h3>
-              <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Change the time, price or status.</p>
+              <h3 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Edit slot</h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Change the time, price or status.</p>
             </div>
-            <button type="button" @click="closeEditModal" class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800" aria-label="Close">✕</button>
+            <button type="button" @click="closeEditModal" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-slate-800" aria-label="Close">✕</button>
           </div>
 
           <form @submit.prevent="updateSlot">
             <div class="space-y-4 px-5 py-5 sm:px-8">
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Start time</label>
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Start time</label>
                   <input
                     v-model="editForm.start_time"
                     type="time"
                     required
-                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
+                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-800 [color-scheme:light] focus:border-brand-600 focus:bg-white focus:ring-brand-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
                   />
                   <p v-if="editForm.errors.start_time" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ editForm.errors.start_time }}</p>
                 </div>
 
                 <div>
-                  <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">End time</label>
+                  <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">End time</label>
                   <input
                     v-model="editForm.end_time"
                     type="time"
                     required
-                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
+                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-800 [color-scheme:light] focus:border-brand-600 focus:bg-white focus:ring-brand-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
                   />
                   <p v-if="editForm.errors.end_time" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ editForm.errors.end_time }}</p>
                 </div>
@@ -572,33 +572,33 @@ function bulkStatus(isActive) {
               </p>
 
               <div>
-                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Price (৳)</label>
+                <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Price (৳)</label>
                 <input
                   v-model="editForm.price"
                   type="number"
                   min="0"
                   step="0.01"
                   required
-                  class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-base font-semibold text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-base font-semibold text-slate-800 focus:border-brand-600 focus:bg-white focus:ring-brand-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
                 <p v-if="editForm.errors.price" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ editForm.errors.price }}</p>
               </div>
 
               <!-- Status Toggle -->
-              <div class="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5 dark:border-slate-700 dark:bg-slate-800">
+              <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800">
                 <div>
-                  <p class="text-sm font-semibold text-stone-800 dark:text-white">
+                  <p class="text-sm font-semibold text-slate-800 dark:text-white">
                     {{ editForm.is_active ? 'Active' : 'Inactive' }}
                   </p>
-                  <p class="text-xs text-stone-500 dark:text-slate-400">
+                  <p class="text-xs text-slate-500 dark:text-slate-400">
                     {{ editForm.is_active ? 'Customers can book this slot' : 'Hidden from customers' }}
                   </p>
                 </div>
                 <button
                   type="button"
                   @click="editForm.is_active = !editForm.is_active"
-                  class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
-                  :class="editForm.is_active ? 'bg-emerald-600' : 'bg-stone-300 dark:bg-slate-600'"
+                  class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                  :class="editForm.is_active ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'"
                   role="switch"
                   :aria-checked="editForm.is_active"
                   aria-label="Slot status"
@@ -613,18 +613,18 @@ function bulkStatus(isActive) {
               <p v-if="editForm.errors.is_active" class="text-xs font-medium text-red-600 dark:text-red-400">{{ editForm.errors.is_active }}</p>
             </div>
 
-            <div class="flex flex-col-reverse gap-3 border-t border-stone-200 bg-stone-50 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-8 dark:border-slate-700 dark:bg-slate-900/30">
+            <div class="flex flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-8 dark:border-slate-700 dark:bg-slate-900/30">
               <button
                 type="button"
                 @click="closeEditModal"
-                class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:w-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:w-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 :disabled="editForm.processing"
-                class="w-full rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto dark:focus-visible:ring-offset-slate-900"
+                class="w-full rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto dark:focus-visible:ring-offset-slate-900"
               >
                 {{ editForm.processing ? 'Saving...' : 'Update slot' }}
               </button>

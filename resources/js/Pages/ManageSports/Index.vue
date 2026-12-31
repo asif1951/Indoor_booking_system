@@ -84,7 +84,7 @@ const statCards = computed(() => [
         value: '',
         label: 'Total sports',
         count: props.stats.total,
-        iconClass: 'bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-300',
+        iconClass: 'bg-brand-100 text-brand-600 dark:bg-brand-500/20 dark:text-brand-300',
         icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />',
     },
     {
@@ -107,7 +107,7 @@ const statCards = computed(() => [
 
 /* ───────────── Avatar colours (stable per sport name) ───────────── */
 const avatarColors = [
-    'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300',
+    'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300',
     'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
     'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
     'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
@@ -233,11 +233,11 @@ onBeforeUnmount(() => {
 })
 
 const inputBase =
-    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder-slate-400'
+    'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:placeholder-slate-400'
 
 // Modal input style = Add slot modal er moto
 const modalInput =
-    'w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2.5 text-base text-stone-800 placeholder-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500'
+    'w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-base text-slate-800 placeholder-slate-400 focus:border-brand-600 focus:bg-white focus:ring-brand-600 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500'
 </script>
 
 <template>
@@ -254,7 +254,7 @@ const modalInput =
                 <button
                     type="button"
                     @click="openCreate"
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
                 >
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -305,7 +305,7 @@ const modalInput =
                         <button
                             type="button"
                             @click="removeToast(toast.id)"
-                            class="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-slate-700"
+                            class="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-slate-700"
                             aria-label="Dismiss"
                         >
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -331,9 +331,9 @@ const modalInput =
                 type="button"
                 @click="filter.status = card.value"
                 :aria-pressed="filter.status === card.value"
-                class="group flex flex-col items-start gap-3 rounded-2xl border bg-white p-3.5 text-left shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-800 sm:flex-row sm:items-center sm:gap-4 sm:p-5"
+                class="group flex flex-col items-start gap-3 rounded-2xl border bg-white p-3.5 text-left shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:bg-slate-800 sm:flex-row sm:items-center sm:gap-4 sm:p-5"
                 :class="filter.status === card.value
-                    ? 'border-blue-500 ring-1 ring-blue-500 dark:border-blue-400 dark:ring-blue-400'
+                    ? 'border-brand-500 ring-1 ring-brand-500 dark:border-brand-400 dark:ring-brand-400'
                     : 'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600'"
             >
                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12" :class="card.iconClass">
@@ -369,7 +369,7 @@ const modalInput =
                             v-if="hasActiveFilters"
                             type="button"
                             @click="resetFilters"
-                            class="rounded-lg px-3 py-2.5 text-sm font-medium text-blue-600 transition hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-300 dark:hover:bg-blue-500/10"
+                            class="rounded-lg px-3 py-2.5 text-sm font-medium text-brand-600 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-300 dark:hover:bg-brand-500/10"
                         >
                             Clear filters
                         </button>
@@ -450,7 +450,7 @@ const modalInput =
                                         :aria-label="(sport.is_active ? 'Make inactive: ' : 'Make active: ') + sport.name"
                                         :disabled="togglingIds.includes(sport.id)"
                                         @click="toggleActive(sport)"
-                                        class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 dark:focus-visible:ring-offset-slate-800"
+                                        class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50 dark:focus-visible:ring-offset-slate-800"
                                         :class="sport.is_active ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"
                                     >
                                         <span
@@ -472,7 +472,7 @@ const modalInput =
                                     <button
                                         type="button"
                                         @click="openEdit(sport)"
-                                        class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-300 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-300 dark:hover:bg-brand-500/10 dark:hover:text-brand-300"
                                         :aria-label="'Edit ' + sport.name"
                                     >
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -511,7 +511,7 @@ const modalInput =
                                     <button
                                         type="button"
                                         @click="resetFilters"
-                                        class="mt-5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                                        class="mt-5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
                                     >
                                         Clear filters
                                     </button>
@@ -523,7 +523,7 @@ const modalInput =
                                     <button
                                         type="button"
                                         @click="openCreate"
-                                        class="mt-5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                                        class="mt-5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                                     >
                                         Add sport
                                     </button>
@@ -553,9 +553,9 @@ const modalInput =
                             :href="link.url"
                             preserve-scroll
                             preserve-state
-                            class="min-w-[2.25rem] rounded-lg px-3 py-2 text-center text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                            class="min-w-[2.25rem] rounded-lg px-3 py-2 text-center text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                             :class="link.active
-                                ? 'bg-blue-600 text-white'
+                                ? 'bg-brand-600 text-white'
                                 : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'"
                             :aria-current="link.active ? 'page' : undefined"
                             v-html="link.label"
@@ -581,7 +581,7 @@ const modalInput =
                 leave-to-class="opacity-0"
             >
                 <div v-if="showModal" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-                    <div class="absolute inset-0 bg-stone-950/60" @click="closeModal"></div>
+                    <div class="absolute inset-0 bg-slate-950/60" @click="closeModal"></div>
 
                     <div
                         role="dialog"
@@ -593,17 +593,17 @@ const modalInput =
 
                         <div class="flex items-start justify-between gap-4 px-5 pt-4 sm:px-8 sm:pt-5">
                             <div>
-                                <h3 id="sport-modal-title" class="text-xl font-bold tracking-tight text-stone-900 dark:text-white">
+                                <h3 id="sport-modal-title" class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                                     {{ editingId ? 'Edit sport' : 'Add sport' }}
                                 </h3>
-                                <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                     {{ editingId ? 'Update the details people see when booking.' : 'Add a sport people can book.' }}
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 @click="closeModal"
-                                class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800"
+                                class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-slate-800"
                                 aria-label="Close"
                             >
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -615,8 +615,8 @@ const modalInput =
                         <form @submit.prevent="submit">
                         <div class="space-y-3 px-5 py-4 sm:px-8">
                             <div>
-                                <label for="sport-ground" class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">
-                                    Ground <span class="font-normal text-stone-400">(optional)</span>
+                                <label for="sport-ground" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Ground <span class="font-normal text-slate-400">(optional)</span>
                                 </label>
                                 <SearchSelect
                                     id="sport-ground"
@@ -628,7 +628,7 @@ const modalInput =
                             </div>
 
                             <div>
-                                <label for="sport-name" class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Name</label>
+                                <label for="sport-name" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Name</label>
                                 <input
                                     id="sport-name"
                                     ref="nameInput"
@@ -643,8 +643,8 @@ const modalInput =
                             </div>
 
                             <div>
-                                <label for="sport-description" class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">
-                                    Description <span class="font-normal text-stone-400">(optional)</span>
+                                <label for="sport-description" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Description <span class="font-normal text-slate-400">(optional)</span>
                                 </label>
                                 <textarea
                                     id="sport-description"
@@ -656,10 +656,10 @@ const modalInput =
                                 <p v-if="form.errors.description" class="mt-1.5 text-xs text-red-600 dark:text-red-400">{{ form.errors.description }}</p>
                             </div>
 
-                            <div class="flex items-center justify-between gap-4 rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 dark:border-slate-700 dark:bg-slate-800">
+                            <div class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-700 dark:bg-slate-800">
                                 <div>
-                                    <p id="active-label" class="text-sm font-medium text-stone-700 dark:text-slate-200">Available for booking</p>
-                                    <p class="text-xs text-stone-500 dark:text-slate-400">
+                                    <p id="active-label" class="text-sm font-medium text-slate-700 dark:text-slate-200">Available for booking</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">
                                         {{ form.is_active ? 'People can book this sport.' : 'Hidden from booking until you turn this on.' }}
                                     </p>
                                 </div>
@@ -669,8 +669,8 @@ const modalInput =
                                     aria-labelledby="active-label"
                                     :aria-checked="form.is_active"
                                     @click="form.is_active = !form.is_active"
-                                    class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
-                                    :class="form.is_active ? 'bg-emerald-600' : 'bg-stone-300 dark:bg-slate-600'"
+                                    class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                                    :class="form.is_active ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'"
                                 >
                                     <span
                                         class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition"
@@ -680,18 +680,18 @@ const modalInput =
                             </div>
                         </div>
 
-                        <div class="flex flex-col-reverse gap-3 border-t border-stone-200 bg-stone-50 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-8 dark:border-slate-700 dark:bg-slate-900/30">
+                        <div class="flex flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-8 dark:border-slate-700 dark:bg-slate-900/30">
                             <button
                                 type="button"
                                 @click="closeModal"
-                                class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:w-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:w-auto dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="w-full rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto dark:focus-visible:ring-offset-slate-900"
+                                class="w-full rounded-xl bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto dark:focus-visible:ring-offset-slate-900"
                             >
                                 {{ form.processing ? 'Saving…' : editingId ? 'Save changes' : 'Create sport' }}
                             </button>
@@ -742,7 +742,7 @@ const modalInput =
                             <button
                                 type="button"
                                 @click="deleteTarget = null"
-                                class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                                class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
                             >
                                 Keep sport
                             </button>

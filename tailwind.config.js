@@ -17,6 +17,7 @@ export default {
             // client nijer Settings theke website er rong bachhe (App\\Support\\Theme)
             colors: {
                 brand: {
+                    ...Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((n) => [n, `rgb(var(--b${n}) / <alpha-value>)`])),
                     DEFAULT: 'rgb(var(--brand) / <alpha-value>)',
                     hover: 'rgb(var(--brand-hover) / <alpha-value>)',
                     light: 'rgb(var(--brand-light) / <alpha-value>)',

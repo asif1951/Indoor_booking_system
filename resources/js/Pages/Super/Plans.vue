@@ -66,7 +66,7 @@ const remove = (p) => { if (confirm(`Delete the ${p.name} plan?`)) router.delete
                 <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
                     <b>{{ p.features.length }} of {{ features.length }} features</b><template v-if="p.features.length && p.features.length < features.length">: {{ p.features.map((k) => labels[k]).filter(Boolean).join(', ') }}</template>
                 </p>
-                <Link :href="route('super.clients.index', { plan: p.id })" class="mt-3 w-fit text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400">{{ Number(p.clients).toLocaleString('en-US') }} client{{ p.clients === 1 ? '' : 's' }}</Link>
+                <Link :href="route('super.clients.index', { plan: p.id })" class="mt-3 w-fit text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400">{{ Number(p.clients).toLocaleString('en-US') }} client{{ p.clients === 1 ? '' : 's' }}</Link>
                 <div class="mt-auto flex flex-wrap gap-2 pt-4">
                     <button type="button" :class="secondary" @click="openForm(p)">Edit</button>
                     <button type="button" :class="secondary" @click="openForm(p, true)">Copy</button>
@@ -91,11 +91,11 @@ const remove = (p) => { if (confirm(`Delete the ${p.name} plan?`)) router.delete
                 <fieldset class="mt-5">
                     <div class="flex items-center justify-between gap-3">
                         <legend class="float-left text-sm font-semibold text-slate-700 dark:text-slate-300">Features ({{ form.features.length }} of {{ features.length }})</legend>
-                        <button type="button" class="text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400" @click="form.features = allOn ? [] : features.map((x) => x.key)">{{ allOn ? 'Clear all' : 'Select all' }}</button>
+                        <button type="button" class="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400" @click="form.features = allOn ? [] : features.map((x) => x.key)">{{ allOn ? 'Clear all' : 'Select all' }}</button>
                     </div>
                     <div class="clear-both mt-2 grid gap-x-4 sm:grid-cols-2">
                         <label v-for="x in features" :key="x.key" class="flex cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-slate-50 dark:hover:bg-slate-800">
-                            <input v-model="form.features" type="checkbox" :value="x.key" class="mt-0.5 h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-600 dark:border-slate-600 dark:bg-slate-800" />
+                            <input v-model="form.features" type="checkbox" :value="x.key" class="mt-0.5 h-5 w-5 rounded border-slate-300 text-brand-600 focus:ring-brand-600 dark:border-slate-600 dark:bg-slate-800" />
                             <span class="text-sm"><span class="block font-semibold">{{ x.label }}</span><span class="block text-slate-500 dark:text-slate-400">{{ x.hint }}</span></span>
                         </label>
                     </div>

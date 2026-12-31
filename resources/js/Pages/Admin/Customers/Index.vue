@@ -78,9 +78,9 @@ const sendAll = async () => {
 }
 onBeforeUnmount(() => { stop = true; clearTimeout(timer); window.removeEventListener('beforeunload', warn) })
 
-const lbl = 'mb-1 block text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400'
-const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-700'
-const input = 'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 placeholder-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:[color-scheme:dark]'
+const lbl = 'mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400'
+const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-700'
+const input = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:[color-scheme:dark]'
 </script>
 
 <template>
@@ -89,10 +89,10 @@ const input = 'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 te
         <div class="w-full space-y-5">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div class="min-w-0">
-                    <h1 class="text-2xl font-extrabold text-stone-900 sm:text-3xl dark:text-white">Customers</h1>
-                    <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Everyone with a confirmed booking. Each number is saved once.</p>
+                    <h1 class="text-2xl font-extrabold text-slate-900 sm:text-3xl dark:text-white">Customers</h1>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Everyone with a confirmed booking. Each number is saved once.</p>
                 </div>
-                <span class="rounded-full bg-emerald-50 px-4 py-1.5 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30">{{ total }} customers</span>
+                <span class="rounded-full bg-brand-50 px-4 py-1.5 text-sm font-bold text-brand-700 ring-1 ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30">{{ total }} customers</span>
             </div>
 
             <div class="grid items-start gap-5 xl:grid-cols-3">
@@ -110,48 +110,48 @@ const input = 'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 te
                         <label class="min-w-0"><span :class="lbl">Per page</span>
                             <select v-model="f.per_page" :class="input" @change="apply()"><option v-for="n in [10, 25, 50, 100]" :key="n" :value="n">{{ n }}</option></select>
                         </label>
-                        <button v-if="filtered" type="button" @click="clearFilters" class="h-11 self-end rounded-xl text-sm font-semibold text-stone-600 ring-1 ring-stone-200 hover:bg-stone-100 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800">Clear filters</button>
+                        <button v-if="filtered" type="button" @click="clearFilters" class="h-11 self-end rounded-xl text-sm font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800">Clear filters</button>
                     </div>
 
-                    <p v-if="!customers.data.length" class="py-8 text-center text-sm text-stone-500 dark:text-slate-400">No customers found.</p>
-                    <ul v-else class="divide-y divide-stone-100 dark:divide-slate-800">
+                    <p v-if="!customers.data.length" class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">No customers found.</p>
+                    <ul v-else class="divide-y divide-slate-100 dark:divide-slate-800">
                         <li v-for="c in customers.data" :key="c.id" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
                             <span class="min-w-0">
-                                <span class="block break-words text-sm font-bold text-stone-900 dark:text-white">{{ c.name }}</span>
-                                <span class="block text-xs text-stone-500 dark:text-slate-400">{{ c.count }} booking{{ c.count === 1 ? '' : 's' }} · last {{ c.last }}</span>
+                                <span class="block break-words text-sm font-bold text-slate-900 dark:text-white">{{ c.name }}</span>
+                                <span class="block text-xs text-slate-500 dark:text-slate-400">{{ c.count }} booking{{ c.count === 1 ? '' : 's' }} · last {{ c.last }}</span>
                             </span>
-                            <a :href="'tel:' + c.phone" class="text-sm font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">{{ c.phone }}</a>
+                            <a :href="'tel:' + c.phone" class="text-sm font-semibold tabular-nums text-brand-700 dark:text-brand-300">{{ c.phone }}</a>
                         </li>
                     </ul>
-                    <div class="flex flex-col items-center gap-3 border-t border-stone-100 pt-3 sm:flex-row sm:justify-between dark:border-slate-800">
-                        <p class="text-xs text-stone-500 dark:text-slate-400">Showing {{ customers.from || 0 }}–{{ customers.to || 0 }} of {{ customers.total }}</p>
+                    <div class="flex flex-col items-center gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:justify-between dark:border-slate-800">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Showing {{ customers.from || 0 }}–{{ customers.to || 0 }} of {{ customers.total }}</p>
                         <div class="flex flex-wrap items-center justify-center gap-1">
                             <Link v-for="(l, i) in customers.links" :key="i" :href="l.url || ''" preserve-state preserve-scroll :only="['customers', 'filters']"
                                 class="min-w-9 rounded-lg px-3 py-1.5 text-center text-xs font-bold ring-1"
-                                :class="[l.active ? 'bg-emerald-700 text-white ring-emerald-700' : 'text-stone-600 ring-stone-200 dark:text-slate-300 dark:ring-slate-700', !l.url && 'pointer-events-none opacity-40']"><span v-html="l.label" /></Link>
+                                :class="[l.active ? 'bg-brand-700 text-white ring-brand-700' : 'text-slate-600 ring-slate-200 dark:text-slate-300 dark:ring-slate-700', !l.url && 'pointer-events-none opacity-40']"><span v-html="l.label" /></Link>
                         </div>
                     </div>
                 </div>
 
                 <div class="order-1 min-w-0 space-y-3 xl:sticky xl:top-20 xl:order-2" :class="card">
-                    <h2 class="text-base font-extrabold text-stone-900 dark:text-white">Send SMS to all</h2>
+                    <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Send SMS to all</h2>
                     <select v-model="template" :class="input" :disabled="sending" @change="useTemplate" aria-label="Message template">
                         <option v-for="t in templates" :key="t.id" :value="t.id">{{ t.label }}</option>
                     </select>
                     <textarea v-model="text" rows="6" maxlength="500" :class="input" :disabled="sending"></textarea>
-                    <p class="text-xs text-stone-500 dark:text-slate-400">{{ parts.n }} characters · {{ parts.sms }} SMS per customer</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ parts.n }} characters · {{ parts.sms }} SMS per customer</p>
                     <p v-if="!smsReady" class="text-sm font-semibold text-amber-600">
                         <Link :href="route('admin.sms.index')" class="underline">Set up SMS Alerts</Link> before sending.
                     </p>
                     <button type="button" @click="sendAll" :disabled="sending || !smsReady || !total || !text.trim()"
-                        class="h-11 w-full rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50">
+                        class="h-11 w-full rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50">
                         {{ sending ? `Sending… ${percent}%` : `Send to all (${total})` }}
                     </button>
-                    <div v-if="sending" class="h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-slate-700">
-                        <div class="h-full bg-emerald-600 transition-all" :style="{ width: percent + '%' }"></div>
+                    <div v-if="sending" class="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                        <div class="h-full bg-brand-600 transition-all" :style="{ width: percent + '%' }"></div>
                     </div>
-                    <p v-if="sending" class="text-xs text-stone-500 dark:text-slate-400">Keep this page open until it finishes.</p>
-                    <p v-if="result" class="text-sm font-bold text-stone-800 dark:text-slate-100">{{ result }}</p>
+                    <p v-if="sending" class="text-xs text-slate-500 dark:text-slate-400">Keep this page open until it finishes.</p>
+                    <p v-if="result" class="text-sm font-bold text-slate-800 dark:text-slate-100">{{ result }}</p>
                     <p v-if="error" class="break-words text-sm text-red-600">{{ error }}</p>
                 </div>
             </div>

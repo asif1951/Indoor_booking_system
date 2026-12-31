@@ -372,7 +372,7 @@ function onReceiptChange(e) {
                         <button
                             type="button"
                             @click="removeToast(toast.id)"
-                            class="rounded-lg p-1.5 text-stone-500 transition hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-slate-300 dark:hover:bg-white/10"
+                            class="rounded-lg p-1.5 text-slate-500 transition hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-slate-300 dark:hover:bg-white/10"
                             aria-label="Close"
                         >
                             ✕
@@ -383,15 +383,15 @@ function onReceiptChange(e) {
                 <!-- ============ HEADER ============ -->
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-white">Expenses</h1>
-                        <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Record what you spend and see where the money goes.</p>
+                        <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">Expenses</h1>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Record what you spend and see where the money goes.</p>
                     </div>
 
                     <button
                         v-if="activeTab === 'expenses'"
                         type="button"
                         @click="openExpenseCreate"
-                        class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+                        class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
                     >
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -402,7 +402,7 @@ function onReceiptChange(e) {
                         v-else
                         type="button"
                         @click="openCategoryCreate"
-                        class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+                        class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
                     >
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -412,14 +412,14 @@ function onReceiptChange(e) {
                 </div>
 
                 <!-- ============ TABS ============ -->
-                <div class="inline-flex w-full gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-stone-200 sm:w-auto dark:bg-slate-900 dark:ring-slate-700">
+                <div class="inline-flex w-full gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200 sm:w-auto dark:bg-slate-900 dark:ring-slate-700">
                     <button
                         type="button"
                         @click="activeTab = 'expenses'"
-                        class="flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:flex-none sm:px-6"
+                        class="flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:flex-none sm:px-6"
                         :class="activeTab === 'expenses'
-                            ? 'bg-emerald-700 text-white shadow'
-                            : 'text-stone-600 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800'"
+                            ? 'bg-brand-700 text-white shadow'
+                            : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
                     >
                         Expenses
                         <span class="ml-1 text-xs opacity-75">{{ stats.total }}</span>
@@ -427,10 +427,10 @@ function onReceiptChange(e) {
                     <button
                         type="button"
                         @click="activeTab = 'categories'"
-                        class="flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:flex-none sm:px-6"
+                        class="flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:flex-none sm:px-6"
                         :class="activeTab === 'categories'
-                            ? 'bg-emerald-700 text-white shadow'
-                            : 'text-stone-600 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800'"
+                            ? 'bg-brand-700 text-white shadow'
+                            : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
                     >
                         Categories
                         <span class="ml-1 text-xs opacity-75">{{ categories.length }}</span>
@@ -445,7 +445,7 @@ function onReceiptChange(e) {
 
                     <!-- Stats -->
                     <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3">
-                        <div class="relative overflow-hidden rounded-3xl bg-emerald-900 p-5 text-white shadow-lg sm:p-6">
+                        <div class="relative overflow-hidden rounded-3xl bg-brand-900 p-5 text-white shadow-lg sm:p-6">
                             <div class="pointer-events-none absolute -right-14 top-1/2 h-56 w-56 -translate-y-1/2 rounded-full border-2 border-white/10"></div>
                             <div class="pointer-events-none absolute -right-1 top-1/2 h-20 w-20 -translate-y-1/2 rounded-full border-2 border-white/10"></div>
                             <div class="relative">
@@ -455,27 +455,27 @@ function onReceiptChange(e) {
                             </div>
                         </div>
 
-                        <div class="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900">
-                            <p class="text-sm font-medium text-stone-600 dark:text-slate-300">Total spent (all time)</p>
+                        <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900">
+                            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Total spent (all time)</p>
                             <p class="mt-2 break-words text-3xl font-extrabold tabular-nums tracking-tight text-rose-600 sm:text-4xl dark:text-rose-400">{{ taka(stats.total_amount) }}</p>
-                            <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Across every category</p>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Across every category</p>
                         </div>
 
-                        <div class="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900">
-                            <p class="text-sm font-medium text-stone-600 dark:text-slate-300">Total records</p>
-                            <p class="mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-stone-900 sm:text-4xl dark:text-white">{{ stats.total }}</p>
-                            <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">All time</p>
+                        <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900">
+                            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Total records</p>
+                            <p class="mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-slate-900 sm:text-4xl dark:text-white">{{ stats.total }}</p>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">All time</p>
                         </div>
                     </div>
 
                     <!-- Category breakdown -->
-                    <div v-if="categoryStats && categoryStats.length" class="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900">
+                    <div v-if="categoryStats && categoryStats.length" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900">
                         <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
                             <div>
-                                <h3 class="text-base font-semibold text-stone-900 dark:text-white">Spending by category</h3>
-                                <p class="text-xs text-stone-500 dark:text-slate-400">Bars compare each category with the biggest one</p>
+                                <h3 class="text-base font-semibold text-slate-900 dark:text-white">Spending by category</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Bars compare each category with the biggest one</p>
                             </div>
-                            <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-600 dark:bg-slate-800 dark:text-slate-300">
+                            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                 {{ categoryStats.length }} {{ categoryStats.length === 1 ? 'category' : 'categories' }}
                             </span>
                         </div>
@@ -483,19 +483,19 @@ function onReceiptChange(e) {
                             <div
                                 v-for="cs in categoryStats"
                                 :key="cs.expense_category_id"
-                                class="rounded-2xl border border-stone-200 p-3.5 dark:border-slate-700"
+                                class="rounded-2xl border border-slate-200 p-3.5 dark:border-slate-700"
                             >
                                 <div class="flex items-center gap-3">
                                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl" :style="{ backgroundColor: (cs.category?.color || '#3b82f6') + '20' }">
                                         {{ cs.category?.icon || '📋' }}
                                     </div>
                                     <div class="min-w-0 flex-1">
-                                        <p class="truncate text-sm font-semibold text-stone-800 dark:text-white">{{ cs.category?.name }}</p>
-                                        <p class="text-xs text-stone-500 dark:text-slate-400">{{ cs.total }} records</p>
+                                        <p class="truncate text-sm font-semibold text-slate-800 dark:text-white">{{ cs.category?.name }}</p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ cs.total }} records</p>
                                     </div>
                                     <p class="shrink-0 text-sm font-bold tabular-nums text-rose-600 dark:text-rose-400">{{ taka(cs.amount) }}</p>
                                 </div>
-                                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-slate-800">
+                                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                                     <div
                                         class="h-full rounded-full transition-all duration-700 motion-reduce:transition-none"
                                         :style="{
@@ -509,23 +509,23 @@ function onReceiptChange(e) {
                     </div>
 
                     <!-- Filters -->
-                    <div class="rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4 dark:border-slate-700 dark:bg-slate-900">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 dark:border-slate-700 dark:bg-slate-900">
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
                             <div class="relative lg:col-span-4">
-                                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.45 4.39l3.58 3.58a.75.75 0 1 1-1.06 1.06l-3.58-3.58A7 7 0 0 1 2 9Z" clip-rule="evenodd" />
                                 </svg>
                                 <input
                                     v-model="search"
                                     type="search"
                                     placeholder="Search by title or note"
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 py-2.5 pl-10 pr-3 text-sm text-stone-800 placeholder-stone-400 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:placeholder-slate-500 dark:[color-scheme:dark]"
+                                    class="w-full rounded-xl border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 placeholder-slate-400 [color-scheme:light] focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:placeholder-slate-500 dark:[color-scheme:dark]"
                                 />
                             </div>
 
                             <select
                                 v-model="categoryId"
-                                class="rounded-xl border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 lg:col-span-3 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                class="rounded-xl border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-600 focus:bg-white focus:ring-brand-600 lg:col-span-3 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                             >
                                 <option value="">All categories</option>
                                 <option v-for="cat in categories" :key="cat.id" :value="cat.id">
@@ -534,26 +534,26 @@ function onReceiptChange(e) {
                             </select>
 
                             <label class="block lg:col-span-2">
-                                <span class="mb-1 block text-xs text-stone-500 dark:text-slate-400">From</span>
+                                <span class="mb-1 block text-xs text-slate-500 dark:text-slate-400">From</span>
                                 <input
                                     v-model="fromDate"
                                     type="date"
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:[color-scheme:dark]"
+                                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 [color-scheme:light] focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:[color-scheme:dark]"
                                 />
                             </label>
                             <label class="block lg:col-span-2">
-                                <span class="mb-1 block text-xs text-stone-500 dark:text-slate-400">To</span>
+                                <span class="mb-1 block text-xs text-slate-500 dark:text-slate-400">To</span>
                                 <input
                                     v-model="toDate"
                                     type="date"
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:[color-scheme:dark]"
+                                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 [color-scheme:light] focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:[color-scheme:dark]"
                                 />
                             </label>
 
                             <div class="flex items-center justify-between gap-2 sm:col-span-2 lg:col-span-1 lg:justify-end">
                                 <select
                                     v-model="perPage"
-                                    class="rounded-xl border-stone-200 bg-stone-50 px-3 py-2.5 text-sm font-medium text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                    class="rounded-xl border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     aria-label="Rows per page"
                                     title="Rows per page"
                                 >
@@ -566,12 +566,12 @@ function onReceiptChange(e) {
                             </div>
                         </div>
 
-                        <div v-if="hasActiveFilters" class="mt-3 flex items-center justify-between gap-3 border-t border-stone-100 pt-3 dark:border-slate-800">
-                            <p class="text-xs text-stone-500 dark:text-slate-400">Filters are on. The list and totals above reflect them.</p>
+                        <div v-if="hasActiveFilters" class="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Filters are on. The list and totals above reflect them.</p>
                             <button
                                 type="button"
                                 @click="clearFilters"
-                                class="rounded-lg px-3 py-1.5 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-500/10"
+                                class="rounded-lg px-3 py-1.5 text-sm font-medium text-brand-700 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-brand-400 dark:hover:bg-brand-500/10"
                             >
                                 Clear filters
                             </button>
@@ -579,24 +579,24 @@ function onReceiptChange(e) {
                     </div>
 
                     <!-- Expense list -->
-                    <div class="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-                        <div class="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-4 sm:px-6 dark:border-slate-700">
+                    <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                        <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-6 dark:border-slate-700">
                             <div class="flex min-w-0 items-center gap-3">
-                                <h2 class="truncate text-base font-semibold text-stone-900 sm:text-lg dark:text-white">All expenses</h2>
-                                <span class="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-stone-600 dark:bg-slate-800 dark:text-slate-300">
+                                <h2 class="truncate text-base font-semibold text-slate-900 sm:text-lg dark:text-white">All expenses</h2>
+                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                     {{ expenses.total }}
                                 </span>
                             </div>
-                            <p class="hidden shrink-0 text-xs text-stone-500 sm:block dark:text-slate-400">
+                            <p class="hidden shrink-0 text-xs text-slate-500 sm:block dark:text-slate-400">
                                 Showing {{ expenses.from ?? 0 }}–{{ expenses.to ?? 0 }} of {{ expenses.total }}
                             </p>
                         </div>
 
-                        <div v-if="expenses.data.length" class="divide-y divide-stone-100 dark:divide-slate-800">
+                        <div v-if="expenses.data.length" class="divide-y divide-slate-100 dark:divide-slate-800">
                             <div
                                 v-for="exp in expenses.data"
                                 :key="exp.id"
-                                class="flex items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-stone-50 sm:gap-4 sm:px-6 dark:hover:bg-slate-800/50"
+                                class="flex items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-slate-50 sm:gap-4 sm:px-6 dark:hover:bg-slate-800/50"
                             >
                                 <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
                                     <div
@@ -606,10 +606,10 @@ function onReceiptChange(e) {
                                         {{ exp.category?.icon || '📋' }}
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="truncate text-sm font-semibold text-stone-900 sm:text-base dark:text-white">
+                                        <p class="truncate text-sm font-semibold text-slate-900 sm:text-base dark:text-white">
                                             {{ exp.title }}
                                         </p>
-                                        <p class="mt-0.5 truncate text-xs text-stone-500 dark:text-slate-400">
+                                        <p class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
                                             {{ exp.category?.name }} · {{ formatDate(exp.expense_date) }}
                                         </p>
                                     </div>
@@ -622,7 +622,7 @@ function onReceiptChange(e) {
                                     <button
                                         type="button"
                                         v-if="!isManager" @click="openExpenseEdit(exp)"
-                                        class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800 dark:hover:text-emerald-400"
+                                        class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-slate-800 dark:hover:text-brand-400"
                                         title="Edit"
                                         aria-label="Edit expense"
                                     >
@@ -634,7 +634,7 @@ function onReceiptChange(e) {
                                         type="button"
                                         v-if="!isManager" @click="confirmDeleteExpense(exp)"
                                         :disabled="deletingExpenseId === exp.id"
-                                        class="rounded-lg p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                                        class="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                                         title="Delete"
                                         aria-label="Delete expense"
                                     >
@@ -647,22 +647,22 @@ function onReceiptChange(e) {
                         </div>
 
                         <div v-else class="px-5 py-14 text-center sm:py-16">
-                            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100 dark:bg-slate-800">
-                                <svg class="h-8 w-8 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                                <svg class="h-8 w-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                                 </svg>
                             </div>
-                            <p class="mt-5 text-lg font-semibold text-stone-800 dark:text-white">
+                            <p class="mt-5 text-lg font-semibold text-slate-800 dark:text-white">
                                 {{ hasActiveFilters ? 'No expenses match these filters' : 'No expenses yet' }}
                             </p>
-                            <p class="mx-auto mt-1.5 max-w-xs text-sm text-stone-500 dark:text-slate-400">
+                            <p class="mx-auto mt-1.5 max-w-xs text-sm text-slate-500 dark:text-slate-400">
                                 {{ hasActiveFilters ? 'Try a different search or a wider date range.' : 'Click "Add expense" to record your first one.' }}
                             </p>
                             <button
                                 v-if="hasActiveFilters"
                                 type="button"
                                 @click="clearFilters"
-                                class="mt-4 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                                class="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                             >
                                 Clear filters
                             </button>
@@ -671,15 +671,15 @@ function onReceiptChange(e) {
                         <!-- Pagination -->
                         <div
                             v-if="expenses.total > 0"
-                            class="flex flex-col items-center justify-between gap-3 border-t border-stone-200 bg-stone-50 px-4 py-4 sm:flex-row sm:px-5 dark:border-slate-700 dark:bg-slate-900/40"
+                            class="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:px-5 dark:border-slate-700 dark:bg-slate-900/40"
                         >
-                            <p class="text-center text-xs text-stone-500 sm:text-left sm:text-sm dark:text-slate-400">
+                            <p class="text-center text-xs text-slate-500 sm:text-left sm:text-sm dark:text-slate-400">
                                 Showing
-                                <span class="font-semibold text-stone-800 dark:text-slate-200">{{ expenses.from ?? 0 }}</span>
+                                <span class="font-semibold text-slate-800 dark:text-slate-200">{{ expenses.from ?? 0 }}</span>
                                 to
-                                <span class="font-semibold text-stone-800 dark:text-slate-200">{{ expenses.to ?? 0 }}</span>
+                                <span class="font-semibold text-slate-800 dark:text-slate-200">{{ expenses.to ?? 0 }}</span>
                                 of
-                                <span class="font-semibold text-stone-800 dark:text-slate-200">{{ expenses.total }}</span>
+                                <span class="font-semibold text-slate-800 dark:text-slate-200">{{ expenses.total }}</span>
                                 results
                             </p>
                             <nav v-if="expenses.last_page > 1" class="flex flex-wrap items-center justify-center gap-1.5">
@@ -687,18 +687,18 @@ function onReceiptChange(e) {
                                     <button
                                         v-if="link.url"
                                         @click="router.get(link.url, {}, { preserveScroll: false })"
-                                        class="min-w-[2.5rem] rounded-lg px-3 py-2 text-center text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                        class="min-w-[2.5rem] rounded-lg px-3 py-2 text-center text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                         :class="[
                                             pageLinkVisibility(link, i),
                                             link.active
-                                                ? 'bg-emerald-700 text-white shadow'
-                                                : 'text-stone-600 hover:bg-white hover:ring-1 hover:ring-stone-200 dark:text-slate-300 dark:hover:bg-slate-800',
+                                                ? 'bg-brand-700 text-white shadow'
+                                                : 'text-slate-600 hover:bg-white hover:ring-1 hover:ring-slate-200 dark:text-slate-300 dark:hover:bg-slate-800',
                                         ]"
                                         v-html="link.label"
                                     />
                                     <span
                                         v-else
-                                        class="min-w-[2.5rem] cursor-not-allowed rounded-lg px-3 py-2 text-center text-sm text-stone-300 dark:text-slate-600"
+                                        class="min-w-[2.5rem] cursor-not-allowed rounded-lg px-3 py-2 text-center text-sm text-slate-300 dark:text-slate-600"
                                         :class="pageLinkVisibility(link, i)"
                                         v-html="link.label"
                                     ></span>
@@ -714,7 +714,7 @@ function onReceiptChange(e) {
                         <div
                             v-for="cat in categories"
                             :key="cat.id"
-                            class="relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+                            class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
                         >
                             <div class="absolute inset-x-0 top-0 h-1.5" :style="{ backgroundColor: cat.color || '#3b82f6' }"></div>
 
@@ -727,8 +727,8 @@ function onReceiptChange(e) {
                                         {{ cat.icon || '📋' }}
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="truncate text-base font-semibold text-stone-900 dark:text-white">{{ cat.name }}</p>
-                                        <p class="mt-0.5 text-xs text-stone-500 dark:text-slate-400">
+                                        <p class="truncate text-base font-semibold text-slate-900 dark:text-white">{{ cat.name }}</p>
+                                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                             {{ cat.expenses_count ?? 0 }} expenses
                                         </p>
                                     </div>
@@ -737,7 +737,7 @@ function onReceiptChange(e) {
                                     class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium"
                                     :class="cat.is_active
                                         ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
-                                        : 'bg-stone-100 text-stone-500 dark:bg-slate-800 dark:text-slate-400'"
+                                        : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'"
                                 >
                                     {{ cat.is_active ? 'Active' : 'Inactive' }}
                                 </span>
@@ -747,7 +747,7 @@ function onReceiptChange(e) {
                                 <button
                                     type="button"
                                     v-if="!isManager" @click="openCategoryEdit(cat)"
-                                    class="flex-1 rounded-lg border border-stone-200 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                    class="flex-1 rounded-lg border border-slate-200 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                                 >
                                     Edit
                                 </button>
@@ -764,15 +764,15 @@ function onReceiptChange(e) {
 
                         <div
                             v-if="!categories.length"
-                            class="col-span-full rounded-2xl border-2 border-dashed border-stone-300 p-12 text-center dark:border-slate-600"
+                            class="col-span-full rounded-2xl border-2 border-dashed border-slate-300 p-12 text-center dark:border-slate-600"
                         >
-                            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100 dark:bg-slate-800">
-                                <svg class="h-8 w-8 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                                <svg class="h-8 w-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                                 </svg>
                             </div>
-                            <p class="mt-5 text-lg font-semibold text-stone-800 dark:text-white">No categories yet</p>
-                            <p class="mx-auto mt-1.5 max-w-xs text-sm text-stone-500 dark:text-slate-400">
+                            <p class="mt-5 text-lg font-semibold text-slate-800 dark:text-white">No categories yet</p>
+                            <p class="mx-auto mt-1.5 max-w-xs text-sm text-slate-500 dark:text-slate-400">
                                 Click "Add category" to create your first one. You need at least one before adding expenses.
                             </p>
                         </div>
@@ -791,33 +791,33 @@ function onReceiptChange(e) {
             leave-to-class="opacity-0"
         >
             <div v-if="showExpenseModal" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-                <div class="absolute inset-0 bg-stone-950/60" @click="closeExpenseModal"></div>
+                <div class="absolute inset-0 bg-slate-950/60" @click="closeExpenseModal"></div>
 
                 <div class="modal-pop relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-slate-900">
-                    <div class="sticky top-0 z-10 h-1.5 w-full bg-emerald-700"></div>
+                    <div class="sticky top-0 z-10 h-1.5 w-full bg-brand-700"></div>
 
                     <div class="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-8">
                         <div class="mb-5 flex items-start justify-between gap-4">
                             <div>
-                                <h2 class="text-xl font-bold tracking-tight text-stone-900 dark:text-white">
+                                <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                                     {{ editingExpense ? 'Edit expense' : 'Add expense' }}
                                 </h2>
-                                <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                     {{ editingExpense ? 'Update this expense record.' : 'Fields marked * are required.' }}
                                 </p>
                             </div>
-                            <button type="button" @click="closeExpenseModal" class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800 dark:hover:text-slate-200" aria-label="Close">
+                            <button type="button" @click="closeExpenseModal" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-slate-800 dark:hover:text-slate-200" aria-label="Close">
                                 ✕
                             </button>
                         </div>
 
                         <form @submit.prevent="submitExpense" class="space-y-4">
                             <div>
-                                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Category *</label>
+                                <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Category *</label>
                                 <select
                                     v-model="expenseForm.expense_category_id"
                                     required
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                                 >
                                     <option value="" disabled>Select a category</option>
                                     <option v-for="cat in categories.filter(c => c.is_active)" :key="cat.id" :value="cat.id">
@@ -830,11 +830,11 @@ function onReceiptChange(e) {
                             <!-- Staff Salary: staff select + designation -->
                             <div v-if="isStaffSalary" class="space-y-4">
                                 <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Staff *</label>
+                                    <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Staff *</label>
                                     <select
                                         v-model="expenseForm.staff_id"
                                         required
-                                        class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                        class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                                     >
                                         <option value="" disabled>Select a staff</option>
                                         <option v-for="s in staff" :key="s.id" :value="s.id">
@@ -844,69 +844,69 @@ function onReceiptChange(e) {
                                 </div>
 
                                 <div v-if="selectedStaff">
-                                    <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Designation</label>
+                                    <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Designation</label>
                                     <input
                                         :value="selectedStaff.designation || '—'"
                                         type="text"
                                         readonly
-                                        class="w-full cursor-not-allowed rounded-xl border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-700 focus:border-emerald-600 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200"
+                                        class="w-full cursor-not-allowed rounded-xl border-slate-200 bg-slate-100 px-4 py-3 text-sm text-slate-700 focus:border-brand-600 focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Title *</label>
+                                <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Title *</label>
                                 <input
                                     v-model="expenseForm.title"
                                     type="text"
                                     placeholder="e.g. January electricity bill"
                                     required
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+                                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
                                 />
                                 <p v-if="expenseForm.errors.title" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ expenseForm.errors.title }}</p>
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Amount (৳) *</label>
+                                    <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Amount (৳) *</label>
                                     <input
                                         v-model="expenseForm.amount"
                                         type="number"
                                         step="0.01"
                                         min="0.01"
                                         required
-                                        class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-sm font-semibold text-stone-800 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                                        class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                                     />
                                     <p v-if="expenseForm.errors.amount" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ expenseForm.errors.amount }}</p>
                                 </div>
                                 <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Date *</label>
+                                    <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Date *</label>
                                     <input
                                         v-model="expenseForm.expense_date"
                                         type="date"
                                         required
-                                        class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-800 [color-scheme:light] focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
+                                        class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 [color-scheme:light] focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:[color-scheme:dark]"
                                     />
                                     <p v-if="expenseForm.errors.expense_date" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ expenseForm.errors.expense_date }}</p>
                                 </div>
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Note <span class="font-normal text-stone-400">(optional)</span></label>
+                                <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Note <span class="font-normal text-slate-400">(optional)</span></label>
                                 <textarea
                                     v-model="expenseForm.note"
                                     rows="2"
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+                                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
                                 ></textarea>
                             </div>
 
                             <div>
-                                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Receipt photo <span class="font-normal text-stone-400">(optional)</span></label>
+                                <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Receipt photo <span class="font-normal text-slate-400">(optional)</span></label>
                                 <input
                                     type="file"
                                     accept="image/*"
                                     @change="onReceiptChange"
-                                    class="w-full rounded-xl border border-dashed border-stone-300 bg-stone-50 px-3 py-2.5 text-sm text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-800 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:file:bg-emerald-500/20 dark:file:text-emerald-300"
+                                    class="w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-800 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:file:bg-brand-500/20 dark:file:text-brand-300"
                                 />
                             </div>
 
@@ -915,14 +915,14 @@ function onReceiptChange(e) {
                                     type="button"
                                     @click="closeExpenseModal"
                                     :disabled="expenseForm.processing"
-                                    class="w-full rounded-xl border border-stone-300 bg-white py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-60 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    class="w-full rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     :disabled="expenseForm.processing"
-                                    class="w-full rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:flex-[1.4] dark:focus-visible:ring-offset-slate-900"
+                                    class="w-full rounded-xl bg-brand-700 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:flex-[1.4] dark:focus-visible:ring-offset-slate-900"
                                 >
                                     <span class="flex items-center justify-center gap-2">
                                         <svg v-if="expenseForm.processing" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -949,7 +949,7 @@ function onReceiptChange(e) {
             leave-to-class="opacity-0"
         >
             <div v-if="showCategoryModal" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-                <div class="absolute inset-0 bg-stone-950/60" @click="closeCategoryModal"></div>
+                <div class="absolute inset-0 bg-slate-950/60" @click="closeCategoryModal"></div>
 
                 <div class="modal-pop relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-slate-900">
                     <div class="sticky top-0 z-10 h-1.5 w-full" :style="{ backgroundColor: categoryForm.color || '#047857' }"></div>
@@ -957,58 +957,58 @@ function onReceiptChange(e) {
                     <div class="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-8">
                         <div class="mb-5 flex items-start justify-between gap-4">
                             <div>
-                                <h2 class="text-xl font-bold tracking-tight text-stone-900 dark:text-white">
+                                <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                                     {{ editingCategory ? 'Edit category' : 'Add category' }}
                                 </h2>
-                                <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                     {{ editingCategory ? 'Update category details.' : 'Group your expenses, like Rent or Electricity.' }}
                                 </p>
                             </div>
-                            <button type="button" @click="closeCategoryModal" class="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800 dark:hover:text-slate-200" aria-label="Close">
+                            <button type="button" @click="closeCategoryModal" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-slate-800 dark:hover:text-slate-200" aria-label="Close">
                                 ✕
                             </button>
                         </div>
 
                         <form @submit.prevent="submitCategory" class="space-y-4">
                             <div>
-                                <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Name *</label>
+                                <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Name *</label>
                                 <input
                                     v-model="categoryForm.name"
                                     type="text"
                                     placeholder="e.g. Electricity bill"
                                     required
-                                    class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+                                    class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
                                 />
                                 <p v-if="categoryForm.errors.name" class="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">{{ categoryForm.errors.name }}</p>
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Icon (emoji)</label>
+                                    <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Icon (emoji)</label>
                                     <input
                                         v-model="categoryForm.icon"
                                         type="text"
                                         placeholder="💡"
                                         maxlength="4"
-                                        class="w-full rounded-xl border-stone-200 bg-stone-50 px-4 py-2.5 text-center text-2xl focus:border-emerald-600 focus:bg-white focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800"
+                                        class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-2.5 text-center text-2xl focus:border-brand-600 focus:bg-white focus:ring-brand-600 dark:border-slate-700 dark:bg-slate-800"
                                     />
                                 </div>
                                 <div>
-                                    <label class="mb-1.5 block text-sm font-medium text-stone-700 dark:text-slate-300">Color</label>
+                                    <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Color</label>
                                     <input
                                         v-model="categoryForm.color"
                                         type="color"
-                                        class="h-[52px] w-full cursor-pointer rounded-xl border-stone-200 bg-stone-50 dark:border-slate-700 dark:bg-slate-800"
+                                        class="h-[52px] w-full cursor-pointer rounded-xl border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
                                     />
                                 </div>
                             </div>
 
-                            <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
+                            <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
                                 <div>
-                                    <p class="text-sm font-semibold text-stone-700 dark:text-slate-200">Active</p>
-                                    <p class="text-xs text-stone-500 dark:text-slate-400">Inactive categories can't be picked for new expenses</p>
+                                    <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Active</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Inactive categories can't be picked for new expenses</p>
                                 </div>
-                                <input v-model="categoryForm.is_active" type="checkbox" class="h-5 w-5 rounded text-emerald-600 focus:ring-emerald-500" />
+                                <input v-model="categoryForm.is_active" type="checkbox" class="h-5 w-5 rounded text-brand-600 focus:ring-brand-500" />
                             </label>
 
                             <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row">
@@ -1016,14 +1016,14 @@ function onReceiptChange(e) {
                                     type="button"
                                     @click="closeCategoryModal"
                                     :disabled="categoryForm.processing"
-                                    class="w-full rounded-xl border border-stone-300 bg-white py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-60 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                    class="w-full rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     :disabled="categoryForm.processing"
-                                    class="w-full rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:flex-[1.4] dark:focus-visible:ring-offset-slate-900"
+                                    class="w-full rounded-xl bg-brand-700 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-60 sm:flex-[1.4] dark:focus-visible:ring-offset-slate-900"
                                 >
                                     <span class="flex items-center justify-center gap-2">
                                         <svg v-if="categoryForm.processing" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -1050,7 +1050,7 @@ function onReceiptChange(e) {
             leave-to-class="opacity-0"
         >
             <div v-if="deleteExpenseTarget" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-                <div class="absolute inset-0 bg-stone-950/60" @click="deleteExpenseTarget = null"></div>
+                <div class="absolute inset-0 bg-slate-950/60" @click="deleteExpenseTarget = null"></div>
 
                 <div class="modal-pop relative w-full max-w-md rounded-t-3xl bg-white p-6 text-center shadow-2xl sm:rounded-3xl dark:bg-slate-900">
                     <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-300">
@@ -1058,12 +1058,12 @@ function onReceiptChange(e) {
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
                     </div>
-                    <h3 class="mt-4 text-lg font-bold tracking-tight text-stone-900 sm:text-xl dark:text-white">Delete this expense?</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-stone-500 dark:text-slate-400">
-                        <span class="font-semibold text-stone-800 dark:text-slate-100">"{{ deleteExpenseTarget.title }}"</span> will be removed for good. This can't be undone.
+                    <h3 class="mt-4 text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-white">Delete this expense?</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">"{{ deleteExpenseTarget.title }}"</span> will be removed for good. This can't be undone.
                     </p>
                     <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
-                        <button @click="deleteExpenseTarget = null" class="w-full rounded-xl border border-stone-300 bg-white py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                        <button @click="deleteExpenseTarget = null" class="w-full rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
                             Keep it
                         </button>
                         <button
@@ -1088,7 +1088,7 @@ function onReceiptChange(e) {
             leave-to-class="opacity-0"
         >
             <div v-if="deleteCategoryTarget" class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-                <div class="absolute inset-0 bg-stone-950/60" @click="deleteCategoryTarget = null"></div>
+                <div class="absolute inset-0 bg-slate-950/60" @click="deleteCategoryTarget = null"></div>
 
                 <div class="modal-pop relative w-full max-w-md rounded-t-3xl bg-white p-6 text-center shadow-2xl sm:rounded-3xl dark:bg-slate-900">
                     <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-300">
@@ -1096,12 +1096,12 @@ function onReceiptChange(e) {
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    <h3 class="mt-4 text-lg font-bold tracking-tight text-stone-900 sm:text-xl dark:text-white">Delete this category?</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-stone-500 dark:text-slate-400">
-                        <span class="font-semibold text-stone-800 dark:text-slate-100">"{{ deleteCategoryTarget.name }}"</span> will be removed for good. A category that already has expenses can't be deleted.
+                    <h3 class="mt-4 text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-white">Delete this category?</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">"{{ deleteCategoryTarget.name }}"</span> will be removed for good. A category that already has expenses can't be deleted.
                     </p>
                     <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
-                        <button @click="deleteCategoryTarget = null" class="w-full rounded-xl border border-stone-300 bg-white py-3 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                        <button @click="deleteCategoryTarget = null" class="w-full rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:flex-1 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
                             Keep it
                         </button>
                         <button

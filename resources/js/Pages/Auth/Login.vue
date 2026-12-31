@@ -134,7 +134,7 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
       </svg>
     </div>
     <div class="lg-ball lg-ball-b pointer-events-none absolute bottom-[14%] left-[7%] -z-10 hidden sm:block" aria-hidden="true">
-      <div class="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFB27A] to-[#FF6B1A] opacity-80"></div>
+      <div class="h-10 w-10 rounded-full bg-gradient-to-br from-brand-300 to-brand-600 opacity-80"></div>
     </div>
 
     <!-- Back link -->
@@ -155,13 +155,13 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
         <span class="lg-halo absolute inset-0 rounded-full"></span>
         <span
           v-if="logoUrl && !logoFailed"
-          class="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white p-2 shadow-2xl shadow-black/40 ring-4 ring-[#FF6B1A] sm:h-20 sm:w-20 sm:p-2.5"
+          class="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white p-2 shadow-2xl shadow-black/40 ring-4 ring-brand-500 sm:h-20 sm:w-20 sm:p-2.5"
         >
           <img :src="logoUrl" :alt="siteName" decoding="async" class="h-full w-full object-contain" @error="logoFailed = true" />
         </span>
         <span
           v-else
-          class="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-[#FF8A46] to-[#FF6B1A] text-2xl font-black text-[#0B1634] shadow-2xl shadow-black/40 ring-4 ring-white/80 sm:h-20 sm:w-20 sm:text-3xl"
+          class="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-2xl font-black text-white shadow-2xl shadow-black/40 ring-4 ring-white/80 sm:h-20 sm:w-20 sm:text-3xl"
         >
           {{ siteName.charAt(0).toUpperCase() }}
         </span>
@@ -169,7 +169,7 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
 
       <div class="lg-card rounded-3xl px-5 pb-5 pt-12 min-[400px]:px-6 sm:rounded-[1.75rem] sm:px-9 sm:pb-8 sm:pt-14">
         <div class="text-center">
-          <p class="text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#C43E00] sm:text-[11px] sm:tracking-[0.28em] dark:text-[#FF8A46]">
+          <p class="text-[10px] font-extrabold uppercase tracking-[0.24em] text-brand-700 sm:text-[11px] sm:tracking-[0.28em] dark:text-brand-300">
             {{ siteName }}
           </p>
           <h1 class="lg-title mt-1 text-[1.4rem] font-black tracking-tight min-[400px]:text-[1.6rem] sm:mt-2 sm:text-[2rem]">Welcome back</h1>
@@ -248,7 +248,7 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
                 v-model="form.remember"
                 type="checkbox"
                 name="remember"
-                class="h-5 w-5 rounded border-slate-300 text-[#FF6B1A] sm:h-4 sm:w-4 focus:ring-[#FF6B1A] dark:border-slate-500 dark:bg-slate-800"
+                class="h-5 w-5 rounded border-slate-300 text-brand-600 sm:h-4 sm:w-4 focus:ring-brand-500 dark:border-slate-500 dark:bg-slate-800"
               />
               <span class="lg-sub text-sm font-semibold">Remember me</span>
             </label>
@@ -256,7 +256,7 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
             <Link
               v-if="canResetPassword"
               :href="route('password.request')"
-              class="text-sm font-bold text-[#C43E00] transition hover:underline dark:text-[#FF8A46]"
+              class="text-sm font-bold text-brand-700 transition hover:underline dark:text-brand-300"
             >
               Forgot password?
             </Link>
@@ -319,15 +319,15 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
 /* Hero image na thakle: solid gradient */
 .lg-mesh {
   background:
-    radial-gradient(60% 50% at 15% 10%, rgb(29 63 143 / 0.75), transparent 70%),
-    radial-gradient(55% 55% at 90% 90%, rgb(255 107 26 / 0.22), transparent 70%),
+    radial-gradient(60% 50% at 15% 10%, rgb(var(--b700) / 0.75), transparent 70%),
+    radial-gradient(55% 55% at 90% 90%, rgb(var(--b500) / 0.22), transparent 70%),
     linear-gradient(160deg, #0B1634 0%, #0E1D4A 55%, #070E24 100%);
 }
 /* Hero image thakle: aro halka overlay, image japsha dekha jay, court design o dekha jay */
 .lg-mesh-img {
   background:
-    radial-gradient(60% 50% at 15% 10%, rgb(29 63 143 / 0.2), transparent 70%),
-    radial-gradient(55% 55% at 90% 90%, rgb(255 107 26 / 0.1), transparent 70%),
+    radial-gradient(60% 50% at 15% 10%, rgb(var(--b700) / 0.2), transparent 70%),
+    radial-gradient(55% 55% at 90% 90%, rgb(var(--b500) / 0.1), transparent 70%),
     linear-gradient(160deg, rgb(11 22 52 / 0.3) 0%, rgb(14 29 74 / 0.22) 55%, rgb(7 14 36 / 0.4) 100%);
 }
 .lg-grid {
@@ -339,11 +339,11 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
 
 /* Blob: blur er bodole radial-gradient (onek fast) */
 .lg-blob {
-  background: radial-gradient(circle, rgb(255 107 26 / 0.45), transparent 70%);
+  background: radial-gradient(circle, rgb(var(--b500) / 0.45), transparent 70%);
   will-change: transform;
   animation: lg-drift 10s ease-in-out infinite alternate;
 }
-.lg-blob-blue { background: radial-gradient(circle, rgb(59 130 246 / 0.45), transparent 70%); }
+.lg-blob-blue { background: radial-gradient(circle, rgb(var(--b400) / 0.45), transparent 70%); }
 .lg-blob-b { animation-duration: 13s; animation-delay: -4s; }
 
 @keyframes lg-drift {
@@ -381,7 +381,7 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
 :root.dark .lg-sub { color: rgb(236 241 255 / 0.65); }
 
 .lg-halo {
-  background: radial-gradient(circle, rgb(255 107 26 / 0.55), transparent 70%);
+  background: radial-gradient(circle, rgb(var(--b500) / 0.55), transparent 70%);
   transform: scale(1.5);
   animation: lg-halo 3s ease-in-out infinite;
 }
@@ -389,7 +389,7 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
 
 /* ---------- Floating label inputs ---------- */
 .lg-fl { position: relative; border-radius: 1rem; transition: box-shadow 0.2s ease; }
-.lg-fl:focus-within { box-shadow: 0 0 0 4px rgb(255 107 26 / 0.22); }
+.lg-fl:focus-within { box-shadow: 0 0 0 4px rgb(var(--b500) / 0.22); }
 .lg-fl-err { box-shadow: 0 0 0 2px rgb(239 68 68 / 0.55); }
 
 .lg-fl input {
@@ -404,7 +404,7 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
   outline: none;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
-.lg-fl input:focus { border-color: #FF6B1A; background: #fff; }
+.lg-fl input:focus { border-color: rgb(var(--b500)); background: #fff; }
 
 .lg-fl label {
   position: absolute;
@@ -425,7 +425,7 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 800;
-  color: #C43E00;
+  color: rgb(var(--b700));
 }
 
 .lg-ico {
@@ -439,7 +439,7 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
   pointer-events: none;
   transition: color 0.2s ease;
 }
-.lg-fl:focus-within .lg-ico { color: #FF6B1A; }
+.lg-fl:focus-within .lg-ico { color: rgb(var(--b500)); }
 
 .lg-eye {
   position: absolute;
@@ -462,22 +462,22 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
   border-color: rgb(255 255 255 / 0.14);
   color: #ffffff;
 }
-:root.dark .lg-fl input:focus { background: rgb(255 255 255 / 0.1); border-color: #FF6B1A; }
+:root.dark .lg-fl input:focus { background: rgb(255 255 255 / 0.1); border-color: rgb(var(--b500)); }
 :root.dark .lg-fl label { color: rgb(236 241 255 / 0.55); }
 :root.dark .lg-fl input:focus + label,
-:root.dark .lg-fl input:not(:placeholder-shown) + label { color: #FF8A46; }
+:root.dark .lg-fl input:not(:placeholder-shown) + label { color: rgb(var(--b300)); }
 :root.dark .lg-ico { color: rgb(236 241 255 / 0.45); }
 :root.dark .lg-eye { color: rgb(236 241 255 / 0.55); }
 :root.dark .lg-eye:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
 
 /* ---------- Button ---------- */
 .lg-btn {
-  background: linear-gradient(135deg, #FF8A46 0%, #FF6B1A 55%, #F25A0A 100%);
-  color: #0B1634;
-  box-shadow: 0 18px 32px -14px rgb(255 107 26 / 0.85);
+  background: linear-gradient(135deg, rgb(var(--b600)), rgb(var(--b800)));
+  color: #fff;
+  box-shadow: 0 18px 32px -14px rgb(var(--b500) / 0.85);
   transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
-.lg-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 22px 38px -14px rgb(255 107 26 / 0.95); }
+.lg-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 22px 38px -14px rgb(var(--b500) / 0.95); }
 .lg-btn:active:not(:disabled) { transform: translateY(0); }
 .lg-btn:focus-visible { outline: 3px solid rgb(255 255 255 / 0.8); outline-offset: 3px; }
 
@@ -520,9 +520,9 @@ const hasHero = computed(() => !!heroUrl.value && !heroFailed.value)
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-weight: 800;
-  color: #C43E00;
+  color: rgb(var(--b700));
 }
-:root.dark .lg-fl input:-webkit-autofill + label { color: #FF8A46; }
+:root.dark .lg-fl input:-webkit-autofill + label { color: rgb(var(--b300)); }
 
 /* Phone: 16px input (iOS zoom bondho), boro touch target */
 @media (max-width: 639px) {

@@ -47,7 +47,7 @@ watch(() => page.props.flash, (f) => {
                 <nav class="order-last -mx-1 flex w-full gap-0.5 overflow-x-auto pb-2 [scrollbar-width:none] md:order-none md:w-auto md:pb-0" aria-label="Super admin">
                     <Link v-for="l in links" :key="l.name" :href="route(l.name)" prefetch="hover" :cache-for="5000"
                         class="whitespace-nowrap rounded-lg px-2.5 py-2 md:px-3 text-sm font-semibold transition-colors"
-                        :class="active(l.name) ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'"
+                        :class="active(l.name) ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'"
                         :aria-current="active(l.name) ? 'page' : undefined">{{ l.label }}</Link>
                 </nav>
                 <div class="ml-auto flex items-center gap-1">

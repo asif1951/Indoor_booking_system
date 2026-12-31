@@ -39,9 +39,9 @@ const colors = (i) => ({ '--c': i.light, '--cd': i.dark });
 </script>
 
 <template>
-    <div class="min-w-0 rounded-2xl border border-stone-200 p-4 sm:p-5 dark:border-slate-700">
-        <h4 class="text-sm font-semibold text-stone-800 sm:text-base dark:text-white">{{ title }}</h4>
-        <p class="text-xs text-stone-500 dark:text-slate-400">{{ subtitle }}</p>
+    <div class="min-w-0 rounded-2xl border border-slate-200 p-4 sm:p-5 dark:border-slate-700">
+        <h4 class="text-sm font-semibold text-slate-800 sm:text-base dark:text-white">{{ title }}</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400">{{ subtitle }}</p>
 
         <div class="mt-4 flex flex-col items-center gap-5 sm:flex-row lg:flex-col 2xl:flex-row">
             <div class="relative shrink-0">
@@ -64,9 +64,9 @@ const colors = (i) => ({ '--c': i.light, '--cd': i.dark });
                     </circle>
                 </svg>
                 <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-9 text-center">
-                    <span class="w-full truncate text-xs font-medium text-stone-500 dark:text-slate-400">{{ active ? active.name : centerLabel }}</span>
-                    <span class="mt-0.5 text-xl font-extrabold tracking-tight text-stone-900 dark:text-white">{{ taka(active ? active.amount : total) }}</span>
-                    <span v-if="active" class="text-xs font-semibold text-stone-500 dark:text-slate-400">{{ pct(active.percent) }}</span>
+                    <span class="w-full truncate text-xs font-medium text-slate-500 dark:text-slate-400">{{ active ? active.name : centerLabel }}</span>
+                    <span class="mt-0.5 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">{{ taka(active ? active.amount : total) }}</span>
+                    <span v-if="active" class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ pct(active.percent) }}</span>
                 </div>
             </div>
 
@@ -74,8 +74,8 @@ const colors = (i) => ({ '--c': i.light, '--cd': i.dark });
                 <li v-for="r in rows" :key="r.key">
                     <button
                         type="button"
-                        class="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                        :class="activeKey === r.key ? 'bg-stone-100 dark:bg-slate-700/60' : ''"
+                        class="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                        :class="activeKey === r.key ? 'bg-slate-100 dark:bg-slate-700/60' : ''"
                         @mouseenter="activeKey = r.key"
                         @mouseleave="activeKey = null"
                         @focus="activeKey = r.key"
@@ -83,12 +83,12 @@ const colors = (i) => ({ '--c': i.light, '--cd': i.dark });
                     >
                         <span class="h-3 w-3 shrink-0 rounded-full bg-[color:var(--c)] dark:bg-[color:var(--cd)]" :style="colors(r)"></span>
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate text-sm font-medium text-stone-800 dark:text-slate-100">{{ r.name }}</span>
-                            <span v-if="r.note" class="block text-xs text-stone-500 dark:text-slate-400">{{ r.note }}</span>
+                            <span class="block truncate text-sm font-medium text-slate-800 dark:text-slate-100">{{ r.name }}</span>
+                            <span v-if="r.note" class="block text-xs text-slate-500 dark:text-slate-400">{{ r.note }}</span>
                         </span>
                         <span class="shrink-0 text-right">
-                            <span class="block text-sm font-bold tabular-nums text-stone-900 dark:text-white">{{ taka(r.amount) }}</span>
-                            <span class="block text-xs tabular-nums text-stone-500 dark:text-slate-400">{{ pct(r.percent) }}</span>
+                            <span class="block text-sm font-bold tabular-nums text-slate-900 dark:text-white">{{ taka(r.amount) }}</span>
+                            <span class="block text-xs tabular-nums text-slate-500 dark:text-slate-400">{{ pct(r.percent) }}</span>
                         </span>
                     </button>
                 </li>

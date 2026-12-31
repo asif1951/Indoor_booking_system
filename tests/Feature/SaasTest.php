@@ -111,8 +111,8 @@ class SaasTest extends TestCase
         $b = $this->client('beta');
         $this->actingAs($this->owner($a))->post('http://alpha-turf.com/admin/settings', ['site_name' => 'My New Name', 'hero_title' => 'Play At', 'theme_color' => 'green', 'advance_mode' => 'percent', 'advance_value' => 50])->assertSessionHasNoErrors();
 
-        $this->get('http://alpha-turf.com/')->assertOk()->assertSee('--brand:21 128 61', false)->assertSee('Play At');
-        $this->get('http://beta-turf.com/')->assertOk()->assertSee('--brand:159 29 45', false)->assertDontSee('Play At');
+        $this->get('http://alpha-turf.com/')->assertOk()->assertSee(\App\Support\Theme::css('green'), false)->assertSee('Play At');
+        $this->get('http://beta-turf.com/')->assertOk()->assertSee(\App\Support\Theme::css(), false)->assertDontSee('Play At');
         $this->assertSame('My New Name', Tenancy::run($a, fn () => Setting::allCached()['site_name']));
         $this->assertSame('Beta Turf', Tenancy::run($b, fn () => Setting::allCached()['site_name']));
         Tenancy::set(Tenant::find(1));

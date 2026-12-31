@@ -342,21 +342,21 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <!-- ambient glows -->
-            <div class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-blue-500/[0.14] via-blue-500/[0.04] to-transparent"></div>
-            <div class="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-indigo-600/10 blur-3xl"></div>
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-brand-500/[0.14] via-brand-500/[0.04] to-transparent"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-brand-600/10 blur-3xl"></div>
 
             <!-- Brand -->
             <div class="relative flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] px-5">
                 <Link href="/dashboard" class="group flex min-w-0 items-center gap-3">
                     <div
                         v-if="siteLogo && !logoFailed"
-                        class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-lg shadow-blue-500/10 ring-1 ring-white/20 transition group-hover:ring-blue-400/60"
+                        class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-lg shadow-brand-500/10 ring-1 ring-white/20 transition group-hover:ring-brand-400/60"
                     >
                         <img :src="siteLogo" alt="Logo" class="h-full w-full object-contain" @error="logoFailed = true" />
                     </div>
                     <div
                         v-else
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-extrabold tracking-tight text-white shadow-lg shadow-blue-600/30 ring-1 ring-white/20"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-xs font-extrabold tracking-tight text-white shadow-lg shadow-brand-600/30 ring-1 ring-white/20"
                     >
                         {{ siteName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'IB' }}
                     </div>
@@ -365,7 +365,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                         <h1 class="truncate text-[13.5px] font-bold tracking-tight text-white">
                             {{ siteName }}
                         </h1>
-                        <p class="mt-0.5 flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-blue-300/70">
+                        <p class="mt-0.5 flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-brand-300/70">
                             <span class="h-1 w-1 rounded-full bg-emerald-400"></span>
                             Admin Panel
                         </p>
@@ -388,7 +388,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
             <nav
                 ref="navRef"
                 @scroll.passive="saveNavScroll"
-                class="relative flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10"
+                class="relative flex-1 overflow-y-auto px-3 py-5 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10"
             >
                 <div v-for="group in groupedMenu" :key="group.title" class="mb-5 last:mb-0">
                     <div class="mb-2 flex items-center gap-2 px-3">
@@ -407,14 +407,14 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                                 @click="reportsOpen = !reportsOpen"
                                 class="group relative flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13px] font-semibold transition-all duration-200"
                                 :class="isCurrent(item.url)
-                                    ? 'bg-gradient-to-r from-blue-600/30 via-blue-600/10 to-transparent text-white ring-1 ring-inset ring-blue-400/25'
+                                    ? 'bg-gradient-to-r from-brand-600/30 via-brand-600/10 to-transparent text-white ring-1 ring-inset ring-brand-400/25'
                                     : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'"
                             >
                                 <span
                                     class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 transition-all duration-200"
                                     :class="isCurrent(item.url)
-                                        ? 'bg-blue-500/20 text-blue-300 ring-blue-400/30'
-                                        : 'bg-white/[0.03] text-slate-500 ring-white/[0.05] group-hover:bg-blue-500/10 group-hover:text-blue-300'"
+                                        ? 'bg-brand-500/20 text-brand-300 ring-brand-400/30'
+                                        : 'bg-white/[0.03] text-slate-500 ring-white/[0.05] group-hover:bg-brand-500/10 group-hover:text-brand-300'"
                                 >
                                     <svg class="h-[16px] w-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path :d="item.icon" /></svg>
                                 </span>
@@ -429,21 +429,21 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                                 @click="sidebarOpen = false"
                                 class="group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition-all duration-200"
                                 :class="isCurrent(item.url)
-                                    ? 'bg-gradient-to-r from-blue-600/30 via-blue-600/10 to-transparent text-white ring-1 ring-inset ring-blue-400/25'
+                                    ? 'bg-gradient-to-r from-brand-600/30 via-brand-600/10 to-transparent text-white ring-1 ring-inset ring-brand-400/25'
                                     : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'"
                             >
                                 <!-- active indicator -->
                                 <span
                                     v-if="isCurrent(item.url)"
-                                    class="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-blue-300 to-blue-600 shadow-[0_0_12px_rgba(59,130,246,0.9)]"
+                                    class="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-brand-300 to-brand-600 shadow-[0_0_12px_rgb(var(--b500)/0.9)]"
                                 ></span>
 
                                 <!-- icon -->
                                 <span
                                     class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200"
                                     :class="isCurrent(item.url)
-                                        ? 'bg-blue-500/20 text-blue-300 shadow-inner shadow-blue-400/10 ring-1 ring-blue-400/30'
-                                        : 'bg-white/[0.03] text-slate-500 ring-1 ring-white/[0.05] group-hover:bg-blue-500/10 group-hover:text-blue-300 group-hover:ring-blue-400/20'"
+                                        ? 'bg-brand-500/20 text-brand-300 shadow-inner shadow-brand-400/10 ring-1 ring-brand-400/30'
+                                        : 'bg-white/[0.03] text-slate-500 ring-1 ring-white/[0.05] group-hover:bg-brand-500/10 group-hover:text-brand-300 group-hover:ring-brand-400/20'"
                                 >
                                     <svg
                                         class="h-[16px] w-[16px]"
@@ -479,7 +479,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                                 <!-- active chevron -->
                                 <svg
                                     v-else-if="isCurrent(item.url)"
-                                    class="ml-auto h-3.5 w-3.5 text-blue-300/70"
+                                    class="ml-auto h-3.5 w-3.5 text-brand-300/70"
                                     fill="none"
                                     viewBox="0 0 24 24"
                                     stroke="currentColor"
@@ -501,7 +501,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                                     @click="sidebarOpen = false"
                                     class="block truncate rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-colors"
                                     :class="currentReport === sub.type
-                                        ? 'bg-blue-500/15 text-blue-200'
+                                        ? 'bg-brand-500/15 text-brand-200'
                                         : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'"
                                 >
                                     {{ sub.label }}
@@ -620,7 +620,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                                 :aria-expanded="userMenuOpen"
                             >
                                 <img v-if="avatarUrl" :src="avatarUrl" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover ring-2 ring-white dark:ring-slate-900" />
-                                <div v-else class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-xs font-bold uppercase text-white ring-2 ring-white dark:ring-slate-900">
+                                <div v-else class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold uppercase text-white ring-2 ring-white dark:ring-slate-900">
                                     {{ (page.props.auth.user.name || 'A').charAt(0) }}
                                 </div>
                                 <div class="hidden min-w-0 text-left md:block">
@@ -652,7 +652,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                                     <!-- User info header -->
                                     <div class="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-700">
                                         <img v-if="avatarUrl" :src="avatarUrl" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover" />
-                                        <div v-else class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-sm font-bold uppercase text-white">
+                                        <div v-else class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-bold uppercase text-white">
                                             {{ (page.props.auth.user.name || 'A').charAt(0) }}
                                         </div>
                                         <div class="min-w-0">

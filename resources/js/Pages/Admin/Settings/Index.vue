@@ -21,9 +21,14 @@ const RESERVED = [
 ]
 
 // Website er rong (App\\Support\\Theme er sathe mil)
-const THEMES = { red: '#9f1d2d', blue: '#1d4ed8', green: '#15803d', orange: '#c2410c', purple: '#7e22ce', teal: '#0f766e', pink: '#be185d' }
+const THEMES = { blue: '#0b6bf0', indigo: '#4f46e5', purple: '#7e22ce', pink: '#be185d', red: '#b91c1c', orange: '#c2410c', green: '#15803d', teal: '#0f766e' } // App\Support\Theme er moto
 
 const saved = Object.fromEntries(props.settings.map((s) => [s.key, s.value ?? '']))
+
+// save er age-i dekhano: backend er motoi ujjolota fixed, shudhu rong bodlay
+const themeHex = computed(() => THEMES[form.theme_color] || form.theme_color)
+const ownColor = computed(() => !THEMES[form.theme_color])
+const shade = (l, c = 1) => `oklch(from ${themeHex.value} ${l} calc(min(c, 0.25) * ${c}) h)`
 
 const parseJson = (v, fallback) => {
   try {
@@ -200,7 +205,7 @@ const form = useForm({
   hero_title: saved.hero_title || '',
   hero_highlight: saved.hero_highlight || '',
   hero_text: saved.hero_text || '',
-  theme_color: saved.theme_color || 'red',
+  theme_color: saved.theme_color || 'blue',
   contact_phones: initialPhones,
   social_links: initialSocials,
   address: saved.address || '',
@@ -491,6 +496,8 @@ async function save() {
     preserveScroll: true,
     forceFormData: true,
     onSuccess: () => {
+      // rong pura site er CSS e thake, tai bodlale page ta ekbar notun kore khuli
+      if (form.theme_color !== (saved.theme_color || 'blue')) return window.location.reload()
       form.logo = null
       form.hero_image = null
       form.about_image = null
@@ -533,14 +540,14 @@ const activeMethods = computed(() => form.payment_methods.filter((m) => m.enable
 
 /* ---------- Classes ---------- */
 const inputClass =
-  'block w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-sm ' +
-  'placeholder:text-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 ' +
+  'block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm ' +
+  'placeholder:text-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10 ' +
   'dark:border-slate-700 dark:bg-slate-900/60 dark:text-white dark:placeholder-slate-500 ' +
-  'dark:focus:border-indigo-400 dark:focus:ring-indigo-400/10'
+  'dark:focus:border-brand-400 dark:focus:ring-brand-400/10'
 const labelClass =
-  'mb-1.5 block text-[11px] font-semibold uppercase tracking-widest text-gray-500 dark:text-slate-400'
+  'mb-1.5 block text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400'
 const cardClass =
-  'rounded-3xl bg-white p-6 shadow-sm ring-1 ring-gray-200/70 sm:p-7 dark:bg-slate-900/60 dark:ring-slate-800'
+  'rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-7 dark:bg-slate-900/60 dark:ring-slate-800'
 const errClass = 'mt-1.5 text-xs font-medium text-red-600 dark:text-red-400'
 const chipBtn =
   'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition'
@@ -583,19 +590,19 @@ const chipBtn =
     <form @submit.prevent="save" class="-mt-3 w-full min-w-0 px-4 pb-6 pt-0 sm:-mt-4 sm:px-6 sm:pb-8 lg:-mt-5 lg:px-8">
       <!-- Page header -->
       <div class="mb-5 flex flex-col gap-1.5 sm:mb-6">
-        <div class="inline-flex w-fit items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-          <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+        <div class="inline-flex w-fit items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-brand-500"></span>
           Website settings
         </div>
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Customize your website</h1>
-        <p class="max-w-2xl text-sm text-gray-500 dark:text-slate-400">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">Customize your website</h1>
+        <p class="max-w-2xl text-sm text-slate-500 dark:text-slate-400">
           Branding, contact, location, working hours and payment methods — all in one place.
         </p>
       </div>
 
       <!-- Tabs -->
       <div class="mb-8 overflow-x-auto pb-1">
-        <div class="inline-flex min-w-full gap-1 rounded-2xl bg-gray-100/80 p-1.5 backdrop-blur sm:min-w-0 dark:bg-slate-900/60">
+        <div class="inline-flex min-w-full gap-1 rounded-2xl bg-slate-100/80 p-1.5 backdrop-blur sm:min-w-0 dark:bg-slate-900/60">
           <button
             v-for="t in tabs"
             :key="t.id"
@@ -604,8 +611,8 @@ const chipBtn =
             class="group flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition sm:flex-none"
             :class="
               tab === t.id
-                ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-gray-200/70 dark:bg-slate-800 dark:text-indigo-300 dark:ring-slate-700'
-                : 'text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-brand-300 dark:ring-slate-700'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             "
           >
             <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
@@ -614,7 +621,7 @@ const chipBtn =
             {{ t.label }}
             <span
               v-if="t.id === 'payments' && form.payment_methods.length"
-              class="rounded-full bg-indigo-600 px-1.5 text-[10px] font-bold leading-5 text-white shadow-sm"
+              class="rounded-full bg-brand-600 px-1.5 text-[10px] font-bold leading-5 text-white shadow-sm"
             >
               {{ form.payment_methods.length }}
             </span>
@@ -627,14 +634,14 @@ const chipBtn =
         <!-- Branding -->
         <div :class="cardClass">
           <div class="mb-5 flex items-start gap-3">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/20">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/20">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
               </svg>
             </div>
             <div>
-              <h2 class="text-base font-semibold text-gray-900 dark:text-white">Branding</h2>
-              <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">Logo and hero section background image.</p>
+              <h2 class="text-base font-semibold text-slate-900 dark:text-white">Branding</h2>
+              <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Logo and hero section background image.</p>
             </div>
           </div>
 
@@ -643,20 +650,20 @@ const chipBtn =
             <div>
               <label :class="labelClass">Logo</label>
               <div
-                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100/60 transition hover:border-indigo-400 hover:from-indigo-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-indigo-500/50"
+                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100/60 transition hover:border-brand-400 hover:from-brand-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-brand-500/50"
                 @dragover.prevent
                 @drop.prevent="onDrop('logo', $event)"
               >
                 <img v-if="logoPreview" :src="logoPreview" alt="Logo preview" class="max-h-32 max-w-[80%] object-contain drop-shadow" />
-                <div v-else class="px-4 text-center text-sm text-gray-500 dark:text-slate-400">
-                  <svg class="mx-auto mb-2 h-8 w-8 text-gray-400 transition group-hover:text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <div v-else class="px-4 text-center text-sm text-slate-500 dark:text-slate-400">
+                  <svg class="mx-auto mb-2 h-8 w-8 text-slate-400 transition group-hover:text-brand-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
                   </svg>
                   Drag &amp; drop or click
                 </div>
                 <input type="file" accept="image/*" class="absolute inset-0 cursor-pointer opacity-0" @change="onInput('logo', $event)" />
               </div>
-              <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
+              <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>PNG/JPG/WebP · up to 10 MB (auto-compressed)</span>
                 <button v-if="logoPreview" type="button" @click="clearFile('logo')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
                   Remove
@@ -669,7 +676,7 @@ const chipBtn =
             <div class="lg:col-span-2">
               <label :class="labelClass">Hero background image</label>
               <div
-                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100/60 transition hover:border-indigo-400 hover:from-indigo-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-indigo-500/50"
+                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100/60 transition hover:border-brand-400 hover:from-brand-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-brand-500/50"
                 @dragover.prevent
                 @drop.prevent="onDrop('hero', $event)"
               >
@@ -681,15 +688,15 @@ const chipBtn =
                     <p class="mt-0.5 text-[11px] uppercase tracking-widest opacity-80">Hero preview</p>
                   </div>
                 </template>
-                <div v-else class="px-4 text-center text-sm text-gray-500 dark:text-slate-400">
-                  <svg class="mx-auto mb-2 h-8 w-8 text-gray-400 transition group-hover:text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <div v-else class="px-4 text-center text-sm text-slate-500 dark:text-slate-400">
+                  <svg class="mx-auto mb-2 h-8 w-8 text-slate-400 transition group-hover:text-brand-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
                   </svg>
                   Drag &amp; drop or click
                 </div>
                 <input type="file" accept="image/*" class="absolute inset-0 z-20 cursor-pointer opacity-0" @change="onInput('hero', $event)" />
               </div>
-              <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
+              <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>Recommended 1920×800 · up to 10 MB (auto-compressed)</span>
                 <button v-if="heroPreview" type="button" @click="clearFile('hero')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
                   Remove
@@ -703,15 +710,15 @@ const chipBtn =
         <!-- Basic info + phones -->
         <div :class="cardClass">
           <div class="mb-5 flex items-start gap-3">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md shadow-emerald-500/20">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
               </svg>
             </div>
             <div>
-              <h2 class="text-base font-semibold text-gray-900 dark:text-white">Basic information</h2>
-              <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">This information will appear on the public website.</p>
+              <h2 class="text-base font-semibold text-slate-900 dark:text-white">Basic information</h2>
+              <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">This information will appear on the public website.</p>
             </div>
           </div>
 
@@ -751,20 +758,20 @@ const chipBtn =
                 :class="[
                   chipBtn,
                   form.default_players === p
-                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-indigo-500/30'
-                    : 'border-gray-200 bg-white text-gray-700 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500/40',
+                    ? 'border-brand-600 bg-brand-600 text-white shadow-brand-500/30'
+                    : 'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-500/40',
                 ]"
               >
                 {{ p }}
               </button>
             </div>
-            <p class="mt-2 text-xs text-gray-500 dark:text-slate-400">Default for all grounds. You can also set it for each ground.</p>
+            <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Default for all grounds. You can also set it for each ground.</p>
             <p v-if="form.errors.default_players" :class="errClass">{{ form.errors.default_players }}</p>
           </div>
 
           <!-- Homepage er lekha + rong -->
           <div class="mt-6">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Homepage text and color</h3>
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Homepage text and color</h3>
             <div class="mt-3 grid gap-4 sm:grid-cols-3">
               <div v-for="f in [['hero_badge', 'Small label', 'Indoor Football Facility', 60], ['hero_title', 'Big title, first line', 'Book Your', 40], ['hero_highlight', 'Big title, colored line', 'Game Time', 40]]" :key="f[0]">
                 <label :class="labelClass" :for="f[0]">{{ f[1] }}</label>
@@ -777,14 +784,25 @@ const chipBtn =
                 <p v-if="form.errors.hero_text" :class="errClass">{{ form.errors.hero_text }}</p>
               </div>
             </div>
-            <fieldset class="mt-4">
-              <legend :class="labelClass">Website color</legend>
-              <div class="flex flex-wrap gap-2">
-                <label v-for="(hex, name) in THEMES" :key="name" class="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium capitalize text-gray-700 focus-within:ring-2 focus-within:ring-blue-500 dark:text-slate-200" :class="form.theme_color === name ? 'border-blue-600 bg-blue-50 dark:border-blue-400 dark:bg-blue-500/10' : 'border-gray-200 dark:border-slate-700'">
+            <fieldset v-if="($page.props.features || []).includes('theme')" class="mt-6">
+              <legend class="text-sm font-semibold text-slate-900 dark:text-white">Brand color</legend>
+              <p class="mb-3 mt-1 text-xs text-slate-500 dark:text-slate-400">Used on every page of your website and this panel, in light and dark mode. Shades are set for you, so text stays easy to read.</p>
+              <div class="grid grid-cols-2 gap-2 min-[425px]:grid-cols-3 sm:grid-cols-5">
+                <label v-for="(hex, name) in THEMES" :key="name" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium capitalize text-slate-700 transition focus-within:ring-2 focus-within:ring-brand-500 dark:text-slate-200" :class="form.theme_color === name ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600'">
                   <input v-model="form.theme_color" type="radio" name="theme_color" :value="name" class="sr-only" />
-                  <span class="h-5 w-5 rounded-full" :style="{ background: hex }"></span>{{ name }}
+                  <span class="h-5 w-5 shrink-0 rounded-full" :style="{ background: hex }"></span>{{ name }}
+                </label>
+                <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium text-slate-700 transition focus-within:ring-2 focus-within:ring-brand-500 dark:text-slate-200" :class="ownColor ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/10' : 'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600'">
+                  <input type="color" :value="themeHex" aria-label="Pick your own color" class="h-6 w-6 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0" @input="form.theme_color = $event.target.value" />Your own
                 </label>
               </div>
+              <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600 dark:text-slate-300" aria-hidden="true">
+                Preview
+                <span class="rounded-lg px-4 py-2 font-semibold text-white" :style="{ background: shade(0.54) }">Book now</span>
+                <span class="rounded-lg px-4 py-2 font-semibold" :style="{ background: shade(0.97, 0.06), color: shade(0.475) }">Selected</span>
+                <span class="h-9 w-24 rounded-lg" :style="{ background: `linear-gradient(90deg, ${shade(0.255, 0.42)}, ${shade(0.41, 0.82)})` }"></span>
+              </div>
+              <p v-if="form.errors.theme_color" :class="errClass">{{ form.errors.theme_color }}</p>
             </fieldset>
           </div>
 
@@ -792,7 +810,7 @@ const chipBtn =
           <div class="mt-6">
             <div class="mb-2 flex items-center justify-between">
               <label :class="labelClass + ' !mb-0'">Phone numbers</label>
-              <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-semibold text-gray-600 dark:bg-slate-800 dark:text-slate-300">{{ form.contact_phones.length }}/{{ MAX_PHONES }}</span>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ form.contact_phones.length }}/{{ MAX_PHONES }}</span>
             </div>
 
             <datalist id="phone-labels">
@@ -830,25 +848,25 @@ const chipBtn =
               type="button"
               @click="addPhone"
               :disabled="form.contact_phones.length >= MAX_PHONES"
-              class="mt-3 inline-flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-transparent px-4 py-2 text-sm font-medium text-gray-700 transition hover:border-indigo-400 hover:bg-indigo-50/40 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:border-indigo-500/50 dark:hover:bg-indigo-500/5"
+              class="mt-3 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-transparent px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-400 hover:bg-brand-50/40 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:border-brand-500/50 dark:hover:bg-brand-500/5"
             >
               <span class="text-base leading-none">+</span> Add another number
             </button>
-            <p class="mt-2 text-xs text-gray-500 dark:text-slate-400">The first number will be used as the primary contact.</p>
+            <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">The first number will be used as the primary contact.</p>
           </div>
         </div>
 
         <!-- Social media -->
         <div :class="cardClass">
           <div class="mb-5 flex items-start gap-3">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 text-white shadow-md shadow-pink-500/20">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-rose-500 text-white shadow-md shadow-brand-500/20">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
               </svg>
             </div>
             <div>
-              <h2 class="text-base font-semibold text-gray-900 dark:text-white">Social media</h2>
-              <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">Add Facebook, Instagram, YouTube or any other link. Empty links will not be saved.</p>
+              <h2 class="text-base font-semibold text-slate-900 dark:text-white">Social media</h2>
+              <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Add Facebook, Instagram, YouTube or any other link. Empty links will not be saved.</p>
             </div>
           </div>
 
@@ -861,7 +879,7 @@ const chipBtn =
               :disabled="key !== 'custom' && hasPlatform(key)"
               :class="[
                 chipBtn,
-                'border-gray-200 bg-white text-gray-700 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500/40',
+                'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-500/40',
               ]"
             >
               <span class="h-3 w-3 rounded-full" :style="{ background: p.color }"></span>
@@ -872,7 +890,7 @@ const chipBtn =
 
           <div
             v-if="!form.social_links.length"
-            class="rounded-2xl border-2 border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400"
+            class="rounded-2xl border-2 border-dashed border-slate-200 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400"
           >
             No social links yet. Add one above.
           </div>
@@ -881,7 +899,7 @@ const chipBtn =
             <div
               v-for="(s, idx) in form.social_links"
               :key="s.id"
-              class="rounded-2xl border border-gray-200 bg-gray-50/40 p-3.5 transition hover:border-gray-300 sm:p-4 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-slate-600"
+              class="rounded-2xl border border-slate-200 bg-slate-50/40 p-3.5 transition hover:border-slate-300 sm:p-4 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-slate-600"
             >
               <div class="flex items-start gap-3">
                 <span
@@ -899,7 +917,7 @@ const chipBtn =
                     placeholder="Label (e.g. Website)"
                     :class="inputClass"
                   />
-                  <p v-else class="text-sm font-semibold text-gray-900 dark:text-white">{{ PLATFORMS[s.platform].name }}</p>
+                  <p v-else class="text-sm font-semibold text-slate-900 dark:text-white">{{ PLATFORMS[s.platform].name }}</p>
 
                   <input
                     v-model="s.url"
@@ -928,14 +946,14 @@ const chipBtn =
         <!-- About, Mission & Vision + Featured venue -->
         <div :class="cardClass">
           <div class="mb-5 flex items-start gap-3">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-md shadow-violet-500/20">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/20">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
               </svg>
             </div>
             <div>
-              <h2 class="text-base font-semibold text-gray-900 dark:text-white">About, Mission &amp; Vision</h2>
-              <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">About section image, Featured Venue image and Our Mission / Vision text.</p>
+              <h2 class="text-base font-semibold text-slate-900 dark:text-white">About, Mission &amp; Vision</h2>
+              <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">About section image, Featured Venue image and Our Mission / Vision text.</p>
             </div>
           </div>
 
@@ -944,20 +962,20 @@ const chipBtn =
             <div>
               <label :class="labelClass">About section image</label>
               <div
-                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100/60 transition hover:border-indigo-400 hover:from-indigo-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-indigo-500/50"
+                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100/60 transition hover:border-brand-400 hover:from-brand-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-brand-500/50"
                 @dragover.prevent
                 @drop.prevent="onDrop('about', $event)"
               >
                 <img v-if="aboutPreview" :src="aboutPreview" alt="About preview" class="absolute inset-0 h-full w-full object-cover" />
-                <div v-else class="px-4 text-center text-sm text-gray-500 dark:text-slate-400">
-                  <svg class="mx-auto mb-2 h-8 w-8 text-gray-400 transition group-hover:text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <div v-else class="px-4 text-center text-sm text-slate-500 dark:text-slate-400">
+                  <svg class="mx-auto mb-2 h-8 w-8 text-slate-400 transition group-hover:text-brand-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
                   </svg>
                   Drag &amp; drop or click
                 </div>
                 <input type="file" accept="image/*" class="absolute inset-0 z-20 cursor-pointer opacity-0" @change="onInput('about', $event)" />
               </div>
-              <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
+              <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>JPG/WebP/PNG · up to 10 MB (auto-compressed)</span>
                 <button v-if="aboutPreview" type="button" @click="clearFile('about')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
                   Remove
@@ -970,20 +988,20 @@ const chipBtn =
             <div>
               <label :class="labelClass">Featured venue image</label>
               <div
-                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100/60 transition hover:border-indigo-400 hover:from-indigo-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-indigo-500/50"
+                class="group relative flex h-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100/60 transition hover:border-brand-400 hover:from-brand-50/50 dark:border-slate-700 dark:from-slate-900/40 dark:to-slate-900/20 dark:hover:border-brand-500/50"
                 @dragover.prevent
                 @drop.prevent="onDrop('venue', $event)"
               >
                 <img v-if="venuePreview" :src="venuePreview" alt="Featured venue preview" class="absolute inset-0 h-full w-full object-cover" />
-                <div v-else class="px-4 text-center text-sm text-gray-500 dark:text-slate-400">
-                  <svg class="mx-auto mb-2 h-8 w-8 text-gray-400 transition group-hover:text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <div v-else class="px-4 text-center text-sm text-slate-500 dark:text-slate-400">
+                  <svg class="mx-auto mb-2 h-8 w-8 text-slate-400 transition group-hover:text-brand-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
                   </svg>
                   Drag &amp; drop or click
                 </div>
                 <input type="file" accept="image/*" class="absolute inset-0 z-20 cursor-pointer opacity-0" @change="onInput('venue', $event)" />
               </div>
-              <div class="mt-2.5 flex items-center justify-between text-xs text-gray-500 dark:text-slate-400">
+              <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>JPG/WebP/PNG · up to 10 MB (auto-compressed)</span>
                 <button v-if="venuePreview" type="button" @click="clearFile('venue')" class="font-semibold text-red-600 hover:underline dark:text-red-400">
                   Remove
@@ -997,13 +1015,13 @@ const chipBtn =
             <div>
               <label :class="labelClass" for="mission">Our Mission</label>
               <textarea id="mission" v-model="form.mission" rows="5" placeholder="Write your mission here..." :class="inputClass"></textarea>
-              <div class="mt-1 text-right text-[11px] text-gray-400 dark:text-slate-500">{{ form.mission.length }}/2000</div>
+              <div class="mt-1 text-right text-[11px] text-slate-400 dark:text-slate-500">{{ form.mission.length }}/2000</div>
               <p v-if="form.errors.mission" :class="errClass">{{ form.errors.mission }}</p>
             </div>
             <div>
               <label :class="labelClass" for="vision">Our Vision</label>
               <textarea id="vision" v-model="form.vision" rows="5" placeholder="Write your vision here..." :class="inputClass"></textarea>
-              <div class="mt-1 text-right text-[11px] text-gray-400 dark:text-slate-500">{{ form.vision.length }}/2000</div>
+              <div class="mt-1 text-right text-[11px] text-slate-400 dark:text-slate-500">{{ form.vision.length }}/2000</div>
               <p v-if="form.errors.vision" :class="errClass">{{ form.errors.vision }}</p>
             </div>
           </div>
@@ -1015,14 +1033,14 @@ const chipBtn =
         <!-- Address -->
         <div :class="cardClass">
           <div class="mb-5 flex items-start gap-3">
-            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 text-white shadow-md shadow-blue-500/20">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/20">
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
               </svg>
             </div>
             <div class="min-w-0">
-              <h2 class="text-base font-semibold text-gray-900 dark:text-white">Location</h2>
-              <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">Your indoor stadium's address.</p>
+              <h2 class="text-base font-semibold text-slate-900 dark:text-white">Location</h2>
+              <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Your indoor stadium's address.</p>
             </div>
           </div>
           <label :class="labelClass" for="address">Full address</label>
@@ -1039,13 +1057,13 @@ const chipBtn =
               </svg>
             </div>
             <div class="min-w-0">
-              <h2 class="text-base font-semibold text-gray-900 dark:text-white">Working hours</h2>
-              <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">Set when you're open and closed.</p>
+              <h2 class="text-base font-semibold text-slate-900 dark:text-white">Working hours</h2>
+              <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Set when you're open and closed.</p>
             </div>
           </div>
 
           <!-- Mode switch -->
-          <div class="mb-6 flex w-full gap-1 rounded-xl bg-gray-100 p-1 sm:inline-flex sm:w-auto dark:bg-slate-900/60">
+          <div class="mb-6 flex w-full gap-1 rounded-xl bg-slate-100 p-1 sm:inline-flex sm:w-auto dark:bg-slate-900/60">
             <button
               v-for="m in [{ id: 'same', label: 'Every day same' }, { id: 'custom', label: 'Different each day' }]"
               :key="m.id"
@@ -1054,8 +1072,8 @@ const chipBtn =
               class="min-w-0 flex-1 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-semibold transition sm:flex-none sm:px-4 sm:text-sm"
               :class="
                 form.hours_mode === m.id
-                  ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-gray-200/70 dark:bg-slate-800 dark:text-indigo-300 dark:ring-slate-700'
-                  : 'text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white'
+                  ? 'bg-white text-brand-700 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-brand-300 dark:ring-slate-700'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               "
             >
               {{ m.label }}
@@ -1075,8 +1093,8 @@ const chipBtn =
                   :class="[
                     chipBtn,
                     isPresetActive(p)
-                      ? 'border-indigo-600 bg-indigo-600 text-white shadow-indigo-500/30'
-                      : 'border-gray-200 bg-white text-gray-700 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500/40',
+                      ? 'border-brand-600 bg-brand-600 text-white shadow-brand-500/30'
+                      : 'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-500/40',
                   ]"
                 >
                   {{ p.label }}
@@ -1084,10 +1102,10 @@ const chipBtn =
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100/40 px-4 py-3.5 dark:border-slate-700 dark:from-slate-800/40 dark:to-slate-800/20">
+            <div class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100/40 px-4 py-3.5 dark:border-slate-700 dark:from-slate-800/40 dark:to-slate-800/20">
               <div class="min-w-0">
-                <p class="text-sm font-semibold text-gray-900 dark:text-white">Open 24 hours</p>
-                <p class="text-xs text-gray-500 dark:text-slate-400">Open all day and night</p>
+                <p class="text-sm font-semibold text-slate-900 dark:text-white">Open 24 hours</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Open all day and night</p>
               </div>
               <button
                 type="button"
@@ -1095,7 +1113,7 @@ const chipBtn =
                 :aria-checked="form.hours_same.allDay"
                 @click="form.hours_same.allDay = !form.hours_same.allDay"
                 class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition"
-                :class="form.hours_same.allDay ? 'bg-emerald-500 shadow-emerald-500/30' : 'bg-gray-300 dark:bg-slate-600'"
+                :class="form.hours_same.allDay ? 'bg-emerald-500 shadow-emerald-500/30' : 'bg-slate-300 dark:bg-slate-600'"
               >
                 <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition" :class="form.hours_same.allDay ? 'translate-x-5' : 'translate-x-0.5'"></span>
               </button>
@@ -1122,7 +1140,7 @@ const chipBtn =
             <div>
               <label :class="labelClass">
                 Open days
-                <span class="font-normal normal-case tracking-normal text-gray-400">(tap to toggle)</span>
+                <span class="font-normal normal-case tracking-normal text-slate-400">(tap to toggle)</span>
               </label>
               <div class="grid grid-cols-4 gap-1.5 sm:grid-cols-7 sm:gap-2">
                 <button
@@ -1150,23 +1168,23 @@ const chipBtn =
               <button
                 type="button"
                 @click="copyFirstDay"
-                class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-indigo-300 hover:bg-indigo-50/40 hover:text-indigo-700 sm:w-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/5"
+                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700 sm:w-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-brand-500/40 dark:hover:bg-brand-500/5"
               >
                 Copy Saturday's hours to all
               </button>
             </div>
 
-            <div class="divide-y divide-gray-100 dark:divide-slate-700">
+            <div class="divide-y divide-slate-100 dark:divide-slate-700">
               <div v-for="h in form.working_hours" :key="h.day" class="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:gap-4">
                 <div class="flex items-center justify-between sm:w-44">
-                  <span class="text-sm font-semibold text-gray-800 dark:text-slate-100">{{ h.label }}</span>
+                  <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">{{ h.label }}</span>
                   <button
                     type="button"
                     role="switch"
                     :aria-checked="!h.closed"
                     @click="h.closed = !h.closed"
                     class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition sm:ml-3"
-                    :class="!h.closed ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-slate-600'"
+                    :class="!h.closed ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"
                   >
                     <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition" :class="!h.closed ? 'translate-x-5' : 'translate-x-0.5'"></span>
                   </button>
@@ -1178,7 +1196,7 @@ const chipBtn =
                       <select v-model="h.open" :class="inputClass + ' min-w-0 flex-1'" aria-label="Opening time">
                         <option v-for="o in optionsFor(h.open)" :key="o.value" :value="o.value">{{ o.label }}</option>
                       </select>
-                      <span class="shrink-0 text-sm text-gray-400">to</span>
+                      <span class="shrink-0 text-sm text-slate-400">to</span>
                       <select v-model="h.close" :class="inputClass + ' min-w-0 flex-1'" aria-label="Closing time">
                         <option v-for="o in optionsFor(h.close)" :key="o.value" :value="o.value">{{ o.label }}</option>
                       </select>
@@ -1188,8 +1206,8 @@ const chipBtn =
                     Open 24 hours
                   </span>
 
-                  <label class="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-gray-600 dark:text-slate-300">
-                    <input v-model="h.allDay" type="checkbox" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+                  <label class="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <input v-model="h.allDay" type="checkbox" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
                     24h
                   </label>
                 </div>
@@ -1201,15 +1219,15 @@ const chipBtn =
           </div>
 
           <!-- Preview -->
-          <div class="mt-6 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/70 to-purple-50/40 p-4 dark:border-indigo-500/20 dark:from-indigo-500/5 dark:to-purple-500/5">
-            <p class="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-indigo-700 dark:text-indigo-300">
-              <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+          <div class="mt-6 rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/70 to-brand-50/40 p-4 dark:border-brand-500/20 dark:from-brand-500/5 dark:to-brand-500/5">
+            <p class="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-brand-700 dark:text-brand-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-500"></span>
               Preview on public site
             </p>
             <ul class="space-y-2 text-sm sm:space-y-1.5">
               <li v-for="l in hoursPreview" :key="l.label" class="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                <span class="min-w-0 break-words font-medium text-gray-700 dark:text-slate-200">{{ l.label }}</span>
-                <span class="min-w-0 break-words sm:text-right" :class="l.closed ? 'font-semibold text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'">
+                <span class="min-w-0 break-words font-medium text-slate-700 dark:text-slate-200">{{ l.label }}</span>
+                <span class="min-w-0 break-words sm:text-right" :class="l.closed ? 'font-semibold text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-white'">
                   {{ l.text }}
                 </span>
               </li>
@@ -1226,8 +1244,8 @@ const chipBtn =
               </svg>
             </div>
             <div class="min-w-0">
-              <h2 class="text-base font-semibold text-gray-900 dark:text-white">Map</h2>
-              <p class="mt-0.5 break-words text-sm text-gray-500 dark:text-slate-400">
+              <h2 class="text-base font-semibold text-slate-900 dark:text-white">Map</h2>
+              <p class="mt-0.5 break-words text-sm text-slate-500 dark:text-slate-400">
                 Stand at your venue and press <strong class="font-semibold">Use my current location</strong>, or type the place name, or paste a Google Maps embed code. Then Save.
               </p>
             </div>
@@ -1250,12 +1268,12 @@ const chipBtn =
             ⚠ This link cannot be shown on a map. Type the place name instead. Saving now will clear the map.
           </p>
 
-          <div v-if="mapSrc" class="mt-4 overflow-hidden rounded-2xl ring-1 ring-gray-200 dark:ring-slate-700">
+          <div v-if="mapSrc" class="mt-4 overflow-hidden rounded-2xl ring-1 ring-slate-200 dark:ring-slate-700">
             <iframe :src="mapSrc" class="h-64 w-full max-w-full sm:h-80" style="border: 0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map preview"></iframe>
           </div>
           <div
             v-else
-            class="mt-4 flex h-32 items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 px-4 text-center text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400"
+            class="mt-4 flex h-32 items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 px-4 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400"
           >
             Map preview will appear here. If left empty, the website shows a map of your address.
           </div>
@@ -1266,25 +1284,25 @@ const chipBtn =
       <div v-show="tab === 'payments'" class="space-y-6">
         <!-- 💰 Advance payment rule -->
         <div :class="cardClass">
-          <h2 class="text-base font-semibold text-gray-900 dark:text-white">Advance payment rule</h2>
-          <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Advance payment rule</h2>
+          <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
             The minimum a customer must pay when booking on the website. They can always pay more, up to the full amount. The rest becomes a due.
           </p>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-300">Type</label>
-              <select v-model="form.advance_mode" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white">
+              <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Type</label>
+              <select v-model="form.advance_mode" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white">
                 <option value="percent">Percent (%) of total</option>
                 <option value="fixed">Fixed amount (৳) per hour</option>
               </select>
             </div>
             <div>
-              <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-300">{{ form.advance_mode === 'percent' ? 'Percent (0–100)' : 'Amount per hour (৳)' }}</label>
-              <input v-model="form.advance_value" type="number" min="0" :max="form.advance_mode === 'percent' ? 100 : undefined" step="1" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+              <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ form.advance_mode === 'percent' ? 'Percent (0–100)' : 'Amount per hour (৳)' }}</label>
+              <input v-model="form.advance_value" type="number" min="0" :max="form.advance_mode === 'percent' ? 100 : undefined" step="1" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
               <p v-if="form.errors.advance_value" class="mt-1 text-xs text-red-500">{{ form.errors.advance_value }}</p>
             </div>
           </div>
-          <p class="mt-3 text-xs text-gray-500 dark:text-slate-400">
+          <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
             Now:
             <b v-if="form.advance_mode === 'percent'">{{ form.advance_value }}% of the total<template v-if="Number(form.advance_value) >= 100"> (full payment required)</template></b>
             <b v-else>৳{{ form.advance_value }} per hour (1h = ৳{{ form.advance_value }}, 2h = ৳{{ Number(form.advance_value) * 2 }}, …)</b>
@@ -1295,14 +1313,14 @@ const chipBtn =
         <div :class="cardClass">
           <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div class="flex items-start gap-3">
-              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-600 text-white shadow-md shadow-fuchsia-500/20">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/20">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
                 </svg>
               </div>
               <div>
-                <h2 class="text-base font-semibold text-gray-900 dark:text-white">Payment methods</h2>
-                <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Payment methods</h2>
+                <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
                   {{ form.payment_methods.length }} method{{ form.payment_methods.length === 1 ? '' : 's' }}, {{ activeMethods }} active. Shown during customer booking.
                 </p>
               </div>
@@ -1315,7 +1333,7 @@ const chipBtn =
               :key="key"
               type="button"
               @click="addMethod(key)"
-              :class="[chipBtn, 'border-gray-200 bg-white text-gray-700 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-indigo-500/40']"
+              :class="[chipBtn, 'border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-brand-500/40']"
             >
               <span class="h-3 w-3 rounded-full" :style="{ background: p.color }"></span>
               + {{ key === 'custom' ? 'Custom method' : p.name }}
@@ -1324,7 +1342,7 @@ const chipBtn =
 
           <div
             v-if="!form.payment_methods.length"
-            class="rounded-2xl border-2 border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400"
+            class="rounded-2xl border-2 border-dashed border-slate-200 px-4 py-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400"
           >
             No payment methods yet. Add bKash, Nagad, Rocket or a custom method above.
           </div>
@@ -1338,10 +1356,10 @@ const chipBtn =
             <div
               v-for="(m, idx) in form.payment_methods"
               :key="m.id"
-              class="overflow-hidden rounded-2xl border border-gray-200 bg-white transition hover:border-gray-300 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:border-slate-600"
+              class="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:border-slate-600"
               :class="m.enabled ? '' : 'opacity-60'"
             >
-              <div class="flex items-center gap-3 bg-gradient-to-r from-gray-50 to-white px-4 py-3 dark:from-slate-800/60 dark:to-slate-900/40">
+              <div class="flex items-center gap-3 bg-gradient-to-r from-slate-50 to-white px-4 py-3 dark:from-slate-800/60 dark:to-slate-900/40">
                 <span
                   class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-base font-extrabold text-white shadow-md"
                   :style="{ background: m.color, boxShadow: '0 4px 14px ' + m.color + '40' }"
@@ -1349,15 +1367,15 @@ const chipBtn =
                   {{ (m.name || '?').charAt(0).toUpperCase() }}
                 </span>
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ m.name || 'Unnamed method' }}</p>
-                  <p class="truncate text-xs text-gray-500 dark:text-slate-400">{{ m.number || 'No number yet' }}</p>
+                  <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ m.name || 'Unnamed method' }}</p>
+                  <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ m.number || 'No number yet' }}</p>
                 </div>
 
                 <div class="flex items-center gap-1">
-                  <button type="button" @click="moveMethod(idx, -1)" :disabled="idx === 0" class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 disabled:opacity-30 dark:hover:bg-slate-700 dark:hover:text-slate-200" aria-label="Move up">
+                  <button type="button" @click="moveMethod(idx, -1)" :disabled="idx === 0" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 disabled:opacity-30 dark:hover:bg-slate-700 dark:hover:text-slate-200" aria-label="Move up">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" /></svg>
                   </button>
-                  <button type="button" @click="moveMethod(idx, 1)" :disabled="idx === form.payment_methods.length - 1" class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-200 hover:text-gray-700 disabled:opacity-30 dark:hover:bg-slate-700 dark:hover:text-slate-200" aria-label="Move down">
+                  <button type="button" @click="moveMethod(idx, 1)" :disabled="idx === form.payment_methods.length - 1" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700 disabled:opacity-30 dark:hover:bg-slate-700 dark:hover:text-slate-200" aria-label="Move down">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
                   </button>
 
@@ -1367,7 +1385,7 @@ const chipBtn =
                     :aria-checked="m.enabled"
                     @click="m.enabled = !m.enabled"
                     class="relative mx-2 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition"
-                    :class="m.enabled ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-slate-600'"
+                    :class="m.enabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"
                     :title="m.enabled ? 'Active' : 'Hidden'"
                   >
                     <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition" :class="m.enabled ? 'translate-x-5' : 'translate-x-0.5'"></span>
@@ -1400,21 +1418,21 @@ const chipBtn =
                 </div>
                 <div v-if="m.provider === 'custom'" class="sm:col-span-2">
                   <label :class="labelClass">Brand color</label>
-                  <input v-model="m.color" type="color" class="h-[42px] w-full cursor-pointer rounded-xl border border-gray-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900/60" />
+                  <input v-model="m.color" type="color" class="h-[42px] w-full cursor-pointer rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900/60" />
                 </div>
                 <div class="sm:col-span-6">
                   <label :class="labelClass">Logo (optional) — PNG or SVG</label>
                   <div class="flex flex-wrap items-center gap-3">
-                    <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 dark:border-slate-700 dark:bg-slate-800">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
                       <img v-if="methodLogoSrc(m)" :src="methodLogoSrc(m)" alt="" class="h-full w-full object-contain p-1" />
-                      <span v-else class="text-xs text-gray-400">None</span>
+                      <span v-else class="text-xs text-slate-400">None</span>
                     </span>
-                    <label class="inline-flex cursor-pointer items-center rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                    <label class="inline-flex cursor-pointer items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
                       {{ methodLogoSrc(m) ? 'Change logo' : 'Upload logo' }}
                       <input type="file" accept=".png,.svg,.jpg,.jpeg,.webp,image/png,image/svg+xml,image/jpeg,image/webp" class="hidden" @change="pickMethodLogo(m, $event)" />
                     </label>
                     <button v-if="methodLogoSrc(m)" type="button" @click="clearMethodLogo(m)" class="text-xs font-semibold text-red-500 hover:underline">Remove</button>
-                    <span class="text-xs text-gray-500 dark:text-slate-400">Max 1 MB. Shown in the website footer.</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Max 1 MB. Shown in the website footer.</span>
                   </div>
                 </div>
                 <div class="sm:col-span-6">
@@ -1440,14 +1458,14 @@ const chipBtn =
               </svg>
             </div>
             <div>
-              <h2 class="text-base font-semibold text-gray-900 dark:text-white">Custom settings</h2>
-              <p class="mt-0.5 text-sm text-gray-500 dark:text-slate-400">Add any key/value setting (e.g. footer_note).</p>
+              <h2 class="text-base font-semibold text-slate-900 dark:text-white">Custom settings</h2>
+              <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Add any key/value setting (e.g. footer_note).</p>
             </div>
           </div>
 
           <div
             v-if="!form.extra.length"
-            class="mb-4 rounded-2xl border-2 border-dashed border-gray-200 px-4 py-8 text-center text-sm text-gray-500 dark:border-slate-700 dark:text-slate-400"
+            class="mb-4 rounded-2xl border-2 border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400"
           >
             No custom settings yet.
           </div>
@@ -1456,7 +1474,7 @@ const chipBtn =
             <div
               v-for="(item, idx) in form.extra"
               :key="idx"
-              class="grid grid-cols-1 gap-3 rounded-2xl border border-gray-200 bg-gray-50/40 p-3 md:grid-cols-12 md:items-center md:border-0 md:bg-transparent md:p-0 dark:border-slate-700 dark:bg-slate-900/20 md:dark:bg-transparent"
+              class="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50/40 p-3 md:grid-cols-12 md:items-center md:border-0 md:bg-transparent md:p-0 dark:border-slate-700 dark:bg-slate-900/20 md:dark:bg-transparent"
             >
               <div class="md:col-span-4">
                 <input v-model="item.key" type="text" placeholder="key" :class="inputClass" />
@@ -1480,7 +1498,7 @@ const chipBtn =
           <button
             type="button"
             @click="addRow"
-            class="mt-4 inline-flex items-center gap-2 rounded-xl border border-dashed border-gray-300 bg-transparent px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:border-indigo-400 hover:bg-indigo-50/40 hover:text-indigo-700 dark:border-slate-600 dark:text-slate-200 dark:hover:border-indigo-500/50 dark:hover:bg-indigo-500/5"
+            class="mt-4 inline-flex items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-brand-400 hover:bg-brand-50/40 hover:text-brand-700 dark:border-slate-600 dark:text-slate-200 dark:hover:border-brand-500/50 dark:hover:bg-brand-500/5"
           >
             <span class="text-base leading-none">+</span> Add setting
           </button>
@@ -1490,7 +1508,7 @@ const chipBtn =
       <!-- Sticky save bar -->
       <div class="sticky bottom-3 z-20 mt-8">
         <div
-          class="flex items-center justify-between gap-3 rounded-2xl border border-gray-200/70 bg-white/85 px-4 py-3 shadow-xl shadow-gray-900/5 ring-1 ring-gray-200/60 backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-900/80 dark:ring-slate-800"
+          class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/70 bg-white/85 px-4 py-3 shadow-xl shadow-slate-900/5 ring-1 ring-slate-200/60 backdrop-blur-md dark:border-slate-700/60 dark:bg-slate-900/80 dark:ring-slate-800"
         >
           <div class="min-w-0 text-sm">
             <span v-if="form.recentlySuccessful" class="flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
@@ -1504,13 +1522,13 @@ const chipBtn =
             <span v-else-if="form.isDirty" class="flex items-center gap-2 font-medium text-amber-600 dark:text-amber-400">
               <span class="h-2 w-2 animate-pulse rounded-full bg-amber-500"></span> Unsaved changes
             </span>
-            <span v-else class="text-gray-500 dark:text-slate-400">All up to date</span>
+            <span v-else class="text-slate-500 dark:text-slate-400">All up to date</span>
           </div>
 
           <button
             type="submit"
             :disabled="form.processing || preparing"
-            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/30 transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-brand-500/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <svg v-if="form.processing || preparing" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />

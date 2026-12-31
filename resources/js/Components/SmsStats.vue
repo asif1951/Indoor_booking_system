@@ -15,7 +15,7 @@ const max = computed(() => Math.max(1, ...props.history.map((h) => h.sent)))
         <div class="mt-3 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             <button v-for="(n, key) in names" :key="key" type="button" :aria-pressed="period === key"
                 class="rounded-xl border p-3 text-left transition-colors sm:p-4"
-                :class="period === key ? 'border-blue-600 bg-blue-50 dark:border-blue-400 dark:bg-blue-500/20' : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700'"
+                :class="period === key ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/20' : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700'"
                 @click="emit('period', key)">
                 <span class="block text-sm text-slate-600 dark:text-slate-300">{{ n[0] }}</span>
                 <span class="mt-1 block text-2xl font-bold tabular-nums text-slate-900 dark:text-white">{{ num(overview[key]?.sent) }}</span>
@@ -27,7 +27,7 @@ const max = computed(() => Math.max(1, ...props.history.map((h) => h.sent)))
         <ul class="mt-2 max-h-80 space-y-2 overflow-y-auto">
             <li v-for="h in history" :key="h.label" class="text-sm">
                 <div class="flex justify-between gap-3"><span>{{ h.label }}</span><span class="tabular-nums"><b>{{ num(h.sent) }}</b> sent<template v-if="h.failed">, {{ num(h.failed) }} failed</template></span></div>
-                <div class="mt-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-700"><div class="h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" :style="{ width: (h.sent / max) * 100 + '%' }"></div></div>
+                <div class="mt-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-700"><div class="h-1.5 rounded-full bg-brand-600 dark:bg-brand-400" :style="{ width: (h.sent / max) * 100 + '%' }"></div></div>
             </li>
         </ul>
     </section>

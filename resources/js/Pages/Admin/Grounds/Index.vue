@@ -146,33 +146,33 @@ const statusTabs = [
             v-model="createForm.name"
             type="text"
             placeholder="e.g. Ground 1"
-            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
           />
           <input
             v-model="createForm.location"
             type="text"
             placeholder="Location e.g. Dhanmondi, Dhaka"
-            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
           />
           <input
             v-model="createForm.players"
             type="text"
             list="ground-players-list"
             placeholder="Players e.g. 5 v 5"
-            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white sm:w-44"
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white sm:w-44"
           />
           <label class="flex shrink-0 cursor-pointer items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300">
             <input
               v-model="createForm.is_active"
               type="checkbox"
-              class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900"
+              class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900"
             />
             Active
           </label>
           <button
             type="submit"
             :disabled="createForm.processing || !createForm.name.trim() || !createForm.location.trim() || !createForm.players.trim()"
-            class="shrink-0 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            class="shrink-0 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             + Add ground
           </button>
@@ -190,7 +190,7 @@ const statusTabs = [
             type="button"
             class="rounded-full px-3 py-1 text-xs font-bold ring-1 transition"
             :class="createForm.players === p
-              ? 'bg-blue-600 text-white ring-blue-600'
+              ? 'bg-brand-600 text-white ring-brand-600'
               : 'bg-slate-50 text-slate-600 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-600 dark:hover:bg-slate-700'"
             @click="createForm.players = p"
           >
@@ -223,7 +223,7 @@ const statusTabs = [
               v-model="search"
               type="text"
               placeholder="Search ground..."
-              class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+              class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 placeholder-slate-400 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
             />
           </div>
 
@@ -235,7 +235,7 @@ const statusTabs = [
                 type="button"
                 class="rounded-lg px-3 py-1.5 text-xs font-bold transition"
                 :class="status === t.value
-                  ? 'bg-white text-blue-600 shadow-sm dark:bg-slate-700 dark:text-white'
+                  ? 'bg-white text-brand-600 shadow-sm dark:bg-slate-700 dark:text-white'
                   : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'"
                 @click="setStatus(t.value)"
               >
@@ -275,7 +275,7 @@ const statusTabs = [
             <!-- view mode -->
             <template v-if="editingId !== g.id">
               <div
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-extrabold text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-sm font-extrabold text-brand-600 dark:bg-brand-500/10 dark:text-brand-300"
               >
                 {{ g.name.charAt(0).toUpperCase() }}
               </div>
@@ -340,7 +340,7 @@ const statusTabs = [
                     type="text"
                     autofocus
                     placeholder="Ground name"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
                     @keyup.enter="saveEdit(g)"
                     @keyup.esc="editingId = null"
                   />
@@ -351,7 +351,7 @@ const statusTabs = [
                     v-model="editForm.location"
                     type="text"
                     placeholder="Location"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
                     @keyup.enter="saveEdit(g)"
                     @keyup.esc="editingId = null"
                   />
@@ -363,7 +363,7 @@ const statusTabs = [
                     type="text"
                     list="ground-players-list"
                     placeholder="Players e.g. 5 v 5"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
                     @keyup.enter="saveEdit(g)"
                     @keyup.esc="editingId = null"
                   />
@@ -373,7 +373,7 @@ const statusTabs = [
               <button
                 type="button"
                 :disabled="editForm.processing"
-                class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                class="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-700 disabled:opacity-60"
                 @click="saveEdit(g)"
               >
                 Save
@@ -401,7 +401,7 @@ const statusTabs = [
             </span>
             <select
               v-model.number="perPage"
-              class="rounded-lg border border-slate-300 bg-white py-1 pl-2 pr-7 text-xs text-slate-700 focus:border-blue-500 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+              class="rounded-lg border border-slate-300 bg-white py-1 pl-2 pr-7 text-xs text-slate-700 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
             >
               <option :value="10">10 / page</option>
               <option :value="20">20 / page</option>
@@ -418,7 +418,7 @@ const statusTabs = [
                 preserve-state
                 class="min-w-[2rem] rounded-lg px-2.5 py-1.5 text-center text-xs font-semibold transition"
                 :class="link.active
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-brand-600 text-white'
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700'"
                 v-html="link.label"
               />

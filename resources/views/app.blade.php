@@ -24,9 +24,9 @@
         <link rel="preload" as="image" href="/storage/{{ ltrim(preg_replace('#^storage/#', '', $__hero), '/') }}" fetchpriority="high">
         @endif
         <style>
-            {!! \App\Support\Theme::css(\App\Models\Setting::allCached()['theme_color'] ?? null) !!}
+            {!! \App\Support\Theme::css(str_starts_with($page['component'], 'Super/') ? null : \App\Support\Theme::current()) !!}
             /* JS load howar age shada screen na, sathe sathe loader */
-            #app:empty{min-height:100vh;background:#0f2352 radial-gradient(circle,#fff 0 5px,transparent 6px) center/100% 100% no-repeat;animation:boot 1s ease-in-out infinite alternate}
+            #app:empty{min-height:100vh;background:rgb(var(--b950)) radial-gradient(circle,#fff 0 5px,transparent 6px) center/100% 100% no-repeat;animation:boot 1s ease-in-out infinite alternate}
             @keyframes boot{from{opacity:.75}to{opacity:1}}
             @font-face{font-family:'Figtree';font-style:normal;font-weight:400 600;font-display:swap;src:url(/fonts/figtree.woff2) format('woff2')}
             @font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400 800;font-display:swap;src:url(/fonts/hanken.woff2) format('woff2')}

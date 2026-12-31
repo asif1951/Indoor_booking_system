@@ -60,14 +60,14 @@ const sample = computed(() => Math.round(600 * (100 - (Number(form.percent) || 0
 const badge = {
     running: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
     upcoming: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
-    ended: 'bg-stone-200 text-stone-600 dark:bg-slate-800 dark:text-slate-400',
+    ended: 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
     off: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
 }
-const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-700'
-const input = 'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:[color-scheme:dark]'
-const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400'
-const chip = (on) => ['rounded-full px-3 py-1.5 text-xs font-bold transition', on ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700']
-const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text-stone-700 hover:bg-stone-100 dark:ring-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'
+const card = 'rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-700'
+const input = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:[color-scheme:dark]'
+const lbl = 'mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400'
+const chip = (on) => ['rounded-full px-3 py-1.5 text-xs font-bold transition', on ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700']
+const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-slate-200 text-slate-700 hover:bg-slate-100 dark:ring-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'
 </script>
 
 <template>
@@ -75,15 +75,15 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
     <AuthenticatedLayout>
         <div class="w-full space-y-5">
             <div>
-                <h1 class="text-2xl font-extrabold text-stone-900 sm:text-3xl dark:text-white">Offers</h1>
-                <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Give a discount by date, hour and ground. It shows on the home page and the price drops automatically.</p>
+                <h1 class="text-2xl font-extrabold text-slate-900 sm:text-3xl dark:text-white">Offers</h1>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Give a discount by date, hour and ground. It shows on the home page and the price drops automatically.</p>
             </div>
 
             <p v-if="page.props.flash?.success" class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30">{{ page.props.flash.success }}</p>
 
             <div class="grid items-start gap-5 xl:grid-cols-3">
                 <form @submit.prevent="save" class="space-y-4" :class="card">
-                    <h2 class="text-base font-extrabold text-stone-900 dark:text-white">{{ editing ? 'Edit offer' : 'New offer' }}</h2>
+                    <h2 class="text-base font-extrabold text-slate-900 dark:text-white">{{ editing ? 'Edit offer' : 'New offer' }}</h2>
 
                     <div>
                         <label :class="lbl">Discount (%)</label>
@@ -91,7 +91,7 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
                         <div class="mt-2 flex flex-wrap gap-1.5">
                             <button v-for="p in [10, 20, 25, 50]" :key="p" type="button" :class="chip(Number(form.percent) === p)" @click="form.percent = p">{{ p }}%</button>
                         </div>
-                        <p class="mt-2 text-xs text-stone-500 dark:text-slate-400">Example: <s>৳600</s> <b class="text-emerald-700 dark:text-emerald-300">৳{{ sample }}</b></p>
+                        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Example: <s>৳600</s> <b class="text-emerald-700 dark:text-emerald-300">৳{{ sample }}</b></p>
                         <p v-if="form.errors.percent" class="mt-1 text-sm text-red-600">{{ form.errors.percent }}</p>
                     </div>
 
@@ -113,7 +113,7 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
                         <div class="grid grid-cols-2 gap-2">
                             <button v-for="p in presets" :key="p.key" type="button" :aria-pressed="timeMode === p.key" @click="pickTime(p)"
                                 class="rounded-xl px-3 py-2 text-center ring-1 transition first:col-span-2"
-                                :class="timeMode === p.key ? 'bg-emerald-700 text-white ring-emerald-700' : 'bg-white text-stone-800 ring-stone-200 hover:ring-emerald-500 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700'">
+                                :class="timeMode === p.key ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-slate-800 ring-slate-200 hover:ring-brand-500 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700'">
                                 <span class="block text-sm font-bold">{{ p.label }}</span>
                                 <span class="block text-[11px] font-medium opacity-70">{{ p.hint }}</span>
                             </button>
@@ -140,7 +140,7 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
                     </div>
 
                     <div class="flex gap-2">
-                        <button type="submit" :disabled="form.processing" class="h-11 flex-1 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60">
+                        <button type="submit" :disabled="form.processing" class="h-11 flex-1 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60">
                             {{ form.processing ? 'Saving…' : editing ? 'Update offer' : 'Create offer' }}
                         </button>
                         <button v-if="editing" type="button" @click="reset" :class="act">Cancel</button>
@@ -152,7 +152,7 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
                         <button v-for="t in [['current', 'Running & upcoming'], ['ended', 'Ended'], ['all', 'All']]" :key="t[0]" type="button" :class="chip(filters.tab === t[0])" @click="setTab(t[0])">{{ t[1] }}</button>
                     </div>
 
-                    <p v-if="!offers.data.length" class="text-center text-sm text-stone-500 dark:text-slate-400" :class="card">No offers here yet.</p>
+                    <p v-if="!offers.data.length" class="text-center text-sm text-slate-500 dark:text-slate-400" :class="card">No offers here yet.</p>
 
                     <div class="grid gap-4 md:grid-cols-2">
                         <article v-for="o in offers.data" :key="o.id" :class="card">
@@ -160,14 +160,14 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
                                 <p class="text-3xl font-black text-rose-600 dark:text-rose-400">{{ o.percent }}% <span class="text-sm font-bold">OFF</span></p>
                                 <span class="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase" :class="badge[o.state]">{{ o.state }}</span>
                             </div>
-                            <p v-if="o.title" class="mt-1 break-words text-sm font-bold text-stone-900 dark:text-white">{{ o.title }}</p>
-                            <dl class="mt-2 space-y-0.5 text-sm text-stone-600 dark:text-slate-300">
+                            <p v-if="o.title" class="mt-1 break-words text-sm font-bold text-slate-900 dark:text-white">{{ o.title }}</p>
+                            <dl class="mt-2 space-y-0.5 text-sm text-slate-600 dark:text-slate-300">
                                 <div>📅 {{ o.dates }}</div>
                                 <div>🕒 {{ o.hours || 'Full day' }}</div>
                                 <div class="break-words">📍 {{ o.ground }}</div>
                             </dl>
                             <div class="mt-4 flex flex-wrap gap-2">
-                                <Link v-if="o.state === 'running' || o.state === 'upcoming'" :href="route('admin.customers.index', { offer: o.id })" class="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-600">Send SMS</Link>
+                                <Link v-if="o.state === 'running' || o.state === 'upcoming'" :href="route('admin.customers.index', { offer: o.id })" class="rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-600">Send SMS</Link>
                                 <button type="button" :class="act" @click="edit(o)">Edit</button>
                                 <button type="button" :class="act" @click="toggle(o)">{{ o.is_active ? 'Turn off' : 'Turn on' }}</button>
                                 <button type="button" :class="act" class="!text-red-600" @click="remove(o)">Delete</button>
@@ -178,7 +178,7 @@ const act = 'rounded-lg px-3 py-1.5 text-xs font-bold ring-1 ring-stone-200 text
                     <div v-if="offers.last_page > 1" class="flex flex-wrap items-center justify-center gap-1">
                         <Link v-for="(l, i) in offers.links" :key="i" :href="l.url || ''" preserve-scroll
                             class="min-w-9 rounded-lg px-3 py-1.5 text-center text-xs font-bold"
-                            :class="[l.active ? 'bg-emerald-700 text-white' : 'text-stone-600 dark:text-slate-300', !l.url && 'pointer-events-none opacity-40']"><span v-html="l.label" /></Link>
+                            :class="[l.active ? 'bg-brand-700 text-white' : 'text-slate-600 dark:text-slate-300', !l.url && 'pointer-events-none opacity-40']"><span v-html="l.label" /></Link>
                     </div>
                 </div>
             </div>

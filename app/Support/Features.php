@@ -20,6 +20,7 @@ class Features
         'staff'          => ['Staff', 'Staff list and salary'],
         'sms'            => ['Booking SMS', 'SMS to the customer when a booking is confirmed'],
         'customers'      => ['Customers and offer SMS', 'Customer list and bulk SMS'],
+        'theme'          => ['Own colors', 'Choose any brand color for the website and panel'],
         'gateway'        => ['bKash and Nagad gateway', 'Automatic payment and confirmation'],
     ];
 

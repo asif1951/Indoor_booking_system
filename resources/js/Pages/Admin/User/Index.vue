@@ -15,7 +15,7 @@ let timer = null
 const load = () => router.get(route('admin.users.index'), { search: f.search || undefined, role: f.role || undefined }, { preserveState: true, preserveScroll: true, replace: true, only: ['users', 'filters'] })
 watch(() => f.search, () => { clearTimeout(timer); timer = setTimeout(load, 300) })
 watch(() => f.role, load)
-const field = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400'
+const field = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-brand-600 focus:ring-1 focus:ring-brand-600 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400'
 
 const page = usePage()
 const flashSuccess = computed(() => '')
@@ -95,7 +95,7 @@ function remove(user) {
                 <button
                     type="button"
                     @click="openCreate"
-                    class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-blue-600/30 transition hover:bg-blue-700 min-[480px]:w-auto"
+                    class="w-full rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-600/30 transition hover:bg-brand-700 min-[480px]:w-auto"
                 >
                     + Add user
                 </button>
@@ -139,14 +139,14 @@ function remove(user) {
                                 <td class="px-5 py-3">
                                     <div class="flex items-center gap-3">
                                         <img v-if="u.avatar" :src="u.avatar" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover" loading="lazy" />
-                                        <div v-else class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-white">
+                                        <div v-else class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-bold text-white">
                                             {{ initials(u.name) }}
                                         </div>
                                         <div class="min-w-0">
                                             <p class="truncate font-semibold text-slate-800 dark:text-white">{{ u.name }}</p>
                                             <div class="mt-0.5 flex flex-wrap gap-1">
                                                 <span v-if="u.is_first" class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">🔒 First admin</span>
-                                                <span v-if="u.is_me" class="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">You</span>
+                                                <span v-if="u.is_me" class="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">You</span>
                                             </div>
                                         </div>
                                     </div>
@@ -164,7 +164,7 @@ function remove(user) {
                                         v-if="u.can_edit"
                                         type="button"
                                         @click="openEdit(u)"
-                                        class="rounded-md px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-700"
+                                        class="rounded-md px-2 py-1 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-slate-700"
                                     >
                                         Edit
                                     </button>
@@ -196,7 +196,7 @@ function remove(user) {
                     <li v-for="u in users.data" :key="'m' + u.id" class="space-y-3 p-4">
                         <div class="flex items-start gap-3">
                             <img v-if="u.avatar" :src="u.avatar" alt="" class="h-11 w-11 shrink-0 rounded-full object-cover" loading="lazy" />
-                            <div v-else class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-white">
+                            <div v-else class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-sm font-bold text-white">
                                 {{ initials(u.name) }}
                             </div>
                             <div class="min-w-0 flex-1">
@@ -210,13 +210,13 @@ function remove(user) {
                                 <p class="mt-0.5 break-all text-xs text-slate-500 dark:text-slate-400">{{ u.email }}</p>
                                 <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                                     <span v-if="u.is_first" class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">🔒 First admin</span>
-                                    <span v-if="u.is_me" class="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">You</span>
+                                    <span v-if="u.is_me" class="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">You</span>
                                     <span class="text-[11px] text-slate-400 dark:text-slate-500">Created {{ u.created_at || '—' }}</span>
                                 </div>
                             </div>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button v-if="u.can_edit" type="button" @click="openEdit(u)" class="flex-1 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50 dark:border-blue-500/30 dark:text-blue-400 dark:hover:bg-slate-700">Edit</button>
+                            <button v-if="u.can_edit" type="button" @click="openEdit(u)" class="flex-1 rounded-lg border border-brand-200 px-3 py-2 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:border-brand-500/30 dark:text-brand-400 dark:hover:bg-slate-700">Edit</button>
                             <button v-if="u.can_edit && !u.is_me" type="button" @click="openEdit(u)" class="flex-1 rounded-lg border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-600 hover:bg-amber-50 dark:border-amber-500/30 dark:text-amber-400 dark:hover:bg-slate-700">Reset password</button>
                             <button v-if="u.can_delete" type="button" @click="remove(u)" class="flex-1 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400 dark:hover:bg-slate-700">Delete</button>
                             <span v-if="!u.can_edit && !u.can_delete" class="text-xs text-slate-400 dark:text-slate-500">Protected</span>
@@ -242,7 +242,7 @@ function remove(user) {
                         <input
                             v-model="form.name"
                             type="text"
-                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-blue-500 sm:text-sm dark:border-slate-600 dark:text-white"
+                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-brand-500 sm:text-sm dark:border-slate-600 dark:text-white"
                         />
                         <p v-if="form.errors.name" class="mt-1 text-xs text-red-500">{{ form.errors.name }}</p>
                     </div>
@@ -252,7 +252,7 @@ function remove(user) {
                         <input
                             v-model="form.email"
                             type="email"
-                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-blue-500 sm:text-sm dark:border-slate-600 dark:text-white"
+                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-brand-500 sm:text-sm dark:border-slate-600 dark:text-white"
                         />
                         <p v-if="form.errors.email" class="mt-1 text-xs text-red-500">{{ form.errors.email }}</p>
                     </div>
@@ -262,7 +262,7 @@ function remove(user) {
                         <select
                             v-model="form.role"
                             :disabled="!!editingId && users.find((x) => x.id === editingId)?.is_first || !!editingId && users.find((x) => x.id === editingId)?.is_me"
-                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-blue-500 sm:text-sm disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-brand-500 sm:text-sm disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
                         >
                             <option value="manager">Manager</option>
                             <option value="admin">Admin</option>
@@ -283,7 +283,7 @@ function remove(user) {
                             type="password"
                             autocomplete="new-password"
                             placeholder="Min 10 chars, upper + lower case + number"
-                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-blue-500 sm:text-sm dark:border-slate-600 dark:text-white"
+                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-brand-500 sm:text-sm dark:border-slate-600 dark:text-white"
                         />
                         <p v-if="form.errors.password" class="mt-1 text-xs text-red-500">{{ form.errors.password }}</p>
                     </div>
@@ -295,7 +295,7 @@ function remove(user) {
                             type="password"
                             autocomplete="new-password"
                             placeholder="Type the password again"
-                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-blue-500 sm:text-sm dark:border-slate-600 dark:text-white"
+                            class="w-full rounded-xl border border-slate-200 bg-transparent px-3 py-2.5 text-base text-slate-800 outline-none focus:border-brand-500 sm:text-sm dark:border-slate-600 dark:text-white"
                         />
                     </div>
 
@@ -312,7 +312,7 @@ function remove(user) {
                         <button
                             type="submit"
                             :disabled="form.processing"
-                            class="flex-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                            class="flex-1 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700 disabled:opacity-60"
                         >
                             {{ form.processing ? 'Saving…' : 'Save' }}
                         </button>

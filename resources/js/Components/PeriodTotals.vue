@@ -42,26 +42,26 @@ const cards = [
         <div
             v-for="c in cards"
             :key="c.key"
-            class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 dark:bg-slate-900 dark:ring-slate-700"
+            class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700"
         >
             <p class="text-[11px] font-bold uppercase tracking-wider" :class="tone === 'rose' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'">{{ c.label }}</p>
-            <p class="mt-1.5 break-words text-2xl font-extrabold tabular-nums text-stone-900 dark:text-white sm:text-3xl">{{ taka(periods[c.key]?.total) }}</p>
-            <p class="mt-1 text-xs text-stone-500 dark:text-slate-400">{{ plural(periods[c.key]?.count || 0) }}</p>
-            <p class="mt-0.5 text-[11px] text-stone-400 dark:text-slate-500">{{ range(periods[c.key]) }}</p>
+            <p class="mt-1.5 break-words text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white sm:text-3xl">{{ taka(periods[c.key]?.total) }}</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ plural(periods[c.key]?.count || 0) }}</p>
+            <p class="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">{{ range(periods[c.key]) }}</p>
         </div>
 
-        <div class="col-span-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 lg:col-span-1 dark:bg-slate-900 dark:ring-slate-700">
+        <div class="col-span-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lg:col-span-1 dark:bg-slate-900 dark:ring-slate-700">
             <div class="flex items-center justify-between gap-2">
                 <p class="text-[11px] font-bold uppercase tracking-wider" :class="tone === 'rose' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'">Pick a date</p>
                 <input
                     v-model="day"
                     type="date"
                     @change="pick"
-                    class="h-8 rounded-lg border border-stone-300 bg-white px-2 text-base text-stone-800 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                    class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-base text-slate-800 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
                 />
             </div>
-            <p class="mt-1.5 break-words text-2xl font-extrabold tabular-nums text-stone-900 dark:text-white sm:text-3xl">{{ taka(periods.day?.total) }}</p>
-            <p class="mt-1 text-xs text-stone-500 dark:text-slate-400">{{ plural(periods.day?.count || 0) }} · {{ fmt(periods.day?.from) }}</p>
+            <p class="mt-1.5 break-words text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white sm:text-3xl">{{ taka(periods.day?.total) }}</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ plural(periods.day?.count || 0) }} · {{ fmt(periods.day?.from) }}</p>
         </div>
     </div>
 </template>

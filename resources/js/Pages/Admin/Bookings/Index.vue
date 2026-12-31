@@ -318,24 +318,24 @@ const statusBar = {
     cancelled: 'bg-rose-500',
 }
 const cardBorder = {
-    confirmed: 'border-amber-100 dark:border-slate-700',
+    confirmed: 'border-slate-200 dark:border-slate-700',
     pending: 'border-amber-300 dark:border-amber-500/30',
-    cancelled: 'border-amber-100 dark:border-slate-700',
+    cancelled: 'border-slate-200 dark:border-slate-700',
 }
 
 function paymentBadge(method) {
     if (method === 'free') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
     if (method === 'bkash') return 'bg-[#e2136e]/10 text-[#e2136e] dark:bg-[#e2136e]/20 dark:text-pink-300'
     if (method === 'nagad') return 'bg-[#f26522]/10 text-[#d4521a] dark:bg-[#f26522]/20 dark:text-orange-300'
-    return 'bg-stone-100 text-stone-600 dark:bg-slate-700 dark:text-slate-300'
+    return 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
 }
 
 function statTone(card, active) {
     const base = {
-        plain:   { wrap: 'border-amber-100 bg-white dark:border-slate-700 dark:bg-slate-800', label: 'text-stone-500 dark:text-slate-400', value: 'text-stone-800 dark:text-white', ring: 'ring-stone-800 dark:ring-white' },
+        plain:   { wrap: 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800', label: 'text-slate-500 dark:text-slate-400', value: 'text-slate-800 dark:text-white', ring: 'ring-slate-800 dark:ring-white' },
         amber:   { wrap: 'border-amber-200 bg-amber-50/60 dark:border-amber-500/20 dark:bg-amber-500/5', label: 'text-amber-800/80 dark:text-amber-200/70', value: 'text-amber-600 dark:text-amber-400', ring: 'ring-amber-500' },
-        emerald: { wrap: 'border-amber-100 bg-white dark:border-slate-700 dark:bg-slate-800', label: 'text-stone-500 dark:text-slate-400', value: 'text-emerald-600 dark:text-emerald-400', ring: 'ring-emerald-500' },
-        rose:    { wrap: 'border-amber-100 bg-white dark:border-slate-700 dark:bg-slate-800', label: 'text-stone-500 dark:text-slate-400', value: 'text-rose-600 dark:text-rose-400', ring: 'ring-rose-500' },
+        emerald: { wrap: 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800', label: 'text-slate-500 dark:text-slate-400', value: 'text-emerald-600 dark:text-emerald-400', ring: 'ring-emerald-500' },
+        rose:    { wrap: 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800', label: 'text-slate-500 dark:text-slate-400', value: 'text-rose-600 dark:text-rose-400', ring: 'ring-rose-500' },
     }[card.tone]
     return { ...base, ringClass: active ? `ring-2 ${base.ring}` : '' }
 }
@@ -351,8 +351,8 @@ function statTone(card, active) {
                 <!-- Header -->
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h1 class="text-xl font-bold text-stone-800 sm:text-2xl dark:text-white">Bookings</h1>
-                        <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
+                        <h1 class="text-xl font-bold text-slate-800 sm:text-2xl dark:text-white">Bookings</h1>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             Showing {{ bookings.from ?? 0 }}–{{ bookings.to ?? 0 }} of {{ bookings.total }} bookings
                         </p>
                     </div>
@@ -365,7 +365,7 @@ function statTone(card, active) {
                         :key="s.key"
                         type="button"
                         @click="setFilter(s.key)"
-                        class="rounded-2xl border p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:p-5"
+                        class="rounded-2xl border p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:p-5"
                         :class="[statTone(s, activeFilter === s.key).wrap, statTone(s, activeFilter === s.key).ringClass]"
                     >
                         <p class="text-[11px] uppercase tracking-wider sm:text-xs" :class="statTone(s).label">{{ s.label }}</p>
@@ -374,13 +374,13 @@ function statTone(card, active) {
                 </div>
 
                 <!-- ✅ Sport-wise booking counts (backend-driven) -->
-                <div v-if="sportCounts.length" class="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+                <div v-if="sportCounts.length" class="rounded-2xl border border-brand-100 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
                     <div class="mb-3 flex items-center justify-between">
                         <div>
-                            <h2 class="text-sm font-semibold text-stone-800 dark:text-white">Bookings by Sport</h2>
-                            <p class="text-xs text-stone-500 dark:text-slate-400">Total booking count per sport</p>
+                            <h2 class="text-sm font-semibold text-slate-800 dark:text-white">Bookings by Sport</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Total booking count per sport</p>
                         </div>
-                        <span class="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
+                        <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                             {{ sportCounts.length }} {{ sportCounts.length === 1 ? 'sport' : 'sports' }}
                         </span>
                     </div>
@@ -389,13 +389,13 @@ function statTone(card, active) {
                         <div
                             v-for="s in sportCounts"
                             :key="s.sport_id"
-                            class="rounded-xl border border-sky-100 bg-sky-50/40 p-3 transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-600 dark:bg-slate-700/40"
+                            class="rounded-xl border border-brand-100 bg-brand-50/40 p-3 transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-600 dark:bg-slate-700/40"
                         >
                             <div class="flex items-center gap-2">
                                 <span class="text-2xl" aria-hidden="true">{{ sportIcon(s.name) }}</span>
                                 <div class="min-w-0">
-                                    <p class="truncate text-xs font-semibold text-stone-800 dark:text-white">{{ s.name }}</p>
-                                    <p class="text-lg font-bold text-sky-700 dark:text-sky-300">{{ s.total }}</p>
+                                    <p class="truncate text-xs font-semibold text-slate-800 dark:text-white">{{ s.name }}</p>
+                                    <p class="text-lg font-bold text-brand-700 dark:text-brand-300">{{ s.total }}</p>
                                 </div>
                             </div>
                             <div class="mt-2 flex flex-wrap gap-1 text-[10px] font-semibold">
@@ -411,7 +411,7 @@ function statTone(card, active) {
                 </div>
 
                 <!-- Search + filter bar -->
-                <div class="rounded-2xl border border-amber-100 bg-white/80 p-3 shadow-sm backdrop-blur sm:p-4 dark:border-slate-700 dark:bg-slate-800/80">
+                <div class="rounded-2xl border border-slate-200 bg-white/80 p-3 shadow-sm backdrop-blur sm:p-4 dark:border-slate-700 dark:bg-slate-800/80">
                     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                         <div class="flex flex-wrap gap-2">
                             <button
@@ -421,8 +421,8 @@ function statTone(card, active) {
                                 @click="setFilter(f.key)"
                                 class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:text-sm"
                                 :class="activeFilter === f.key
-                                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                                    : 'bg-amber-50 text-stone-600 hover:bg-amber-100 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'"
+                                    ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30'
+                                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'"
                             >
                                 {{ f.label }}
                                 <span class="ml-1 opacity-70">{{ counts[f.key] }}</span>
@@ -430,28 +430,28 @@ function statTone(card, active) {
                         </div>
 
                         <div class="relative w-full lg:max-w-md">
-                            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.45 4.39l3.58 3.58a.75.75 0 1 1-1.06 1.06l-3.58-3.58A7 7 0 0 1 2 9Z" clip-rule="evenodd" />
                             </svg>
                             <input
                                 v-model="search"
                                 type="search"
                                 placeholder="Search name, phone, code…"
-                                class="w-full rounded-lg border-amber-200 bg-white py-2 pl-9 pr-3 text-sm text-stone-700 placeholder-stone-400 focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 dark:placeholder-slate-400"
+                                class="w-full rounded-lg border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-700 placeholder-slate-400 focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200 dark:placeholder-slate-400"
                             />
                         </div>
                     </div>
 
                     <!-- ✅ Ground filter (grounds table theke) -->
-                    <div v-if="grounds.length" class="mt-3 flex flex-wrap items-center gap-2 border-t border-amber-100 pt-3 dark:border-slate-700">
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 sm:text-xs dark:text-slate-400">Ground</span>
+                    <div v-if="grounds.length" class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs dark:text-slate-400">Ground</span>
                         <button
                             type="button"
                             @click="setGround('all')"
                             class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:text-sm"
                             :class="activeGround === 'all'
-                                ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
-                                : 'bg-sky-50 text-stone-600 hover:bg-sky-100 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'"
+                                ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30'
+                                : 'bg-brand-50 text-slate-600 hover:bg-brand-100 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'"
                         >
                             All grounds
                         </button>
@@ -462,8 +462,8 @@ function statTone(card, active) {
                             @click="setGround(g.id)"
                             class="rounded-full px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:text-sm"
                             :class="String(activeGround) === String(g.id)
-                                ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
-                                : 'bg-sky-50 text-stone-600 hover:bg-sky-100 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'"
+                                ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30'
+                                : 'bg-brand-50 text-slate-600 hover:bg-brand-100 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600'"
                         >
                             📍 {{ g.name }}
                         </button>
@@ -479,20 +479,20 @@ function statTone(card, active) {
                         :class="[cardBorder[booking.status], updatingId === booking.id ? 'pointer-events-none opacity-60' : '']"
                     >
                         <!-- Status accent line -->
-                        <div class="h-1 w-full" :class="statusBar[booking.status] || 'bg-stone-400'"></div>
+                        <div class="h-1 w-full" :class="statusBar[booking.status] || 'bg-slate-400'"></div>
 
                         <div class="p-3.5 sm:p-4">
                             <!-- Customer + status + price -->
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="flex min-w-0 items-center gap-3">
-                                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-xs font-bold text-white shadow-sm">
+                                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-bold text-white shadow-sm">
                                         {{ initials(booking.customer_name) }}
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="truncate text-[14px] font-semibold text-stone-800 dark:text-white">{{ booking.customer_name }}</p>
+                                        <p class="truncate text-[14px] font-semibold text-slate-800 dark:text-white">{{ booking.customer_name }}</p>
                                         <a
                                             :href="`tel:${booking.customer_phone}`"
-                                            class="text-[12.5px] font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                                            class="text-[12.5px] font-medium text-brand-700 hover:underline dark:text-brand-400"
                                         >
                                             {{ booking.customer_phone }}
                                         </a>
@@ -503,8 +503,8 @@ function statTone(card, active) {
                                     <p
                                         class="text-[15px] font-bold tabular-nums"
                                         :class="booking.status === 'cancelled'
-                                            ? 'text-stone-400 line-through dark:text-slate-500'
-                                            : 'text-stone-800 dark:text-white'"
+                                            ? 'text-slate-400 line-through dark:text-slate-500'
+                                            : 'text-slate-800 dark:text-white'"
                                     >
                                         ৳{{ formatPrice(bookingPrice(booking)) }}
                                     </p>
@@ -515,49 +515,49 @@ function statTone(card, active) {
                             </div>
 
                             <!-- Meta: ground · sport · date · time -->
-                            <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-stone-600 dark:text-slate-300">
+                            <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-slate-600 dark:text-slate-300">
                                 <span v-if="groundName(booking)" class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
                                     <span aria-hidden="true">📍</span>{{ groundName(booking) }}
                                 </span>
-                                <span v-if="sportName(booking)" class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
+                                <span v-if="sportName(booking)" class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
                                     <span aria-hidden="true">{{ sportIcon(sportName(booking)) }}</span>{{ sportName(booking) }}
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 font-medium">
-                                    <svg class="h-3.5 w-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>
+                                    <svg class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" /></svg>
                                     {{ formatDate(booking.booking_date) }}
                                 </span>
                                 <span v-if="booking.slot" class="inline-flex items-center gap-1.5 font-medium">
-                                    <svg class="h-3.5 w-3.5 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" /></svg>
+                                    <svg class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" /></svg>
                                     {{ formatTime(rangeStart(booking)) }} – {{ formatTime(rangeEnd(booking)) }}
-                                    <span v-if="hoursLabel(booking)" class="rounded-full bg-stone-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-stone-600 dark:bg-slate-700 dark:text-slate-300">{{ hoursLabel(booking) }}</span>
+                                    <span v-if="hoursLabel(booking)" class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">{{ hoursLabel(booking) }}</span>
                                 </span>
                             </div>
 
                             <!-- Info strip -->
-                            <div class="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-stone-200 bg-stone-200 text-[12.5px] lg:grid-cols-4 dark:border-slate-700 dark:bg-slate-700">
+                            <div class="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 text-[12.5px] lg:grid-cols-4 dark:border-slate-700 dark:bg-slate-700">
                                 <div class="min-w-0 bg-white px-3 py-2 dark:bg-slate-800">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Booking code</p>
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Booking code</p>
                                     <p class="mt-0.5 flex flex-wrap items-center gap-x-2">
-                                        <span class="font-mono font-semibold text-stone-800 dark:text-white">{{ booking.booking_code }}</span>
+                                        <span class="font-mono font-semibold text-slate-800 dark:text-white">{{ booking.booking_code }}</span>
                                         <span class="flex items-center gap-1 text-[11px] font-medium">
-                                            <a :href="`/voucher/${booking.booking_code}`" target="_blank" rel="noopener" class="text-sky-600 hover:underline dark:text-sky-400">Voucher</a>
-                                            <span class="text-stone-300">·</span>
-                                            <button type="button" @click="copy(booking.booking_code, `code-${booking.id}`)" class="hover:underline" :class="copiedKey === `code-${booking.id}` ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-500 dark:text-slate-400'">{{ copiedKey === `code-${booking.id}` ? 'Copied' : 'Copy' }}</button>
+                                            <a :href="`/voucher/${booking.booking_code}`" target="_blank" rel="noopener" class="text-brand-600 hover:underline dark:text-brand-400">Voucher</a>
+                                            <span class="text-slate-300">·</span>
+                                            <button type="button" @click="copy(booking.booking_code, `code-${booking.id}`)" class="hover:underline" :class="copiedKey === `code-${booking.id}` ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'">{{ copiedKey === `code-${booking.id}` ? 'Copied' : 'Copy' }}</button>
                                         </span>
                                     </p>
                                 </div>
 
                                 <div class="min-w-0 bg-white px-3 py-2 dark:bg-slate-800">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Payment</p>
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Payment</p>
                                     <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                         <span v-if="booking.payment_method" class="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize" :class="paymentBadge(booking.payment_method)">{{ booking.payment_method }}</span>
-                                        <span v-else class="text-stone-400">—</span>
+                                        <span v-else class="text-slate-400">—</span>
                                         <span v-if="booking.status === 'pending' && ['bkash', 'nagad'].includes(booking.payment_method) && !booking.transaction_id" class="font-semibold text-amber-600 dark:text-amber-400">Waiting for online payment</span>
-                                        <span v-else-if="booking.payment_method === 'free'" class="font-semibold text-emerald-600 dark:text-emerald-400">৳0<span class="font-normal text-stone-500 dark:text-slate-400"><template v-if="booking.free_by"> · by {{ booking.free_by }}</template><template v-if="booking.free_reason"> · {{ booking.free_reason }}</template></span></span>
+                                        <span v-else-if="booking.payment_method === 'free'" class="font-semibold text-emerald-600 dark:text-emerald-400">৳0<span class="font-normal text-slate-500 dark:text-slate-400"><template v-if="booking.free_by"> · by {{ booking.free_by }}</template><template v-if="booking.free_reason"> · {{ booking.free_reason }}</template></span></span>
                                         <template v-else-if="booking.status !== 'cancelled'">
                                             <span v-if="dueOf(booking) > 0" class="font-semibold">
                                                 <span class="text-emerald-600 dark:text-emerald-400">৳{{ formatPrice(paidOf(booking)) }}</span>
-                                                <span class="text-stone-400"> / </span>
+                                                <span class="text-slate-400"> / </span>
                                                 <span class="text-rose-600 dark:text-rose-400">৳{{ formatPrice(dueOf(booking)) }} due</span>
                                             </span>
                                             <span v-else class="font-semibold text-emerald-600 dark:text-emerald-400">Paid in full</span>
@@ -566,24 +566,24 @@ function statTone(card, active) {
                                 </div>
 
                                 <div class="min-w-0 bg-white px-3 py-2 dark:bg-slate-800">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Transaction ID</p>
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Transaction ID</p>
                                     <p class="mt-0.5 flex items-center gap-2">
                                         <template v-if="booking.transaction_id">
-                                            <span class="min-w-0 break-all font-mono font-semibold text-stone-800 dark:text-sky-200">{{ booking.transaction_id }}</span>
-                                            <button type="button" @click="copy(booking.transaction_id, `trx-${booking.id}`)" class="shrink-0 text-[11px] font-medium hover:underline" :class="copiedKey === `trx-${booking.id}` ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-500 dark:text-slate-400'">{{ copiedKey === `trx-${booking.id}` ? 'Copied' : 'Copy' }}</button>
+                                            <span class="min-w-0 break-all font-mono font-semibold text-slate-800 dark:text-brand-200">{{ booking.transaction_id }}</span>
+                                            <button type="button" @click="copy(booking.transaction_id, `trx-${booking.id}`)" class="shrink-0 text-[11px] font-medium hover:underline" :class="copiedKey === `trx-${booking.id}` ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'">{{ copiedKey === `trx-${booking.id}` ? 'Copied' : 'Copy' }}</button>
                                         </template>
-                                        <span v-else class="text-stone-400 dark:text-slate-500">Not provided</span>
+                                        <span v-else class="text-slate-400 dark:text-slate-500">Not provided</span>
                                     </p>
                                 </div>
 
                                 <div class="min-w-0 bg-white px-3 py-2 dark:bg-slate-800">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">Payment proof</p>
+                                    <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Payment proof</p>
                                     <p class="mt-0.5">
-                                        <button v-if="booking.screenshot_path" type="button" @click="previewImage = `/storage/${booking.screenshot_path}`" class="inline-flex items-center gap-2 text-sky-600 hover:underline dark:text-sky-400" aria-label="View payment screenshot">
-                                            <img :src="`/storage/${booking.screenshot_path}`" alt="" class="h-7 w-7 rounded object-cover ring-1 ring-stone-200 dark:ring-slate-600" loading="lazy" />
+                                        <button v-if="booking.screenshot_path" type="button" @click="previewImage = `/storage/${booking.screenshot_path}`" class="inline-flex items-center gap-2 text-brand-600 hover:underline dark:text-brand-400" aria-label="View payment screenshot">
+                                            <img :src="`/storage/${booking.screenshot_path}`" alt="" class="h-7 w-7 rounded object-cover ring-1 ring-slate-200 dark:ring-slate-600" loading="lazy" />
                                             <span class="font-medium">View</span>
                                         </button>
-                                        <span v-else class="text-stone-400 dark:text-slate-500">No proof</span>
+                                        <span v-else class="text-slate-400 dark:text-slate-500">No proof</span>
                                     </p>
                                 </div>
                             </div>
@@ -595,7 +595,7 @@ function statTone(card, active) {
                                     :disabled="updatingId === booking.id"
                                     @change="changeStatus(booking, $event)"
                                     aria-label="Change status"
-                                    class="col-span-2 w-full rounded-lg border-stone-200 bg-white py-1.5 pl-3 pr-8 text-[13px] text-stone-700 sm:w-auto focus:border-emerald-500 focus:ring-emerald-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200"
+                                    class="col-span-2 w-full rounded-lg border-slate-200 bg-white py-1.5 pl-3 pr-8 text-[13px] text-slate-700 sm:w-auto focus:border-brand-500 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200"
                                 >
                                     <option value="pending">Pending</option>
                                     <option value="confirmed">Confirmed</option>
@@ -616,7 +616,7 @@ function statTone(card, active) {
                                     type="button"
                                     :disabled="updatingId === booking.id"
                                     @click="updateStatus(booking, 'confirmed')"
-                                    class="w-full rounded-lg bg-emerald-600 px-4 py-1.5 text-[13px] font-semibold text-white shadow-sm sm:w-auto transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-800"
+                                    class="w-full rounded-lg bg-brand-600 px-4 py-1.5 text-[13px] font-semibold text-white shadow-sm sm:w-auto transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-800"
                                 >
                                     Confirm
                                 </button>
@@ -627,19 +627,19 @@ function statTone(card, active) {
                     <!-- Empty state -->
                     <div
                         v-if="!visibleBookings.length"
-                        class="rounded-2xl border border-dashed border-amber-300 bg-white px-6 py-14 text-center dark:border-slate-600 dark:bg-slate-800"
+                        class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center dark:border-slate-600 dark:bg-slate-800"
                     >
-                        <p class="font-semibold text-stone-800 dark:text-slate-100">
+                        <p class="font-semibold text-slate-800 dark:text-slate-100">
                             {{ hasActiveFilter ? 'No bookings match your search' : 'No bookings yet' }}
                         </p>
-                        <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             {{ hasActiveFilter ? 'Try a different keyword or filter.' : 'New bookings will show up here.' }}
                         </p>
                         <button
                             v-if="hasActiveFilter"
                             type="button"
                             @click="clearFilters"
-                            class="mt-4 rounded-lg bg-stone-800 px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-700 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                            class="mt-4 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 dark:bg-brand-600 dark:hover:bg-brand-500"
                         >
                             Clear filters
                         </button>
@@ -652,16 +652,16 @@ function statTone(card, active) {
                         <button
                             v-if="link.url"
                             @click="router.get(link.url, {}, { preserveScroll: false })"
-                            class="min-w-[2.5rem] rounded-full px-3.5 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                            class="min-w-[2.5rem] rounded-full px-3.5 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                             :class="link.active
-                                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                                : 'border border-amber-100 bg-white text-stone-600 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'"
+                                ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30'
+                                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'"
                             v-html="link.label"
                         ></button>
 
                         <span
                             v-else
-                            class="min-w-[2.5rem] rounded-full border border-amber-100 px-3.5 py-1.5 text-center text-sm text-stone-300 dark:border-slate-700 dark:text-slate-600"
+                            class="min-w-[2.5rem] rounded-full border border-slate-200 px-3.5 py-1.5 text-center text-sm text-slate-300 dark:border-slate-700 dark:text-slate-600"
                             v-html="link.label"
                         ></span>
                     </template>
@@ -678,18 +678,18 @@ function statTone(card, active) {
         >
             <div
                 v-if="showAlert"
-                class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-sm"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="new-booking-title"
                 @click.self="dismissAlert"
             >
-                <div class="w-full max-w-sm rounded-2xl border border-amber-100 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
-                    <h2 id="new-booking-title" class="text-lg font-bold text-stone-800 dark:text-white">New bookings</h2>
-                    <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">Here is what needs your attention.</p>
+                <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
+                    <h2 id="new-booking-title" class="text-lg font-bold text-slate-800 dark:text-white">New bookings</h2>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Here is what needs your attention.</p>
 
                     <div class="mt-5 grid grid-cols-2 gap-3">
-                        <div class="rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 p-4 text-center text-white shadow-md">
+                        <div class="rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 p-4 text-center text-white shadow-md">
                             <p class="text-3xl font-bold tabular-nums">{{ alertData.new_count }}</p>
                             <p class="mt-1 text-xs font-medium text-white/90">
                                 New {{ alertData.new_count === 1 ? 'booking' : 'bookings' }}
@@ -708,14 +708,14 @@ function statTone(card, active) {
                         <button
                             type="button"
                             @click="dismissAlert"
-                            class="flex-1 rounded-lg border border-amber-200 px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                            class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
                         >
                             Close
                         </button>
                         <button
                             type="button"
                             @click="viewPending"
-                            class="flex-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white shadow-md shadow-emerald-600/30 transition hover:bg-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800"
+                            class="flex-1 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white shadow-md shadow-brand-600/30 transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800"
                         >
                             View pending
                         </button>
@@ -733,7 +733,7 @@ function statTone(card, active) {
         >
             <div
                 v-if="previewImage"
-                class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/85 p-4 backdrop-blur-sm"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Payment screenshot"

@@ -67,10 +67,10 @@ const open = (r, print = false) => {
     window.open('/admin/reports/' + r.type + '?' + p.toString(), '_blank')
 }
 
-const input = 'h-10 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 font-medium text-base text-stone-900 focus:bg-white focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
-const sec = 'text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400'
+const input = 'h-10 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 font-medium text-base text-slate-900 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+const sec = 'text-[11px] font-bold uppercase tracking-[0.14em] text-brand-700 dark:text-brand-400'
 const selectArrow = 'appearance-none bg-no-repeat pr-9 [background-position:right_0.75rem_center] [background-size:1rem] bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2378716c%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E")]'
-const lbl = 'mb-1 block text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400'
+const lbl = 'mb-1 block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400'
 
 const hasAnyFilter = computed(() => ['status', 'ground', 'sport', 'payment', 'incomeCat', 'expenseCat', 'staffStatus'].some((k) => has(k)))
 const isActivePreset = (fn) => { const [f, t] = fn(); return q.from === f && q.to === t }
@@ -87,20 +87,20 @@ const resetFilters = () => {
     <AuthenticatedLayout>
         <div class="-mt-3 space-y-4 sm:-mt-4 lg:-mt-5">
             <div>
-                <h1 class="text-2xl font-extrabold text-stone-900 dark:text-white">Reports</h1>
-                <p class="mt-1 text-sm text-stone-500 dark:text-slate-400">
+                <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Reports</h1>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     Pick a period and filters, then open or print any report. Every printed page carries your logo as a watermark.
                 </p>
             </div>
 
-            <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stone-200 dark:bg-slate-900 dark:ring-slate-700">
+            <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
                 <!-- Header -->
-                <div class="flex items-center justify-between gap-3 border-b border-stone-100 px-4 py-2 sm:px-5 dark:border-slate-800">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2 sm:px-5 dark:border-slate-800">
                     <div class="flex items-center gap-2">
-                        <svg class="h-4 w-4 text-emerald-700 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18l-7 8v6l-4 2v-8L3 4z" /></svg>
-                        <h2 class="text-sm font-bold text-stone-800 dark:text-white">Filters</h2>
+                        <svg class="h-4 w-4 text-brand-700 dark:text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18l-7 8v6l-4 2v-8L3 4z" /></svg>
+                        <h2 class="text-sm font-bold text-slate-800 dark:text-white">Filters</h2>
                     </div>
-                    <button type="button" @click="resetFilters" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-stone-500 transition hover:bg-stone-100 hover:text-stone-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white">Reset</button>
+                    <button type="button" @click="resetFilters" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white">Reset</button>
                 </div>
 
                 <div class="space-y-3 p-3 sm:p-4">
@@ -110,8 +110,8 @@ const resetFilters = () => {
                             <button v-for="p in presets" :key="p[0]" type="button" @click="setPreset(p[1])"
                                 class="shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition"
                                 :class="isActivePreset(p[1])
-                                    ? 'border-emerald-700 bg-emerald-700 text-white'
-                                    : 'border-stone-200 bg-white text-stone-600 hover:border-emerald-600 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-emerald-500 dark:hover:text-emerald-300'">
+                                    ? 'border-brand-700 bg-brand-700 text-white'
+                                    : 'border-slate-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-brand-500 dark:hover:text-brand-300'">
                                 {{ p[0] }}
                             </button>
                         </div>
@@ -126,7 +126,7 @@ const resetFilters = () => {
                     </div>
 
                     <!-- Filters -->
-                    <div v-if="hasAnyFilter" :class="showDates ? 'border-t border-stone-100 pt-3 dark:border-slate-800' : ''">
+                    <div v-if="hasAnyFilter" :class="showDates ? 'border-t border-slate-100 pt-3 dark:border-slate-800' : ''">
                         <div class="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-4">
                             <div v-if="has('status')">
                                 <label :class="lbl">Booking status</label>
@@ -159,19 +159,19 @@ const resetFilters = () => {
                         </div>
                     </div>
 
-                    <p v-if="!type" class="text-[11px] text-stone-500 dark:text-slate-400">Each filter applies only to the reports that use it. Category filters apply to the Income and Expense reports.</p>
+                    <p v-if="!type" class="text-[11px] text-slate-500 dark:text-slate-400">Each filter applies only to the reports that use it. Category filters apply to the Income and Expense reports.</p>
                 </div>
             </section>
 
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <article v-for="r in shown" :key="r.type"
-                    class="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200 dark:bg-slate-900 dark:ring-slate-700">
+                    class="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
                     <div class="text-3xl">{{ r.icon }}</div>
-                    <h2 class="mt-2 text-base font-bold text-stone-900 dark:text-white">{{ r.title }}</h2>
-                    <p class="mt-1 flex-1 text-sm text-stone-500 dark:text-slate-400">{{ r.desc }}</p>
+                    <h2 class="mt-2 text-base font-bold text-slate-900 dark:text-white">{{ r.title }}</h2>
+                    <p class="mt-1 flex-1 text-sm text-slate-500 dark:text-slate-400">{{ r.desc }}</p>
                     <div class="mt-4 flex gap-2">
-                        <button type="button" @click="open(r)" class="flex-1 rounded-xl bg-stone-100 px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">View</button>
-                        <button type="button" @click="open(r, true)" class="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Print</button>
+                        <button type="button" @click="open(r)" class="flex-1 rounded-xl bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">View</button>
+                        <button type="button" @click="open(r, true)" class="flex-1 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">Print</button>
                     </div>
                 </article>
             </div>

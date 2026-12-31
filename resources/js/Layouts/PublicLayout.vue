@@ -158,7 +158,7 @@ onMounted(() => {
 <template>
     <Head :title="title" />
 
-    <div class="pl-root min-h-screen flex flex-col overflow-x-clip bg-gradient-to-b from-slate-50 via-white to-blue-50/40 text-slate-800">
+    <div class="pl-root min-h-screen flex flex-col overflow-x-clip bg-gradient-to-b from-slate-50 via-white to-brand-50/40 text-slate-800">
         <!-- Navbar (editorial / luxury) -->
         <nav
             class="pl-nav sticky top-0 z-50"
@@ -211,7 +211,7 @@ onMounted(() => {
                             <Link
                                 :href="route('home')"
                                 class="pl-link pl-ul relative px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
-                                :class="page.url === '/' ? 'pl-active text-blue-700' : 'text-slate-600'"
+                                :class="page.url === '/' ? 'pl-active text-brand-700' : 'text-slate-600'"
                             >
                                 Home
                             </Link>
@@ -221,15 +221,15 @@ onMounted(() => {
                                 prefetch="hover"
                                 :cache-for="30000"
                                 class="pl-link pl-ul relative px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
-                                :class="page.url.startsWith('/about') ? 'pl-active text-blue-700' : 'text-slate-600'"
+                                :class="page.url.startsWith('/about') ? 'pl-active text-brand-700' : 'text-slate-600'"
                             >
                                 About
                             </Link>
 
                             <!-- <Link
                                 :href="route('booking.index')"
-                                class="pl-link rounded-full px-4 py-2 transition hover:bg-blue-50 hover:text-blue-700"
-                                :class="page.url.startsWith('/booking-slots') ? 'bg-blue-50 text-blue-700 pl-active' : 'text-slate-600'"
+                                class="pl-link rounded-full px-4 py-2 transition hover:bg-brand-50 hover:text-brand-700"
+                                :class="page.url.startsWith('/booking-slots') ? 'bg-brand-50 text-brand-700 pl-active' : 'text-slate-600'"
                             >
                                 Booking Slots
                             </Link> -->
@@ -240,7 +240,7 @@ onMounted(() => {
                                 prefetch="hover"
                                 :cache-for="30000"
                                 class="pl-link pl-ul relative px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
-                                :class="page.url.startsWith('/gallery') ? 'pl-active text-blue-700' : 'text-slate-600'"
+                                :class="page.url.startsWith('/gallery') ? 'pl-active text-brand-700' : 'text-slate-600'"
                             >
                                 Gallery
                             </Link>
@@ -250,7 +250,7 @@ onMounted(() => {
                                 prefetch="hover"
                                 :cache-for="30000"
                                 class="pl-link pl-ul relative whitespace-nowrap px-2 py-2 text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-200 lg:px-4 lg:text-[13px] lg:tracking-[0.16em]"
-                                :class="page.url.startsWith('/contact') ? 'pl-active text-blue-700' : 'text-slate-600'"
+                                :class="page.url.startsWith('/contact') ? 'pl-active text-brand-700' : 'text-slate-600'"
                             >
                                 Contact
                             </Link>
@@ -422,7 +422,7 @@ onMounted(() => {
                         <Link
                             :href="route('home')"
                             class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
-                            :class="page.url === '/' ? 'pl-active text-blue-700' : 'text-slate-700'"
+                            :class="page.url === '/' ? 'pl-active text-brand-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">01</span>
@@ -437,7 +437,7 @@ onMounted(() => {
                                 prefetch="hover"
                                 :cache-for="30000"
                             class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
-                            :class="page.url.startsWith('/about') ? 'pl-active text-blue-700' : 'text-slate-700'"
+                            :class="page.url.startsWith('/about') ? 'pl-active text-brand-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">02</span>
@@ -450,7 +450,7 @@ onMounted(() => {
                         <a
                             :href="slotsHref"
                             class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
-                            :class="page.url.startsWith('/booking-slots') ? 'pl-active text-blue-700' : 'text-slate-700'"
+                            :class="page.url.startsWith('/booking-slots') ? 'pl-active text-brand-700' : 'text-slate-700'"
                             @click.prevent="goToSlots"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">03</span>
@@ -466,7 +466,7 @@ onMounted(() => {
                                 prefetch="hover"
                                 :cache-for="30000"
                             class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
-                            :class="page.url.startsWith('/gallery') ? 'pl-active text-blue-700' : 'text-slate-700'"
+                            :class="page.url.startsWith('/gallery') ? 'pl-active text-brand-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">04</span>
@@ -481,7 +481,7 @@ onMounted(() => {
                                 prefetch="hover"
                                 :cache-for="30000"
                             class="pl-link group flex items-center gap-3 border-b py-3.5 transition-colors pl-divider sm:gap-4 sm:py-4"
-                            :class="page.url.startsWith('/contact') ? 'pl-active text-blue-700' : 'text-slate-700'"
+                            :class="page.url.startsWith('/contact') ? 'pl-active text-brand-700' : 'text-slate-700'"
                             @click="mobileMenuOpen = false"
                         >
                             <span class="pl-tag w-6 text-[10px] font-bold tracking-widest sm:text-[11px]">05</span>
@@ -521,15 +521,15 @@ onMounted(() => {
    Dark  = html.dark  OR  system dark (jodi html e .light na thake)
    ========================================================= */
 :root {
-    --pl-bg: linear-gradient(to bottom, #f8fafc, #ffffff, rgb(239 246 255 / 0.4));
+    --pl-bg: linear-gradient(to bottom, #f8fafc, #ffffff, rgb(var(--b50) / 0.4));
     --pl-text: #1e293b;
     --pl-nav-bg: rgb(255 255 255 / 0.8);
     --pl-nav-line: rgb(226 232 240 / 0.7);
     --pl-logo: #0f172a;
     --pl-link: #475569;
-    --pl-link-hover-bg: #eff6ff;
+    --pl-link-hover-bg: rgb(var(--b50));
     --pl-link-hover-fg: rgb(var(--brand));
-    --pl-active-bg: #eff6ff;
+    --pl-active-bg: rgb(var(--b50));
     --pl-active-fg: rgb(var(--brand));
     --pl-icon: #475569;
     --pl-icon-hover-bg: #f1f5f9;
@@ -537,24 +537,24 @@ onMounted(() => {
     --pl-footer-bg: linear-gradient(to bottom right, #0b1634, #0b1634, #0e2d6e);
     --pl-footer-line: transparent;
     /* CTA button */
-    --pl-cta-bg: linear-gradient(to right, #2563eb, #4f46e5);
+    --pl-cta-bg: linear-gradient(to right, rgb(var(--b600)), rgb(var(--b700)));
     --pl-cta-fg: #ffffff;
     /* premium navbar */
-    --pl-ring: linear-gradient(135deg, rgb(59 130 246 / 0.55), rgb(203 213 225 / 0.7) 35%, rgb(203 213 225 / 0.7) 65%, rgb(99 102 241 / 0.55));
+    --pl-ring: linear-gradient(135deg, rgb(var(--b500) / 0.55), rgb(203 213 225 / 0.7) 35%, rgb(203 213 225 / 0.7) 65%, rgb(var(--b500) / 0.55));
     --pl-shadow: 0 18px 45px -18px rgb(15 23 42 / 0.28);
-    --pl-glow: rgb(59 130 246 / 0.14);
+    --pl-glow: rgb(var(--b500) / 0.14);
     --pl-track-bg: rgb(100 116 139 / 0.08);
     --pl-track-line: rgb(100 116 139 / 0.12);
-    --pl-active-ring: rgb(59 130 246 / 0.22);
-    --pl-emblem-bg: linear-gradient(135deg, #2563eb, #4f46e5);
+    --pl-active-ring: rgb(var(--b500) / 0.22);
+    --pl-emblem-bg: linear-gradient(135deg, rgb(var(--b600)), rgb(var(--b700)));
     --pl-emblem-fg: #ffffff;
-    --pl-brand-grad: linear-gradient(to right, #2563eb, #4f46e5);
+    --pl-brand-grad: linear-gradient(to right, rgb(var(--b600)), rgb(var(--b700)));
     --pl-tag: #94a3b8;
-    --pl-cta-shadow: 0 10px 25px -8px rgb(37 99 235 / 0.55);
+    --pl-cta-shadow: 0 10px 25px -8px rgb(var(--b500) / 0.55);
     /* NEW: editorial navbar */
     --pl-strip-bg: linear-gradient(90deg, #0f172a, #172554, #0f172a);
     --pl-strip-fg: #cbd5e1;
-    --pl-accent: #2563eb;
+    --pl-accent: rgb(var(--b600));
     --pl-panel-bg: rgb(255 255 255 / 0.96);
 }
 
@@ -809,118 +809,118 @@ html .pl-root .pl-footer {
 }
 
 /* =========================================================
-   NAVBAR BRAND THEME — logo er rong (navy + blue + cyan)
+   NAVBAR BRAND THEME — shob rong brand shade (--b50..--b950) theke
    Sudhu navbar e lage (.pl-nav), baki page e noy.
    ========================================================= */
 html .pl-root .pl-nav {
-    --pl-nav-bg: linear-gradient(100deg, #ffffff, #f5f8ff 60%, #e6eeff);
-    --pl-nav-line: rgb(37 99 235 / 0.16);
-    --pl-bar-line: #4aa8fb;
-    --pl-bar-glow: 0 8px 24px -14px rgb(37 99 235 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.8);
-    --pl-wave-a: rgb(96 170 250 / 0.5);
-    --pl-wave-b: rgb(147 180 253 / 0.32);
+    --pl-nav-bg: linear-gradient(100deg, #fff, rgb(var(--b50) / 0.6) 60%, rgb(var(--b100)));
+    --pl-nav-line: rgb(var(--b600) / 0.16);
+    --pl-bar-line: rgb(var(--b400));
+    --pl-bar-glow: 0 8px 24px -14px rgb(var(--b600) / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.8);
+    --pl-wave-a: rgb(var(--b400) / 0.5);
+    --pl-wave-b: rgb(var(--b300) / 0.32);
     --pl-wave-c: rgb(255 255 255 / 0.55);
-    --pl-stripe-a: #5cc8fb;
-    --pl-stripe-b: #0b6bf0;
-    --pl-stripe-c: #1d7bf5;
+    --pl-stripe-a: rgb(var(--b300));
+    --pl-stripe-b: rgb(var(--b600));
+    --pl-stripe-c: rgb(var(--b500));
     --pl-stripe-op: 1;
     --pl-chip-bg: #ffffff;
-    --pl-chip-line: #9fd2fd;
-    --pl-chip-glow: 0 6px 16px -8px rgb(37 99 235 / 0.45);
-    --pl-logo: #0b0f45;
-    --pl-link: #14184f;
-    --pl-link-hover-fg: #0b5be0;
-    --pl-active-fg: #0b5be0;
-    --pl-icon: #14184f;
+    --pl-chip-line: rgb(var(--b300));
+    --pl-chip-glow: 0 6px 16px -8px rgb(var(--b600) / 0.45);
+    --pl-logo: rgb(var(--b950));
+    --pl-link: rgb(var(--b950));
+    --pl-link-hover-fg: rgb(var(--b600));
+    --pl-active-fg: rgb(var(--b600));
+    --pl-icon: rgb(var(--b950));
     --pl-icon-bg: #ffffff;
-    --pl-icon-hover-bg: #e8f1ff;
-    --pl-icon-hover-fg: #0b5be0;
-    --pl-cta-bg: linear-gradient(135deg, #0b6bf0, #1230c9);
+    --pl-icon-hover-bg: rgb(var(--b100));
+    --pl-icon-hover-fg: rgb(var(--b600));
+    --pl-cta-bg: linear-gradient(135deg, rgb(var(--b600)), rgb(var(--b800)));
     --pl-cta-fg: #ffffff;
-    --pl-cta-shadow: 0 8px 20px -8px rgb(18 48 201 / 0.6);
-    --pl-shadow: 0 18px 40px -20px rgb(11 42 102 / 0.45);
-    --pl-emblem-bg: linear-gradient(135deg, #0b6bf0, #1230c9);
+    --pl-cta-shadow: 0 8px 20px -8px rgb(var(--b700) / 0.6);
+    --pl-shadow: 0 18px 40px -20px rgb(var(--b950) / 0.45);
+    --pl-emblem-bg: linear-gradient(135deg, rgb(var(--b600)), rgb(var(--b800)));
     --pl-emblem-fg: #ffffff;
-    --pl-brand-grad: linear-gradient(to right, #0b8df5, #0a1fd6);
+    --pl-brand-grad: linear-gradient(to right, rgb(var(--b500)), rgb(var(--b700)));
     --pl-tag: #5f6d92;
-    --pl-strip-bg: linear-gradient(90deg, #0b1a52, #1240b0, #0b1a52);
-    --pl-strip-fg: #dbe9ff;
-    --pl-accent: #0b6bf0;
+    --pl-strip-bg: linear-gradient(90deg, rgb(var(--b950)), rgb(var(--b800)), rgb(var(--b950)));
+    --pl-strip-fg: rgb(var(--b100));
+    --pl-accent: rgb(var(--b600));
     --pl-panel-bg: #ffffff;
 }
 
 :root.dark .pl-root .pl-nav {
-    --pl-nav-bg: linear-gradient(100deg, #041029, #020817 35%, #020817 65%, #06204a);
-    --pl-nav-line: rgb(56 189 248 / 0.22);
-    --pl-bar-line: #0aa5f5;
-    --pl-bar-glow: 0 0 18px -4px rgb(14 165 233 / 0.6), inset 0 0 22px -6px rgb(14 165 233 / 0.6);
-    --pl-wave-a: rgb(14 165 233 / 0.3);
-    --pl-wave-b: rgb(37 99 235 / 0.2);
-    --pl-wave-c: rgb(14 165 233 / 0.22);
-    --pl-stripe-a: #0a3f9e;
-    --pl-stripe-b: #0b6bf0;
-    --pl-stripe-c: #22b8f5;
+    --pl-nav-bg: linear-gradient(100deg, #050d22, #020817 35%, #020817 65%, rgb(var(--b950)));
+    --pl-nav-line: rgb(var(--b400) / 0.22);
+    --pl-bar-line: rgb(var(--b500));
+    --pl-bar-glow: 0 0 18px -4px rgb(var(--b500) / 0.6), inset 0 0 22px -6px rgb(var(--b500) / 0.5);
+    --pl-wave-a: rgb(var(--b500) / 0.3);
+    --pl-wave-b: rgb(var(--b600) / 0.2);
+    --pl-wave-c: rgb(var(--b500) / 0.22);
+    --pl-stripe-a: rgb(var(--b800));
+    --pl-stripe-b: rgb(var(--b600));
+    --pl-stripe-c: rgb(var(--b400));
     --pl-stripe-op: 0.7;
     --pl-chip-bg: #030d24;
-    --pl-chip-line: #12b5e8;
-    --pl-chip-glow: 0 0 14px -4px rgb(34 211 238 / 0.55);
+    --pl-chip-line: rgb(var(--b500));
+    --pl-chip-glow: 0 0 14px -4px rgb(var(--b400) / 0.55);
     --pl-logo: #ffffff;
     --pl-link: rgb(255 255 255 / 0.88);
-    --pl-link-hover-fg: #22d3ee;
-    --pl-active-fg: #22d3ee;
-    --pl-icon: #e0f2fe;
-    --pl-icon-bg: #071a3d;
-    --pl-icon-hover-bg: #0c2a5c;
-    --pl-icon-hover-fg: #22d3ee;
-    --pl-cta-bg: linear-gradient(135deg, #22d3ee, #0ea5e9);
-    --pl-cta-fg: #021024;
-    --pl-cta-shadow: 0 8px 22px -8px rgb(34 211 238 / 0.6);
+    --pl-link-hover-fg: rgb(var(--b300));
+    --pl-active-fg: rgb(var(--b300));
+    --pl-icon: rgb(var(--b100));
+    --pl-icon-bg: rgb(var(--b950));
+    --pl-icon-hover-bg: rgb(var(--b900));
+    --pl-icon-hover-fg: rgb(var(--b200));
+    --pl-cta-bg: linear-gradient(135deg, rgb(var(--b500)), rgb(var(--b700)));
+    --pl-cta-fg: #ffffff;
+    --pl-cta-shadow: 0 8px 22px -8px rgb(var(--b500) / 0.6);
     --pl-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8);
-    --pl-emblem-bg: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+    --pl-emblem-bg: linear-gradient(135deg, rgb(var(--b500)), rgb(var(--b700)));
     --pl-emblem-fg: #ffffff;
-    --pl-brand-grad: linear-gradient(to right, #22d3ee, #2ee6f6);
+    --pl-brand-grad: linear-gradient(to right, rgb(var(--b300)), rgb(var(--b400)));
     --pl-tag: #a3b3cf;
-    --pl-strip-bg: linear-gradient(90deg, #020817, #06204a, #020817);
-    --pl-strip-fg: rgb(224 242 254 / 0.8);
-    --pl-accent: #22d3ee;
+    --pl-strip-bg: linear-gradient(90deg, #020817, rgb(var(--b950)), #020817);
+    --pl-strip-fg: rgb(var(--b100) / 0.8);
+    --pl-accent: rgb(var(--b400));
     --pl-panel-bg: #030d24;
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not(.light) .pl-root .pl-nav {
-        --pl-nav-bg: linear-gradient(100deg, #041029, #020817 35%, #020817 65%, #06204a);
-        --pl-nav-line: rgb(56 189 248 / 0.22);
-        --pl-bar-line: #0aa5f5;
-        --pl-bar-glow: 0 0 18px -4px rgb(14 165 233 / 0.6), inset 0 0 22px -6px rgb(14 165 233 / 0.6);
-        --pl-wave-a: rgb(14 165 233 / 0.3);
-        --pl-wave-b: rgb(37 99 235 / 0.2);
-        --pl-wave-c: rgb(14 165 233 / 0.22);
-        --pl-stripe-a: #0a3f9e;
-        --pl-stripe-b: #0b6bf0;
-        --pl-stripe-c: #22b8f5;
+        --pl-nav-bg: linear-gradient(100deg, #050d22, #020817 35%, #020817 65%, rgb(var(--b950)));
+        --pl-nav-line: rgb(var(--b400) / 0.22);
+        --pl-bar-line: rgb(var(--b500));
+        --pl-bar-glow: 0 0 18px -4px rgb(var(--b500) / 0.6), inset 0 0 22px -6px rgb(var(--b500) / 0.5);
+        --pl-wave-a: rgb(var(--b500) / 0.3);
+        --pl-wave-b: rgb(var(--b600) / 0.2);
+        --pl-wave-c: rgb(var(--b500) / 0.22);
+        --pl-stripe-a: rgb(var(--b800));
+        --pl-stripe-b: rgb(var(--b600));
+        --pl-stripe-c: rgb(var(--b400));
         --pl-stripe-op: 0.7;
         --pl-chip-bg: #030d24;
-        --pl-chip-line: #12b5e8;
-        --pl-chip-glow: 0 0 14px -4px rgb(34 211 238 / 0.55);
+        --pl-chip-line: rgb(var(--b500));
+        --pl-chip-glow: 0 0 14px -4px rgb(var(--b400) / 0.55);
         --pl-logo: #ffffff;
         --pl-link: rgb(255 255 255 / 0.88);
-        --pl-link-hover-fg: #22d3ee;
-        --pl-active-fg: #22d3ee;
-        --pl-icon: #e0f2fe;
-        --pl-icon-bg: #071a3d;
-        --pl-icon-hover-bg: #0c2a5c;
-        --pl-icon-hover-fg: #22d3ee;
-        --pl-cta-bg: linear-gradient(135deg, #22d3ee, #0ea5e9);
-        --pl-cta-fg: #021024;
-        --pl-cta-shadow: 0 8px 22px -8px rgb(34 211 238 / 0.6);
+        --pl-link-hover-fg: rgb(var(--b300));
+        --pl-active-fg: rgb(var(--b300));
+        --pl-icon: rgb(var(--b100));
+        --pl-icon-bg: rgb(var(--b950));
+        --pl-icon-hover-bg: rgb(var(--b900));
+        --pl-icon-hover-fg: rgb(var(--b200));
+        --pl-cta-bg: linear-gradient(135deg, rgb(var(--b500)), rgb(var(--b700)));
+        --pl-cta-fg: #ffffff;
+        --pl-cta-shadow: 0 8px 22px -8px rgb(var(--b500) / 0.6);
         --pl-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8);
-        --pl-emblem-bg: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+        --pl-emblem-bg: linear-gradient(135deg, rgb(var(--b500)), rgb(var(--b700)));
         --pl-emblem-fg: #ffffff;
-        --pl-brand-grad: linear-gradient(to right, #22d3ee, #2ee6f6);
+        --pl-brand-grad: linear-gradient(to right, rgb(var(--b300)), rgb(var(--b400)));
         --pl-tag: #a3b3cf;
-        --pl-strip-bg: linear-gradient(90deg, #020817, #06204a, #020817);
-        --pl-strip-fg: rgb(224 242 254 / 0.8);
-        --pl-accent: #22d3ee;
+        --pl-strip-bg: linear-gradient(90deg, #020817, rgb(var(--b950)), #020817);
+        --pl-strip-fg: rgb(var(--b100) / 0.8);
+        --pl-accent: rgb(var(--b400));
         --pl-panel-bg: #030d24;
     }
 }

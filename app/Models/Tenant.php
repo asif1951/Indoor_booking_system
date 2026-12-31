@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 /** Ekjon SaaS client */
 class Tenant extends Model
 {
-    protected $fillable = ['name', 'slug', 'domain', 'plan_id', 'status', 'expires_at', 'owner_name', 'owner_email', 'owner_phone', 'note', 'block_reason', 'block_message', 'blocked_at'];
+    protected $fillable = ['name', 'slug', 'domain', 'plan_id', 'status', 'expires_at', 'owner_name', 'owner_email', 'owner_phone', 'note', 'block_reason', 'block_message', 'blocked_at', 'extra_features', 'discount_type', 'discount_value'];
 
     /** Block er karon (status = suspended) */
     public const BLOCK_REASONS = [
@@ -24,7 +24,7 @@ class Tenant extends Model
 
     protected function casts(): array
     {
-        return ['expires_at' => 'date', 'blocked_at' => 'datetime'];
+        return ['expires_at' => 'date', 'blocked_at' => 'datetime', 'extra_features' => 'array', 'discount_value' => 'float'];
     }
 
     protected static function booted(): void
@@ -51,9 +51,15 @@ class Tenant extends Model
         return $this->belongsTo(Plan::class);
     }
 
+    /** Plan + ei client ke alada kore dewa extra feature */
     public function planInfo(): array
     {
-        return Plan::cached()[$this->plan_id] ?? ['name' => '', 'features' => [], 'max_grounds' => 0, 'max_users' => 0];
+        $plan = Plan::cached()[$this->plan_id] ?? ['name' => '', 'features' => [], 'max_grounds' => 0, 'max_users' => 0];
+        if ($this->extra_features) {
+            $plan['features'] = array_values(array_unique([...$plan['features'], ...$this->extra_features]));
+        }
+
+        return $plan;
     }
 
     /** Super admin block koreche */
@@ -138,7 +144,7 @@ class Tenant extends Model
         $key = "saas.{$column}:{$value}";
         $row = Cache::get($key);
         if (! $row) {
-            $row = static::where($column, $value)->toBase()->first(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'expires_at', 'block_message']);
+            $row = static::where($column, $value)->toBase()->first(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'expires_at', 'block_message', 'extra_features']);
             if (! $row) {
                 return null;
             }

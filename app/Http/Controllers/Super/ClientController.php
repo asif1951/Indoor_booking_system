@@ -11,6 +11,7 @@ use App\Models\TenantPayment;
 use App\Models\User;
 use App\Services\TenantEraser;
 use App\Services\TenantProvisioner;
+use App\Support\Features;
 use App\Support\Tenancy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -57,11 +58,13 @@ class ClientController extends Controller
 
         return Inertia::render('Super/Clients', [
             'filters' => $f,
-            'plans' => Plan::orderBy('price_monthly')->orderBy('id')->get(['id', 'name', 'price_monthly', 'price_yearly', 'is_active']),
+            'plans' => Plan::orderBy('price_monthly')->orderBy('id')->get(['id', 'name', 'price_monthly', 'price_yearly', 'features', 'is_active']),
+            'features' => collect(Features::ALL)->map(fn ($f, $key) => ['key' => $key, 'label' => $f[0]])->values(),
             'blockReasons' => Tenant::BLOCK_REASONS,
             'baseDomain' => config('app.tenant_domain'),
             'serverIp' => config('app.server_ip') ?: request()->server('SERVER_ADDR'),
-            'clients' => $page->through(fn ($t) => $t->only(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'owner_name', 'owner_email', 'owner_phone', 'note']) + [
+            'clients' => $page->through(fn ($t) => $t->only(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'owner_name', 'owner_email', 'owner_phone', 'note', 'discount_type', 'discount_value']) + [
+                'extra_features' => $t->extra_features ?? [],
                 'plan' => $plans[$t->plan_id]['name'] ?? '',
                 'state' => $t->status === 'suspended' ? 'suspended' : ($t->isLive() ? 'live' : 'expired'),
                 'block' => $t->isBlocked() ? [
@@ -104,6 +107,11 @@ class ClientController extends Controller
             'owner_name' => ['required', 'string', 'max:120'],
             'owner_phone' => ['nullable', 'string', 'max:30'],
             'note' => ['nullable', 'string', 'max:500'],
+            // plan er baire shudhu ei client er jonno
+            'extra_features' => ['sometimes', 'array'],
+            'extra_features.*' => [Rule::in(array_keys(Features::ALL))],
+            'discount_type' => ['sometimes', 'nullable', Rule::in(['percent', 'fixed'])],
+            'discount_value' => ['sometimes', 'nullable', 'numeric', 'min:0', request()->input('discount_type') === 'percent' ? 'max:100' : 'max:10000000'],
         ];
     }
 
@@ -123,6 +131,7 @@ class ClientController extends Controller
         ], $this->messages());
         $password = $data['password'];
         unset($data['password']);
+        $data = $this->cleanDeal($data);
         $data['slug'] = $data['slug'] ?? $this->freeSlug($data['name']);
         TenantProvisioner::create($data, $password);
 
@@ -148,6 +157,7 @@ class ClientController extends Controller
         $data = $request->validate(array_diff_key($this->rules($client), $main ? ['slug' => 1] : []), $this->messages());
         $slug = $main ? $client->slug : ($data['slug'] ?? $client->slug);
         unset($data['slug']);
+        $data = $this->cleanDeal($data);
         $oldName = $client->name;
         if ($main) {
             $data['domain'] = null;
@@ -160,6 +170,19 @@ class ClientController extends Controller
         $this->syncSiteName($client, $oldName);
 
         return back()->with('success', $client->name . ' saved.');
+    }
+
+    /** Khali extra / discount = null */
+    private function cleanDeal(array $data): array
+    {
+        if (array_key_exists('extra_features', $data)) {
+            $data['extra_features'] = array_values(array_unique($data['extra_features'])) ?: null;
+        }
+        if (array_key_exists('discount_value', $data) && (empty($data['discount_type']) || ! (float) $data['discount_value'])) {
+            $data['discount_type'] = $data['discount_value'] = null;
+        }
+
+        return $data;
     }
 
     private function messages(): array

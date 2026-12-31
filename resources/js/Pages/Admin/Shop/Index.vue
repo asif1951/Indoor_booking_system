@@ -184,9 +184,9 @@ const removeSale = (s) => {
 }
 
 const card = 'rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700/70'
-const input = 'w-full rounded-xl border-slate-200 bg-slate-50 px-3 py-2.5 text-base text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500'
+const input = 'w-full rounded-xl border-slate-200 bg-slate-50 px-3 py-2.5 text-base text-slate-800 placeholder-slate-400 focus:border-brand-500 focus:ring-brand-500 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500'
 const label = 'mb-1 block text-xs font-semibold text-slate-500 dark:text-slate-400'
-const field = 'h-10 w-full min-w-0 rounded-xl border-slate-200 bg-white px-3 text-base text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500'
+const field = 'h-10 w-full min-w-0 rounded-xl border-slate-200 bg-white px-3 text-base text-slate-800 placeholder-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500'
 const muted = 'text-xs text-slate-500 dark:text-slate-400'
 const head = 'hidden gap-4 border-b border-slate-200 bg-slate-50 px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 md:grid dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400'
 const action = 'rounded-lg px-2.5 py-1.5 text-xs font-bold ring-1 ring-inset transition'
@@ -210,7 +210,7 @@ const cards = computed(() => {
   const s = props.stats
   return [
     { key: 'sold', title: 'Sales', value: s.sold, note: `${s.count} sale(s)` + (s.discount > 0 ? ` · discount ${money(s.discount)}` : ''),
-      tone: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400', icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z' },
+      tone: 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400', icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z' },
     { key: 'received', title: 'Money received', value: s.received, note: 'Includes due collected',
       tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400', icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z' },
     { key: 'due', title: 'Due', value: s.due, note: `All time ${money(props.due)}`, href: route('admin.shop.index', { tab: 'dues' }),
@@ -234,7 +234,7 @@ const cards = computed(() => {
         </div>
         <div class="flex gap-2">
           <button v-if="options.length" type="button" @click="openPurchase()" class="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-600 dark:hover:bg-slate-800">+ Purchase</button>
-          <button v-if="isAdmin" type="button" @click="openProduct()" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700">+ Add product</button>
+          <button v-if="isAdmin" type="button" @click="openProduct()" class="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-700">+ Add product</button>
         </div>
       </header>
 
@@ -242,7 +242,7 @@ const cards = computed(() => {
       <nav class="flex overflow-x-auto sm:gap-1 border-b border-slate-200 dark:border-slate-700" aria-label="Shop sections">
         <button v-for="t in tabs" :key="t[0]" type="button" @click="openTab(t[0])" :aria-current="tab === t[0] ? 'page' : undefined"
           class="-mb-px flex-1 whitespace-nowrap border-b-2 px-1.5 sm:px-4 py-2.5 text-sm font-bold transition sm:flex-none"
-          :class="tab === t[0] ? 'border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'">
+          :class="tab === t[0] ? 'border-brand-600 text-brand-700 dark:border-brand-400 dark:text-brand-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'">
           {{ t[1] }}
           <span v-if="t[0] === 'dues' && dueCount" class="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[11px] font-bold tabular-nums text-white" :aria-label="`${dueCount} customers with due`">{{ dueCount }}</span>
         </button>
@@ -312,14 +312,14 @@ const cards = computed(() => {
         <!-- sell -->
         <div v-else-if="tab === 'sell'" class="grid grid-cols-2 gap-3 p-4 sm:[grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]">
           <div v-for="p in list.data" :key="p.id" class="relative flex flex-col overflow-hidden rounded-xl bg-white ring-1 transition dark:bg-slate-800/50"
-            :class="cart[p.id] ? 'ring-2 ring-emerald-500' : 'ring-slate-200 hover:ring-slate-300 dark:ring-slate-700 dark:hover:ring-slate-500'">
-            <span v-if="cart[p.id]" class="absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">{{ cart[p.id].qty }}</span>
+            :class="cart[p.id] ? 'ring-2 ring-brand-500' : 'ring-slate-200 hover:ring-slate-300 dark:ring-slate-700 dark:hover:ring-slate-500'">
+            <span v-if="cart[p.id]" class="absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand-600 px-1.5 text-xs font-bold text-white">{{ cart[p.id].qty }}</span>
             <button type="button" @click="change(p, 1)" :disabled="p.stock === 0" class="block w-full flex-1 p-4 text-left active:bg-emerald-50 disabled:opacity-50 dark:active:bg-slate-700">
               <span class="block truncate pr-6 text-sm font-bold text-slate-800 dark:text-slate-100">{{ p.name }}</span>
               <span class="mt-1 block text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">{{ money(p.price) }}</span>
               <span class="mt-2 inline-block rounded-md px-2 py-0.5 text-[11px] font-bold" :class="stockBadge(p.stock)">{{ stockText(p.stock) }}</span>
             </button>
-            <button type="button" @click="openPurchase(p)" class="w-full border-t border-slate-100 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50 hover:text-emerald-700 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-emerald-400">+ Purchase</button>
+            <button type="button" @click="openPurchase(p)" class="w-full border-t border-slate-100 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50 hover:text-brand-700 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-brand-400">+ Purchase</button>
           </div>
         </div>
 
@@ -375,7 +375,7 @@ const cards = computed(() => {
               <p class="hidden text-right text-sm tabular-nums text-slate-500 md:block dark:text-slate-400">{{ money(d.paid) }}</p>
               <p class="order-2 text-right text-base font-extrabold tabular-nums text-rose-600 md:order-none md:text-sm dark:text-rose-400">{{ money(d.due) }}</p>
               <div class="order-4 text-right md:order-none">
-                <button type="button" @click="collecting = d" class="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700">Collect</button>
+                <button type="button" @click="collecting = d" class="rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700">Collect</button>
               </div>
             </li>
           </ul>
@@ -462,9 +462,9 @@ const cards = computed(() => {
         </div>
         <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div class="flex gap-1.5">
-            <button v-for="m in methods" :key="m" type="button" @click="method = m" class="rounded-lg border px-3 py-2 text-xs font-bold capitalize" :class="method === m ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 text-slate-600 dark:border-slate-600 dark:text-slate-300'">{{ m }}</button>
+            <button v-for="m in methods" :key="m" type="button" @click="method = m" class="rounded-lg border px-3 py-2 text-xs font-bold capitalize" :class="method === m ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 text-slate-600 dark:border-slate-600 dark:text-slate-300'">{{ m }}</button>
           </div>
-          <button type="button" @click="sell" :disabled="selling" class="grow rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white disabled:opacity-50 sm:grow-0">
+          <button type="button" @click="sell" :disabled="selling" class="grow rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white disabled:opacity-50 sm:grow-0">
             {{ selling ? 'Selling…' : method === 'due' ? 'Sell on due · ' + money(total - Number(customer.paid || 0)) : 'Sell · ' + money(total) }}
           </button>
         </div>
@@ -540,7 +540,7 @@ const cards = computed(() => {
 
         <div class="flex gap-2 pt-1">
           <button type="button" @click="close" class="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-bold text-slate-600 dark:border-slate-600 dark:text-slate-300">Cancel</button>
-          <button type="submit" :disabled="form.processing || buy.processing" class="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white disabled:opacity-50">Save</button>
+          <button type="submit" :disabled="form.processing || buy.processing" class="flex-1 rounded-xl bg-brand-600 py-2.5 text-sm font-bold text-white disabled:opacity-50">Save</button>
         </div>
       </form>
     </div>
