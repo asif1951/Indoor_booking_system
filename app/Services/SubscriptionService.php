@@ -21,7 +21,8 @@ use Illuminate\Support\Str;
 /** Client er subscription: dam, meyad barano, gateway payment confirm */
 class SubscriptionService
 {
-    public const MONTHS = [1, 3, 6, 12];
+    /** Client 1 theke eto mash porjonto joto khushi nite pare */
+    public const MAX_MONTHS = 60;
     public const REMIND_DAYS = 7;
 
     /** @return array{list:float,amount:float} plan er dam, ar client er discount bad diye dam */

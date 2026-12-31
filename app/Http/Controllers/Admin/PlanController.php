@@ -55,8 +55,9 @@ class PlanController extends Controller
                 $from = $t->expires_at && $t->expires_at->isFuture() ? $t->expires_at : today();
 
                 return ['months' => $m, 'until' => $from->copy()->addMonthsNoOverflow($m)->format('d M Y')] + SubscriptionService::price($t, $plan, $m);
-            }, SubscriptionService::MONTHS),
-            'methods' => BillingMethod::where('is_active', true)->orderBy('id')->get(['id', 'name', 'number', 'type', 'instructions']),
+            }, range(1, SubscriptionService::MAX_MONTHS)),
+            'methods' => BillingMethod::where('is_active', true)->orderBy('id')->get(['id', 'name', 'number', 'type', 'instructions'])
+                ->map(fn ($m) => $m->toArray() + ['action' => $m->action()]),
             'gateways' => SubscriptionService::gateways((bool) $request->attributes->get('tenant_viewing')),
             'requests' => SubscriptionPayment::where('tenant_id', $t->id)->whereIn('status', ['pending', 'rejected'])->orderByDesc('id')->limit(5)->get()
                 ->map(fn ($p) => $p->only(['id', 'status', 'months', 'amount', 'method', 'trx_id', 'note']) + ['date' => $p->created_at->format('d M Y')]),
@@ -70,7 +71,7 @@ class PlanController extends Controller
     /** @return array{0: Tenant, 1: Plan, 2: int, 3: float} dam shob somoy server theke */
     private function order(Request $request): array
     {
-        $months = (int) $request->validate(['months' => ['required', 'integer', Rule::in(SubscriptionService::MONTHS)]])['months'];
+        $months = (int) $request->validate(['months' => ['required', 'integer', 'between:1,' . SubscriptionService::MAX_MONTHS]])['months'];
         $t = $this->client();
         $plan = Plan::findOrFail($t->plan_id);
         $amount = SubscriptionService::price($t, $plan, $months)['amount'];

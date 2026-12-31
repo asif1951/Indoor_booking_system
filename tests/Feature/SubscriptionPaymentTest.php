@@ -127,6 +127,26 @@ class SubscriptionPaymentTest extends TestCase
         $this->assertSame(1, TenantPayment::count());
     }
 
+    public function test_client_can_pay_for_any_number_of_months(): void
+    {
+        BillingMethod::create(['name' => 'Nagad', 'number' => '01800000000', 'type' => 'merchant', 'is_active' => true]);
+        BillingMethod::create(['name' => 'Rocket', 'number' => '01900000000', 'is_active' => true]);
+        $plan = Plan::find(1);
+        $this->asOwner()->get($this->url('/admin/plan'))->assertInertia(fn ($i) => $i
+            ->has('options', 60)->where('options.4.months', 5)->where('options.4.amount', fn ($v) => (float) $v === $plan->price_monthly * 5.0)
+            ->where('options.4.until', now()->addDays(20)->startOfDay()->addMonthsNoOverflow(5)->format('d M Y'))
+            ->where('methods.0.action', 'Send Money')->where('methods.1.action', 'Payment')->where('methods.2.action', null));
+
+        foreach ([0, 61, 2.5, 'x'] as $bad) {
+            $this->send(['months' => $bad])->assertSessionHasErrors('months');
+        }
+        $this->send(['months' => 5])->assertSessionHasNoErrors();
+        $p = SubscriptionPayment::firstOrFail();
+        $this->assertSame([5, $plan->price_monthly * 5.0], [$p->months, $p->amount]);
+        SubscriptionService::approve($p, 'Boss');
+        $this->assertSame(now()->addDays(20)->startOfDay()->addMonthsNoOverflow(5)->toDateString(), $this->t->fresh()->expires_at->toDateString());
+    }
+
     public function test_rejected_payment_shows_reason_and_can_be_sent_again(): void
     {
         $this->send();

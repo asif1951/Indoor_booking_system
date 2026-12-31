@@ -58,7 +58,7 @@ const remove = (m) => { if (confirm(`Delete ${m.name} ${m.number}? Clients will 
         <SuperModal v-if="open" :title="current ? 'Edit number' : 'Add number'" @close="open = false">
             <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="save">
                 <SuperField label="Name" :error="form.errors.name"><input v-model="form.name" required maxlength="40" list="pay-names" :class="input" /><datalist id="pay-names"><option value="bKash" /><option value="Nagad" /><option value="Rocket" /><option value="Bank" /></datalist></SuperField>
-                <SuperField label="Type" hint="Personal, Merchant, or the bank and branch" :error="form.errors.type"><input v-model="form.type" maxlength="40" :class="input" /></SuperField>
+                <SuperField label="Type" hint="Clients are told: Personal = Send Money, Merchant = Payment, Agent = Cash Out. For a bank, write Bank and the branch." :error="form.errors.type"><input v-model="form.type" maxlength="40" :class="input" /></SuperField>
                 <SuperField class="sm:col-span-2" label="Number or account" :error="form.errors.number"><input v-model="form.number" required maxlength="60" :class="input" /></SuperField>
                 <SuperField class="sm:col-span-2" label="Instructions for the client (optional)" hint="For example: use Send Money, not Cash Out." :error="form.errors.instructions"><textarea v-model="form.instructions" rows="3" maxlength="500" :class="input"></textarea></SuperField>
                 <label class="flex items-center gap-2 text-sm font-semibold sm:col-span-2"><input v-model="form.is_active" type="checkbox" class="rounded border-slate-300 text-brand-600 dark:border-slate-600 dark:bg-slate-900" /> Show to clients</label>
