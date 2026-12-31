@@ -585,6 +585,10 @@ const changeDate = (dateStr) => {
 }
 
 const onDateInput = (e) => changeDate(e.target.value)
+// date ghor er jekono jaygay click korle calendar khule
+const openDatePicker = (e) => {
+  try { e.currentTarget.showPicker() } catch { /* purono browser: nijer icon diye khule */ }
+}
 
 // ---------- LOCATION FILTER (backend) ----------
 const changeLocation = (loc) => {
@@ -1178,8 +1182,9 @@ const submitBooking = () => {
         <div class="cf-blob cf-blob-a pointer-events-none absolute -left-24 top-1/3 -z-10 h-72 w-72 rounded-full"></div>
         <div class="cf-blob cf-blob-b pointer-events-none absolute -right-20 bottom-10 -z-10 h-80 w-80 rounded-full"></div>
 
-        <div class="cf-ball pointer-events-none absolute right-[5%] top-6 -z-10 hidden md:block">
-          <svg class="h-14 w-14 drop-shadow-lg" viewBox="0 0 100 100">
+        <!-- ball: card er bam pashe, card er niche dhake na -->
+        <div class="cf-ball pointer-events-none absolute right-[8%] top-10 -z-10 lg:right-[calc(45%+2.5rem)] lg:top-[20%]">
+          <svg class="h-12 w-12 drop-shadow-lg md:h-14 md:w-14 xl:h-16 xl:w-16" viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#0B1634" stroke-width="4" />
             <polygon points="50,30 68,43 61,64 39,64 32,43" fill="#0B1634" />
             <path d="M50 30V8M68 43l22-8M61 64l14 18M39 64L25 82M32 43L10 35" stroke="#0B1634" stroke-width="4" fill="none" stroke-linecap="round" />
@@ -1290,59 +1295,42 @@ const submitBooking = () => {
               </div>
 
               <div class="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3">
-                <div class="cf-field rounded-lg px-3.5 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
-                  <label class="cf-t-60 mb-1 block text-xs font-semibold">Location</label>
-                  <div class="flex items-center gap-3">
-                    <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <!-- LOCATION: backend theke ashe, select korle backend filter kore -->
-                    <select
-                      :value="currentLocation"
-                      @change="onLocationChange"
-                      class="cf-t w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent text-sm font-bold outline-none"
-                    >
-                      <option value="" :selected="currentLocation === ''">All locations</option>
-                      <option v-for="loc in locationOptions" :key="loc" :value="loc" :selected="currentLocation === loc">{{ loc }}</option>
-                    </select>
-                    <svg class="cf-t-40 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
+                <!-- Puro ghor tai click kora jay: select / input ta icon ar tir er upor bichano (.cf-hit) -->
+                <div class="cf-field cf-pick rounded-lg">
+                  <label for="find-location" class="cf-t-60 block text-xs font-semibold">Location</label>
+                  <div class="mt-1 flex h-6 items-center">
+                    <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    <svg class="cf-t-40 ml-auto h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
                   </div>
+                  <!-- LOCATION: backend theke ashe, select korle backend filter kore -->
+                  <select id="find-location" :value="currentLocation" @change="onLocationChange" class="cf-hit cf-hit-icon cf-t truncate text-sm font-bold">
+                    <option value="" :selected="currentLocation === ''">All locations</option>
+                    <option v-for="loc in locationOptions" :key="loc" :value="loc" :selected="currentLocation === loc">{{ loc }}</option>
+                  </select>
                 </div>
 
                 <div class="grid grid-cols-[1.25fr_1fr] gap-2.5 sm:grid-cols-2 sm:gap-3">
-                  <div class="cf-field min-w-0 rounded-lg px-2.5 min-[375px]:px-3 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
-                    <label class="cf-t-60 mb-1 block text-xs font-semibold">Date</label>
-                    <div class="flex items-center gap-2">
-                      <svg class="cf-or hidden h-5 w-5 shrink-0 min-[425px]:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      <input
-                        type="date"
-                        :value="currentDate"
-                        :min="todayIso"
-                        @change="onDateInput"
-                        class="cf-t w-full min-w-0 bg-transparent text-sm font-bold outline-none"
-                      />
+                  <div class="cf-field cf-pick min-w-0 rounded-lg">
+                    <label for="find-date" class="cf-t-60 block text-xs font-semibold">Date</label>
+                    <div class="mt-1 flex h-6 items-center">
+                      <svg class="cf-or hidden h-5 w-5 shrink-0 min-[425px]:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                      <svg class="cf-t-40 ml-auto h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
                     </div>
+                    <input id="find-date" type="date" :value="currentDate" :min="todayIso" @change="onDateInput" @click="openDatePicker" class="cf-hit cf-t text-sm font-bold" />
                   </div>
 
-                  <div class="cf-field min-w-0 rounded-lg px-2.5 min-[375px]:px-3 py-2.5 transition min-[425px]:px-4 min-[425px]:py-3">
-                    <label class="cf-t-60 mb-1 block text-xs font-semibold">Players</label>
-                    <div class="flex items-center gap-2">
-                      <svg class="cf-or hidden h-5 w-5 shrink-0 min-[425px]:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                      </svg>
-                      <!-- PLAYERS: backend theke (location select korle oi ground er players) -->
-                      <select class="cf-t w-full min-w-0 appearance-none bg-transparent text-sm font-bold outline-none">
-                        <option v-for="p in playersList" :key="p">{{ p }}</option>
-                      </select>
-                      <svg class="cf-t-40 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                      </svg>
+                  <div class="cf-field cf-pick min-w-0 rounded-lg">
+                    <label for="find-players" class="cf-t-60 block text-xs font-semibold">Players</label>
+                    <div class="mt-1 flex h-6 items-center">
+                      <svg class="cf-or hidden h-5 w-5 shrink-0 min-[425px]:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                      <!-- ekta matro size thakle bachar kichu nei, tai tir dekhabo na -->
+                      <span v-if="playersList.length < 2" class="cf-t truncate text-sm font-bold min-[425px]:ml-2">{{ playersList[0] }}</span>
+                      <template v-else><svg class="cf-t-40 ml-auto h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg></template>
                     </div>
+                    <!-- PLAYERS: backend theke (location select korle oi ground er players) -->
+                    <select v-if="playersList.length > 1" id="find-players" class="cf-hit cf-t text-sm font-bold">
+                      <option v-for="p in playersList" :key="p">{{ p }}</option>
+                    </select>
                   </div>
                 </div>
               </div>
@@ -1359,16 +1347,6 @@ const submitBooking = () => {
                   {{ availableNow }} slot{{ availableNow > 1 ? 's' : '' }} available
                   <span class="cf-t-60 font-normal">on {{ displayLabel }}</span>
                 </p>
-                <button
-                  type="button"
-                  @click="goToSlots"
-                  class="cf-ok mt-1 inline-flex items-center gap-1.5 text-xs font-bold transition hover:gap-2.5"
-                >
-                  See Available Time Slots
-                  <svg class="cf-bob h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                  </svg>
-                </button>
               </div>
 
               <div
@@ -2436,6 +2414,21 @@ const submitBooking = () => {
 .cf-field select,
 .cf-field input:focus,
 .cf-field select:focus { border: 0; padding: 0; background-color: transparent; background-image: none; box-shadow: none; }
+/* Find & Book: puro ghor click kora jay */
+.cf-pick { position: relative; padding: 0.625rem 0.75rem; }
+.cf-pick:hover { border-color: rgb(var(--cf-or) / 0.6); }
+.cf-pick .cf-hit, .cf-pick .cf-hit:focus {
+  position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; cursor: pointer; outline: none;
+  -webkit-appearance: none; appearance: none; border-radius: inherit;
+  padding: 1.875rem 2rem 0.625rem 0.75rem;
+}
+.cf-pick .cf-hit-icon, .cf-pick .cf-hit-icon:focus { padding-left: 2.5rem; }
+.cf-pick input::-webkit-date-and-time-value { text-align: left; }
+.cf-pick input::-webkit-calendar-picker-indicator { display: none; }
+@media (min-width: 425px) {
+  .cf-pick { padding: 0.75rem 1rem; }
+  .cf-pick .cf-hit, .cf-pick .cf-hit:focus { padding: 2rem 2.25rem 0.75rem 2.75rem; }
+}
 .cf-field select option { background: rgb(var(--cf-card)); color: rgb(var(--cf-t)); }
 .cf-field:focus-within { border-color: rgb(var(--cf-or)); box-shadow: 0 0 0 2px rgb(var(--cf-or) / 0.35); }
 .cf-receipt { background: rgb(var(--cf-card)); border: 1px solid rgb(var(--cf-line) / 0.15); }
@@ -2856,7 +2849,7 @@ html { scroll-behavior: smooth; }
 
 /* ⚡ Mobile e shobcheye bhari animation gulo bondho — scroll smooth hoy */
 @media (max-width: 767px) {
-  .cf-blob, .cf-ball { display: none; }
+  .cf-blob { display: none; }
   .cf-kenburns { animation: none; }
   .cf-bar { animation: none; }
   .cf-float-y { animation: none; }
