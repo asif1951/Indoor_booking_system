@@ -148,7 +148,7 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month:
                 </form>
 
                 <!-- Side: preview + test -->
-                <div class="min-w-0 space-y-5 xl:sticky xl:top-20">
+                <div class="min-w-0 space-y-5 xl:sticky xl:top-[calc(5rem+var(--bar,0px))]">
                     <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-700">
                         <h2 class="text-sm font-bold text-slate-900 dark:text-white">Live preview</h2>
                         <div class="mt-3 rounded-xl border-l-4 border-emerald-600 bg-emerald-50 p-3 dark:bg-emerald-500/10">

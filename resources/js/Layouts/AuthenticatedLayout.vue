@@ -542,12 +542,14 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
         </aside>
 
         <!-- Main content -->
-        <div class="min-h-screen lg:pl-64">
+        <div class="min-h-screen lg:pl-64" :style="{ '--bar': subText ? '36px' : '0px' }">
             <!-- Super admin ei client er panel dekhche -->
             <div v-if="page.props.clientView" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900">
                 You are viewing {{ page.props.clientView }}
                 <a href="/leave-client-view" class="underline">Back to Super Admin</a>
             </div>
+            <!-- Reminder ar topbar eksathe upore atke thake: taka na dewa porjonto scroll korleo reminder dekha jay -->
+            <div class="sticky top-0 z-30">
             <!-- Subscription reminder: shesh 7 din, ar meyad shesh hole -->
             <div v-if="subText" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 text-center text-sm font-semibold"
                 :class="sub.waiting ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white' : sub.ended || sub.days <= 2 ? 'bg-rose-600 text-white' : 'bg-amber-300 text-slate-900'">
@@ -556,7 +558,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
             </div>
             <!-- Topbar -->
             <header
-                class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90"
+                class="border-b border-slate-200 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90"
             >
                 <div class="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                     <!-- Left: hamburger + page title -->
@@ -727,6 +729,7 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
                     </div>
                 </div>
             </header>
+            </div>
 
             <!-- Optional page heading -->
             <div v-if="$slots.header" class="px-4 pt-6 sm:px-6 lg:px-8">

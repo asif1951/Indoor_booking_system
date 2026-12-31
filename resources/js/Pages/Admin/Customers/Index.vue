@@ -133,7 +133,7 @@ const input = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
                     </div>
                 </div>
 
-                <div class="order-1 min-w-0 space-y-3 xl:sticky xl:top-20 xl:order-2" :class="card">
+                <div class="order-1 min-w-0 space-y-3 xl:sticky xl:top-[calc(5rem+var(--bar,0px))] xl:order-2" :class="card">
                     <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Send SMS to all</h2>
                     <select v-model="template" :class="input" :disabled="sending" @change="useTemplate" aria-label="Message template">
                         <option v-for="t in templates" :key="t.id" :value="t.id">{{ t.label }}</option>
