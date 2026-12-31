@@ -2,7 +2,8 @@
 import { Link, router } from '@inertiajs/vue3'
 import SuperLayout from '@/Layouts/SuperLayout.vue'
 import SmsStats from '@/Components/SmsStats.vue'
-import { card, secondary } from '@/superUi'
+import Pager from '@/Components/Pager.vue'
+import { card } from '@/superUi'
 
 defineProps({ period: String, overview: Object, history: Array, clients: Object })
 const labels = { day: 'today', week: 'this week', month: 'this month', year: 'this year' }
@@ -22,11 +23,7 @@ const go = (period) => router.get(route('super.sms.index'), { period }, { preser
                     <span class="shrink-0 tabular-nums"><b>{{ num(c.sent) }}</b> sent<template v-if="c.failed">, {{ num(c.failed) }} failed</template></span>
                 </li>
             </ul>
-            <nav v-if="clients.last_page > 1" class="mt-4 flex items-center justify-between text-sm" aria-label="Pages">
-                <Link v-if="clients.prev_page_url" :href="clients.prev_page_url" preserve-scroll :class="secondary">Previous</Link><span v-else></span>
-                <span class="tabular-nums">Page {{ clients.current_page }} of {{ clients.last_page }}</span>
-                <Link v-if="clients.next_page_url" :href="clients.next_page_url" preserve-scroll :class="secondary">Next</Link><span v-else></span>
-            </nav>
+            <Pager :list="clients" class="mt-4" />
         </section>
     </SuperLayout>
 </template>

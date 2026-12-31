@@ -11,7 +11,7 @@ const props = defineProps({
     paid: { type: Object, default: null },
     dues: { type: Object, default: () => ({ data: [], links: [], last_page: 1 }) },
     summary: { type: Object, default: () => ({ persons: 0, due: 0, paid: 0, total: 0 }) },
-    shopDues: { type: Array, default: () => [] },
+    shopDues: { type: Object, default: () => ({ data: [], last_page: 1 }) },
     shopDueTotal: { type: Number, default: 0 },
     filters: { type: Object, default: () => ({}) },
 })

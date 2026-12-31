@@ -20,6 +20,9 @@ Route::prefix(config('app.super_path'))->name('super.')->group(function () {
         Route::put('/account', [AuthController::class, 'updateAccount'])->middleware('throttle:10,1')->name('account.update');
 
         Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
+        Route::post('/plans', [PlanController::class, 'store'])->name('plans.store');
+        Route::patch('/plans/{plan}/toggle', [PlanController::class, 'toggle'])->name('plans.toggle');
+        Route::delete('/plans/{plan}', [PlanController::class, 'destroy'])->name('plans.destroy');
         Route::put('/plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
 
         Route::get('/sms', [\App\Http\Controllers\Super\SmsController::class, 'index'])->name('sms.index');
@@ -27,7 +30,9 @@ Route::prefix(config('app.super_path'))->name('super.')->group(function () {
         Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
         Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
         Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
-        Route::patch('/clients/{client}/status', [ClientController::class, 'status'])->name('clients.status');
+        Route::post('/clients/{client}/block', [ClientController::class, 'block'])->name('clients.block');
+        Route::post('/clients/{client}/unblock', [ClientController::class, 'unblock'])->name('clients.unblock');
+        Route::get('/clients/{client}/blocks', [ClientController::class, 'blocks'])->name('clients.blocks');
         Route::post('/clients/{client}/renew', [ClientController::class, 'renew'])->name('clients.renew');
         Route::get('/clients/{client}/payments', [ClientController::class, 'payments'])->name('clients.payments');
         Route::put('/clients/{client}/password', [ClientController::class, 'password'])->name('clients.password');

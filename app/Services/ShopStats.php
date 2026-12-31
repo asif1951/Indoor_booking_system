@@ -52,6 +52,44 @@ class ShopStats
         ];
     }
 
+    /** Baki ache emon sale. Baki rakhle mobile lagbei, tai phone index diye khoja jay. */
+    public static function openSales()
+    {
+        return ShopSale::whereNotNull('customer_phone')->whereColumn('total', '>', 'paid');
+    }
+
+    /** Shop er Dues tab ar Dues page: ek mobile number = ek row, beshi baki age. Puro collect hole row chole jay. */
+    public static function dueList(string $search, int $page, string $pageName = 'page'): array
+    {
+        $like = '%' . $search . '%';
+        $base = fn () => self::openSales()->when($search !== '', fn ($q) => $q->whereIn('customer_phone', self::openSales()
+            ->where(fn ($w) => $w->where('customer_name', 'like', $like)->orWhere('customer_phone', 'like', $like))
+            ->select('customer_phone')));
+
+        $sum = $base()->selectRaw('COUNT(DISTINCT customer_phone) AS c, COALESCE(SUM(total - paid), 0) AS due')->first();
+        // shesh page er shob collect hoye gele ager page dekhay
+        $page = max(1, min($page, (int) ceil($sum->c / 20)));
+
+        $list = $base()->selectRaw('customer_phone AS phone, SUM(total - paid) AS due')
+            ->groupBy('customer_phone')->orderByDesc('due')->orderBy('phone')
+            ->paginate(20, ['*'], $pageName, $page, (int) $sum->c)->withQueryString();
+        $sales = self::openSales()->whereIn('customer_phone', $list->pluck('phone'))->orderByDesc('id')->get()->groupBy('customer_phone');
+
+        return [$list->through(function ($r) use ($sales) {
+            $mine = $sales[$r->phone];
+
+            return [
+                'phone' => (string) $r->phone,
+                'name'  => $mine->first()->customer_name,
+                'due'   => round((float) $r->due, 2),
+                'paid'  => round((float) $mine->sum('paid'), 2),
+                'since' => $mine->last()->created_at->timezone('Asia/Dhaka')->format('d M Y'),
+                'items' => implode(', ', array_map(fn ($i) => $i['name'] . ' × ' . $i['qty'], $mine->flatMap(fn ($s) => $s->items)->groupBy('name')
+                    ->map(fn ($g, $name) => ['name' => $name, 'qty' => $g->sum('qty')])->values()->all())),
+            ];
+        }), (float) $sum->due];
+    }
+
     /** Dashboard er shop section */
     public static function overview(string $from, string $to, bool $admin): array
     {

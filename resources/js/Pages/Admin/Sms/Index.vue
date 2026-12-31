@@ -1,21 +1,30 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import SmsStats from '@/Components/SmsStats.vue'
+import Pager from '@/Components/Pager.vue'
 
 const props = defineProps({
     config: { type: Object, required: true },
     presets: { type: Object, default: () => ({}) },
     sample: { type: Object, default: () => ({}) },
-    logs: { type: Array, default: () => [] },
+    logs: { type: Object, required: true },
+    filters: { type: Object, default: () => ({}) },
     period: { type: String, default: 'month' },
     overview: { type: Object, default: () => ({}) },
     history: { type: Array, default: () => [] },
 })
 
 const page = usePage()
-const showPeriod = (period) => router.get(route('admin.sms.index'), { period }, { preserveState: true, preserveScroll: true, replace: true, only: ['period', 'overview', 'history'] })
+// log er filter ar period dutoi backend query te
+const f = reactive({ search: props.filters.search || '', status: props.filters.status || '' })
+const query = (more = {}) => ({ period: props.period, search: f.search || undefined, status: f.status || undefined, ...more })
+let timer = null
+const loadLogs = () => router.get(route('admin.sms.index'), query(), { preserveState: true, preserveScroll: true, replace: true, only: ['logs', 'filters'] })
+watch(() => f.search, () => { clearTimeout(timer); timer = setTimeout(loadLogs, 300) })
+watch(() => f.status, loadLogs)
+const showPeriod = (period) => router.get(route('admin.sms.index'), query({ period }), { preserveState: true, preserveScroll: true, replace: true, only: ['period', 'overview', 'history', 'logs'] })
 
 const form = useForm({
     enabled: !!props.config.enabled,
@@ -163,10 +172,15 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month:
             </div>
 
             <!-- Recent SMS (full width) -->
-            <div v-if="logs.length" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-700">
-                <h2 class="text-sm font-bold text-stone-900 dark:text-white">Recent SMS</h2>
+            <div v-if="logs.total || f.search || f.status" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 sm:p-6 dark:bg-slate-900 dark:ring-slate-700">
+                <h2 class="text-sm font-bold text-stone-900 dark:text-white">SMS log</h2>
+                <div class="mt-3 grid gap-2 sm:grid-cols-[1fr_auto]">
+                    <input v-model="f.search" type="search" inputmode="numeric" placeholder="Search phone number" aria-label="Search SMS log" :class="input" />
+                    <select v-model="f.status" aria-label="Status" :class="[input, 'pr-9']"><option value="">All SMS</option><option value="sent">Sent</option><option value="failed">Failed</option></select>
+                </div>
+                <p v-if="!logs.data.length" class="mt-4 text-sm text-stone-600 dark:text-slate-300">No SMS matches this filter.</p>
                 <ul class="mt-3 divide-y divide-stone-100 dark:divide-slate-800">
-                    <li v-for="l in logs" :key="l.id" class="py-3 text-sm">
+                    <li v-for="l in logs.data" :key="l.id" class="py-3 text-sm">
                         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                             <span class="font-semibold text-stone-800 dark:text-slate-100">{{ l.phone }}</span>
                             <span class="flex items-center gap-2 text-xs text-stone-600 dark:text-slate-300">
@@ -178,6 +192,7 @@ const when = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month:
                         <p v-if="l.status === 'failed' && l.response" class="mt-0.5 break-words text-xs text-red-600 dark:text-red-400">{{ l.response }}</p>
                     </li>
                 </ul>
+                <Pager :list="logs" :only="['logs', 'filters']" class="mt-3" />
             </div>
         </div>
     </AuthenticatedLayout>

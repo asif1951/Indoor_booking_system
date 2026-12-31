@@ -1,13 +1,15 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
-import { Link, router, useForm } from '@inertiajs/vue3'
+import { router, useForm } from '@inertiajs/vue3'
 import SuperLayout from '@/Layouts/SuperLayout.vue'
 import SuperField from '@/Components/SuperField.vue'
 import SuperModal from '@/Components/SuperModal.vue'
-import { card, input, primary, secondary, taka } from '@/superUi'
+import SuperHistory from '@/Components/SuperHistory.vue'
+import Pager from '@/Components/Pager.vue'
+import { card, danger, input, primary, secondary, taka } from '@/superUi'
 import { notify } from '@/toast'
 
-const props = defineProps({ clients: Object, filters: Object, plans: Array, baseDomain: String, serverIp: String })
+const props = defineProps({ clients: Object, filters: Object, plans: Array, blockReasons: Object, baseDomain: String, serverIp: String })
 
 // ---------- filter (backend query) ----------
 const f = reactive({ ...props.filters })
@@ -19,19 +21,23 @@ watch(() => [f.plan, f.status], load)
 const states = {
     live: ['Running', 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'],
     expired: ['Expired', 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300'],
-    suspended: ['Off', 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'],
+    suspended: ['Blocked', 'bg-rose-50 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300'],
 }
 const modal = ref(new URLSearchParams(window.location.search).get('new') ? 'edit' : '')
 const current = ref(null)
 const close = () => { modal.value = '' }
+// bondho plan notun kore dewa jay na (backend o check kore); client er nijer plan thake
+const usable = computed(() => props.plans.filter((p) => p.is_active || p.id === current.value?.plan_id))
+const firstPlan = () => props.plans.find((p) => p.is_active)?.id ?? ''
 
 // ---------- add / edit ----------
-const blank = { name: '', slug: '', domain: '', plan_id: props.plans[0]?.id, expires_at: '', owner_name: '', owner_email: '', owner_phone: '', password: '', note: '' }
+const blank = { name: '', slug: '', domain: '', plan_id: firstPlan(), expires_at: '', owner_name: '', owner_email: '', owner_phone: '', password: '', note: '' }
 const form = useForm({ ...blank })
 const openEdit = (c = null) => {
     current.value = c
     form.clearErrors()
     Object.keys(blank).forEach((k) => { form[k] = c ? (c[k] ?? '') : blank[k] })
+    if (!c) form.plan_id = firstPlan()
     modal.value = 'edit'
 }
 const save = () => {
@@ -46,7 +52,6 @@ const makePassword = () => {
 
 // ---------- renew ----------
 const renew = useForm({ plan_id: null, months: 1, amount: 0, method: 'bKash', note: '' })
-const history = ref([])
 const price = () => {
     const p = props.plans.find((x) => x.id === renew.plan_id)
     if (!p) return
@@ -54,25 +59,41 @@ const price = () => {
     renew.amount = years * p.price_yearly + (renew.months % 12) * p.price_monthly
 }
 watch(() => [renew.plan_id, renew.months], price)
-const openRenew = async (c) => {
+const openRenew = (c) => {
     current.value = c
     renew.clearErrors()
     Object.assign(renew, { plan_id: c.plan_id, months: 1, note: '' })
     price()
-    history.value = []
     modal.value = 'renew'
-    try { history.value = (await window.axios.get(route('super.clients.payments', c.id))).data } catch (e) { notify.error('Could not load the payment history.') }
 }
 const saveRenew = () => renew.post(route('super.clients.renew', current.value.id), { preserveScroll: true, onSuccess: close })
 
-// ---------- password / on-off / open ----------
+// ---------- block / unblock ----------
+const messages = {
+    payment: 'Your subscription payment is overdue. Please pay to turn your website on again.',
+    terms: 'Your account is blocked because our terms were not followed.',
+    security: 'Your account is blocked for now because of a security problem.',
+    request: 'Your website is turned off, as you asked.',
+    other: '',
+}
+const blockForm = useForm({ reason: 'payment', message: '', note: '' })
+const openBlock = (c) => {
+    current.value = c
+    blockForm.clearErrors()
+    Object.assign(blockForm, { reason: 'payment', message: messages.payment, note: '' })
+    modal.value = 'block'
+}
+// message hate na bodlale karon onujayi nije boshe
+watch(() => blockForm.reason, (now, old) => { if (!blockForm.message || blockForm.message === messages[old]) blockForm.message = messages[now] })
+const saveBlock = () => blockForm.post(route('super.clients.block', current.value.id), { preserveScroll: true, onSuccess: close })
+const unblock = (c) => {
+    if (confirm(`Unblock ${c.name}? Their website and panel will work again.`)) router.post(route('super.clients.unblock', c.id), {}, { preserveScroll: true, onSuccess: close })
+}
+
+// ---------- password / open ----------
 const pass = useForm({ password: '' })
 const openPass = (c) => { current.value = c; pass.clearErrors(); pass.password = makePassword(); modal.value = 'pass' }
 const savePass = () => pass.put(route('super.clients.password', current.value.id), { preserveScroll: true, onSuccess: close })
-const toggle = (c) => {
-    if (c.status === 'active' && !confirm(`Turn off ${c.name}? Their website and panel will stop. No data is deleted.`)) return
-    router.patch(route('super.clients.status', c.id), {}, { preserveScroll: true })
-}
 const openPanel = (c) => router.post(route('super.clients.open', c.id), {}, { onError: (e) => notify.error(Object.values(e)[0]) })
 const hasFilter = computed(() => f.search || f.plan || f.status)
 </script>
@@ -85,7 +106,7 @@ const hasFilter = computed(() => f.search || f.plan || f.status)
             <input v-model="f.search" type="search" placeholder="Search name, domain or phone" aria-label="Search clients" :class="input" />
             <select v-model="f.plan" aria-label="Plan" :class="[input, 'pr-9']"><option value="">All plans</option><option v-for="p in plans" :key="p.id" :value="p.id">{{ p.name }}</option></select>
             <select v-model="f.status" aria-label="Status" :class="[input, 'pr-9']">
-                <option value="">All status</option><option value="live">Running</option><option value="expiring">Expiring in 10 days</option><option value="expired">Expired</option><option value="suspended">Off</option>
+                <option value="">All status</option><option value="live">Running</option><option value="expiring">Expiring in 10 days</option><option value="expired">Expired</option><option value="suspended">Blocked</option>
             </select>
         </div>
 
@@ -100,6 +121,7 @@ const hasFilter = computed(() => f.search || f.plan || f.status)
                         </div>
                         <a :href="c.url" target="_blank" rel="noopener" class="mt-0.5 block truncate text-sm text-blue-600 hover:underline dark:text-blue-400">{{ c.url.replace(/^https?:\/\//, '') }}</a>
                         <p class="mt-0.5 truncate text-sm text-slate-500 dark:text-slate-400">{{ [c.owner_name, c.owner_phone].filter(Boolean).join(', ') || 'Main site' }}</p>
+                        <p v-if="c.block" class="mt-1 break-words text-sm text-rose-700 dark:text-rose-300">{{ [c.block.reason || 'Blocked', c.block.since && 'since ' + c.block.since].filter(Boolean).join(', ') }}</p>
                     </div>
                     <dl class="grid grid-cols-[5.5rem_6.5rem_4rem] gap-3 text-sm">
                         <div><dt class="text-slate-500 dark:text-slate-400">Plan</dt><dd class="font-semibold">{{ c.plan }}</dd></div>
@@ -112,23 +134,19 @@ const hasFilter = computed(() => f.search || f.plan || f.status)
                         <template v-if="!c.is_main">
                             <button type="button" :class="secondary" @click="openRenew(c)">Renew</button>
                             <button type="button" :class="secondary" @click="openPass(c)">Password</button>
-                            <button type="button" :class="secondary" @click="toggle(c)">{{ c.status === 'active' ? 'Turn off' : 'Turn on' }}</button>
+                            <button type="button" :class="c.block ? secondary : danger" @click="openBlock(c)">{{ c.block ? 'Blocked: details' : 'Block' }}</button>
                         </template>
                     </div>
                 </div>
             </li>
         </ul>
 
-        <nav v-if="clients.last_page > 1" class="mt-5 flex items-center justify-between text-sm" aria-label="Pages">
-            <Link v-if="clients.prev_page_url" :href="clients.prev_page_url" preserve-scroll :class="secondary">Previous</Link><span v-else></span>
-            <span class="tabular-nums text-slate-500 dark:text-slate-400">Page {{ clients.current_page }} of {{ clients.last_page }}</span>
-            <Link v-if="clients.next_page_url" :href="clients.next_page_url" preserve-scroll :class="secondary">Next</Link><span v-else></span>
-        </nav>
+        <Pager :list="clients" :only="['clients', 'filters']" class="mt-5" />
 
         <SuperModal v-if="modal === 'edit'" :title="current ? 'Edit ' + current.name : 'Add client'" @close="close">
             <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="save">
                 <SuperField label="Business name" :error="form.errors.name"><input v-model="form.name" required maxlength="120" :class="input" /></SuperField>
-                <SuperField label="Plan" :error="form.errors.plan_id"><select v-model="form.plan_id" required :class="input"><option v-for="p in plans" :key="p.id" :value="p.id">{{ p.name }} ({{ taka(p.price_monthly) }}/month)</option></select></SuperField>
+                <SuperField label="Plan" :error="form.errors.plan_id"><select v-model="form.plan_id" required :class="input"><option v-for="p in usable" :key="p.id" :value="p.id">{{ p.name }} ({{ taka(p.price_monthly) }}/month)</option></select></SuperField>
                 <template v-if="!current?.is_main">
                     <SuperField label="Client's domain" hint="Example: myturf.com. You can add it later." :error="form.errors.domain"><input v-model="form.domain" placeholder="myturf.com" autocapitalize="none" :class="input" /></SuperField>
                     <SuperField label="Valid until" hint="Empty means no expiry" :error="form.errors.expires_at"><input v-model="form.expires_at" type="date" :class="input" /></SuperField>
@@ -153,20 +171,40 @@ const hasFilter = computed(() => f.search || f.plan || f.status)
 
         <SuperModal v-if="modal === 'renew'" :title="'Renew ' + current.name" @close="close">
             <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="saveRenew">
-                <SuperField label="Plan" :error="renew.errors.plan_id"><select v-model="renew.plan_id" :class="input"><option v-for="p in plans" :key="p.id" :value="p.id">{{ p.name }}</option></select></SuperField>
+                <SuperField label="Plan" :error="renew.errors.plan_id"><select v-model="renew.plan_id" :class="input"><option v-for="p in usable" :key="p.id" :value="p.id">{{ p.name }}</option></select></SuperField>
                 <SuperField label="Time" :error="renew.errors.months"><select v-model.number="renew.months" :class="input"><option :value="1">1 month</option><option :value="3">3 months</option><option :value="6">6 months</option><option :value="12">1 year</option><option :value="24">2 years</option></select></SuperField>
                 <SuperField label="Amount received (৳)" :error="renew.errors.amount"><input v-model="renew.amount" type="number" min="0" step="any" required :class="input" /></SuperField>
                 <SuperField label="Paid by" :error="renew.errors.method"><select v-model="renew.method" :class="input"><option>bKash</option><option>Nagad</option><option>Bank</option><option>Cash</option></select></SuperField>
                 <SuperField class="sm:col-span-2" label="Note" :error="renew.errors.note"><input v-model="renew.note" maxlength="200" :class="input" /></SuperField>
-                <p class="text-sm text-slate-500 sm:col-span-2 dark:text-slate-400">Valid until now: {{ current.expires || 'no expiry' }}. Remaining days are kept.</p>
+                <p class="text-sm text-slate-500 sm:col-span-2 dark:text-slate-400">Valid until now: {{ current.expires || 'no expiry' }}. Remaining days are kept.<template v-if="current.block"> A client blocked for an overdue payment is unblocked too.</template></p>
                 <div class="sm:col-span-2"><button type="submit" :disabled="renew.processing" :class="primary">{{ renew.processing ? 'Saving…' : 'Renew' }}</button></div>
             </form>
-            <div v-if="history.length" class="mt-6">
-                <h3 class="font-bold text-slate-900 dark:text-white">Payment history</h3>
-                <ul class="mt-1 divide-y divide-slate-100 text-sm dark:divide-slate-800">
-                    <li v-for="h in history" :key="h.id" class="flex flex-wrap justify-between gap-2 py-2"><span>{{ h.date }}, {{ h.plan }}, {{ h.months }} month(s), {{ h.method }}</span><span class="font-semibold tabular-nums">{{ taka(h.amount) }}</span></li>
-                </ul>
+            <SuperHistory :url="route('super.clients.payments', current.id)" title="Payment history" empty="No payments yet.">
+                <template #default="{ row: h }"><div class="flex flex-wrap justify-between gap-2"><span>{{ [h.date, h.plan, h.months + ' month(s)', h.method].filter(Boolean).join(', ') }}</span><span class="font-semibold tabular-nums">{{ taka(h.amount) }}</span></div></template>
+            </SuperHistory>
+        </SuperModal>
+
+        <SuperModal v-if="modal === 'block'" :title="(current.block ? 'Blocked: ' : 'Block ') + current.name" @close="close">
+            <div v-if="current.block" class="space-y-3 text-sm">
+                <p><b>{{ current.block.reason || 'Blocked' }}</b><template v-if="current.block.since">, since {{ current.block.since }}</template></p>
+                <p v-if="current.block.message" class="break-words rounded-lg bg-slate-100 p-3 dark:bg-slate-800">{{ current.block.message }}</p>
+                <button type="button" :class="primary" @click="unblock(current)">Unblock client</button>
             </div>
+            <form v-else class="space-y-4" @submit.prevent="saveBlock">
+                <p class="rounded-lg bg-rose-50 p-3 text-sm text-rose-900 dark:bg-rose-500/10 dark:text-rose-200">Their website, online booking and admin panel stop at once. No data is deleted, and you can unblock them any time.</p>
+                <SuperField label="Reason" :error="blockForm.errors.reason"><select v-model="blockForm.reason" :class="input"><option v-for="(label, key) in blockReasons" :key="key" :value="key">{{ label }}</option></select></SuperField>
+                <SuperField label="Message to the client" hint="Shown to the client on their login page. Their customers do not see it." :error="blockForm.errors.message"><textarea v-model="blockForm.message" rows="3" maxlength="300" :class="input"></textarea></SuperField>
+                <SuperField label="Private note" hint="Only you can see this" :error="blockForm.errors.note"><input v-model="blockForm.note" maxlength="300" :class="input" /></SuperField>
+                <button type="submit" :disabled="blockForm.processing" class="inline-flex items-center justify-center rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{{ blockForm.processing ? 'Blocking…' : 'Block client' }}</button>
+            </form>
+            <SuperHistory :url="route('super.clients.blocks', current.id)" title="Block history" empty="Never blocked before.">
+                <template #default="{ row: b }">
+                    <p class="font-semibold">{{ b.reason }}</p>
+                    <p class="text-slate-600 dark:text-slate-300">Blocked {{ [b.from, b.by && 'by ' + b.by].filter(Boolean).join(' ') }}</p>
+                    <p class="text-slate-600 dark:text-slate-300">{{ b.to ? 'Unblocked ' + [b.to, b.to_by && 'by ' + b.to_by].filter(Boolean).join(' ') : 'Still blocked' }}</p>
+                    <p v-if="b.note" class="break-words text-slate-500 dark:text-slate-400">Note: {{ b.note }}</p>
+                </template>
+            </SuperHistory>
         </SuperModal>
 
         <SuperModal v-if="modal === 'pass'" :title="'New password for ' + current.name" @close="close">

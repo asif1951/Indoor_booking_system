@@ -12,11 +12,15 @@ use Inertia\Inertia;
 
 class SmsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $f = [
+            'search' => mb_substr(preg_replace('/[^0-9]/', '', (string) $request->query('search', '')), 0, 15),
+            'status' => in_array($request->query('status'), ['sent', 'failed'], true) ? $request->query('status') : '',
+        ];
         $c = SmsSetting::current();
 
-        $period = \App\Services\SmsStats::period(request()->query('period'));
+        $period = \App\Services\SmsStats::period($request->query('period'));
 
         return Inertia::render('Admin/Sms/Index', [
             'period'   => $period,
@@ -36,8 +40,11 @@ class SmsController extends Controller
                 'indoor' => Setting::get('site_name', config('app.name')),
                 'phone'  => Setting::get('contact_phone', ''),
             ],
-            'logs' => \App\Support\Tenancy::table('sms_logs')->orderByDesc('id')->limit(15)
-                ->get(['id', 'phone', 'message', 'status', 'response', 'created_at']),
+            'filters' => $f,
+            'logs' => fn () => \App\Support\Tenancy::table('sms_logs')
+                ->when($f['search'] !== '', fn ($q) => $q->where('phone', 'like', '%' . $f['search'] . '%'))
+                ->when($f['status'], fn ($q, $v) => $q->where('status', $v))
+                ->orderByDesc('id')->paginate(15, ['id', 'phone', 'message', 'status', 'response', 'created_at'])->withQueryString(),
         ]);
     }
 

@@ -190,7 +190,7 @@ class SaasTest extends TestCase
         $this->get('/leave-client-view')->assertRedirect(route('super.clients.index'));
         $this->get('/admin/grounds')->assertNotFound();
 
-        $this->patch('/super-admin/clients/1/status')->assertStatus(422);
+        $this->post('/super-admin/clients/1/block', ['reason' => 'terms'])->assertStatus(422);
     }
 
     public function test_sms_counts_per_client_and_in_total(): void

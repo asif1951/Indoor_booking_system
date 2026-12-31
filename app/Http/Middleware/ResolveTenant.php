@@ -30,12 +30,21 @@ class ResolveTenant
         Tenancy::set($tenant);
         $request->attributes->set('tenant_viewing', $viewing);
 
-        if (! $viewing && ! $tenant->isLive() && ! $request->routeIs('super.*')) {
+        if (! $viewing && ! $tenant->isLive() && ! $request->routeIs('super.*', 'pay.callback', 'voucher.show')) {
+            // pay.callback: block er age shuru kora bKash / Nagad payment jeno jhule na thake
             return $request->expectsJson() && ! $request->header('X-Inertia')
                 ? response()->json(['message' => 'This site is not available right now.'], 503)
-                : response()->view('site-unavailable', ['name' => $tenant->name], 503);
+                : response()->view('site-unavailable', ['tenant' => $tenant, 'owner' => $this->isOwner($request)], 503);
         }
 
         return $next($request);
+    }
+
+    /** Block er karon shudhu client er nijer lok dekhe (login kora, ba login page e), customer na */
+    private function isOwner(Request $request): bool
+    {
+        $login = config('app.admin_login_path');
+
+        return $request->is($login, $login . '/*') || Auth::guard('web')->check();
     }
 }

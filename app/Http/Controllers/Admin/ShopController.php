@@ -47,10 +47,10 @@ class ShopController extends Controller
             'sell', 'products' => [$this->productList($tab, $filters, $admin), null],
             'purchases'        => $this->purchaseList($filters),
             'sales'            => $this->saleList($filters),
-            'dues'             => $this->dueList($filters['search'], (int) $request->query('page', 1)),
+            'dues'             => ShopStats::dueList($filters['search'], (int) $request->query('page', 1)),
         };
         // tab er badge: koyjon customer er baki ache (period er upor nirbhor kore na)
-        $open = $this->openSales()->selectRaw('COUNT(DISTINCT customer_phone) AS c, COALESCE(SUM(total - paid), 0) AS due')->first();
+        $open = ShopStats::openSales()->selectRaw('COUNT(DISTINCT customer_phone) AS c, COALESCE(SUM(total - paid), 0) AS due')->first();
 
         return Inertia::render('Admin/Shop/Index', [
             'tab'       => $tab,
@@ -141,44 +141,6 @@ class ShopController extends Controller
             'due'      => round($s->total - $s->paid, 2),
             'by'       => $s->sold_by,
         ]), $total];
-    }
-
-    /** Baki ache emon sale. Baki rakhle mobile lagbei, tai phone index diye khoja jay. */
-    private function openSales()
-    {
-        return ShopSale::whereNotNull('customer_phone')->whereColumn('total', '>', 'paid');
-    }
-
-    /** Dues tab: ek mobile number = ek row, beshi baki age. Puro collect hole row chole jay. */
-    private function dueList(string $search, int $page): array
-    {
-        $like = '%' . $search . '%';
-        $base = fn () => $this->openSales()->when($search !== '', fn ($q) => $q->whereIn('customer_phone', $this->openSales()
-            ->where(fn ($w) => $w->where('customer_name', 'like', $like)->orWhere('customer_phone', 'like', $like))
-            ->select('customer_phone')));
-
-        $sum = $base()->selectRaw('COUNT(DISTINCT customer_phone) AS c, COALESCE(SUM(total - paid), 0) AS due')->first();
-        // shesh page er shob collect hoye gele ager page dekhay
-        $page = max(1, min($page, (int) ceil($sum->c / 20)));
-
-        $list = $base()->selectRaw('customer_phone AS phone, SUM(total - paid) AS due')
-            ->groupBy('customer_phone')->orderByDesc('due')->orderBy('phone')
-            ->paginate(20, ['*'], 'page', $page, (int) $sum->c)->withQueryString();
-        $sales = $this->openSales()->whereIn('customer_phone', $list->pluck('phone'))->orderByDesc('id')->get()->groupBy('customer_phone');
-
-        return [$list->through(function ($r) use ($sales) {
-            $mine = $sales[$r->phone];
-
-            return [
-                'phone' => (string) $r->phone,
-                'name'  => $mine->first()->customer_name,
-                'due'   => round((float) $r->due, 2),
-                'paid'  => round((float) $mine->sum('paid'), 2),
-                'since' => $mine->last()->created_at->timezone('Asia/Dhaka')->format('d M Y'),
-                'items' => $this->summary($mine->flatMap(fn ($s) => $s->items)->groupBy('name')
-                    ->map(fn ($g, $name) => ['name' => $name, 'qty' => $g->sum('qty')])->values()->all()),
-            ];
-        }), (float) $sum->due];
     }
 
     public function sell(Request $request)

@@ -26,9 +26,17 @@ class UserController extends Controller
         $firstId = $this->firstAdminId();
         $meId    = (int) $request->user()->id;
 
+        $f = [
+            'search' => mb_substr(trim((string) $request->query('search', '')), 0, 80),
+            'role'   => in_array($request->query('role'), ['admin', 'manager'], true) ? $request->query('role') : '',
+        ];
+        $like = '%' . addcslashes($f['search'], '%_\\') . '%';
+
         $users = User::orderBy('id')
-            ->get(['id', 'name', 'email', 'avatar', 'role', 'created_at'])
-            ->map(function ($u) use ($firstId, $meId) {
+            ->when($f['search'] !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like)))
+            ->when($f['role'], fn ($q, $v) => $q->where('role', $v))
+            ->paginate(15, ['id', 'name', 'email', 'avatar', 'role', 'created_at'])->withQueryString()
+            ->through(function ($u) use ($firstId, $meId) {
                 $isFirst = (int) $u->id === $firstId;
                 $isMe    = (int) $u->id === $meId;
 
@@ -44,11 +52,11 @@ class UserController extends Controller
                     'can_edit'   => ! $isFirst || $isMe,
                     'can_delete' => ! $isFirst && ! $isMe,
                 ];
-            })
-            ->values();
+            });
 
         return Inertia::render('Admin/User/Index', [
-            'users' => $users,
+            'users'   => $users,
+            'filters' => $f,
         ]);
     }
 

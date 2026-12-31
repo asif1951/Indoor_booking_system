@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Super;
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
 use App\Models\Tenant;
+use App\Models\TenantBlock;
 use App\Models\TenantPayment;
 use App\Models\User;
 use App\Services\TenantProvisioner;
@@ -22,6 +23,7 @@ use Inertia\Inertia;
 class ClientController extends Controller
 {
     private const PER_PAGE = 20;
+    private const HISTORY = 8;
 
     public function index(Request $request)
     {
@@ -49,12 +51,18 @@ class ClientController extends Controller
 
         return Inertia::render('Super/Clients', [
             'filters' => $f,
-            'plans' => Plan::orderBy('id')->get(['id', 'name', 'price_monthly', 'price_yearly']),
+            'plans' => Plan::orderBy('price_monthly')->orderBy('id')->get(['id', 'name', 'price_monthly', 'price_yearly', 'is_active']),
+            'blockReasons' => Tenant::BLOCK_REASONS,
             'baseDomain' => config('app.tenant_domain'),
             'serverIp' => config('app.server_ip') ?: request()->server('SERVER_ADDR'),
             'clients' => $page->through(fn ($t) => $t->only(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'owner_name', 'owner_email', 'owner_phone', 'note']) + [
                 'plan' => $plans[$t->plan_id]['name'] ?? '',
                 'state' => $t->status === 'suspended' ? 'suspended' : ($t->isLive() ? 'live' : 'expired'),
+                'block' => $t->isBlocked() ? [
+                    'reason' => Tenant::BLOCK_REASONS[$t->block_reason] ?? '',
+                    'message' => $t->block_message,
+                    'since' => $t->blocked_at?->format('d M Y, g:i A'),
+                ] : null,
                 'expires' => $t->expires_at?->format('d M Y'),
                 'expires_at' => $t->expires_at?->toDateString(),
                 'grounds' => (int) ($grounds[$t->id] ?? 0),
@@ -63,6 +71,13 @@ class ClientController extends Controller
                 'is_main' => (int) $t->id === Tenancy::DEFAULT_ID,
             ]),
         ]);
+    }
+
+    /** Bondho plan notun kore dewa jay na; je client er age theke ache tar thake */
+    private function planRules(?Tenant $tenant = null): array
+    {
+        return ['required', 'integer', Rule::exists('plans', 'id')->where(fn ($q) => $q
+            ->where(fn ($w) => $w->where('is_active', true)->orWhere('id', (int) $tenant?->plan_id)))];
     }
 
     private function rules(?Tenant $tenant = null): array
@@ -77,7 +92,7 @@ class ClientController extends Controller
                         $fail('Use the client\'s own domain here.');
                     }
                 }],
-            'plan_id' => ['required', 'integer', Rule::exists('plans', 'id')],
+            'plan_id' => $this->planRules($tenant),
             'expires_at' => ['nullable', 'date_format:Y-m-d'],
             'owner_name' => ['required', 'string', 'max:120'],
             'owner_phone' => ['nullable', 'string', 'max:30'],
@@ -133,43 +148,88 @@ class ClientController extends Controller
         return back()->with('success', $client->name . ' saved.');
     }
 
-    /** Off / on. Client er data muche jay na. */
-    public function status(Tenant $client)
+    /** Block: website ar panel dutoi bondho. Client er data muche jay na. */
+    public function block(Request $request, Tenant $client)
     {
-        abort_if((int) $client->id === Tenancy::DEFAULT_ID, 422, 'The main site cannot be turned off.');
-        $client->update(['status' => $client->status === 'active' ? 'suspended' : 'active']);
+        abort_if((int) $client->id === Tenancy::DEFAULT_ID, 422, 'The main site cannot be blocked.');
+        $data = $request->validate([
+            'reason' => ['required', Rule::in(array_keys(Tenant::BLOCK_REASONS))],
+            'message' => ['nullable', 'string', 'max:300'],
+            'note' => ['nullable', 'string', 'max:300'],
+        ]);
 
-        return back()->with('success', $client->name . ($client->status === 'active' ? ' is on.' : ' is off.'));
+        DB::transaction(function () use ($client, $data) {
+            $t = Tenant::whereKey($client->id)->lockForUpdate()->firstOrFail();
+            if ($t->isBlocked()) {
+                throw ValidationException::withMessages(['reason' => 'This client is already blocked.']);
+            }
+            $t->block($data['reason'], $data['message'] ?? null, $data['note'] ?? null, $this->me());
+        });
+
+        return back()->with('success', $client->name . ' is blocked.');
+    }
+
+    public function unblock(Tenant $client)
+    {
+        DB::transaction(function () use ($client) {
+            $t = Tenant::whereKey($client->id)->lockForUpdate()->firstOrFail();
+            if ($t->isBlocked()) {
+                $t->unblock($this->me());
+            }
+        });
+
+        return back()->with('success', $client->name . ' is unblocked.');
+    }
+
+    /** Block history (backend pagination) */
+    public function blocks(Tenant $client)
+    {
+        return response()->json(TenantBlock::where('tenant_id', $client->id)->orderByDesc('id')->paginate(self::HISTORY)->through(fn ($b) => [
+            'id' => $b->id, 'reason' => Tenant::BLOCK_REASONS[$b->reason] ?? $b->reason, 'message' => $b->message, 'note' => $b->note,
+            'from' => $b->blocked_at?->format('d M Y, g:i A'), 'by' => $b->blocked_by,
+            'to' => $b->unblocked_at?->format('d M Y, g:i A'), 'to_by' => $b->unblocked_by,
+        ]));
+    }
+
+    private function me(): ?string
+    {
+        return Auth::guard('super')->user()?->name;
     }
 
     public function renew(Request $request, Tenant $client)
     {
         abort_if((int) $client->id === Tenancy::DEFAULT_ID, 422, 'The main site has no expiry.');
         $data = $request->validate([
-            'plan_id' => ['required', 'integer', Rule::exists('plans', 'id')],
+            'plan_id' => $this->planRules($client),
             'months' => ['required', 'integer', 'min:1', 'max:60'],
             'amount' => ['required', 'numeric', 'min:0', 'max:10000000'],
             'method' => ['nullable', 'string', 'max:30'],
             'note' => ['nullable', 'string', 'max:200'],
         ]);
 
-        DB::transaction(function () use ($client, $data) {
+        $blocked = DB::transaction(function () use ($client, $data) {
             $t = Tenant::whereKey($client->id)->lockForUpdate()->first();
             // meyad baki thakle tar por theke, na hole aj theke
             $from = $t->expires_at && $t->expires_at->isFuture() ? $t->expires_at : Carbon::today();
             $until = $from->copy()->addMonthsNoOverflow((int) $data['months']);
-            $t->update(['plan_id' => $data['plan_id'], 'status' => 'active', 'expires_at' => $until]);
+            $t->update(['plan_id' => $data['plan_id'], 'expires_at' => $until]);
             TenantPayment::create($data + ['tenant_id' => $t->id, 'expires_at' => $until]);
+            // taka baki chhilo bole block: taka pele nijei khule. Onno karon e block hole super admin nije khulbe.
+            if ($t->isBlocked() && in_array($t->block_reason, [null, 'payment'], true)) {
+                $t->unblock($this->me());
+            }
+
+            return $t->isBlocked();
         });
 
-        return back()->with('success', $client->name . ' renewed.');
+        return back()->with('success', $client->name . ' renewed.' . ($blocked ? ' It is still blocked for another reason.' : ''));
     }
 
     public function payments(Tenant $client)
     {
         $plans = Plan::cached();
 
-        return response()->json(TenantPayment::where('tenant_id', $client->id)->orderByDesc('id')->limit(24)->get()->map(fn ($p) => [
+        return response()->json(TenantPayment::where('tenant_id', $client->id)->orderByDesc('id')->paginate(self::HISTORY)->through(fn ($p) => [
             'id' => $p->id, 'date' => $p->created_at->format('d M Y'), 'plan' => $plans[$p->plan_id]['name'] ?? '', 'months' => $p->months,
             'amount' => $p->amount, 'method' => $p->method, 'until' => $p->expires_at?->format('d M Y'),
         ]));

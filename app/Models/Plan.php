@@ -7,11 +7,11 @@ use Illuminate\Support\Facades\Cache;
 
 class Plan extends Model
 {
-    protected $fillable = ['name', 'description', 'price_monthly', 'price_yearly', 'features', 'max_grounds', 'max_users'];
+    protected $fillable = ['name', 'description', 'price_monthly', 'price_yearly', 'features', 'max_grounds', 'max_users', 'is_active'];
 
     protected function casts(): array
     {
-        return ['features' => 'array', 'price_monthly' => 'float', 'price_yearly' => 'float', 'max_grounds' => 'integer', 'max_users' => 'integer'];
+        return ['features' => 'array', 'price_monthly' => 'float', 'price_yearly' => 'float', 'max_grounds' => 'integer', 'max_users' => 'integer', 'is_active' => 'boolean'];
     }
 
     protected static function booted(): void

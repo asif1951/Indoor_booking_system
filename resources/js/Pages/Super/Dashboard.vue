@@ -8,7 +8,7 @@ const props = defineProps({ stats: Object, plans: Array, expiring: Array, recent
 const num = (n) => Number(n || 0).toLocaleString('en-US')
 const tiles = computed(() => [
     { label: 'All clients', value: num(props.stats.total), note: `${num(props.stats.fresh)} new this month` },
-    { label: 'Running', value: num(props.stats.live), note: `${num(props.stats.suspended)} turned off`, status: 'live' },
+    { label: 'Running', value: num(props.stats.live), note: `${num(props.stats.suspended)} blocked`, status: 'live' },
     { label: 'Expired', value: num(props.stats.expired), note: 'Need renewal', status: 'expired' },
     { label: 'Received this month', value: taka(props.stats.revenue), note: 'From renewals' },
 ])

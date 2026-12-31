@@ -10,11 +10,20 @@ use Illuminate\Support\Facades\Cache;
 /** Ekjon SaaS client */
 class Tenant extends Model
 {
-    protected $fillable = ['name', 'slug', 'domain', 'plan_id', 'status', 'expires_at', 'owner_name', 'owner_email', 'owner_phone', 'note'];
+    protected $fillable = ['name', 'slug', 'domain', 'plan_id', 'status', 'expires_at', 'owner_name', 'owner_email', 'owner_phone', 'note', 'block_reason', 'block_message', 'blocked_at'];
+
+    /** Block er karon (status = suspended) */
+    public const BLOCK_REASONS = [
+        'payment' => 'Payment overdue',
+        'terms' => 'Terms violation',
+        'security' => 'Security problem',
+        'request' => 'Client asked for it',
+        'other' => 'Other',
+    ];
 
     protected function casts(): array
     {
-        return ['expires_at' => 'date'];
+        return ['expires_at' => 'date', 'blocked_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -38,6 +47,24 @@ class Tenant extends Model
     public function planInfo(): array
     {
         return Plan::cached()[$this->plan_id] ?? ['name' => '', 'features' => [], 'max_grounds' => 0, 'max_users' => 0];
+    }
+
+    /** Super admin block koreche */
+    public function isBlocked(): bool
+    {
+        return $this->status === 'suspended';
+    }
+
+    public function block(string $reason, ?string $message, ?string $note, ?string $by): void
+    {
+        $this->update(['status' => 'suspended', 'block_reason' => $reason, 'block_message' => $message, 'blocked_at' => now()]);
+        TenantBlock::create(['tenant_id' => $this->id, 'reason' => $reason, 'message' => $message, 'note' => $note, 'blocked_by' => $by, 'blocked_at' => now()]);
+    }
+
+    public function unblock(?string $by): void
+    {
+        $this->update(['status' => 'active', 'block_reason' => null, 'block_message' => null, 'blocked_at' => null]);
+        TenantBlock::where('tenant_id', $this->id)->whereNull('unblocked_at')->update(['unblocked_by' => $by, 'unblocked_at' => now()]);
     }
 
     /** Chalu ache ar meyad ache */
@@ -73,7 +100,7 @@ class Tenant extends Model
         $key = "saas.{$column}:{$value}";
         $row = Cache::get($key);
         if (! $row) {
-            $row = static::where($column, $value)->toBase()->first(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'expires_at']);
+            $row = static::where($column, $value)->toBase()->first(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'expires_at', 'block_message']);
             if (! $row) {
                 return null;
             }

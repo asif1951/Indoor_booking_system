@@ -1,11 +1,21 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
+import Pager from '@/Components/Pager.vue'
 
 const props = defineProps({
-    users: { type: Array, default: () => [] },
+    users: { type: Object, required: true },
+    filters: { type: Object, default: () => ({}) },
 })
+
+// filter backend query te
+const f = reactive({ search: props.filters.search || '', role: props.filters.role || '' })
+let timer = null
+const load = () => router.get(route('admin.users.index'), { search: f.search || undefined, role: f.role || undefined }, { preserveState: true, preserveScroll: true, replace: true, only: ['users', 'filters'] })
+watch(() => f.search, () => { clearTimeout(timer); timer = setTimeout(load, 300) })
+watch(() => f.role, load)
+const field = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 sm:text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400'
 
 const page = usePage()
 const flashSuccess = computed(() => '')
@@ -80,7 +90,7 @@ function remove(user) {
             <div class="flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-end min-[480px]:justify-between">
                 <div>
                     <h1 class="text-xl font-bold text-slate-800 sm:text-2xl dark:text-white">Users</h1>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ users.length }} user{{ users.length === 1 ? '' : 's' }}</p>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ users.total }} user{{ users.total === 1 ? '' : 's' }}</p>
                 </div>
                 <button
                     type="button"
@@ -105,8 +115,14 @@ function remove(user) {
                 {{ topError }}
             </div>
 
+            <div class="grid gap-2 sm:grid-cols-[1fr_auto]">
+                <input v-model="f.search" type="search" placeholder="Search name or email" aria-label="Search users" :class="field" />
+                <select v-model="f.role" aria-label="Role" :class="[field, 'pr-9']"><option value="">All roles</option><option value="admin">Admin</option><option value="manager">Manager</option></select>
+            </div>
+            <p v-if="!users.data.length" class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">No user matches this filter.</p>
+
             <!-- Users table -->
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <section v-if="users.data.length" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
                 <div class="hidden overflow-x-auto md:block">
                     <table class="w-full text-left text-sm">
                         <thead class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -119,7 +135,7 @@ function remove(user) {
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-                            <tr v-for="u in users" :key="u.id">
+                            <tr v-for="u in users.data" :key="u.id">
                                 <td class="px-5 py-3">
                                     <div class="flex items-center gap-3">
                                         <img v-if="u.avatar" :src="u.avatar" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover" loading="lazy" />
@@ -177,7 +193,7 @@ function remove(user) {
 
                 <!-- Mobile: card list -->
                 <ul class="divide-y divide-slate-100 md:hidden dark:divide-slate-700">
-                    <li v-for="u in users" :key="'m' + u.id" class="space-y-3 p-4">
+                    <li v-for="u in users.data" :key="'m' + u.id" class="space-y-3 p-4">
                         <div class="flex items-start gap-3">
                             <img v-if="u.avatar" :src="u.avatar" alt="" class="h-11 w-11 shrink-0 rounded-full object-cover" loading="lazy" />
                             <div v-else class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-white">
@@ -208,6 +224,7 @@ function remove(user) {
                     </li>
                 </ul>
             </section>
+            <Pager :list="users" :only="['users', 'filters']" />
         </div>
 
         <!-- Add / Edit modal -->

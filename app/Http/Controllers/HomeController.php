@@ -503,6 +503,10 @@ class HomeController extends Controller
     /** Home page er offer banner: ajke ba samne cholbe emon offer (location onujayi) */
     private function offerList($grounds, string $location): array
     {
+        // plan e offer na thakle discount lage na, tai banner o na
+        if (! \App\Support\Tenancy::can('offers')) {
+            return [];
+        }
         $today = Carbon::now('Asia/Dhaka')->toDateString();
         $scope = $location !== ''
             ? $grounds->filter(fn ($g) => trim((string) $g->location) === $location)

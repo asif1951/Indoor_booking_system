@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\ShopSale;
+use App\Services\ShopStats;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -91,33 +92,13 @@ class DueController extends Controller
         });
 
         // 🥤 shop er baki, mobile number onujayi
-        $open = ShopSale::whereColumn('total', '>', 'paid')
-            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
-                ->where('customer_name', 'like', "%{$search}%")
-                ->orWhere('customer_phone', 'like', "%{$search}%")))
-            ->orderByDesc('id')->get();
-        $shopDues = $open->groupBy('customer_phone')->map(function ($sales, $phone) {
-            $items = [];
-            foreach ($sales as $s) {
-                foreach ($s->items as $i) {
-                    $items[$i['name']] = ($items[$i['name']] ?? 0) + $i['qty'];
-                }
-            }
-
-            return [
-                'phone' => (string) $phone,
-                'name'  => $sales->first()->customer_name,
-                'due'   => round($sales->sum(fn ($s) => $s->total - $s->paid), 2),
-                'date'  => $sales->first()->created_at->timezone('Asia/Dhaka')->format('d M Y'),
-                'items' => implode(', ', array_map(fn ($n, $q) => $n . ' × ' . $q, array_keys($items), $items)),
-            ];
-        })->sortByDesc('due')->values();
+        [$shopDues, $shopDueTotal] = ShopStats::dueList($search, (int) $request->query('shop_page', 1), 'shop_page');
 
         return Inertia::render('Admin/Dues/Index', [
             'tab'          => 'due',
             'canEdit'      => $canEdit,
             'shopDues'     => $shopDues,
-            'shopDueTotal' => (float) $shopDues->sum('due'),
+            'shopDueTotal' => $shopDueTotal,
             'dues'    => $groups,
             'summary' => [
                 'persons' => (int) $sum->persons, 'due' => (float) $sum->due,
