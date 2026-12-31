@@ -86,6 +86,19 @@ class Tenant extends Model
         return $this->status === 'active' && (! $this->expires_at || $this->expires_at->toDateString() >= now()->toDateString());
     }
 
+    /** Bondho, kintu taka dilei khulbe: owner login kore My Plan page e dhukte pare */
+    public function canRenew(): bool
+    {
+        return (int) $this->id !== Tenancy::DEFAULT_ID && ! $this->isLive()
+            && (! $this->isBlocked() || in_array($this->block_reason, [null, 'payment'], true));
+    }
+
+    /** Ajke theke koto din baki (0 = ajke shesh din); meyad na thakle null */
+    public function daysLeft(): ?int
+    {
+        return $this->expires_at ? (int) now()->startOfDay()->diffInDays($this->expires_at->copy()->startOfDay(), false) : null;
+    }
+
     /** Host theke client; paoa gele 10 minute cache (na paoa gele cache hoy na, tai vul host diye cache vora jay na) */
     public static function forHost(string $host): ?self
     {
@@ -144,7 +157,7 @@ class Tenant extends Model
         $key = "saas.{$column}:{$value}";
         $row = Cache::get($key);
         if (! $row) {
-            $row = static::where($column, $value)->toBase()->first(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'expires_at', 'block_message', 'extra_features']);
+            $row = static::where($column, $value)->toBase()->first(['id', 'name', 'slug', 'domain', 'plan_id', 'status', 'expires_at', 'block_reason', 'block_message', 'extra_features']);
             if (! $row) {
                 return null;
             }

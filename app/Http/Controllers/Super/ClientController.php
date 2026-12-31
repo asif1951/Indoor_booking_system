@@ -9,11 +9,11 @@ use App\Models\Tenant;
 use App\Models\TenantBlock;
 use App\Models\TenantPayment;
 use App\Models\User;
+use App\Services\SubscriptionService;
 use App\Services\TenantEraser;
 use App\Services\TenantProvisioner;
 use App\Support\Features;
 use App\Support\Tenancy;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -285,20 +285,9 @@ class ClientController extends Controller
             'note' => ['nullable', 'string', 'max:200'],
         ]);
 
-        $blocked = DB::transaction(function () use ($client, $data) {
-            $t = Tenant::whereKey($client->id)->lockForUpdate()->first();
-            // meyad baki thakle tar por theke, na hole aj theke
-            $from = $t->expires_at && $t->expires_at->isFuture() ? $t->expires_at : Carbon::today();
-            $until = $from->copy()->addMonthsNoOverflow((int) $data['months']);
-            $t->update(['plan_id' => $data['plan_id'], 'expires_at' => $until]);
-            TenantPayment::create($data + ['tenant_id' => $t->id, 'expires_at' => $until]);
-            // taka baki chhilo bole block: taka pele nijei khule. Onno karon e block hole super admin nije khulbe.
-            if ($t->isBlocked() && in_array($t->block_reason, [null, 'payment'], true)) {
-                $t->unblock($this->me());
-            }
-
-            return $t->isBlocked();
-        });
+        [, $t] = SubscriptionService::extend($client->id, (int) $data['plan_id'], (int) $data['months'], (float) $data['amount'],
+            $data['method'] ?? null, $data['note'] ?? null, $this->me());
+        $blocked = $t->isBlocked();
 
         return back()->with('success', $client->name . ' renewed.' . ($blocked ? ' It is still blocked for another reason.' : ''));
     }

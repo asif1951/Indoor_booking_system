@@ -18,7 +18,7 @@ class TenantEraser
         'push_subscriptions', 'gateway_payments', 'sms_logs', 'sms_counts', 'sms_settings', 'bookings', 'closed_dates', 'offers',
         'recurring_slots', 'manage_sports', 'grounds', 'customers', 'shop_sales', 'incomes', 'income_categories', 'expenses',
         'expense_categories', 'products', 'galleries', 'staff', 'payment_gateways', 'settings', 'visitor_days', 'users',
-        'tenant_blocks', 'tenant_old_slugs',
+        'tenant_blocks', 'tenant_old_slugs', 'subscription_payments',
     ];
 
     /** Apnar nijer ayer hishab, tai thake (shudhu note muche) */

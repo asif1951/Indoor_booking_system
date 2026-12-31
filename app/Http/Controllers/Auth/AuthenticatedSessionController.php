@@ -17,7 +17,9 @@ class AuthenticatedSessionController extends Controller
     {
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
-            'status' => session('status'),
+            // meyad shesh: login korle My Plan page e taka dewa jay
+            'status' => session('status') ?? (\App\Support\Tenancy::current()?->canRenew()
+                ? (\App\Support\Tenancy::current()->block_message ?: 'Your subscription has ended. Log in to renew it.') : null),
         ]);
     }
 

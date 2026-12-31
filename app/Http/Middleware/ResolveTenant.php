@@ -42,6 +42,17 @@ class ResolveTenant
         $request->attributes->set('tenant_viewing', $viewing);
 
         if (! $viewing && ! $tenant->isLive() && ! $request->routeIs('super.*', 'pay.callback', 'voucher.show')) {
+            // Taka baki / meyad shesh: owner login kore shudhu My Plan page e dhuke renew korte pare
+            if ($tenant->canRenew()) {
+                if ($request->routeIs('login', 'login.store', 'password.*', 'logout', 'admin.plan.*')) {
+                    return $next($request);
+                }
+                if ($request->routeIs('dashboard', 'admin.*') && (! $request->expectsJson() || $request->header('X-Inertia'))
+                    && Auth::guard('web')->user()?->role === 'admin') {
+                    return redirect()->route('admin.plan.index', [], $request->isMethodSafe() ? 302 : 303);
+                }
+            }
+
             // pay.callback: block er age shuru kora bKash / Nagad payment jeno jhule na thake
             return $request->expectsJson() && ! $request->header('X-Inertia')
                 ? response()->json(['message' => 'This site is not available right now.'], 503)

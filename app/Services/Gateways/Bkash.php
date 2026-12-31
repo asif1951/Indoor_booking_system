@@ -2,7 +2,7 @@
 
 namespace App\Services\Gateways;
 
-use App\Models\GatewayPayment;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use RuntimeException;
 
@@ -64,7 +64,7 @@ class Bkash extends Driver
         return [$this->legacy() ? 'paymentID' : 'paymentId' => $id];
     }
 
-    public function create(GatewayPayment $payment, string $callbackUrl, string $phone): string
+    public function create(Model $payment, string $callbackUrl, string $phone): string
     {
         $res = $this->call('create', ($this->legacy() ? ['mode' => '0011'] : []) + [
             'payerReference'        => $phone,
@@ -85,7 +85,7 @@ class Bkash extends Driver
         return $url;
     }
 
-    public function confirm(GatewayPayment $payment, bool $execute): array
+    public function confirm(Model $payment, bool $execute): array
     {
         if (! $payment->gateway_ref) {
             return ['state' => 'unpaid'];
@@ -104,7 +104,7 @@ class Bkash extends Driver
         return $this->read($payment, $this->call('query', $this->ref($payment->gateway_ref)));
     }
 
-    private function read(GatewayPayment $payment, array $res): array
+    private function read(Model $payment, array $res): array
     {
         $status = $res['transactionStatus'] ?? null;
         if ($status === 'Completed') {

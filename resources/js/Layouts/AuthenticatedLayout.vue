@@ -90,6 +90,7 @@ let lastPending = null // 🔔 age koyta pending chhilo (barle sound bajbe)
 let removeFinishListener = null
 
 const fetchPendingCount = async () => {
+    if (page.props.subscription?.ended) return // meyad shesh: panel bondho, shudhu My Plan khola
     try {
         const res = await fetch('/admin/bookings/pending-count', {
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
@@ -252,6 +253,10 @@ const menuItems = [
         icon: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z',
     },
     {
+        label: 'My Plan', route: 'admin.plan.index', url: '/admin/plan',
+        icon: 'M3 5h18a1 1 0 011 1v12a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z M2 10h20 M6 15h4',
+    },
+    {
         label: 'Website Settings', route: 'admin.settings.index', url: '/admin/settings',
         icon: 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6',
     },
@@ -296,7 +301,17 @@ const planNeeds = {
 }
 const reportNeeds = { income: 'income', expenses: 'expenses', staff: 'staff', shop: 'shop', customers: 'customers', dues: 'dues', discounts: 'offers' }
 const features = computed(() => page.props.features || [])
-const inPlan = (label) => !planNeeds[label] || planNeeds[label].some((x) => features.value.includes(x))
+// client er subscription (main site ar manager er jonno null)
+const sub = computed(() => page.props.subscription)
+const subText = computed(() => {
+    if (!sub.value?.remind) return ''
+    if (sub.value.waiting) return 'Your payment is waiting for approval.'
+    if (sub.value.ended) return 'Your subscription has ended. Your website is off until you renew.'
+    const d = sub.value.days
+    return d === 0 ? 'Your plan ends today.' : `Your plan ends in ${d} ${d === 1 ? 'day' : 'days'}, on ${sub.value.until}.`
+})
+const subOpen = (label) => (label === 'My Plan' ? !!sub.value : !sub.value?.ended)
+const inPlan = (label) => subOpen(label) && (!planNeeds[label] || planNeeds[label].some((x) => features.value.includes(x)))
 const groupedMenu = computed(() =>
     groupedMenuAll.value
         .map((g) => ({ ...g, items: g.items.filter((i) => inPlan(i.label) && (!isManager.value || managerMenu.includes(i.label))) }))
@@ -309,7 +324,7 @@ const sections = [
     ['Marketing', ['Offers', 'Customers', 'SMS Alerts']],
     ['Finance', ['Shop', 'Income', 'Expenses', 'Reports']],
     ['Setup', ['Manage Grounds', 'Manage Sports', 'Manage Slots', 'Closed Dates', 'Gallery']],
-    ['System', ['Staff', 'Users', 'Website Settings']],
+    ['System', ['Staff', 'Users', 'Website Settings', 'My Plan']],
 ]
 const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
     title,
@@ -532,6 +547,12 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
             <div v-if="page.props.clientView" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900">
                 You are viewing {{ page.props.clientView }}
                 <a href="/leave-client-view" class="underline">Back to Super Admin</a>
+            </div>
+            <!-- Subscription reminder: shesh 7 din, ar meyad shesh hole -->
+            <div v-if="subText" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 text-center text-sm font-semibold"
+                :class="sub.waiting ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white' : sub.ended || sub.days <= 2 ? 'bg-rose-600 text-white' : 'bg-amber-300 text-slate-900'">
+                {{ subText }}
+                <Link v-if="!isCurrent('/admin/plan')" :href="route('admin.plan.index')" class="underline underline-offset-2">{{ sub.waiting ? 'See details' : 'Pay now' }}</Link>
             </div>
             <!-- Topbar -->
             <header

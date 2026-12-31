@@ -27,6 +27,18 @@ Route::prefix(config('app.super_path'))->name('super.')->group(function () {
 
         Route::get('/sms', [\App\Http\Controllers\Super\SmsController::class, 'index'])->name('sms.index');
 
+        // Client der subscription payment
+        Route::controller(\App\Http\Controllers\Super\PaymentController::class)->prefix('payments')->name('payments.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/{payment}/approve', 'approve')->name('approve');
+            Route::post('/{payment}/reject', 'reject')->name('reject');
+            Route::get('/methods', 'methods')->name('methods');
+            Route::post('/methods', 'storeMethod')->name('methods.store');
+            Route::put('/methods/{method}', 'updateMethod')->name('methods.update');
+            Route::delete('/methods/{method}', 'destroyMethod')->name('methods.destroy');
+            Route::put('/gateways/{gateway}', 'gateway')->where('gateway', 'bkash|nagad')->name('gateways.update');
+        });
+
         Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
         Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
         Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');

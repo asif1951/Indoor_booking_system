@@ -61,6 +61,9 @@ Route::post('/booking/quick', [AdminBookingController::class, 'store'])
 
 // 💳 bKash / Nagad automatic payment
 Route::post('/pay/start', [\App\Http\Controllers\OnlinePaymentController::class, 'start'])->middleware('throttle:8,1,pay')->name('pay.start');
+// Client er subscription payment: gateway theke fire ashe (main site e)
+Route::get('/billing/{gateway}/callback/{token}', [\App\Http\Controllers\Admin\PlanController::class, 'callback'])
+    ->where('gateway', 'bkash|nagad')->middleware('throttle:30,1,billcb')->name('billing.callback');
 Route::get('/pay/{gateway}/callback/{token}', [\App\Http\Controllers\OnlinePaymentController::class, 'callback'])
     ->where('gateway', 'bkash|nagad')->middleware('throttle:30,1,paycb')->name('pay.callback');
 
@@ -101,6 +104,11 @@ Route::prefix('admin')
         Route::delete('/account/avatar', [\App\Http\Controllers\Admin\AccountController::class, 'removeAvatar'])->name('account.avatar.destroy');
         Route::put('/account/password', [\App\Http\Controllers\Admin\AccountController::class, 'update'])
             ->middleware('throttle:6,1,password')->name('account.password.update');
+
+        // Client er nijer subscription (shudhu admin; meyad shesh holeo khole)
+        Route::get('/plan', [\App\Http\Controllers\Admin\PlanController::class, 'index'])->name('plan.index');
+        Route::post('/plan/pay', [\App\Http\Controllers\Admin\PlanController::class, 'pay'])->middleware('throttle:10,1,planpay')->name('plan.pay');
+        Route::post('/plan/online', [\App\Http\Controllers\Admin\PlanController::class, 'online'])->middleware('throttle:8,1,planonline')->name('plan.online');
 
         Route::get('/slots', [SlotController::class, 'index'])->name('slots.index');
         Route::post('/slots', [SlotController::class, 'store'])->name('slots.store');

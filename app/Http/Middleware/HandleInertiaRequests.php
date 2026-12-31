@@ -43,6 +43,11 @@ class HandleInertiaRequests extends Middleware
             'features' => fn () => \App\Support\Tenancy::features(),
             'superAdmin' => fn () => $request->routeIs('super.*') ? $request->user('super')?->only(['name', 'email']) : null,
             'clientView' => fn () => $request->attributes->get('tenant_viewing') ? \App\Support\Tenancy::current()->name : null,
+            // Client er meyad: menu, 7 din er reminder (cache kora tenant row theke, barti query na)
+            'subscription' => fn () => \App\Services\SubscriptionService::notice($request),
+            // Super admin menu te koyta payment approve baki
+            'waitingPayments' => fn () => $request->routeIs('super.*') && $request->user('super')
+                ? \App\Models\SubscriptionPayment::where('status', 'pending')->count() : 0,
             'footer' => fn () => Setting::footerData(),
             'settings' => fn () => Setting::allCached(),
             // 🧾 booking er por voucher link er jonno (ekbar-i dekha jay)

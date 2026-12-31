@@ -2,17 +2,16 @@
 
 namespace App\Services\Gateways;
 
-use App\Models\GatewayPayment;
-use App\Models\PaymentGateway;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 
 abstract class Driver
 {
-    public function __construct(protected PaymentGateway $config) {}
+    public function __construct(protected Model $config) {}
 
     /** Payment shuru: customer ke je URL e pathate hobe seta return kore, gateway_ref set kore */
-    abstract public function create(GatewayPayment $payment, string $callbackUrl, string $phone): string;
+    abstract public function create(Model $payment, string $callbackUrl, string $phone): string;
 
     /**
      * Gateway ke jiggesh kore taka asholei eseche kina.
@@ -20,7 +19,7 @@ abstract class Driver
      *
      * @return array{state: 'paid'|'unpaid'|'unknown', trx?: string}
      */
-    abstract public function confirm(GatewayPayment $payment, bool $execute): array;
+    abstract public function confirm(Model $payment, bool $execute): array;
 
     protected function http(): PendingRequest
     {

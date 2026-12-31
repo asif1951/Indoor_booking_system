@@ -2,7 +2,7 @@
 
 namespace App\Services\Gateways;
 
-use App\Models\GatewayPayment;
+use Illuminate\Database\Eloquent\Model;
 use RuntimeException;
 
 /** Nagad checkout: initialize -> complete -> (customer pays) -> verify */
@@ -56,7 +56,7 @@ class Nagad extends Driver
         return (array) json_decode($plain, true);
     }
 
-    public function create(GatewayPayment $payment, string $callbackUrl, string $phone): string
+    public function create(Model $payment, string $callbackUrl, string $phone): string
     {
         $merchant = $this->cred('merchant_id');
         $time = now('Asia/Dhaka')->format('YmdHis');
@@ -87,7 +87,7 @@ class Nagad extends Driver
         return $url;
     }
 
-    public function confirm(GatewayPayment $payment, bool $execute): array
+    public function confirm(Model $payment, bool $execute): array
     {
         if (! $payment->gateway_ref) {
             return ['state' => 'unpaid'];

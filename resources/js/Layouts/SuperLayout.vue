@@ -10,6 +10,7 @@ const page = usePage()
 const links = [
     { label: 'Overview', name: 'super.dashboard' },
     { label: 'Clients', name: 'super.clients.index' },
+    { label: 'Payments', name: 'super.payments.index' },
     { label: 'Plans', name: 'super.plans.index' },
     { label: 'SMS', name: 'super.sms.index' },
     { label: 'Account', name: 'super.account' },
@@ -48,7 +49,7 @@ watch(() => page.props.flash, (f) => {
                     <Link v-for="l in links" :key="l.name" :href="route(l.name)" prefetch="hover" :cache-for="5000"
                         class="whitespace-nowrap rounded-lg px-2.5 py-2 md:px-3 text-sm font-semibold transition-colors"
                         :class="active(l.name) ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'"
-                        :aria-current="active(l.name) ? 'page' : undefined">{{ l.label }}</Link>
+                        :aria-current="active(l.name) ? 'page' : undefined">{{ l.label }}<span v-if="l.label === 'Payments' && page.props.waitingPayments" class="ml-1.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-xs font-bold tabular-nums text-slate-900" :aria-label="page.props.waitingPayments + ' waiting'">{{ page.props.waitingPayments }}</span></Link>
                 </nav>
                 <div class="ml-auto flex items-center gap-1">
                     <button type="button" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800" @click="applyTheme(!isDark)">{{ isDark ? 'Light' : 'Dark' }}</button>

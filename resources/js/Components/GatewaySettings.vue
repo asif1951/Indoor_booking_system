@@ -6,6 +6,8 @@ import { notify } from '@/toast'
 const props = defineProps({
   gateway: { type: String, required: true },
   config: { type: Object, required: true },
+  url: { type: String, default: '' }, // super admin er merchant hole alada URL
+  hint: { type: String, default: '' },
 })
 
 const title = props.gateway === 'bkash' ? 'bKash' : 'Nagad'
@@ -26,7 +28,7 @@ const placeholder = (k) => (saved.value.includes(k) && k !== 'base_url' ? 'Saved
 
 // Enter chaple jeno boro settings form submit na hoy
 function save() {
-  form.put(route('admin.payment-gateways.update', props.gateway), {
+  form.put(props.url || route('admin.payment-gateways.update', props.gateway), {
     preserveScroll: true,
     preserveState: true,
     onSuccess: () => {
@@ -44,7 +46,7 @@ const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <p class="text-sm font-semibold text-slate-900 dark:text-white">Automatic payment ({{ title }} gateway)</p>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Needs a {{ title }} merchant account. Customers pay online and the booking confirms itself.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">{{ hint || `Needs a ${title} merchant account. Customers pay online and the booking confirms itself.` }}</p>
       </div>
       <span class="rounded-full px-2.5 py-1 text-xs font-semibold"
         :class="config.enabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'">
