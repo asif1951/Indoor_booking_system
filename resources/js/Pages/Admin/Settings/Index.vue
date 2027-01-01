@@ -15,7 +15,7 @@ const props = defineProps({
 /* ---------- Helpers ---------- */
 const RESERVED = [
   'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
-  'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
+  'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'browser_icon', 'hero_image',
   'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
   'advance_mode', 'advance_value',
   'hero_badge', 'hero_title', 'hero_highlight', 'hero_text', 'theme_color',
@@ -214,10 +214,12 @@ const form = useForm({
   vision: saved.vision || '',
   map_embed: saved.map_embed || '',
   logo: null,
+  browser_icon: null,
   hero_image: null,
   about_image: null,
   featured_venue_image: null,
   remove_logo: false,
+  remove_browser_icon: false,
   remove_hero_image: false,
   remove_about_image: false,
   remove_featured_venue_image: false,
@@ -349,25 +351,28 @@ const mapInvalid = computed(() => !!(form.map_embed || '').trim() && !mapSrc.val
 
 /* ---------- Images ---------- */
 const logoPreview = ref(saved.logo ? `/storage/${saved.logo}` : null)
+const iconPreview = ref(saved.browser_icon ? `/storage/${saved.browser_icon}` : null)
 const heroPreview = ref(saved.hero_image ? `/storage/${saved.hero_image}` : null)
 const aboutPreview = ref(saved.about_image ? `/storage/${saved.about_image}` : null)
 const venuePreview = ref(saved.featured_venue_image ? `/storage/${saved.featured_venue_image}` : null)
 
 const FILE_FIELDS = {
   logo: 'logo',
+  icon: 'browser_icon',
   hero: 'hero_image',
   about: 'about_image',
   venue: 'featured_venue_image',
 }
 const PREVIEWS = {
   logo: logoPreview,
+  icon: iconPreview,
   hero: heroPreview,
   about: aboutPreview,
   venue: venuePreview,
 }
 
 // browser e chhoto korar kaj; Save chaple shesh howa porjonto opekkha kore
-const MAX_SIDE = { logo: 480, hero: 1600, about: 1100, venue: 1100 }
+const MAX_SIDE = { logo: 480, icon: 512, hero: 1600, about: 1100, venue: 1100 }
 const shrinking = new Set()
 const preparing = ref(false)
 function track(job) {
@@ -382,7 +387,7 @@ function pickFile(kind, file) {
   form[field] = file
   form['remove_' + field] = false
   PREVIEWS[kind].value = URL.createObjectURL(file)
-  track(shrinkImage(file, MAX_SIDE[kind], kind === 'logo' ? 0.95 : 0.86).then((small) => {
+  track(shrinkImage(file, MAX_SIDE[kind], kind === 'logo' || kind === 'icon' ? 0.95 : 0.86).then((small) => {
     if (form[field] === file) form[field] = small
   }))
 }
@@ -470,6 +475,7 @@ form.transform((data) => {
     contact_phones: JSON.stringify(phones),
     social_links: JSON.stringify(socials),
     remove_logo: data.remove_logo ? 1 : 0,
+    remove_browser_icon: data.remove_browser_icon ? 1 : 0,
     remove_hero_image: data.remove_hero_image ? 1 : 0,
     remove_about_image: data.remove_about_image ? 1 : 0,
     remove_featured_venue_image: data.remove_featured_venue_image ? 1 : 0,
@@ -480,6 +486,7 @@ form.transform((data) => {
     extra: JSON.stringify(data.extra.filter((r) => r.key.trim())),
   }
   if (!out.logo) delete out.logo
+  if (!out.browser_icon) delete out.browser_icon
   if (!out.hero_image) delete out.hero_image
   if (!out.about_image) delete out.about_image
   if (!out.featured_venue_image) delete out.featured_venue_image
@@ -502,7 +509,15 @@ async function save() {
         window.location.hash = 'color'
         return window.location.reload()
       }
+      // tab er icon page reload chhara-i bodlai
+      if (form.logo || form.remove_logo || form.browser_icon || form.remove_browser_icon) {
+        document.querySelectorAll('link[rel="icon"]').forEach((l) => {
+          l.href = `/brand/icon/${parseInt(l.getAttribute('sizes')) || 48}.png?v=${Date.now()}`
+        })
+      }
       form.logo = null
+      form.browser_icon = null
+      form.remove_browser_icon = false
       form.hero_image = null
       form.about_image = null
       form.featured_venue_image = null
@@ -648,7 +663,7 @@ const chipBtn =
             </div>
             <div>
               <h2 class="text-base font-semibold text-slate-900 dark:text-white">Branding</h2>
-              <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Logo and hero section background image.</p>
+              <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Logo, browser icon and hero section background image.</p>
             </div>
           </div>
 
@@ -711,6 +726,37 @@ const chipBtn =
               </div>
               <p v-if="form.errors.hero_image" :class="errClass">{{ form.errors.hero_image }}</p>
             </div>
+          </div>
+
+          <!-- Browser icon -->
+          <div class="mt-6 border-t border-slate-100 pt-5 dark:border-slate-700/60">
+            <p :class="labelClass">Browser icon <span class="font-normal text-slate-500 dark:text-slate-400">(optional)</span></p>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div
+                class="group relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 transition focus-within:border-brand-500 hover:border-brand-400 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:border-brand-500/50"
+                @dragover.prevent
+                @drop.prevent="onDrop('icon', $event)"
+              >
+                <img v-if="iconPreview" :src="iconPreview" alt="Browser icon preview" class="h-16 w-16 object-contain" />
+                <span v-else class="px-2 text-center text-xs text-slate-500 dark:text-slate-400">Click to upload</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload browser icon" class="absolute inset-0 cursor-pointer opacity-0" @change="onInput('icon', $event)" />
+              </div>
+              <div class="min-w-0 flex-1 text-xs text-slate-500 dark:text-slate-400">
+                <p>The small square picture beside the title in the browser tab. Use only the symbol of your logo, without the name: it is too small to read there. If empty, it is made from the logo.</p>
+                <!-- tab e kemon dekhabe -->
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span v-for="dark in [false, true]" :key="dark" class="flex h-9 w-52 items-center gap-2 rounded-t-lg border px-3 text-xs" :class="dark ? 'border-slate-600 bg-[#202124] text-slate-100' : 'border-slate-200 bg-white text-slate-800'">
+                    <img v-if="iconPreview || logoPreview" :src="iconPreview || logoPreview" alt="" class="h-4 w-4 shrink-0 object-contain" />
+                    <span class="truncate">{{ form.site_name || fallbackName }}</span>
+                  </span>
+                </div>
+                <div class="mt-2.5 flex items-center gap-4">
+                  <span>Square PNG, JPG or WebP, 512×512 is best</span>
+                  <button v-if="iconPreview" type="button" @click="clearFile('icon')" class="font-semibold text-red-600 hover:underline dark:text-red-400">Remove</button>
+                </div>
+              </div>
+            </div>
+            <p v-if="form.errors.browser_icon" :class="errClass">{{ form.errors.browser_icon }}</p>
           </div>
         </div>
 

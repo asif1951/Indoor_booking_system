@@ -46,6 +46,8 @@
         <meta name="apple-mobile-web-app-title" content="{{ $name }}">
 
         {{-- Google: square, 48 er multiple (48/96/192) --}}
+        <link rel="icon" type="image/png" sizes="16x16" href="{{ $icon(16) }}">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ $icon(32) }}">
         <link rel="icon" type="image/png" sizes="48x48" href="{{ $icon(48) }}">
         <link rel="icon" type="image/png" sizes="192x192" href="{{ $icon(192) }}">
         <link rel="apple-touch-icon" href="{{ $icon('apple') }}">

@@ -16,7 +16,7 @@ class SettingController extends Controller
 {
     private const RESERVED = [
         'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
-        'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'hero_image',
+        'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'browser_icon', 'hero_image',
         'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
         'advance_mode', 'advance_value',
         'hero_badge', 'hero_title', 'hero_highlight', 'hero_text', 'theme_color',
@@ -55,10 +55,12 @@ class SettingController extends Controller
             'vision'                      => ['nullable', 'string', 'max:2000'],
             'map_embed'                   => ['nullable', 'string', 'max:1500'],
             'logo'                        => ['nullable', 'image', 'max:10240'],
+            'browser_icon'                => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:10240', 'dimensions:min_width=32,min_height=32'],
             'hero_image'                  => ['nullable', 'image', 'max:10240'],
             'about_image'                 => ['nullable', 'image', 'max:10240'],
             'featured_venue_image'        => ['nullable', 'image', 'max:10240'],
             'remove_logo'                 => ['nullable', 'boolean'],
+            'remove_browser_icon'         => ['nullable', 'boolean'],
             'remove_hero_image'           => ['nullable', 'boolean'],
             'remove_about_image'          => ['nullable', 'boolean'],
             'remove_featured_venue_image' => ['nullable', 'boolean'],
@@ -71,6 +73,7 @@ class SettingController extends Controller
             'payment_logos.*'             => ['file', 'max:1024'],
             'extra'                       => ['nullable', 'json'],
         ], [
+            'browser_icon.dimensions' => 'The browser icon must be at least 32 x 32 pixels.',
             'site_name.required' => 'Enter a site name, or upload a logo that has the name in it.',
         ]);
 
@@ -135,6 +138,7 @@ class SettingController extends Controller
         // Images
         foreach ([
             'logo'                 => 'remove_logo',
+            'browser_icon'         => 'remove_browser_icon',
             'hero_image'           => 'remove_hero_image',
             'about_image'          => 'remove_about_image',
             'featured_venue_image' => 'remove_featured_venue_image',
@@ -145,6 +149,7 @@ class SettingController extends Controller
                 // notun chobi compress kore save
                 [$w, $kb] = match ($key) {
                     'logo'       => [360, 30],
+                    'browser_icon' => [512, 60],
                     'hero_image' => [1600, 130],
                     default      => [1100, 110],
                 };

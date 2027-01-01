@@ -44,15 +44,6 @@ const siteLogo = computed(() => {
     return '/storage/' + str.replace(/^storage\//, '')
 })
 
-const siteLogoType = computed(() => {
-    const ext = (siteLogo.value.split('?')[0].split('.').pop() || '').toLowerCase()
-    if (ext === 'svg') return 'image/svg+xml'
-    if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg'
-    if (ext === 'webp') return 'image/webp'
-    if (ext === 'ico') return 'image/x-icon'
-    return 'image/png'
-})
-
 const logoFailed = ref(false)
 
 // ─── Site name from settings ───
@@ -334,12 +325,8 @@ const groupedMenuAll = computed(() => sections.map(([title, labels]) => ({
 
 <template>
     <Head>
-        <template v-if="siteLogo">
-            <link head-key="favicon" rel="icon" :type="siteLogoType" :href="siteLogo" />
-            <link head-key="favicon-shortcut" rel="shortcut icon" :href="siteLogo" />
-        </template>
+        <!-- browser icon: partials/seo.blade.php (Settings > Browser icon) -->
         <link head-key="manifest" rel="manifest" href="/manifest.webmanifest" />
-        <link head-key="apple-icon" rel="apple-touch-icon" href="/icons/icon-192.png" />
     </Head>
     <ToastHost />
 

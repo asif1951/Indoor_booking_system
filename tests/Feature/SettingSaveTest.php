@@ -38,6 +38,33 @@ class SettingSaveTest extends TestCase
         $this->assertSame('My Indoor', Setting::allCached()['site_name']);
     }
 
+    public function test_browser_icon_is_used_in_the_tab_and_removed_cleanly(): void
+    {
+        Storage::fake('public');
+        $disk = Storage::disk('public');
+        $this->save(['logo' => UploadedFile::fake()->image('logo.png', 900, 300)])->assertSessionHasNoErrors();
+        $this->save(['browser_icon' => UploadedFile::fake()->image('i.png', 20, 20)])->assertSessionHasErrors('browser_icon');
+        $this->save(['browser_icon' => UploadedFile::fake()->create('i.svg', 5, 'image/svg+xml')])->assertSessionHasErrors('browser_icon');
+
+        $this->save(['browser_icon' => UploadedFile::fake()->image('i.png', 800, 800)])->assertSessionHasNoErrors();
+        $logo = Setting::allCached()['logo'];
+        $icon = Setting::allCached()['browser_icon'];
+        foreach ([16, 32, 48, 192] as $n) {
+            $png = $this->get("/brand/icon/{$n}.png")->assertOk()->getContent();
+            $this->assertSame([$n, $n], array_slice(getimagesizefromstring($png), 0, 2));
+            $disk->assertExists('brand/' . md5($icon) . "-{$n}.png");
+        }
+        // tab e icon, share chobi te logo; admin page eo ek-i icon
+        foreach (['/', '/admin/settings'] as $url) {
+            $this->get($url)->assertOk()->assertSee('/storage/brand/' . md5($icon) . '-32.png', false);
+        }
+        $this->get('/')->assertSee('/brand/icon/share.png?v=' . substr(md5($logo), 0, 8), false);
+
+        $this->save(['remove_browser_icon' => 1])->assertSessionHasNoErrors();
+        $this->assertSame([$logo], $disk->allFiles());
+        $this->get('/')->assertSee('/brand/icon/32.png?v=' . substr(md5($logo), 0, 8), false);
+    }
+
     public function test_site_name_can_be_empty_only_with_a_logo(): void
     {
         Storage::fake('public');
@@ -65,7 +92,7 @@ class SettingSaveTest extends TestCase
         Storage::fake('public');
         $disk = Storage::disk('public');
         $icons = function () {
-            foreach (['48', '96', '192', '512', 'apple', 'share'] as $n) {
+            foreach (['16', '32', '48', '96', '192', '512', 'apple', 'share'] as $n) {
                 $this->get("/brand/icon/{$n}.png")->assertOk()->assertHeader('Content-Type', 'image/png');
             }
             $this->get('/favicon.ico')->assertOk();
@@ -75,7 +102,7 @@ class SettingSaveTest extends TestCase
         $this->save(['logo' => UploadedFile::fake()->image('a.png', 900, 300)])->assertSessionHasNoErrors();
         $a = Setting::allCached()['logo'];
         $icons();
-        $this->assertCount(7, $disk->allFiles());   // logo + 6 ta icon
+        $this->assertCount(9, $disk->allFiles());   // logo + 8 ta icon
 
         $this->save(['logo' => UploadedFile::fake()->image('b.png', 300, 900)])->assertSessionHasNoErrors();
         $b = Setting::allCached()['logo'];
@@ -84,7 +111,7 @@ class SettingSaveTest extends TestCase
         $this->assertSame([$b], Setting::where('key', 'logo')->pluck('value')->all());
 
         $icons();
-        $this->assertCount(7, $disk->allFiles());
+        $this->assertCount(9, $disk->allFiles());
         $this->get('/')->assertOk()->assertSee('/storage/brand/' . md5($b) . '-share.png', false)->assertDontSee(md5($a), false);
 
         $this->save(['remove_logo' => 1])->assertSessionHasNoErrors();

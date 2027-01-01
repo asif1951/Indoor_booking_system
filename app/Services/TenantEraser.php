@@ -33,7 +33,7 @@ class TenantEraser
 
         // age site bondho, jate muchar somoy notun booking na dhoke
         $tenant->update(['status' => 'suspended']);
-        $logo = Tenancy::run($tenant, fn () => Setting::get('logo'));
+        $brand = Tenancy::run($tenant, fn () => Setting::whereIn('key', ['logo', 'browser_icon'])->pluck('value')->all());
 
         DB::transaction(function () use ($tenant, $id) {
             DB::table('booking_payment_edits')->whereIn('booking_id', DB::table('bookings')->where('tenant_id', $id)->select('id'))->delete();
@@ -49,7 +49,7 @@ class TenantEraser
 
         // data muche gele tobei file; protita client er nijer folder t{id}
         try {
-            ImageStore::delete($logo);
+            array_map(fn ($path) => ImageStore::delete($path), $brand);
             Storage::disk('public')->deleteDirectory('t' . $id);
         } catch (\Throwable $e) {
             Log::error('Deleted client files could not be removed', ['tenant' => $id, 'error' => $e->getMessage()]);
