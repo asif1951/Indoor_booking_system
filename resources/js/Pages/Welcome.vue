@@ -1297,8 +1297,8 @@ const submitBooking = () => {
               <div class="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3">
                 <!-- Puro ghor tai click kora jay: select / input ta icon ar tir er upor bichano (.cf-hit) -->
                 <div class="cf-field cf-pick rounded-lg">
-                  <label for="find-location" class="cf-t-60 block text-xs font-semibold">Location</label>
-                  <div class="mt-1 flex h-6 items-center">
+                  <label for="find-location" class="cf-t-60 cf-pick-label cf-hit-icon">Location</label>
+                  <div class="flex h-full items-center">
                     <svg class="cf-or h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                     <svg class="cf-t-40 ml-auto h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
                   </div>
@@ -1311,8 +1311,8 @@ const submitBooking = () => {
 
                 <div class="grid grid-cols-[1.25fr_1fr] gap-2.5 sm:grid-cols-2 sm:gap-3">
                   <div class="cf-field cf-pick min-w-0 rounded-lg">
-                    <label for="find-date" class="cf-t-60 block text-xs font-semibold">Date</label>
-                    <div class="mt-1 flex h-6 items-center">
+                    <label for="find-date" class="cf-t-60 cf-pick-label">Date</label>
+                    <div class="flex h-full items-center">
                       <svg class="cf-or hidden h-5 w-5 shrink-0 min-[425px]:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                       <svg class="cf-t-40 ml-auto h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
                     </div>
@@ -1320,11 +1320,11 @@ const submitBooking = () => {
                   </div>
 
                   <div class="cf-field cf-pick min-w-0 rounded-lg">
-                    <label for="find-players" class="cf-t-60 block text-xs font-semibold">Players</label>
-                    <div class="mt-1 flex h-6 items-center">
+                    <label for="find-players" class="cf-t-60 cf-pick-label">Players</label>
+                    <div class="flex h-full items-center">
                       <svg class="cf-or hidden h-5 w-5 shrink-0 min-[425px]:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
                       <!-- ekta matro size thakle bachar kichu nei, tai tir dekhabo na -->
-                      <span v-if="playersList.length < 2" class="cf-t truncate text-sm font-bold min-[425px]:ml-2">{{ playersList[0] }}</span>
+                      <span v-if="playersList.length < 2" class="cf-hit cf-hit-static cf-t truncate text-base sm:text-sm font-bold">{{ playersList[0] }}</span>
                       <template v-else><svg class="cf-t-40 ml-auto h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg></template>
                     </div>
                     <!-- PLAYERS: backend theke (location select korle oi ground er players) -->
@@ -2415,19 +2415,20 @@ const submitBooking = () => {
 .cf-field input:focus,
 .cf-field select:focus { border: 0; padding: 0; background-color: transparent; background-image: none; box-shadow: none; }
 /* Find & Book: puro ghor click kora jay */
-.cf-pick { position: relative; padding: 0.625rem 0.75rem; }
+.cf-pick { position: relative; height: 3rem; padding: 0 0.75rem; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
 .cf-pick:hover { border-color: rgb(var(--cf-or) / 0.6); }
+.cf-pick-label { position: absolute; top: 0.375rem; left: 0; padding-left: 0.75rem; font-size: 11px; line-height: 0.875rem; font-weight: 600; }
 .cf-pick .cf-hit, .cf-pick .cf-hit:focus {
   position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; cursor: pointer; outline: none;
   -webkit-appearance: none; appearance: none; border-radius: inherit;
-  padding: 1.875rem 2rem 0.625rem 0.75rem;
+  padding: 1.25rem 2rem 0.3125rem 0.75rem; line-height: 1.25rem;
 }
-.cf-pick .cf-hit-icon, .cf-pick .cf-hit-icon:focus { padding-left: 2.5rem; }
+.cf-pick .cf-hit-static { cursor: default; padding-right: 0.75rem; line-height: 1.25rem; }
+.cf-pick .cf-hit-icon, .cf-pick .cf-hit-icon:focus { padding-left: 2.625rem; }
 .cf-pick input::-webkit-date-and-time-value { text-align: left; }
 .cf-pick input::-webkit-calendar-picker-indicator { display: none; }
 @media (min-width: 425px) {
-  .cf-pick { padding: 0.75rem 1rem; }
-  .cf-pick .cf-hit, .cf-pick .cf-hit:focus { padding: 2rem 2.25rem 0.75rem 2.75rem; }
+  .cf-pick .cf-hit, .cf-pick .cf-hit:focus, .cf-pick-label { padding-left: 2.625rem; }
 }
 .cf-field select option { background: rgb(var(--cf-card)); color: rgb(var(--cf-t)); }
 .cf-field:focus-within { border-color: rgb(var(--cf-or)); box-shadow: 0 0 0 2px rgb(var(--cf-or) / 0.35); }
