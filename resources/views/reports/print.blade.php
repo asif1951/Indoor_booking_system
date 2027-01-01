@@ -5,7 +5,8 @@
     @include('partials.csp')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ $r['title'] }} — {{ $site['site_name'] }}</title>
+    <title>{{ $r['title'] }}{{ $site['name_in_logo'] ? '' : ' — ' . $site['site_name'] }}</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ \App\Services\BrandIcons::url('32') }}">
     @php
         $p = $r['paginator'];
         $first = $p->currentPage() === 1;
@@ -45,6 +46,8 @@
         .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
         .brand { display: flex; gap: 12px; align-items: center; min-width: 0; }
         .brand img { max-height: 54px; max-width: 110px; object-fit: contain; display: block; filter: grayscale(1); }
+        .brand.logo-only { flex-direction: column; align-items: flex-start; gap: 4px; }
+        .brand.logo-only img { max-height: 68px; max-width: 210px; }
         .brand h1 { margin: 0; font-size: 18px; color: var(--ink); }
         .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); max-width: 320px; }
         .doc { text-align: right; flex-shrink: 0; }
@@ -138,10 +141,11 @@
     @endif
 
     <header class="head">
-        <div class="brand">
-            @if (!empty($site['logo']))<img src="{{ $site['logo'] }}" alt="{{ $site['site_name'] }}">@endif
+        {{-- Site name khali = nam logo tei ache, tai shudhu logo --}}
+        <div class="brand{{ $site['name_in_logo'] ? ' logo-only' : '' }}">
+            @if (!empty($site['logo']))<img src="{{ $site['logo'] }}" alt="{{ $site['name_in_logo'] ? 'Logo' : $site['site_name'] }}">@endif
             <div>
-                <h1>{{ $site['site_name'] }}</h1>
+                @if (!$site['name_in_logo'])<h1>{{ $site['site_name'] }}</h1>@endif
                 @if (!empty($site['address']))<p>{{ $site['address'] }}</p>@endif
             </div>
         </div>
@@ -217,9 +221,8 @@
     <footer class="foot">
         <div class="foot-row">
             <div>
-                <strong>{{ $site['site_name'] }}</strong>
-                @if ($phones) · {{ $phones }}@endif
-                @if (!empty($site['email'])) · {{ $site['email'] }}@endif
+                @if (!$site['name_in_logo'])<strong>{{ $site['site_name'] }}</strong>{{ $phones || !empty($site['email']) ? ' · ' : '' }}@endif
+                {{ implode(' · ', array_filter([(string) $phones, $site['email'] ?? ''])) }}
             </div>
             <div>Computer-generated report · Page {{ $p->currentPage() }} of {{ $p->lastPage() }}</div>
         </div>

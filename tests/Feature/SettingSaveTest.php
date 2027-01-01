@@ -79,12 +79,21 @@ class SettingSaveTest extends TestCase
             ->where('settings.name_in_logo', true)->where('footer.name_in_logo', true)
             ->where('settings.site_name', $name)->where('footer.site_name', $name));
 
+        // report: nam khali thakle shudhu logo
+        foreach (['bookings', 'income', 'expenses', 'shop', 'dues'] as $type) {
+            $html = $this->get('/admin/reports/' . $type)->assertOk()->getContent();
+            $this->assertStringContainsString('brand logo-only', $html);
+            $this->assertStringNotContainsString('<h1>', $html);
+            $this->assertStringNotContainsString($name, strip_tags($html));
+        }
+
         // thaka logo niye abar save hoy, kintu logo muchle nam lage
         $this->save(['site_name' => ''])->assertSessionHasNoErrors();
         $this->save(['site_name' => '', 'remove_logo' => 1])->assertSessionHasErrors('site_name');
 
         $this->save()->assertSessionHasNoErrors();
         $this->get('/')->assertInertia(fn ($p) => $p->where('footer.name_in_logo', false)->where('footer.site_name', 'My Indoor'));
+        $this->get('/admin/reports/bookings')->assertSee('<h1>My Indoor</h1>', false)->assertDontSee('brand logo-only', false);
     }
 
     public function test_changing_or_removing_logo_leaves_nothing_of_the_old_one(): void

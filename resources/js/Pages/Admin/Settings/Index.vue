@@ -779,7 +779,7 @@ const chipBtn =
             <div>
               <label :class="labelClass" for="site_name">Site name <span class="font-normal text-slate-500 dark:text-slate-400">(optional with a logo)</span></label>
               <input id="site_name" v-model="form.site_name" type="text" :placeholder="fallbackName" :class="inputClass" />
-              <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Is the full name already in your logo? Leave this empty and the website shows only the logo. SMS, vouchers and Google will use “{{ fallbackName }}”.</p>
+              <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Is the full name already in your logo? Leave this empty and the website, reports and vouchers show only the logo. SMS and Google will use “{{ fallbackName }}”.</p>
               <p v-if="form.errors.site_name" :class="errClass">{{ form.errors.site_name }}</p>
             </div>
             <div>
