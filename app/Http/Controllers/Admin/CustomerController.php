@@ -82,7 +82,7 @@ class CustomerController extends Controller
     /** Offer SMS er ready message (cholche / asche emon offer), sathe ekta sadharon message */
     private function templates()
     {
-        $site = Setting::get('site_name', config('app.name'));
+        $site = Setting::siteName();
         $url = route('home');
 
         return Offer::with('ground:id,name')

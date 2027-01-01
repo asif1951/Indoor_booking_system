@@ -57,7 +57,7 @@ class PasswordResetCodeController extends Controller
                 $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
                 Cache::put(\App\Support\Tenancy::key($this->key($email)), ['hash' => $this->hash($email, $code), 'tries' => 0], now()->addMinutes(self::TTL_MINUTES));
 
-                $site = (string) (Setting::allCached()['site_name'] ?? config('app.name'));
+                $site = Setting::siteName();
                 $name = $user->name;
                 $min  = self::TTL_MINUTES;
 

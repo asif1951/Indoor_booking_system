@@ -52,7 +52,7 @@ class SmsService
             }
 
             $msg = self::renderOneSms($template, [
-                'indoor' => Setting::get('site_name', config('app.name')),
+                'indoor' => Setting::siteName(),
                 'date'   => $dateText,
                 'start'  => $starts->isNotEmpty() ? self::t($starts->first()) : '',
                 'end'    => $ends->isNotEmpty() ? self::t($ends->last()) : '',

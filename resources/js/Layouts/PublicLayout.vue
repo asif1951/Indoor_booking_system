@@ -41,6 +41,9 @@ const logoUrl = computed(() => {
 // logo ফেচ fail হলে fallback (IB initials) দেখাবে
 const logoFailed = ref(false)
 
+// logo tei nam lekha (admin Site name khali rekheche): shudhu logo, ektu boro kore
+const logoOnly = computed(() => !!settings.value.name_in_logo && !!logoUrl.value && !logoFailed.value)
+
 // লোগোর initials (fallback)
 const brandInitials = computed(() => {
     const parts = siteName.value.trim().split(/\s+/).slice(0, 2)
@@ -312,7 +315,9 @@ onMounted(() => {
                                 :alt="siteName"
                                 decoding="async"
                                 class="w-auto object-contain transition-all duration-300 group-hover:scale-105"
-                                :class="scrolled ? 'h-7 max-w-[84px] sm:h-8 sm:max-w-[108px]' : 'h-7 max-w-[84px] sm:h-9 sm:max-w-[120px] lg:h-10 lg:max-w-[126px]'"
+                                :class="logoOnly
+                                    ? (scrolled ? 'h-9 max-w-[160px] md:h-10 md:max-w-[150px] lg:max-w-[190px]' : 'h-10 max-w-[170px] md:h-11 md:max-w-[150px] lg:h-12 lg:max-w-[210px]')
+                                    : (scrolled ? 'h-7 max-w-[84px] sm:h-8 sm:max-w-[108px]' : 'h-7 max-w-[84px] sm:h-9 sm:max-w-[120px] lg:h-10 lg:max-w-[126px]')"
                                 @error="logoFailed = true"
                             />
                         </span>
@@ -325,10 +330,10 @@ onMounted(() => {
                             <span class="font-serif text-[10px] font-bold italic tracking-tight sm:text-sm">{{ brandInitials }}</span>
                         </span>
 
-                        <span class="pl-vline hidden h-9 w-px shrink-0 xl:block" aria-hidden="true"></span>
+                        <span v-if="!logoOnly" class="pl-vline hidden h-9 w-px shrink-0 xl:block" aria-hidden="true"></span>
 
                         <!-- md–xl e jayga kom: logo tei nam ache, tai lekha lukano -->
-                        <span class="flex min-w-0 flex-col items-start leading-none" :class="logoUrl && !logoFailed ? 'md:hidden xl:flex' : ''">
+                        <span v-if="!logoOnly" class="flex min-w-0 flex-col items-start leading-none" :class="logoUrl && !logoFailed ? 'md:hidden xl:flex' : ''">
                             <span class="pl-logo-text max-w-[7.5rem] text-[13px] font-extrabold leading-[1.15] tracking-tight min-[375px]:max-w-[9rem] min-[375px]:text-sm min-[425px]:max-w-[12rem] min-[425px]:text-[15px] sm:max-w-none sm:text-lg sm:leading-none lg:whitespace-nowrap lg:text-xl xl:text-[22px]">
                                 {{ brandParts.first }}
                                 <span v-if="brandParts.rest" class="pl-brand-accent pr-1 italic">{{ brandParts.rest }}</span>
@@ -861,8 +866,8 @@ html .pl-root .pl-nav {
     --pl-stripe-b: rgb(var(--b600));
     --pl-stripe-c: rgb(var(--b400));
     --pl-stripe-op: 0.7;
-    --pl-chip-bg: #030d24;
-    --pl-chip-line: rgb(var(--b500));
+    --pl-chip-bg: #ffffff;   /* logo te garo rong thake, tai dark eo shada */
+    --pl-chip-line: rgb(var(--b400));
     --pl-chip-glow: 0 0 14px -4px rgb(var(--b400) / 0.55);
     --pl-logo: #ffffff;
     --pl-link: rgb(255 255 255 / 0.88);
@@ -899,8 +904,8 @@ html .pl-root .pl-nav {
         --pl-stripe-b: rgb(var(--b600));
         --pl-stripe-c: rgb(var(--b400));
         --pl-stripe-op: 0.7;
-        --pl-chip-bg: #030d24;
-        --pl-chip-line: rgb(var(--b500));
+        --pl-chip-bg: #ffffff;   /* logo te garo rong thake, tai dark eo shada */
+        --pl-chip-line: rgb(var(--b400));
         --pl-chip-glow: 0 0 14px -4px rgb(var(--b400) / 0.55);
         --pl-logo: #ffffff;
         --pl-link: rgb(255 255 255 / 0.88);

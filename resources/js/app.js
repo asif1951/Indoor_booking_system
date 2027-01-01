@@ -36,7 +36,7 @@ createInertiaApp({
             pages,
         ),
     setup({ el, App, props, plugin }) {
-        appName = props.initialPage.props?.settings?.site_name || appName;
+        appName = props.initialPage.props?.footer?.site_name || appName;
         warmPublicPages(props.initialPage.component);
         return createApp({ render: () => h(App, props) })
             .use(plugin)

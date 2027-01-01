@@ -35,7 +35,30 @@ class Setting extends Model
      */
     public static function allCached(): array
     {
-        return Cache::remember(\App\Support\Tenancy::key('all_settings'), 3600, fn () => static::pluck('value', 'key')->toArray());
+        return self::withName(Cache::remember(\App\Support\Tenancy::key('all_settings'), 3600, fn () => static::pluck('value', 'key')->toArray()));
+    }
+
+    /** Site er nam (SMS, title, voucher). Admin khali rakhle client er business name. */
+    public static function siteName(): string
+    {
+        return self::allCached()['site_name'];
+    }
+
+    /**
+     * Nam khali + logo ache = logo tei nam lekha, tai navbar / footer e shudhu logo (name_in_logo).
+     * Baki shob jaygay site_name kokhono khali thake na.
+     */
+    private static function withName(array $s): array
+    {
+        $s['name_in_logo'] = isset($s['site_name']) && trim((string) $s['site_name']) === '' && ! empty($s['logo']);
+        $s['site_name'] = trim((string) ($s['site_name'] ?? '')) ?: self::fallbackName();
+
+        return $s;
+    }
+
+    public static function fallbackName(): string
+    {
+        return \App\Support\Tenancy::current()?->name ?: (string) config('app.name');
     }
 
     /**
@@ -59,7 +82,7 @@ class Setting extends Model
      */
     public static function footerData(): array
     {
-        return Cache::remember(\App\Support\Tenancy::key('footer_settings'), 3600, function () {
+        return self::withName(Cache::remember(\App\Support\Tenancy::key('footer_settings'), 3600, function () {
             $s = static::query()->pluck('value', 'key');
 
             $json = function (string $key) use ($s): array {
@@ -74,7 +97,7 @@ class Setting extends Model
             }
 
             return [
-                'site_name'       => $s['site_name'] ?? config('app.name'),
+                'site_name'       => $s['site_name'] ?? null,
                 'logo'            => !empty($s['logo']) ? Storage::url($s['logo']) : null,
                 'address'         => $s['address'] ?? null,
                 'email'           => $s['contact_email'] ?? null,
@@ -92,6 +115,6 @@ class Setting extends Model
                     ? 'https://maps.google.com/maps?q=' . rawurlencode($s['address']) . '&z=15&output=embed'
                     : null),
             ];
-        });
+        }));
     }
 }

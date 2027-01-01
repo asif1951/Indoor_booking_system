@@ -9,6 +9,7 @@ import GatewaySettings from '@/Components/GatewaySettings.vue'
 const props = defineProps({
   gateways: { type: Object, default: () => ({ config: {}, problems: [] }) },
   settings: { type: Array, default: () => [] },
+  fallbackName: { type: String, default: '' },
 })
 
 /* ---------- Helpers ---------- */
@@ -196,7 +197,7 @@ const initialMethods = parseArray(saved.payment_methods).map((m) => ({
 
 /* ---------- Form ---------- */
 const form = useForm({
-  site_name: saved.site_name || 'Indoor Booking',
+  site_name: saved.site_name ?? '',
   default_players: saved.default_players || '5 v 5',
   advance_mode: saved.advance_mode === 'fixed' ? 'fixed' : 'percent',
   advance_value: saved.advance_value !== undefined && saved.advance_value !== '' ? saved.advance_value : 100,
@@ -690,7 +691,7 @@ const chipBtn =
                   <img :src="heroPreview" alt="Hero preview" class="absolute inset-0 h-full w-full object-cover" />
                   <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/40 to-transparent"></div>
                   <div class="relative z-10 px-4 text-center text-white">
-                    <p class="text-xl font-bold drop-shadow-lg">{{ form.site_name || 'Indoor Booking' }}</p>
+                    <p class="text-xl font-bold drop-shadow-lg">{{ form.site_name || fallbackName }}</p>
                     <p class="mt-0.5 text-[11px] uppercase tracking-widest opacity-80">Hero preview</p>
                   </div>
                 </template>
@@ -730,8 +731,9 @@ const chipBtn =
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label :class="labelClass" for="site_name">Site name</label>
-              <input id="site_name" v-model="form.site_name" type="text" placeholder="Indoor Booking" :class="inputClass" />
+              <label :class="labelClass" for="site_name">Site name <span class="font-normal text-slate-500 dark:text-slate-400">(optional with a logo)</span></label>
+              <input id="site_name" v-model="form.site_name" type="text" :placeholder="fallbackName" :class="inputClass" />
+              <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Is the full name already in your logo? Leave this empty and the website shows only the logo. SMS, vouchers and Google will use “{{ fallbackName }}”.</p>
               <p v-if="form.errors.site_name" :class="errClass">{{ form.errors.site_name }}</p>
             </div>
             <div>

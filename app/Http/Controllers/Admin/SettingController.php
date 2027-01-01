@@ -31,13 +31,16 @@ class SettingController extends Controller
         return Inertia::render('Admin/Settings/Index', [
             'settings' => Setting::select('key', 'value')->get(),
             'gateways' => PaymentGatewayController::summary(),
+            'fallbackName' => Setting::fallbackName(),
         ]);
     }
 
     public function update(Request $request)
     {
+        // logo tei nam thakle alada nam lage na; logo o na thakle nam lagbei
+        $hasLogo = $request->hasFile('logo') || (! $request->boolean('remove_logo') && Setting::get('logo'));
         $data = $request->validate([
-            'site_name'                   => ['required', 'string', 'max:120'],
+            'site_name'                   => [$hasLogo ? 'nullable' : 'required', 'string', 'max:120'],
             'default_players'             => ['nullable', 'string', 'max:30'],
             'hero_badge'                  => ['nullable', 'string', 'max:60'],
             'hero_title'                  => ['nullable', 'string', 'max:40'],
@@ -67,6 +70,8 @@ class SettingController extends Controller
             'payment_logos'               => ['nullable', 'array', 'max:20'],
             'payment_logos.*'             => ['file', 'max:1024'],
             'extra'                       => ['nullable', 'json'],
+        ], [
+            'site_name.required' => 'Enter a site name, or upload a logo that has the name in it.',
         ]);
 
         // ⚡ Ager value ekbar-e niye ashi; notun value gulo joma kore sheshe ek query te save hoy

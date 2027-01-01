@@ -37,7 +37,7 @@ class SmsController extends Controller
             ],
             'presets'  => SmsSetting::PRESETS,
             'sample'   => [
-                'indoor' => Setting::get('site_name', config('app.name')),
+                'indoor' => Setting::siteName(),
                 'phone'  => Setting::get('contact_phone', ''),
             ],
             'filters' => $f,
@@ -92,7 +92,7 @@ class SmsController extends Controller
         }
 
         $msg = SmsService::renderOneSms($c->template ?: SmsSetting::DEFAULT_TEMPLATE, [
-            'indoor' => Setting::get('site_name', config('app.name')),
+            'indoor' => Setting::siteName(),
             'date'   => now()->format('d M Y'),
             'start'  => '5:00 PM', 'end' => '6:00 PM',
             'phone'  => Setting::get('contact_phone', ''),

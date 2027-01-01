@@ -59,7 +59,7 @@ const logoFailed = ref(false)
 const siteName = computed(() => {
     const raw = page.props?.settings || page.props?.siteSettings || page.props?.site || page.props?.websiteSettings || {}
     if (Array.isArray(raw)) {
-        return raw.find((s) => s.key === 'site_name')?.value || 'Indoor Booking'
+        return raw.find((s) => s.key === 'site_name')?.value || page.props.footer?.site_name || 'Indoor Booking'
     }
     return raw.site_name || raw.app_name || raw.name || 'Indoor Booking'
 })

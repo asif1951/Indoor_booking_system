@@ -185,8 +185,11 @@ const gridStyle = {
         <!-- Brand -->
         <div class="col-span-2 min-w-0 sm:col-span-3 lg:col-span-4">
           <Link href="/" class="inline-flex max-w-full items-center gap-3">
-            <img v-if="footer.logo" :src="footer.logo" :alt="footer.site_name" class="h-11 w-auto shrink-0" />
-            <span class="min-w-0 text-lg font-bold tracking-tight text-white [overflow-wrap:anywhere] sm:text-xl">{{ footer.site_name }}</span>
+            <!-- footer shob somoy dark, tai logo shada chip e -->
+            <span v-if="footer.logo" class="flex shrink-0 items-center rounded-xl bg-white px-2.5 py-1.5 shadow-lg shadow-black/20 ring-1 ring-brand-400/50">
+              <img :src="footer.logo" :alt="footer.site_name" class="w-auto object-contain" :class="footer.name_in_logo ? 'h-14 max-w-[230px]' : 'h-9 max-w-[150px]'" />
+            </span>
+            <span v-if="!footer.name_in_logo" class="min-w-0 text-lg font-bold tracking-tight text-white [overflow-wrap:anywhere] sm:text-xl">{{ footer.site_name }}</span>
           </Link>
 
           <div v-if="footer.address" class="mt-4 flex items-start gap-2.5 text-sm text-slate-400">

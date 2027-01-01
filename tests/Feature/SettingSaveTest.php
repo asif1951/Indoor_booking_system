@@ -38,6 +38,28 @@ class SettingSaveTest extends TestCase
         $this->assertSame('My Indoor', Setting::allCached()['site_name']);
     }
 
+    public function test_site_name_can_be_empty_only_with_a_logo(): void
+    {
+        Storage::fake('public');
+        $this->save(['site_name' => ''])->assertSessionHasErrors('site_name');
+
+        $this->save(['site_name' => '', 'logo' => UploadedFile::fake()->image('logo.png', 900, 300)])->assertSessionHasNoErrors();
+        $name = \App\Support\Tenancy::current()->name;
+        $this->assertNotSame('', $name);
+        $this->assertSame('', Setting::get('site_name'));
+        $this->assertSame($name, Setting::siteName());
+        $this->get('/')->assertOk()->assertInertia(fn ($p) => $p
+            ->where('settings.name_in_logo', true)->where('footer.name_in_logo', true)
+            ->where('settings.site_name', $name)->where('footer.site_name', $name));
+
+        // thaka logo niye abar save hoy, kintu logo muchle nam lage
+        $this->save(['site_name' => ''])->assertSessionHasNoErrors();
+        $this->save(['site_name' => '', 'remove_logo' => 1])->assertSessionHasErrors('site_name');
+
+        $this->save()->assertSessionHasNoErrors();
+        $this->get('/')->assertInertia(fn ($p) => $p->where('footer.name_in_logo', false)->where('footer.site_name', 'My Indoor'));
+    }
+
     public function test_changing_or_removing_logo_leaves_nothing_of_the_old_one(): void
     {
         Storage::fake('public');
