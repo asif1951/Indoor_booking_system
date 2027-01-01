@@ -5,7 +5,7 @@
     @include('partials.csp')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ $r['title'] }}{{ $site['name_in_logo'] ? '' : ' — ' . $site['site_name'] }}</title>
+    <title>{{ $r['title'] }} — {{ $site['site_name'] }}</title>
     <link rel="icon" type="image/png" sizes="32x32" href="{{ \App\Services\BrandIcons::url('32') }}">
     @php
         $p = $r['paginator'];
@@ -141,11 +141,11 @@
     @endif
 
     <header class="head">
-        {{-- Site name khali = nam logo tei ache, tai shudhu logo --}}
-        <div class="brand{{ $site['name_in_logo'] ? ' logo-only' : '' }}">
-            @if (!empty($site['logo']))<img src="{{ $site['logo'] }}" alt="{{ $site['name_in_logo'] ? 'Logo' : $site['site_name'] }}">@endif
+        {{-- Settings e report er nam lukano thakle shudhu logo --}}
+        <div class="brand{{ $site['logo_only']['reports'] ? ' logo-only' : '' }}">
+            @if (!empty($site['logo']))<img src="{{ $site['logo'] }}" alt="{{ $site['site_name'] }}">@endif
             <div>
-                @if (!$site['name_in_logo'])<h1>{{ $site['site_name'] }}</h1>@endif
+                @if (!$site['logo_only']['reports'])<h1>{{ $site['site_name'] }}</h1>@endif
                 @if (!empty($site['address']))<p>{{ $site['address'] }}</p>@endif
             </div>
         </div>
@@ -221,7 +221,7 @@
     <footer class="foot">
         <div class="foot-row">
             <div>
-                @if (!$site['name_in_logo'])<strong>{{ $site['site_name'] }}</strong>{{ $phones || !empty($site['email']) ? ' · ' : '' }}@endif
+                @if (!$site['logo_only']['reports'])<strong>{{ $site['site_name'] }}</strong>{{ $phones || !empty($site['email']) ? ' · ' : '' }}@endif
                 {{ implode(' · ', array_filter([(string) $phones, $site['email'] ?? ''])) }}
             </div>
             <div>Computer-generated report · Page {{ $p->currentPage() }} of {{ $p->lastPage() }}</div>

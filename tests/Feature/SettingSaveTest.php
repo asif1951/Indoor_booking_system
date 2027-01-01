@@ -65,35 +65,50 @@ class SettingSaveTest extends TestCase
         $this->get('/')->assertSee('/brand/icon/32.png?v=' . substr(md5($logo), 0, 8), false);
     }
 
-    public function test_site_name_can_be_empty_only_with_a_logo(): void
+    public function test_site_name_is_required_and_can_be_hidden_in_each_place(): void
     {
         Storage::fake('public');
-        $this->save(['site_name' => ''])->assertSessionHasErrors('site_name');
+        $logoOnly = fn () => array_keys(array_filter(Setting::footerData()['logo_only']));
+        $this->save(['site_name' => '', 'logo' => UploadedFile::fake()->image('logo.png', 900, 300)])->assertSessionHasErrors('site_name');
+        $this->save(['hide_name' => 'navbar,sidebar'])->assertSessionHasErrors('hide_name');
 
-        $this->save(['site_name' => '', 'logo' => UploadedFile::fake()->image('logo.png', 900, 300)])->assertSessionHasNoErrors();
-        $name = \App\Support\Tenancy::current()->name;
-        $this->assertNotSame('', $name);
-        $this->assertSame('', Setting::get('site_name'));
-        $this->assertSame($name, Setting::siteName());
-        $this->get('/')->assertOk()->assertInertia(fn ($p) => $p
-            ->where('settings.name_in_logo', true)->where('footer.name_in_logo', true)
-            ->where('settings.site_name', $name)->where('footer.site_name', $name));
+        // logo na thakle nam lukano jay na
+        $this->save(['hide_name' => 'navbar,footer,reports'])->assertSessionHasNoErrors();
+        $this->assertSame([], $logoOnly());
 
-        // report: nam khali thakle shudhu logo
+        $this->save(['hide_name' => 'navbar,footer,reports', 'logo' => UploadedFile::fake()->image('logo.png', 900, 300)])->assertSessionHasNoErrors();
+        $this->get('/')->assertOk()->assertSee('<title inertia>My Indoor</title>', false)->assertInertia(fn ($p) => $p
+            ->where('settings.logo_only.navbar', true)->where('footer.logo_only.footer', true)
+            ->where('settings.site_name', 'My Indoor')->where('footer.site_name', 'My Indoor'));
+
+        // report: lekhay shudhu logo, kintu title e nam thake
         foreach (['bookings', 'income', 'expenses', 'shop', 'dues'] as $type) {
             $html = $this->get('/admin/reports/' . $type)->assertOk()->getContent();
             $this->assertStringContainsString('brand logo-only', $html);
-            $this->assertStringNotContainsString('<h1>', $html);
-            $this->assertStringNotContainsString($name, strip_tags($html));
+            $this->assertStringContainsString('— My Indoor</title>', $html);
+            $this->assertStringNotContainsString('My Indoor', strip_tags(strstr($html, '<body')));
         }
 
-        // thaka logo niye abar save hoy, kintu logo muchle nam lage
-        $this->save(['site_name' => ''])->assertSessionHasNoErrors();
-        $this->save(['site_name' => '', 'remove_logo' => 1])->assertSessionHasErrors('site_name');
-
+        // protita jayga alada; form e na ashle ager ta thake
+        $this->save(['hide_name' => 'footer'])->assertSessionHasNoErrors();
         $this->save()->assertSessionHasNoErrors();
-        $this->get('/')->assertInertia(fn ($p) => $p->where('footer.name_in_logo', false)->where('footer.site_name', 'My Indoor'));
+        $this->assertSame(['footer'], $logoOnly());
         $this->get('/admin/reports/bookings')->assertSee('<h1>My Indoor</h1>', false)->assertDontSee('brand logo-only', false);
+
+        $this->save(['hide_name' => ''])->assertSessionHasNoErrors();
+        $this->assertSame([], $logoOnly());
+    }
+
+    public function test_old_empty_site_name_still_shows_only_the_logo(): void
+    {
+        Setting::set('site_name', '');
+        Setting::set('logo', 'settings/a.webp');
+
+        $name = \App\Support\Tenancy::current()->name;
+        $this->assertSame($name, Setting::siteName());
+        $this->assertSame(['navbar' => true, 'footer' => true, 'reports' => true], Setting::allCached()['logo_only']);
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/admin/settings')
+            ->assertInertia(fn ($p) => $p->where('siteName', $name)->where('logoOnly.navbar', true));
     }
 
     public function test_changing_or_removing_logo_leaves_nothing_of_the_old_one(): void

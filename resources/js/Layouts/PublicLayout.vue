@@ -41,8 +41,8 @@ const logoUrl = computed(() => {
 // logo ফেচ fail হলে fallback (IB initials) দেখাবে
 const logoFailed = ref(false)
 
-// logo tei nam lekha (admin Site name khali rekheche): shudhu logo, ektu boro kore
-const logoOnly = computed(() => !!settings.value.name_in_logo && !!logoUrl.value && !logoFailed.value)
+// admin navbar e nam lukiyeche: shudhu logo, ektu boro kore
+const logoOnly = computed(() => !!settings.value.logo_only?.navbar && !!logoUrl.value && !logoFailed.value)
 
 // লোগোর initials (fallback)
 const brandInitials = computed(() => {

@@ -9,12 +9,13 @@ import GatewaySettings from '@/Components/GatewaySettings.vue'
 const props = defineProps({
   gateways: { type: Object, default: () => ({ config: {}, problems: [] }) },
   settings: { type: Array, default: () => [] },
-  fallbackName: { type: String, default: '' },
+  siteName: { type: String, default: '' },
+  logoOnly: { type: Object, default: () => ({}) },
 })
 
 /* ---------- Helpers ---------- */
 const RESERVED = [
-  'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
+  'site_name', 'hide_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
   'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'browser_icon', 'hero_image',
   'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
   'advance_mode', 'advance_value',
@@ -195,9 +196,17 @@ const initialMethods = parseArray(saved.payment_methods).map((m) => ({
   remove_logo: false,
 }))
 
+/* ---------- Logo r pashe nam kothay dekhabe ---------- */
+const NAME_PLACES = [
+  { id: 'navbar', label: 'Top menu' },
+  { id: 'footer', label: 'Footer' },
+  { id: 'reports', label: 'Reports and vouchers' },
+]
+
 /* ---------- Form ---------- */
 const form = useForm({
-  site_name: saved.site_name ?? '',
+  site_name: props.siteName,
+  show_name: NAME_PLACES.map((p) => p.id).filter((id) => !props.logoOnly[id]),
   default_players: saved.default_players || '5 v 5',
   advance_mode: saved.advance_mode === 'fixed' ? 'fixed' : 'percent',
   advance_value: saved.advance_value !== undefined && saved.advance_value !== '' ? saved.advance_value : 100,
@@ -467,10 +476,11 @@ form.transform((data) => {
     .map((s) => ({ id: s.id, platform: s.platform, label: s.label.trim(), url: normalizeUrl(s.url) }))
     .filter((s) => s.url && isValidUrl(s.url))
 
-  const { hours_same, closed_days, ...rest } = data
+  const { hours_same, closed_days, show_name, ...rest } = data
 
   const out = {
     ...rest,
+    hide_name: NAME_PLACES.map((p) => p.id).filter((id) => !show_name.includes(id)).join(','),
     contact_phone: phones[0]?.number || '',
     contact_phones: JSON.stringify(phones),
     social_links: JSON.stringify(socials),
@@ -706,7 +716,7 @@ const chipBtn =
                   <img :src="heroPreview" alt="Hero preview" class="absolute inset-0 h-full w-full object-cover" />
                   <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/40 to-transparent"></div>
                   <div class="relative z-10 px-4 text-center text-white">
-                    <p class="text-xl font-bold drop-shadow-lg">{{ form.site_name || fallbackName }}</p>
+                    <p class="text-xl font-bold drop-shadow-lg">{{ form.site_name }}</p>
                     <p class="mt-0.5 text-[11px] uppercase tracking-widest opacity-80">Hero preview</p>
                   </div>
                 </template>
@@ -747,7 +757,7 @@ const chipBtn =
                 <div class="mt-3 flex flex-wrap gap-2">
                   <span v-for="dark in [false, true]" :key="dark" class="flex h-9 w-52 items-center gap-2 rounded-t-lg border px-3 text-xs" :class="dark ? 'border-slate-600 bg-[#202124] text-slate-100' : 'border-slate-200 bg-white text-slate-800'">
                     <img v-if="iconPreview || logoPreview" :src="iconPreview || logoPreview" alt="" class="h-4 w-4 shrink-0 object-contain" />
-                    <span class="truncate">{{ form.site_name || fallbackName }}</span>
+                    <span class="truncate">{{ form.site_name }}</span>
                   </span>
                 </div>
                 <div class="mt-2.5 flex items-center gap-4">
@@ -777,9 +787,9 @@ const chipBtn =
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label :class="labelClass" for="site_name">Site name <span class="font-normal text-slate-500 dark:text-slate-400">(optional with a logo)</span></label>
-              <input id="site_name" v-model="form.site_name" type="text" :placeholder="fallbackName" :class="inputClass" />
-              <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Is the full name already in your logo? Leave this empty and the website, reports and vouchers show only the logo. SMS and Google will use “{{ fallbackName }}”.</p>
+              <label :class="labelClass" for="site_name">Site name <span class="text-red-600 dark:text-red-400" aria-hidden="true">*</span></label>
+              <input id="site_name" v-model="form.site_name" type="text" required maxlength="120" :class="inputClass" />
+              <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Used in page titles, Google and SMS.</p>
               <p v-if="form.errors.site_name" :class="errClass">{{ form.errors.site_name }}</p>
             </div>
             <div>
@@ -788,6 +798,19 @@ const chipBtn =
               <p v-if="form.errors.contact_email" :class="errClass">{{ form.errors.contact_email }}</p>
             </div>
           </div>
+
+          <!-- Logo r pashe nam -->
+          <fieldset v-if="logoPreview" class="mt-4">
+            <legend :class="labelClass">Show the name beside the logo in</legend>
+            <div class="flex flex-wrap gap-x-6 gap-y-1">
+              <label v-for="p in NAME_PLACES" :key="p.id" class="inline-flex min-h-10 cursor-pointer items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200">
+                <input v-model="form.show_name" type="checkbox" :value="p.id" class="h-[18px] w-[18px] rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-slate-600 dark:bg-slate-800 dark:checked:bg-brand-600 dark:focus:ring-offset-slate-900" />
+                {{ p.label }}
+              </label>
+            </div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Is the full name already in your logo? Untick a place to show only the logo there.</p>
+            <p v-if="form.errors.hide_name" :class="errClass">{{ form.errors.hide_name }}</p>
+          </fieldset>
 
           <!-- Players per team -->
           <div class="mt-4">

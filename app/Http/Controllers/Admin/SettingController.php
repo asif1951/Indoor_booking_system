@@ -15,7 +15,7 @@ use Inertia\Inertia;
 class SettingController extends Controller
 {
     private const RESERVED = [
-        'site_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
+        'site_name', 'hide_name', 'contact_phone', 'contact_phones', 'contact_email', 'address', 'map_embed',
         'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'browser_icon', 'hero_image',
         'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
         'advance_mode', 'advance_value',
@@ -31,16 +31,16 @@ class SettingController extends Controller
         return Inertia::render('Admin/Settings/Index', [
             'settings' => Setting::select('key', 'value')->get(),
             'gateways' => PaymentGatewayController::summary(),
-            'fallbackName' => Setting::fallbackName(),
+            'siteName' => Setting::siteName(),
+            'logoOnly' => Setting::allCached()['logo_only'],
         ]);
     }
 
     public function update(Request $request)
     {
-        // logo tei nam thakle alada nam lage na; logo o na thakle nam lagbei
-        $hasLogo = $request->hasFile('logo') || (! $request->boolean('remove_logo') && Setting::get('logo'));
         $data = $request->validate([
-            'site_name'                   => [$hasLogo ? 'nullable' : 'required', 'string', 'max:120'],
+            'site_name'                   => ['required', 'string', 'max:120'],
+            'hide_name'                   => ['nullable', 'string', 'regex:/^(navbar|footer|reports)(,(navbar|footer|reports))*$/'],
             'default_players'             => ['nullable', 'string', 'max:30'],
             'hero_badge'                  => ['nullable', 'string', 'max:60'],
             'hero_title'                  => ['nullable', 'string', 'max:40'],
@@ -74,7 +74,7 @@ class SettingController extends Controller
             'extra'                       => ['nullable', 'json'],
         ], [
             'browser_icon.dimensions' => 'The browser icon must be at least 32 x 32 pixels.',
-            'site_name.required' => 'Enter a site name, or upload a logo that has the name in it.',
+            'site_name.required' => 'Enter the site name. It is used in page titles, Google and SMS.',
         ]);
 
         // ⚡ Ager value ekbar-e niye ashi; notun value gulo joma kore sheshe ek query te save hoy
@@ -88,6 +88,11 @@ class SettingController extends Controller
         // Basic
         foreach (['site_name', 'contact_email', 'address', 'mission', 'vision'] as $k) {
             $put($k, $data[$k] ?? '');
+        }
+
+        // Logo r pashe nam kothay kothay lukano (form e na ashle ager ta thake)
+        if (array_key_exists('hide_name', $data)) {
+            $put('hide_name', $data['hide_name']);
         }
 
         // Homepage er lekha + rong (form e na ashle ager ta thake)

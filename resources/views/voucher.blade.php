@@ -5,7 +5,7 @@
     @include('partials.csp')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Voucher {{ $b->booking_code }}{{ $site['name_in_logo'] ? '' : ' — ' . $site['site_name'] }}</title>
+    <title>Voucher {{ $b->booking_code }} — {{ $site['site_name'] }}</title>
     <link rel="icon" type="image/png" sizes="32x32" href="{{ \App\Services\BrandIcons::url('32') }}">
     <style>
         :root { --ink: #111827; --body: #1f2937; --muted: #6b7280; --line: #d1d5db; --soft: #f3f4f6; }
@@ -189,13 +189,13 @@
     @endif
 
     <header class="head">
-        {{-- Site name khali = nam logo tei ache, tai shudhu logo --}}
-        <div class="brand{{ $site['name_in_logo'] ? ' logo-only' : '' }}">
+        {{-- Settings e report er nam lukano thakle shudhu logo --}}
+        <div class="brand{{ $site['logo_only']['reports'] ? ' logo-only' : '' }}">
             @if (!empty($site['logo']))
-                <img src="{{ $site['logo'] }}" alt="{{ $site['name_in_logo'] ? 'Logo' : $site['site_name'] }}">
+                <img src="{{ $site['logo'] }}" alt="{{ $site['site_name'] }}">
             @endif
             <div>
-                @if (!$site['name_in_logo'])<h1>{{ $site['site_name'] }}</h1>@endif
+                @if (!$site['logo_only']['reports'])<h1>{{ $site['site_name'] }}</h1>@endif
                 @if (!empty($site['address']))<p>{{ $site['address'] }}</p>@endif
             </div>
         </div>
@@ -330,7 +330,7 @@
     <footer class="foot">
         <div class="foot-row">
             <div>
-                @if (!$site['name_in_logo'])<strong>{{ $site['site_name'] }}</strong>{{ $phones || !empty($site['email']) ? ' · ' : '' }}@endif
+                @if (!$site['logo_only']['reports'])<strong>{{ $site['site_name'] }}</strong>{{ $phones || !empty($site['email']) ? ' · ' : '' }}@endif
                 {{ implode(' · ', array_filter([(string) $phones, $site['email'] ?? ''])) }}
             </div>
             <div>This is a computer-generated voucher.</div>

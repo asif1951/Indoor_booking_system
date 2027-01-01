@@ -38,19 +38,29 @@ class Setting extends Model
         return self::withName(Cache::remember(\App\Support\Tenancy::key('all_settings'), 3600, fn () => static::pluck('value', 'key')->toArray()));
     }
 
-    /** Site er nam (SMS, title, voucher). Admin khali rakhle client er business name. */
+    /** Site er nam (SMS, title, voucher). Purono khali nam hole client er business name. */
     public static function siteName(): string
     {
         return self::allCached()['site_name'];
     }
 
+    /** Je je jaygay logo r pashe nam lukano jay */
+    public const NAME_PLACES = ['navbar', 'footer', 'reports'];
+
     /**
-     * Nam khali + logo ache = logo tei nam lekha, tai navbar / footer e shudhu logo (name_in_logo).
-     * Baki shob jaygay site_name kokhono khali thake na.
+     * logo_only: kon jaygay nam chara shudhu logo dekhabe (hide_name = "navbar,footer"). Logo na thakle nam shob jaygay.
+     * site_name kokhono khali thake na: title, Google, SMS e lage.
      */
     private static function withName(array $s): array
     {
-        $s['name_in_logo'] = isset($s['site_name']) && trim((string) $s['site_name']) === '' && ! empty($s['logo']);
+        // hide_name age chhilo na: tokhon nam khali rakhle shob jaygay shudhu logo dekhato
+        $hide = isset($s['hide_name'])
+            ? explode(',', (string) $s['hide_name'])
+            : (isset($s['site_name']) && trim((string) $s['site_name']) === '' ? self::NAME_PLACES : []);
+        $s['logo_only'] = [];
+        foreach (self::NAME_PLACES as $place) {
+            $s['logo_only'][$place] = ! empty($s['logo']) && in_array($place, $hide, true);
+        }
         $s['site_name'] = trim((string) ($s['site_name'] ?? '')) ?: self::fallbackName();
 
         return $s;
@@ -98,6 +108,7 @@ class Setting extends Model
 
             return [
                 'site_name'       => $s['site_name'] ?? null,
+                'hide_name'       => $s['hide_name'] ?? null,
                 'logo'            => !empty($s['logo']) ? Storage::url($s['logo']) : null,
                 'address'         => $s['address'] ?? null,
                 'email'           => $s['contact_email'] ?? null,
