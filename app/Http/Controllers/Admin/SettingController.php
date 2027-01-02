@@ -38,6 +38,7 @@ class SettingController extends Controller
             'settings' => Setting::select('key', 'value')->get(),
             'gateways' => PaymentGatewayController::summary(),
             'siteName' => Setting::siteName(),
+            'hero' => array_intersect_key(Setting::allCached(), Setting::HERO),
             'logoOnly' => Setting::allCached()['logo_only'],
         ]);
     }
@@ -57,7 +58,7 @@ class SettingController extends Controller
                     $fail('Use up to 5 lines, 90 characters each.');
                 }
             }],
-            'hero_text'                   => ['nullable', 'string', 'max:250'],
+            'hero_text'                   => ['nullable', 'string', 'max:310', fn ($a, $v, $fail) => count(self::heroLines($v)) <= 3 || $fail('Use up to 3 lines.')],
             'theme_color'                 => ['nullable', fn ($a, $v, $fail) => \App\Support\Theme::valid($v) || $fail('Choose a color from the list or pick your own.')],
             'contact_email'               => ['nullable', 'email', 'max:120'],
             'contact_phones'              => ['nullable', 'json'],
@@ -110,7 +111,7 @@ class SettingController extends Controller
         // Homepage er lekha + rong (form e na ashle ager ta thake)
         foreach (['hero_badge', 'hero_title', 'hero_highlight', 'hero_text', 'theme_color'] as $k) {
             if (array_key_exists($k, $data) && ($k !== 'theme_color' || \App\Support\Tenancy::can('theme'))) {
-                $put($k, trim((string) $data[$k]));
+                $put($k, $k === 'hero_text' ? implode("\n", self::heroLines($data[$k])) : trim((string) $data[$k]));
             }
         }
 

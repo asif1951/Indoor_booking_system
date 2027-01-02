@@ -5,7 +5,7 @@ import { Link, Head, router, usePage } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import PublicFooter from '@/Layouts/PublicFooter.vue'
 import VisitorCounter from '@/Components/VisitorCounter.vue'
-import TypingTitle from '@/Components/TypingTitle.vue'
+import TypingText from '@/Components/TypingText.vue'
 
 const props = defineProps({
   visitorStats: { type: Object, default: () => ({ today: 0, week: 0, month: 0, year: 0, total: 0 }) },
@@ -66,14 +66,9 @@ const siteName = computed(
   () => settings.value.site_name || settings.value.app_name || settings.value.name || 'Indoor Booking'
 )
 
-// Hero er boro lekha: Settings er line gulo, na thakle ager 2 line er title, na thakle default
-const heroLines = computed(() => {
-  const s = settings.value
-  const own = String(s.hero_lines || '').split('\n').map((l) => l.trim()).filter(Boolean)
-  if (own.length) return own
-  if (s.hero_title || s.hero_highlight) return [`${s.hero_title || 'Book Your'} ${s.hero_highlight || 'Game Time'}`]
-  return ['মাঠ বুকিং হোক সহজে', 'খেলুন মন খুলে!', '{name} আপনার সাথে আছে']
-})
+// Hero er shob lekha backend theke (Setting::HERO + admin er Settings), protita line alada kore type hoy
+const heroLines = computed(() => String(settings.value.hero_lines || siteName.value).split('\n'))
+const heroText = computed(() => String(settings.value.hero_text || '').split('\n'))
 
 // Location: backend (settings.address), na thakle ager default text
 const locationText = computed(() => {
@@ -1222,16 +1217,14 @@ const submitBooking = () => {
                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-80"></span>
                 <span class="relative inline-flex h-2 w-2 rounded-full bg-brand"></span>
               </span>
-              {{ settings.hero_badge || 'Indoor Football Facility' }}
+              {{ settings.hero_badge }}
             </div>
 
-            <TypingTitle :lines="heroLines" :name="siteName" class="cf-rise cf-d2 mt-2.5 text-2xl font-bold sm:mt-6 sm:text-4xl lg:text-[1.85rem] xl:text-[2.4rem] 2xl:text-5xl" />
+            <TypingText tag="h1" :lines="heroLines" :name="siteName" class="cf-rise cf-d2 mt-2.5 text-2xl font-bold !leading-[1.3] sm:mt-6 sm:text-4xl lg:text-[1.85rem] xl:text-[2.4rem] 2xl:text-5xl" />
             </div>
 
             <div class="order-3 min-w-0">
-            <p class="cf-rise cf-d3 mt-2 max-w-lg text-sm leading-relaxed text-white/80 min-[425px]:text-[15px] sm:text-base lg:mt-6">
-              {{ settings.hero_text || 'Play with your friends, family or team. Book indoor football fields easily and enjoy the game, rain or shine!' }}
-            </p>
+            <TypingText :lines="heroText" :name="siteName" :speed="35" :hold="3200" class="cf-rise cf-d3 mt-2 max-w-lg text-sm leading-relaxed text-white/90 min-[425px]:text-[15px] sm:text-base lg:mt-6" />
 
             <div class="cf-rise cf-d4 mt-7 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap min-[480px]:items-center sm:mt-9 sm:gap-4">
               <!-- Book Now → Available Time Slots section e scroll -->

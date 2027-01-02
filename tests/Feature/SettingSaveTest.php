@@ -76,6 +76,21 @@ class SettingSaveTest extends TestCase
         $this->save(['hero_lines' => str_repeat('a', 91)])->assertSessionHasErrors('hero_lines');
     }
 
+    public function test_hero_text_comes_from_the_backend_and_empty_boxes_bring_back_the_original(): void
+    {
+        $this->get('/')->assertOk()->assertInertia(fn ($p) => $p->where('settings.hero_lines', Setting::HERO['hero_lines'])
+            ->where('settings.hero_text', Setting::HERO['hero_text'])->where('settings.hero_badge', Setting::HERO['hero_badge']));
+
+        $this->save(['hero_text' => "One {name}\r\n\r\nTwo"])->assertSessionHasNoErrors();
+        $this->get('/')->assertInertia(fn ($p) => $p->where('settings.hero_text', "One {name}\nTwo"));
+        $this->get(route('admin.settings.index'))->assertInertia(fn ($p) => $p
+            ->where('hero.hero_text', "One {name}\nTwo")->where('hero.hero_lines', Setting::HERO['hero_lines']));
+
+        $this->save(['hero_text' => '', 'hero_lines' => ''])->assertSessionHasNoErrors();
+        $this->get('/')->assertInertia(fn ($p) => $p->where('settings.hero_text', Setting::HERO['hero_text'])->where('settings.hero_lines', Setting::HERO['hero_lines']));
+        $this->save(['hero_text' => "1\n2\n3\n4"])->assertSessionHasErrors('hero_text');
+    }
+
     public function test_site_name_is_required_and_can_be_hidden_in_each_place(): void
     {
         Storage::fake('public');

@@ -11,6 +11,7 @@ const props = defineProps({
   settings: { type: Array, default: () => [] },
   siteName: { type: String, default: '' },
   logoOnly: { type: Object, default: () => ({}) },
+  hero: { type: Object, default: () => ({}) }, // website er ekhonkar hero lekha
 })
 
 /* ---------- Helpers ---------- */
@@ -211,10 +212,10 @@ const form = useForm({
   advance_mode: saved.advance_mode === 'fixed' ? 'fixed' : 'percent',
   advance_value: saved.advance_value !== undefined && saved.advance_value !== '' ? saved.advance_value : 100,
   contact_email: saved.contact_email || '',
-  hero_badge: saved.hero_badge || '',
-  // ager 2 line er title thakle setai ek line hoye ashe
-  hero_lines: saved.hero_lines || (saved.hero_title || saved.hero_highlight ? `${saved.hero_title || 'Book Your'} ${saved.hero_highlight || 'Game Time'}` : ''),
-  hero_text: saved.hero_text || '',
+  // ekhon website e je lekha ta dekhay setai (backend theke)
+  hero_badge: props.hero.hero_badge,
+  hero_lines: props.hero.hero_lines,
+  hero_text: props.hero.hero_text,
   theme_color: saved.theme_color || 'blue',
   contact_phones: initialPhones,
   social_links: initialSocials,
@@ -852,18 +853,19 @@ const chipBtn =
             <div class="mt-3 grid gap-4 sm:grid-cols-3">
               <div>
                 <label :class="labelClass" for="hero_badge">Small label</label>
-                <input id="hero_badge" v-model="form.hero_badge" type="text" placeholder="Indoor Football Facility" maxlength="60" :class="inputClass" />
+                <input id="hero_badge" v-model="form.hero_badge" type="text" maxlength="60" :class="inputClass" />
                 <p v-if="form.errors.hero_badge" :class="errClass">{{ form.errors.hero_badge }}</p>
               </div>
               <div class="sm:col-span-2">
                 <label :class="labelClass" for="hero_lines">Big title</label>
-                <textarea id="hero_lines" v-model="form.hero_lines" rows="3" maxlength="460" :placeholder="'মাঠ বুকিং হোক সহজে\nখেলুন মন খুলে!\n{name} আপনার সাথে আছে'" :class="inputClass"></textarea>
+                <textarea id="hero_lines" v-model="form.hero_lines" rows="3" maxlength="460" :class="inputClass"></textarea>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">One sentence per line, up to 5. They are typed one after another. Write <b v-text="'{name}'"></b> where your site name should appear.</p>
                 <p v-if="form.errors.hero_lines" :class="errClass">{{ form.errors.hero_lines }}</p>
               </div>
               <div class="sm:col-span-3">
                 <label :class="labelClass" for="hero_text">Text under the title</label>
-                <textarea id="hero_text" v-model="form.hero_text" rows="2" maxlength="250" placeholder="Play with your friends, family or team." :class="inputClass"></textarea>
+                <textarea id="hero_text" v-model="form.hero_text" rows="3" maxlength="310" :class="inputClass"></textarea>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">One sentence per line, up to 3. Typed the same way as the big title. Leave any box empty to bring back the original text.</p>
                 <p v-if="form.errors.hero_text" :class="errClass">{{ form.errors.hero_text }}</p>
               </div>
             </div>

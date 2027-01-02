@@ -35,7 +35,28 @@ class Setting extends Model
      */
     public static function allCached(): array
     {
-        return self::withName(Cache::remember(\App\Support\Tenancy::key('all_settings'), 3600, fn () => static::pluck('value', 'key')->toArray()));
+        return self::withHero(self::withName(Cache::remember(\App\Support\Tenancy::key('all_settings'), 3600, fn () => static::pluck('value', 'key')->toArray())));
+    }
+
+    /** Home page er hero er shuru r lekha; client Settings theke bodlay. Ek line = ek bare type hoy, {name} = site er nam */
+    public const HERO = [
+        'hero_badge' => 'Indoor Football Facility',
+        'hero_lines' => "মাঠ বুকিং হোক সহজে\nবন্ধুরা রেডি, মাঠও রেডি!\nখেলা জমবে {name}-এ",
+        'hero_text'  => "Play with your friends, family or team.\nBook indoor football fields easily and enjoy the game, rain or shine!",
+    ];
+
+    /** Client je lekha khali rekheche shudhu segulo te shuru r lekha boshe */
+    private static function withHero(array $s): array
+    {
+        // ager 2 line er title
+        if (empty($s['hero_lines']) && (! empty($s['hero_title']) || ! empty($s['hero_highlight']))) {
+            $s['hero_lines'] = (($s['hero_title'] ?? '') ?: 'Book Your') . ' ' . (($s['hero_highlight'] ?? '') ?: 'Game Time');
+        }
+        foreach (self::HERO as $key => $text) {
+            $s[$key] = trim((string) ($s[$key] ?? '')) ?: $text;
+        }
+
+        return $s;
     }
 
     /** Site er nam (SMS, title, voucher). Purono khali nam hole client er business name. */
