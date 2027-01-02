@@ -66,6 +66,14 @@ const siteName = computed(
   () => settings.value.site_name || settings.value.app_name || settings.value.name || 'Indoor Booking'
 )
 
+// "Why Choose" er 4 ta card
+const whyItems = [
+  { title: 'Premium Facility', text: 'Well-maintained indoor play arena with quality equipment.', icon: 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z' },
+  { title: 'Easy Booking', text: 'Book your preferred slot online in just a few clicks.', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+  { title: 'Best Price', text: 'Affordable pricing suitable for everyone.', icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+  { title: '24/7 Support', text: 'Dedicated support whenever you need assistance.', icon: 'M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z' },
+]
+
 // Hero er shob lekha backend theke (Setting::HERO + admin er Settings), protita line alada kore type hoy
 const heroLines = computed(() => String(settings.value.hero_lines || siteName.value).split('\n'))
 const heroText = computed(() => String(settings.value.hero_text || '').split('\n'))
@@ -1786,53 +1794,18 @@ const submitBooking = () => {
             <span class="cf-or">{{ siteName }}?</span>
           </h2>
 
-          <div class="cf-line-t mt-5 grid grid-cols-1 min-[520px]:grid-cols-2 min-[425px]:mt-6 sm:mt-8 lg:grid-cols-4">
-            <div v-reveal="0" class="cf-why py-6 sm:px-7 sm:py-7">
-              <div class="cf-icon flex h-12 w-12 items-center justify-center rounded sm:h-14 sm:w-14">
-                <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+          <!-- icon bam e, lekha dan e. phone: 1 column, tablet: 2, boro screen: 4 -->
+          <div class="cf-why-grid mt-4 grid grid-cols-1 gap-2.5 min-[425px]:mt-5 sm:mt-7 sm:grid-cols-2 sm:gap-4 xl:mt-8 xl:grid-cols-4 xl:gap-0">
+            <div v-for="(w, i) in whyItems" :key="w.title" v-reveal="i * 120" class="cf-why flex min-w-0 items-start gap-3.5 p-3.5 min-[425px]:p-4 sm:gap-4 sm:p-5 xl:px-6 xl:py-7">
+              <div class="cf-icon flex h-11 w-11 shrink-0 items-center justify-center rounded sm:h-12 sm:w-12">
+                <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" :d="w.icon" />
                 </svg>
               </div>
-              <h3 class="cf-display cf-t mt-4 text-xl font-extrabold sm:mt-5 sm:text-2xl">Premium Facility</h3>
-              <p class="cf-t-65 mt-2 text-[13px] leading-relaxed sm:text-sm">
-                Well-maintained indoor play arena with quality equipment.
-              </p>
-            </div>
-
-            <div v-reveal="120" class="cf-why py-6 sm:px-7 sm:py-7">
-              <div class="cf-icon flex h-12 w-12 items-center justify-center rounded sm:h-14 sm:w-14">
-                <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
+              <div class="min-w-0 flex-1">
+                <h3 class="cf-display cf-t text-xl font-extrabold sm:text-2xl">{{ w.title }}</h3>
+                <p class="cf-t-75 mt-1 text-[13px] leading-snug sm:mt-1.5 sm:text-sm sm:leading-relaxed">{{ w.text }}</p>
               </div>
-              <h3 class="cf-display cf-t mt-4 text-xl font-extrabold sm:mt-5 sm:text-2xl">Easy Booking</h3>
-              <p class="cf-t-65 mt-2 text-[13px] leading-relaxed sm:text-sm">
-                Book your preferred slot online in just a few clicks.
-              </p>
-            </div>
-
-            <div v-reveal="240" class="cf-why py-6 sm:px-7 sm:py-7">
-              <div class="cf-icon flex h-12 w-12 items-center justify-center rounded sm:h-14 sm:w-14">
-                <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 class="cf-display cf-t mt-4 text-xl font-extrabold sm:mt-5 sm:text-2xl">Best Price</h3>
-              <p class="cf-t-65 mt-2 text-[13px] leading-relaxed sm:text-sm">
-                Affordable pricing suitable for everyone.
-              </p>
-            </div>
-
-            <div v-reveal="360" class="cf-why py-6 sm:px-7 sm:py-7">
-              <div class="cf-icon flex h-12 w-12 items-center justify-center rounded sm:h-14 sm:w-14">
-                <svg class="h-6 w-6 sm:h-7 sm:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-              </div>
-              <h3 class="cf-display cf-t mt-4 text-xl font-extrabold sm:mt-5 sm:text-2xl">24/7 Support</h3>
-              <p class="cf-t-65 mt-2 text-[13px] leading-relaxed sm:text-sm">
-                Dedicated support whenever you need assistance.
-              </p>
             </div>
           </div>
         </div>
@@ -1910,7 +1883,7 @@ const submitBooking = () => {
           </p>
 
           <h2 v-reveal:zoom class="cf-display mt-5 text-3xl font-black uppercase min-[375px]:text-[2.1rem] min-[425px]:mt-6 min-[425px]:text-4xl sm:mt-7 sm:text-5xl md:text-6xl xl:text-7xl">
-            Ready to Book Your<br class="hidden md:block" />
+            Ready to Book Your {{ ' ' }}<br class="hidden md:block" />
             <span>Indoor Slot?</span>
           </h2>
 
@@ -2436,9 +2409,10 @@ const submitBooking = () => {
 .cf-dash { border-color: rgb(var(--cf-line) / 0.25); }
 .cf-icon { color: rgb(var(--cf-or-text)); border: 2px solid rgb(var(--cf-or)); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, color 0.25s ease; }
 
-.cf-why { border-bottom: 1px solid rgb(var(--cf-line) / 0.18); }
-@media (min-width: 1024px) {
-  .cf-why { border-bottom: 0; border-left: 1px solid rgb(var(--cf-line) / 0.18); }
+.cf-why { background: rgb(var(--cf-card)); border: 1px solid rgb(var(--cf-line) / 0.15); border-radius: 0.75rem; }
+@media (min-width: 1280px) {
+  .cf-why-grid { border-top: 1px solid rgb(var(--cf-line) / 0.18); }
+  .cf-why { background: none; border: 0; border-left: 1px solid rgb(var(--cf-line) / 0.18); border-radius: 0; }
   .cf-why:first-child { border-left: 0; padding-left: 0; }
 }
 
