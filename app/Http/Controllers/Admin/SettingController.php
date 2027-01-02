@@ -19,12 +19,18 @@ class SettingController extends Controller
         'working_hours', 'hours_mode', 'payment_methods', 'social_links', 'logo', 'browser_icon', 'hero_image',
         'mission', 'vision', 'about_image', 'featured_venue_image', 'default_players',
         'advance_mode', 'advance_value',
-        'hero_badge', 'hero_title', 'hero_highlight', 'hero_text', 'theme_color',
+        'hero_badge', 'hero_title', 'hero_highlight', 'hero_lines', 'hero_text', 'theme_color',
     ];
 
     private const PLATFORMS = [
         'facebook', 'instagram', 'youtube', 'tiktok', 'whatsapp', 'x', 'linkedin', 'custom',
     ];
+
+    /** @return string[] khali line bad diye */
+    private static function heroLines(?string $text): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $text)), fn ($l) => $l !== ''));
+    }
 
     public function index()
     {
@@ -45,6 +51,12 @@ class SettingController extends Controller
             'hero_badge'                  => ['nullable', 'string', 'max:60'],
             'hero_title'                  => ['nullable', 'string', 'max:40'],
             'hero_highlight'              => ['nullable', 'string', 'max:40'],
+            'hero_lines'                  => ['nullable', 'string', 'max:460', function ($a, $v, $fail) {
+                $lines = self::heroLines($v);
+                if (count($lines) > 5 || collect($lines)->contains(fn ($l) => mb_strlen($l) > 90)) {
+                    $fail('Use up to 5 lines, 90 characters each.');
+                }
+            }],
             'hero_text'                   => ['nullable', 'string', 'max:250'],
             'theme_color'                 => ['nullable', fn ($a, $v, $fail) => \App\Support\Theme::valid($v) || $fail('Choose a color from the list or pick your own.')],
             'contact_email'               => ['nullable', 'email', 'max:120'],
@@ -100,6 +112,13 @@ class SettingController extends Controller
             if (array_key_exists($k, $data) && ($k !== 'theme_color' || \App\Support\Tenancy::can('theme'))) {
                 $put($k, trim((string) $data[$k]));
             }
+        }
+
+        // Type howa boro lekha; eta save hole purono 2 line er title ar lage na
+        if (array_key_exists('hero_lines', $data)) {
+            $put('hero_lines', implode("\n", self::heroLines($data['hero_lines'])));
+            $put('hero_title', '');
+            $put('hero_highlight', '');
         }
 
         // Players (default, jemon "5 v 5")

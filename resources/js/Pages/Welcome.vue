@@ -5,6 +5,7 @@ import { Link, Head, router, usePage } from '@inertiajs/vue3'
 import PublicLayout from '@/Layouts/PublicLayout.vue'
 import PublicFooter from '@/Layouts/PublicFooter.vue'
 import VisitorCounter from '@/Components/VisitorCounter.vue'
+import TypingTitle from '@/Components/TypingTitle.vue'
 
 const props = defineProps({
   visitorStats: { type: Object, default: () => ({ today: 0, week: 0, month: 0, year: 0, total: 0 }) },
@@ -64,6 +65,15 @@ const logoUrl = computed(() => {
 const siteName = computed(
   () => settings.value.site_name || settings.value.app_name || settings.value.name || 'Indoor Booking'
 )
+
+// Hero er boro lekha: Settings er line gulo, na thakle ager 2 line er title, na thakle default
+const heroLines = computed(() => {
+  const s = settings.value
+  const own = String(s.hero_lines || '').split('\n').map((l) => l.trim()).filter(Boolean)
+  if (own.length) return own
+  if (s.hero_title || s.hero_highlight) return [`${s.hero_title || 'Book Your'} ${s.hero_highlight || 'Game Time'}`]
+  return ['মাঠ বুকিং হোক সহজে', 'খেলুন মন খুলে!', '{name} আপনার সাথে আছে']
+})
 
 // Location: backend (settings.address), na thakle ager default text
 const locationText = computed(() => {
@@ -1183,8 +1193,8 @@ const submitBooking = () => {
         <div class="cf-blob cf-blob-b pointer-events-none absolute -right-20 bottom-10 -z-10 h-80 w-80 rounded-full"></div>
 
         <!-- ball: card er bam pashe, card er niche dhake na -->
-        <div class="cf-ball pointer-events-none absolute right-[8%] top-10 -z-10 lg:right-[calc(45%+2.5rem)] lg:top-[20%]">
-          <svg class="h-12 w-12 drop-shadow-lg md:h-14 md:w-14 xl:h-16 xl:w-16" viewBox="0 0 100 100">
+        <div class="cf-ball pointer-events-none absolute right-4 top-2 -z-10 lg:right-[calc(45%+2.5rem)] lg:top-[20%]">
+          <svg class="h-9 w-9 drop-shadow-lg md:h-14 md:w-14 xl:h-16 xl:w-16" viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#0B1634" stroke-width="4" />
             <polygon points="50,30 68,43 61,64 39,64 32,43" fill="#0B1634" />
             <path d="M50 30V8M68 43l22-8M61 64l14 18M39 64L25 82M32 43L10 35" stroke="#0B1634" stroke-width="4" fill="none" stroke-linecap="round" />
@@ -1215,10 +1225,7 @@ const submitBooking = () => {
               {{ settings.hero_badge || 'Indoor Football Facility' }}
             </div>
 
-            <h1 class="cf-rise cf-d2 cf-display mt-2.5 text-[2.1rem] font-black uppercase leading-none min-[375px]:text-[2.35rem] sm:mt-6 sm:leading-[inherit] sm:text-6xl xl:text-7xl 2xl:text-8xl">
-              {{ settings.hero_title || 'Book Your' }}<br />
-              <span class="cf-or-hero cf-shimmer">{{ settings.hero_highlight || 'Game Time' }}</span>
-            </h1>
+            <TypingTitle :lines="heroLines" :name="siteName" class="cf-rise cf-d2 mt-2.5 text-2xl font-bold sm:mt-6 sm:text-4xl lg:text-[1.85rem] xl:text-[2.4rem] 2xl:text-5xl" />
             </div>
 
             <div class="order-3 min-w-0">
@@ -2394,7 +2401,6 @@ const submitBooking = () => {
 .cf-t-40 { color: rgb(var(--cf-t) / 0.4); }
 .cf-or { color: rgb(var(--cf-or-text)); }
 .cf-ok { color: rgb(var(--cf-ok)); }
-.cf-or-hero { color: rgb(var(--cf-or)); }
 .cf-price { color: rgb(var(--cf-or-text)); }
 
 .cf-hero { background: rgb(15 35 82); }
@@ -2679,17 +2685,6 @@ html { scroll-behavior: smooth; }
 }
 .cf-ball { animation: cf-ball-float 6s ease-in-out infinite; opacity: 0.95; will-change: transform; }
 
-@keyframes cf-shine { to { background-position: 200% center; } }
-.cf-shimmer {
-  background: linear-gradient(90deg, rgb(var(--b300)) 0%, rgb(var(--b50)) 25%, rgb(var(--b300)) 50%, rgb(var(--b50)) 75%, rgb(var(--b300)) 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: cf-shine 3.5s linear infinite;
-}
-
 @keyframes cf-ring {
   0%   { box-shadow: 0 0 0 0 rgb(var(--cf-or) / 0.6); }
   70%  { box-shadow: 0 0 0 16px rgb(var(--cf-or) / 0); }
@@ -2914,11 +2909,10 @@ html { scroll-behavior: smooth; }
 
   .cf-reveal:not(.cf-in) { opacity: 1; }
   .cf-reveal.cf-in,
-  .cf-blob, .cf-ball, .cf-shimmer, .cf-pulse, .cf-pulse-dark,
+  .cf-blob, .cf-ball, .cf-pulse, .cf-pulse-dark,
   .cf-nudge, .cf-bob, .cf-bar, .cf-pop, .cf-loading, .cf-float-y,
   .cf-kenburns, .cf-twinkle, .cf-wiggle, .cf-breathe, .cf-ring-spin,
   .cf-success { animation: none; }
   .cf-draw > *, .cf-check { animation: none; stroke-dashoffset: 0; }
-  .cf-shimmer { -webkit-text-fill-color: currentColor; background: none; color: rgb(var(--cf-or)); }
 }
 </style>

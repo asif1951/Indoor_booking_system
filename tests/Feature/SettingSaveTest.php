@@ -65,6 +65,17 @@ class SettingSaveTest extends TestCase
         $this->get('/')->assertSee('/brand/icon/32.png?v=' . substr(md5($logo), 0, 8), false);
     }
 
+    public function test_typed_title_lines_are_cleaned_limited_and_replace_the_old_title(): void
+    {
+        Setting::set('hero_title', 'Play At');
+        $this->save(['hero_lines' => "  মাঠ বুকিং হোক সহজে \r\n\r\n{name} আপনার সাথে আছে\r\n"])->assertSessionHasNoErrors();
+        $this->get('/')->assertOk()->assertInertia(fn ($p) => $p
+            ->where('settings.hero_lines', "মাঠ বুকিং হোক সহজে\n{name} আপনার সাথে আছে")->where('settings.hero_title', ''));
+
+        $this->save(['hero_lines' => "1\n2\n3\n4\n5\n6"])->assertSessionHasErrors('hero_lines');
+        $this->save(['hero_lines' => str_repeat('a', 91)])->assertSessionHasErrors('hero_lines');
+    }
+
     public function test_site_name_is_required_and_can_be_hidden_in_each_place(): void
     {
         Storage::fake('public');
